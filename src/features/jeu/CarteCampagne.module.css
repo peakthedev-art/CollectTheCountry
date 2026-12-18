@@ -14,6 +14,7 @@
 /* ---------- Carte ---------- */
 .carte {
   max-height: 75vh;
+  overflow-x: hidden;
   overflow-y: auto;
   border-radius: var(--rayon);
   border: 2px solid var(--bordure);
@@ -76,10 +77,14 @@
   font-size: 1rem;
   letter-spacing: 0.02em;
   backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .terrain {
   position: relative;
+  overflow: hidden;
 }
 
 .chemin {
@@ -91,12 +96,151 @@
 
 .chemin path {
   fill: none;
-  stroke: var(--route);
-  stroke-width: 14px;
   stroke-linecap: round;
-  stroke-dasharray: 2 14;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  opacity: 0.85;
+}
+
+/* Route : un bord sombre, la chaussée, puis des pointillés au milieu. */
+.chemin .bord {
+  stroke: color-mix(in srgb, var(--sol-fonce) 80%, #000);
+  stroke-width: 30px;
+  opacity: 0.55;
+}
+
+.chemin .route {
+  stroke: color-mix(in srgb, var(--route) 70%, var(--sol));
+  stroke-width: 22px;
+}
+
+.chemin .pointilles {
+  stroke: var(--route);
+  stroke-width: 4px;
+  stroke-dasharray: 2 12;
+}
+
+.monde[data-verrouille] .terrain {
+  filter: saturate(0.45) brightness(0.8);
+}
+
+.decor {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, 50%);
+  line-height: 1;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  user-select: none;
+}
+
+.repere {
+  position: absolute;
+  z-index: 0;
+  top: 8px;
+  right: 6%;
+  font-size: 5rem;
+  line-height: 1;
+  opacity: 0.55;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.nuage {
+  position: absolute;
+  z-index: 2;
+  left: -15%;
+  font-size: 2.4rem;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: nuage linear infinite;
+}
+
+@keyframes nuage {
+  to {
+    left: 110%;
+  }
+}
+
+.panneau {
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-120%);
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: #8a5a2b;
+  color: #fff3dc;
+  font-family: var(--police-titre);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #5b3a19;
+  pointer-events: none;
+}
+
+.socle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70px;
+  height: 22px;
+  transform: translate(-50%, 18px);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  filter: blur(2px);
+}
+
+.etoilesNiveau {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.etoilesNiveau span,
+.etoilesFiche span {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.etoilesNiveau span[data-gagnee],
+.etoilesFiche span[data-gagnee] {
+  color: #ffc83d;
+  text-shadow: 0 0 6px rgba(255, 200, 61, 0.6);
+}
+
+.etoilesMonde {
+  margin-left: auto;
+  color: #ffd75e;
+  font-size: 0.9rem;
+}
+
+.record {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.record small {
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+}
+
+.etoilesFiche {
+  font-size: 1.8rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.etoilesFiche span {
+  color: var(--bordure);
+  text-shadow: none;
 }
 
 .niveaux {
@@ -107,6 +251,7 @@
 
 .niveaux li {
   position: absolute;
+  z-index: 3;
   transform: translate(-50%, 50%);
 }
 
@@ -157,15 +302,6 @@
 .niveau[aria-pressed='true'] {
   outline: 4px solid var(--accent);
   outline-offset: 3px;
-}
-
-.etoile {
-  position: absolute;
-  right: -8px;
-  top: -10px;
-  color: #fff6c2;
-  font-size: 1.1rem;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .pion {
@@ -250,12 +386,13 @@
 
 .difficulte {
   color: #f2b705;
-  font-size: 1.15rem;
-  letter-spacing: 0.1em;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
 }
 
 .difficulte span {
-  color: var(--bordure);
+  filter: grayscale(1);
+  opacity: 0.3;
 }
 
 .difficulte small {
@@ -360,7 +497,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .niveau,
-  .pion {
+  .pion,
+  .nuage {
     animation: none;
     transition: none;
   }

@@ -19,7 +19,7 @@ import {
   GAIN_MAX,
   PIECES_PAR_SURVIVANTE,
 } from './moteur';
-import { NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import { etoilesParNiveau, NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import { adversaireDuNiveau } from './campagne';
 import { CarteCampagne } from './CarteCampagne';
 import { Partie } from './Partie';
@@ -36,7 +36,7 @@ export function PageJeu() {
     deck: Pays[];
     jeton: JetonPartie | null;
     /** Niveau de campagne joué (absent : partie classée). */
-    niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean };
+    niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
   const [lancement, setLancement] = useState(false);
 
@@ -62,6 +62,7 @@ export function PageJeu() {
             adversaire: adversaireDuNiveau(niveau.numero),
             jeton: niveau.jeton,
             dejaFini: niveau.dejaFini,
+            record: niveau.record,
             onSuivant: niveau.numero < NIVEAUX_CAMPAGNE ? () => void lancerNiveau(niveau.numero + 1) : null,
             onRejouer: () => void lancerNiveau(niveau.numero),
           }
@@ -71,7 +72,10 @@ export function PageJeu() {
     );
   }
 
-  /** Niveau de campagne : seulement s'il est débloqué ; sa récompense n'est signée qu'à la première victoire. */
+  /**
+   * Niveau de campagne : seulement s'il est débloqué. Le jeton signé sert à la récompense (première victoire)
+   * comme aux records d'étoiles (victoire rejouée).
+   */
   async function lancerNiveau(numero: number) {
     const d = obtenirDonnees();
     const { finis, prochain } = progressionCampagne(d.niveaux);
@@ -80,17 +84,16 @@ export function PageJeu() {
       return;
     }
     const dejaFini = finis.has(numero);
+    const record = etoilesParNiveau(d.niveaux).get(numero) ?? 0;
     setLancement(true);
-    let jeton: JetonNiveau | null = null;
-    if (!dejaFini) {
-      try {
-        jeton = (await demanderDebutNiveau({ niveau: numero, niveaux: d.niveaux })).partie;
-      } catch {
-        jeton = null;
-      }
+    let jeton: JetonNiveau | null;
+    try {
+      jeton = (await demanderDebutNiveau({ niveau: numero, niveaux: d.niveaux })).partie;
+    } catch {
+      jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: Date.now(), deck, jeton: null, niveau: { numero, jeton, dejaFini } });
+    setEnPartie({ numero: Date.now(), deck, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */

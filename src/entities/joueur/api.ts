@@ -144,10 +144,12 @@ export function demanderDebutNiveau(donnees: { niveau: number; niveaux: NiveauSi
   return appeler({ action: 'niveau-debut', ...donnees });
 }
 
-/** Récompense de la première victoire à un niveau de campagne. */
+/** Victoire à un niveau de campagne : récompense (la première fois) ou record d'étoiles. */
 export function demanderNiveau(donnees: {
   partie: JetonNiveau;
   niveaux: NiveauSigne[];
+  /** 3 sans carte détruite à la fin, 2 avec une seule, 1 sinon. */
+  etoiles: number;
 }): Promise<{ niveau: NiveauSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'niveau', ...donnees });
 }

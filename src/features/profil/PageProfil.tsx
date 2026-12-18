@@ -15,7 +15,7 @@ import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import { ETOILES_MAX, NIVEAUX_CAMPAGNE, progressionCampagne, totalEtoiles, tropheesJoueur } from '@/entities/marche';
 import styles from './PageProfil.module.css';
 
 const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
@@ -76,16 +76,13 @@ export function PageProfil() {
     return {
       cartes: cartes.length,
       pays: PAYS.filter((p) => possedes.has(p.id)).length,
-      doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
-      premiere: cartes[0]?.date ?? null,
       pieces: soldePieces(recyclages, achats, recompenses, victoires, niveaux),
-      recompenses: recompenses.length,
       victoires: victoires.length,
       defaites: defaites.length,
       niveaux: progressionCampagne(niveaux).finis.size,
+      etoiles: totalEtoiles(niveaux),
       trophees: tropheesJoueur(victoires, defaites),
-      achats: achats.length,
       recyclees: recyclages.length,
       parRarete,
     };
@@ -210,10 +207,6 @@ export function PageProfil() {
             <dd>{nombre(stats.cartes)}</dd>
           </div>
           <div>
-            <dt>Doublons</dt>
-            <dd>{nombre(stats.doublons)}</dd>
-          </div>
-          <div>
             <dt>Pièces</dt>
             <dd>
               {nombre(stats.pieces)} <Piece />
@@ -222,10 +215,6 @@ export function PageProfil() {
           <div>
             <dt>Doublons recyclés</dt>
             <dd>{nombre(stats.recyclees)}</dd>
-          </div>
-          <div>
-            <dt>Récompenses du jour</dt>
-            <dd>{nombre(stats.recompenses)}</dd>
           </div>
           <div>
             <dt>Trophées</dt>
@@ -246,19 +235,15 @@ export function PageProfil() {
             </dd>
           </div>
           <div>
-            <dt>Achats au Marché</dt>
-            <dd>{nombre(stats.achats)}</dd>
+            <dt>Étoiles de campagne</dt>
+            <dd>
+              ★ {nombre(stats.etoiles)} / {NIVEAUX_CAMPAGNE * ETOILES_MAX}
+            </dd>
           </div>
           <div>
             <dt>Packs ouverts</dt>
             <dd>{nombre(stats.packs)}</dd>
           </div>
-          {stats.premiere && (
-            <div>
-              <dt>Premier pack</dt>
-              <dd>{new Date(stats.premiere).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</dd>
-            </div>
-          )}
         </dl>
         <h3 className={styles.sousTitre}>Par rareté</h3>
         <ul className={styles.raretes}>

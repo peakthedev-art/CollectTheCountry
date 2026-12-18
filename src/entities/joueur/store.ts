@@ -67,6 +67,8 @@ export type NiveauSigne = {
   niveau: number;
   pieces: number;
   ouverture: string | null;
+  /** 1 à 3 (absent des niveaux réussis avant les étoiles). */
+  etoiles?: number;
   sig: string;
 };
 
@@ -231,6 +233,7 @@ function niveauLisible(v: unknown): v is NiveauSigne {
     Number.isInteger(r.niveau) &&
     Number.isInteger(r.pieces) &&
     (r.ouverture === null || typeof r.ouverture === 'string') &&
+    (r.etoiles === undefined || Number.isInteger(r.etoiles)) &&
     typeof r.sig === 'string'
   );
 }

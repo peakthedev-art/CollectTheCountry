@@ -58,6 +58,7 @@ export type ContenuFichier = {
     niveau: number;
     pieces: number;
     ouverture: string | null;
+    etoiles?: number;
     sig: string;
   }[];
 };
@@ -145,6 +146,7 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
             niveau: n.niveau,
             pieces: n.pieces,
             ouverture: n.ouverture,
+            ...(n.etoiles === undefined ? {} : { etoiles: n.etoiles }),
             sig: n.sig,
           })),
         }
@@ -297,6 +299,7 @@ function niveauxValides(v: unknown): boolean {
         Number.isInteger(x.niveau) &&
         Number.isInteger(x.pieces) &&
         (x.ouverture === null || estTexte(x.ouverture)) &&
+        (x.etoiles === undefined || Number.isInteger(x.etoiles)) &&
         estTexte(x.sig)
       );
     })

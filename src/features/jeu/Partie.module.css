@@ -982,3 +982,42 @@ button.carte:hover {
   justify-content: center;
   gap: 0.6rem;
 }
+
+/* Étoiles d'un niveau de campagne réussi : elles tombent une à une. */
+.etoilesFin {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.etoilesFin span {
+  color: color-mix(in srgb, var(--texte-doux) 35%, transparent);
+}
+
+.etoilesFin span[data-gagnee] {
+  color: #ffc83d;
+  text-shadow: 0 0 18px rgba(255, 200, 61, 0.7), 0 3px 0 #b07800;
+  animation: etoileTombe 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes etoileTombe {
+  from {
+    transform: scale(2.4) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+.detailEtoiles {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etoilesFin span[data-gagnee] {
+    animation: none;
+  }
+}

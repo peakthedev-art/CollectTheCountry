@@ -132,6 +132,8 @@ export type PartieCampagne = {
   /** Jeton signé du début du niveau : sans lui (hors ligne, ou niveau déjà fini), pas de récompense. */
   jeton: JetonNiveau | null;
   dejaFini: boolean;
+  /** Meilleur nombre d'étoiles déjà obtenu à ce niveau (0 s'il n'est pas réussi). */
+  record: number;
   onSuivant: (() => void) | null;
   onRejouer: () => void;
 };
@@ -622,7 +624,13 @@ export function Partie({
       )}
 
       {partie.vainqueur && campagne && (
-        <FinNiveau gagne={partie.vainqueur === 'joueur'} raison={partie.raison} campagne={campagne} onQuitter={onQuitter} />
+        <FinNiveau
+          gagne={partie.vainqueur === 'joueur'}
+          raison={partie.raison}
+          detruites={partie.cotes.joueur.cimetiere.length}
+          campagne={campagne}
+          onQuitter={onQuitter}
+        />
       )}
       {partie.vainqueur && !campagne && (
         <FinDePartie
@@ -711,17 +719,15 @@ function FinDePartie({
   const [cartes, setCartes] = useState<{ cartes: CarteTiree[] | null; mutation: RareteMutation | null } | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
+  // Ouverte une seule fois : la refermer à chaque changement rejouerait son apparition (« Victoire ! » en double).
+  // Le pack s'ouvre par-dessus, dans sa propre fenêtre.
   useEffect(() => {
     const d = dialogue.current;
-    if (pack === 'ouvert') {
-      d?.close();
-      return;
-    }
     if (d && !d.open) d.showModal();
     return () => {
       d?.close();
     };
-  }, [pack]);
+  }, []);
 
   async function ouvrirPack() {
     if (!jeton) return;

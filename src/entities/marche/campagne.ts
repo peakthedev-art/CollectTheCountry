@@ -1,7 +1,8 @@
 /**
  * Campagne solo : 50 niveaux en 5 mondes, à finir dans l'ordre. Partagé avec api/ (imports en .js) :
  * le serveur ne fait confiance qu'à ce fichier pour les récompenses.
- * La récompense d'un niveau n'est donnée qu'à sa première victoire ; on peut le rejouer ensuite.
+ * La récompense d'un niveau n'est donnée qu'à sa première victoire ; on peut le rejouer ensuite
+ * pour gagner plus d'étoiles (3 sans carte détruite à la fin, 2 avec une seule, 1 sinon).
  */
 export const NIVEAUX_CAMPAGNE = 50;
 export const NIVEAUX_PAR_MONDE = 10;
@@ -47,6 +48,23 @@ export function recompenseNiveau(n: number): RecompenseNiveau {
   const pieces = Math.round((estBoss(n) ? base * 1.5 : base) / 5) * 5;
   return { pieces, pack: PACKS_NIVEAU[n] ?? null };
 }
+
+export const ETOILES_MAX = 3;
+
+/** Étoiles d'une victoire selon les cartes détruites à la fin (une carte revenue en jeu compte comme vivante). */
+export const etoilesDe = (cartesDetruites: number): number => (cartesDetruites <= 0 ? 3 : cartesDetruites === 1 ? 2 : 1);
+
+export const etoilesValides = (e: unknown): e is number => Number.isInteger(e) && (e as number) >= 1 && (e as number) <= ETOILES_MAX;
+
+/** Meilleur nombre d'étoiles de chaque niveau réussi (1 pour un niveau réussi avant les étoiles). */
+export function etoilesParNiveau(niveaux: readonly { niveau: number; etoiles?: number }[]): Map<number, number> {
+  const meilleures = new Map<number, number>();
+  for (const n of niveaux) meilleures.set(n.niveau, Math.max(meilleures.get(n.niveau) ?? 0, n.etoiles ?? 1));
+  return meilleures;
+}
+
+export const totalEtoiles = (niveaux: readonly { niveau: number; etoiles?: number }[]): number =>
+  [...etoilesParNiveau(niveaux).values()].reduce((s, e) => s + e, 0);
 
 /** Niveaux finis (dédupliqués) et prochain niveau à jouer (null quand tout est fini). */
 export function progressionCampagne(niveaux: readonly { niveau: number }[]): { finis: Set<number>; prochain: number | null } {
