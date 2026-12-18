@@ -132,7 +132,7 @@ export async function acheter(
   let ouverture: { id: string; date: string; cartes: string[]; sig: string } | null = null;
   let mutation: RareteMutation | null = null;
   if (article.type === 'pack') {
-    const tirage = tirerPack(article.cartes, probas, { rarete: article.rarete });
+    const tirage = tirerPack(article.cartes, probas, { rarete: article.rarete, continent: article.continent === true });
     mutation = tirage.mutation;
     const contenu = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
     ouverture = { ...contenu, sig: await signer(cle, 'ouverture', contenu) };

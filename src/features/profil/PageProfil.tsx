@@ -3,7 +3,7 @@ import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
 import { lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
 import { nombre, pluriel } from '@/shared/format';
-import { PAYS, RARETES, paysParId, rareteDe } from '@/entities/pays';
+import { carteParId, PAYS, RARETES, rareteDe } from '@/entities/pays';
 import {
   effacerDonnees,
   modifierProfil,
@@ -70,7 +70,7 @@ export function PageProfil() {
     });
     return {
       cartes: cartes.length,
-      pays: possedes.size,
+      pays: PAYS.filter((p) => possedes.has(p.id)).length,
       doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
       premiere: cartes[0]?.date ?? null,
@@ -120,8 +120,8 @@ export function PageProfil() {
       }
       const { valide } = await demanderVerification(lecture.empreinte, lecture.signature);
       const cartesConnues =
-        lecture.contenu.ouvertures.every((o) => o.cartes.every((c) => paysParId(c))) &&
-        (lecture.contenu.recyclages ?? []).every((r) => paysParId(r.pays));
+        lecture.contenu.ouvertures.every((o) => o.cartes.every((c) => carteParId(c))) &&
+        (lecture.contenu.recyclages ?? []).every((r) => carteParId(r.pays));
       if (!valide || !cartesConnues) {
         setMessage({ type: 'erreur', texte: 'Fichier corrompu.' });
         return;

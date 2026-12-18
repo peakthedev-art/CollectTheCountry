@@ -1,4 +1,4 @@
-import { CONTINENTS, PAYS, type Continent, type Pays } from '@/entities/pays';
+import { CarteJeu, CARTES_CONTINENT, CONTINENTS, PAYS, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { Case } from './Case';
 import type { PageAlbum } from './pages';
@@ -9,7 +9,7 @@ type Props = {
   possedes: Set<string>;
   nouveaux: Set<string>;
   pose: string | null;
-  onAgrandir: (pays: Pays) => void;
+  onAgrandir: (carte: Carte) => void;
   onAllerContinent: (c: Continent) => void;
 };
 
@@ -45,7 +45,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
       return (
         <section className={styles.page} aria-label="Sommaire">
           <h2 className={styles.titrePage}>Sommaire</h2>
-          <Progression obtenus={possedes.size} total={PAYS.length} libelle="Progression de l’album" />
+          <Progression obtenus={PAYS.filter((p) => possedes.has(p.id)).length} total={PAYS.length} libelle="Progression de l’album" />
           <ol className={styles.sommaire}>
             {CONTINENTS.map((c) => {
               const pays = PAYS.filter((p) => p.continent === c.id);
@@ -69,10 +69,30 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
     case 'intro': {
       const pays = PAYS.filter((p) => p.continent === page.continent);
       const obtenus = pays.filter((p) => possedes.has(p.id)).length;
+      const carte = CARTES_CONTINENT.find((c) => c.continent === page.continent);
+      const carteObtenue = carte !== undefined && possedes.has(carte.id);
       return (
         <section className={`${styles.page} ${styles.intro}`} aria-label={nomContinent(page.continent)}>
           <h2 className={styles.titreContinent}>{nomContinent(page.continent)}</h2>
-          <img className={styles.carteContinent} src={`/continents/${page.continent}.svg`} alt="" loading="lazy" />
+          <div className={styles.introCartes}>
+            <img className={styles.carteContinent} src={`/continents/${page.continent}.svg`} alt="" loading="lazy" />
+            {carte && (
+              <div className={styles.caseContinent} data-obtenue={carteObtenue} data-pose={pose === carte.id}>
+                {carteObtenue ? (
+                  <CarteJeu
+                    carte={carte}
+                    badge={nouveaux.has(carte.id) ? 'Nouveau' : undefined}
+                    onSelection={() => onAgrandir(carte)}
+                  />
+                ) : (
+                  <p>
+                    Carte continent
+                    <span>Pack continent au Marché</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
           <Progression obtenus={obtenus} total={pays.length} libelle={`Progression : ${nomContinent(page.continent)}`} />
           <p className={styles.numeros}>
             Cartes {pays[0]?.id} à {pays.at(-1)?.id}

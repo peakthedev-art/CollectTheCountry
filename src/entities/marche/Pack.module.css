@@ -108,6 +108,21 @@
   opacity: 0;
 }
 
+/* Pack continent : océan et bronze, cercles de latitude. */
+.pack[data-continent='true'] {
+  --pack-fond:
+    repeating-radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06) 0 1cqw, transparent 1cqw 7cqw),
+    radial-gradient(circle at 50% 40%, rgba(80, 170, 220, 0.45), transparent 60%),
+    linear-gradient(170deg, #0d3550, #071a2b);
+  --pack-lisere: #d49a5a;
+  --pack-texte: #f0c48e;
+  --pack-halo: rgba(212, 154, 90, 0.55);
+}
+
+.pack[data-continent='true'] .halo {
+  opacity: 1;
+}
+
 /* Packs mutés : couleur de leur rareté (prime sur le skin). */
 .pack[data-mutation='rare'] {
   --pack-fond: linear-gradient(160deg, #3d7fe0, #163a7a 60%, #2c63bd);

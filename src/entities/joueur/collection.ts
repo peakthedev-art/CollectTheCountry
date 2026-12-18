@@ -1,3 +1,4 @@
+import { estCarteContinent } from '../pays/cartesContinent';
 import type { AchatSigne, OuvertureSignee, RecyclageSigne } from './store';
 
 export type CarteObtenue = {
@@ -42,9 +43,16 @@ export function cartesObtenues(
   return cartes;
 }
 
-/** Pays présents dans l'album (au moins un exemplaire). */
+/** Cartes présentes dans l'album (au moins un exemplaire) : pays et continents. */
 export function paysPossedes(ouvertures: readonly OuvertureSignee[]): Set<string> {
   return new Set(ouvertures.flatMap((o) => o.cartes));
+}
+
+/** Nombre de pays différents possédés (sans les cartes continent). */
+export function nombrePaysPossedes(possedes: ReadonlySet<string>): number {
+  let n = 0;
+  for (const id of possedes) if (!estCarteContinent(id)) n++;
+  return n;
 }
 
 /** Solde : pièces des recyclages signés moins le prix des achats. */

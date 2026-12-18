@@ -7,6 +7,8 @@ import {
   type Probabilites,
   type RareteMutation,
 } from '../../src/entities/pays/probabilites.js';
+import { idCarteContinent } from '../../src/entities/pays/cartesContinent.js';
+import { CONTINENTS } from '../../src/entities/pays/types.js';
 
 type PaysTirage = { id: string; pouvoir: number; defense: number };
 
@@ -80,8 +82,14 @@ export function tirerMutation(probas: Probabilites = PROBABILITES_INITIALES): Ra
 export function tirerPack(
   n: number,
   probas: Probabilites = PROBABILITES_INITIALES,
-  options: { rarete?: RareteMutation | null } = {},
+  options: { rarete?: RareteMutation | null; continent?: boolean } = {},
 ): { cartes: string[]; mutation: RareteMutation | null } {
+  if (options.continent) {
+    return {
+      cartes: Array.from({ length: n }, () => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length)]!.id)),
+      mutation: null,
+    };
+  }
   if (options.rarete) {
     const rarete = options.rarete;
     return { cartes: Array.from({ length: n }, () => paysDe(rarete, GROUPES)!), mutation: null };

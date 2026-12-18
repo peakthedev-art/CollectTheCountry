@@ -10,16 +10,18 @@ export const TRANCHES_PRIX: Record<Rarete, { min: number; max: number; pctMin: n
   rare: { min: 51, max: 100, pctMin: 21, pctMax: 40 },
   epic: { min: 101, max: 200, pctMin: 41, pctMax: 60 },
   legendaire: { min: 201, max: 400, pctMin: 61, pctMax: 80 },
-  mythique: { min: 401, max: 800, pctMin: 81, pctMax: 100 },
+  mythique: { min: 401, max: 800, pctMin: 81, pctMax: 99 },
+  ultime: { min: 1500, max: 1500, pctMin: 100, pctMax: 100 },
 };
 
 export function pourcentageScores(pouvoir: number, defense: number): number {
   return Math.round(((pouvoir + defense) / 200) * 100);
 }
 
-/** Ex. : Commun à 19 % → 48 pièces ; Rare à 40 % → 100 ; Mythique à 100 % → 800. */
+/** Ex. : Commun à 19 % → 48 pièces ; Rare à 40 % → 100 ; Mythique à 99 % → 800 ; Ultime → 1 500. */
 export function prixDe(pouvoir: number, defense: number): number {
   const t = TRANCHES_PRIX[rareteDe(pouvoir, defense)];
+  if (t.pctMax === t.pctMin) return t.max;
   const pct = Math.min(t.pctMax, Math.max(t.pctMin, pourcentageScores(pouvoir, defense)));
   return Math.round(t.min + ((pct - t.pctMin) / (t.pctMax - t.pctMin)) * (t.max - t.min));
 }

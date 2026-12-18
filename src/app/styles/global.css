@@ -13,6 +13,7 @@
   --rarete-epic: #a066e0;
   --rarete-legendaire: #d6a93c;
   --rarete-mythique: linear-gradient(135deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b);
+  --rarete-ultime: #0b0b0d;
 
   /* Or des pièces, indépendant du thème. */
   --or: #f2b72f;

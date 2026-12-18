@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { paysParId, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { definirPacks, enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
-import { paysPossedes } from '@/entities/joueur/collection';
+import { nombrePaysPossedes, paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
@@ -36,7 +36,7 @@ export function PageHome() {
   const { profil, packs, ouvertures, skinPack } = useJoueur();
   const skin = skinPack ?? SKIN_DEFAUT;
   const reserve = useReserve(packs);
-  const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
+  const possedes = useMemo(() => nombrePaysPossedes(paysPossedes(ouvertures)), [ouvertures]);
   const [session, setSession] = useState<Session | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [tentative, setTentative] = useState(0);
@@ -178,7 +178,7 @@ export function PageHome() {
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>
         <p className={styles.progression}>
-          <strong>{nombre(possedes.size)}</strong> / {nombre(TOTAL_PAYS)} pays
+          <strong>{nombre(possedes)}</strong> / {nombre(TOTAL_PAYS)} pays
         </p>
         <div
           className={styles.barre}
@@ -186,9 +186,9 @@ export function PageHome() {
           aria-label="Progression de la collection"
           aria-valuemin={0}
           aria-valuemax={TOTAL_PAYS}
-          aria-valuenow={possedes.size}
+          aria-valuenow={possedes}
         >
-          <span style={{ transform: `scaleX(${possedes.size / TOTAL_PAYS})` }} />
+          <span style={{ transform: `scaleX(${possedes / TOTAL_PAYS})` }} />
         </div>
       </section>
 

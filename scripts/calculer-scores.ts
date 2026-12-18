@@ -134,7 +134,10 @@ async function principal() {
   const scoreEffectifs = echelle(sourcesSeules(effectifs.valeurs));
 
   const problemes: string[] = [];
+  /** Rareté Ultime : ces pays sont fixés à 100 de pouvoir et 100 de défense (choix de jeu). */
+  const ULTIMES = new Set(['USA', 'RUS']);
   const calcules = brutes.map((p) => {
+    if (ULTIMES.has(p.code)) return { ...p, pouvoir: 100, defense: 100, estime: false };
     const e = p.estimation;
     let pouvoir = e?.pouvoir ?? (p.pib !== undefined ? scorePib(p.pib) : undefined);
     let defense = e?.defense;

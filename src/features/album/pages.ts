@@ -1,4 +1,4 @@
-import { CONTINENTS, PAYS, type Continent, type Pays } from '@/entities/pays';
+import { CARTES_CONTINENT, CONTINENTS, PAYS, type Continent, type Pays } from '@/entities/pays';
 
 export const CASES_PAR_PAGE = 9;
 
@@ -35,6 +35,8 @@ export function construireVues(double: boolean): Vue[] {
 }
 
 export function vueDeCarte(vues: Vue[], paysId: string): number {
+  const continent = CARTES_CONTINENT.find((c) => c.id === paysId);
+  if (continent) return vueDeContinent(vues, continent.continent);
   const i = vues.findIndex((v) => v.some((p) => p.type === 'cases' && p.pays.some((x) => x.id === paysId)));
   return Math.max(0, i);
 }

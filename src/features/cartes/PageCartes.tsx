@@ -3,7 +3,15 @@ import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
-import { CartePays, paysParId, prixDe, pourcentageScores, RARETES, rareteDe, type Pays, type Rarete } from '@/entities/pays';
+import {
+  CarteJeu,
+  carteParId,
+  prixCarte,
+  RARETES,
+  rareteCarte,
+  type Carte as CarteDuJeu,
+  type Rarete,
+} from '@/entities/pays';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
@@ -14,7 +22,7 @@ import styles from './PageCartes.module.css';
 const PAR_CHARGEMENT = 50;
 const DUREE_ANIMATION_RECYCLAGE = 650;
 
-type Filtre = 'tout' | 'doublons' | Rarete;
+type Filtre = 'tout' | 'doublons' | Rarete | 'continent';
 type CleTri = 'date' | 'prix' | 'rarete';
 type Ordre = 'desc' | 'asc';
 
@@ -22,6 +30,7 @@ const FILTRES: { id: Filtre; libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
   { id: 'doublons', libelle: 'Doublons' },
   ...RARETES.map((r) => ({ id: r.id, libelle: r.nom })),
+  { id: 'continent', libelle: 'Continents' },
 ];
 
 const TRIS: { id: CleTri; libelle: string }[] = [
@@ -30,9 +39,12 @@ const TRIS: { id: CleTri; libelle: string }[] = [
   { id: 'rarete', libelle: 'Rareté' },
 ];
 
-const RANG_RARETE = new Map(RARETES.map((r, i) => [r.id, i]));
+/** Les cartes continent se rangent au-dessus de toutes les raretés. */
+const RANG_RARETE = new Map<Rarete | 'continent', number>([...RARETES.map((r, i) => [r.id, i] as const), ['continent', RARETES.length]]);
 
-type Carte = CarteObtenue & { pays: Pays; rarete: Rarete; prix: number };
+type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent'; prix: number };
+
+const pourcent = (c: CarteDuJeu) => Math.round(((c.pouvoir + c.defense) / 200) * 100);
 
 function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   const parDate = (a: Carte, b: Carte) => a.date.localeCompare(b.date) || a.cle.localeCompare(b.cle);
@@ -44,7 +56,7 @@ function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
     case 'rarete':
       return (a, b) =>
         (RANG_RARETE.get(a.rarete) ?? 0) - (RANG_RARETE.get(b.rarete) ?? 0) ||
-        pourcentageScores(a.pays.pouvoir, a.pays.defense) - pourcentageScores(b.pays.pouvoir, b.pays.defense) ||
+        pourcent(a.pays) - pourcent(b.pays) ||
         parDate(a, b);
   }
 }
@@ -84,10 +96,8 @@ export function PageCartes() {
   const toutes = useMemo<Carte[]>(
     () =>
       cartesObtenues(ouvertures, recyclages).flatMap((c) => {
-        const pays = paysParId(c.paysId);
-        return pays
-          ? [{ ...c, pays, rarete: rareteDe(pays.pouvoir, pays.defense), prix: prixDe(pays.pouvoir, pays.defense) }]
-          : [];
+        const pays = carteParId(c.paysId);
+        return pays ? [{ ...c, pays, rarete: rareteCarte(pays), prix: prixCarte(pays) }] : [];
       }),
     [ouvertures, recyclages],
   );
@@ -217,8 +227,8 @@ export function PageCartes() {
                 return (
                   <li key={c.cle} className={styles.element} data-recyclee={gain !== undefined}>
                     <div className={styles.carte}>
-                      <CartePays
-                        pays={c.pays}
+                      <CarteJeu
+                        carte={c.pays}
                         badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
                         onSelection={() => setChoisie(c)}
                       />
@@ -263,7 +273,7 @@ export function PageCartes() {
 
       {choisie && (
         <CarteAgrandie
-          pays={choisie.pays}
+          carte={choisie.pays}
           info={infos.get(choisie.paysId)}
           exemplaire={{ rang: choisie.exemplaire, total: choisie.total, date: choisie.date }}
           onFermer={() => setChoisie(null)}

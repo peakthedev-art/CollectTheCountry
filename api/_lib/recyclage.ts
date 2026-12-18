@@ -1,18 +1,24 @@
 /** Recyclage des doublons : le serveur vérifie la carte et sa preuve de doublon, puis signe la revente. */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { prixDe } from '../../src/entities/pays/prix.js';
+import { construireCartesContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
 import { signer, verifier } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
 import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 
 type PaysPrix = { id: string; pouvoir: number; defense: number };
 const PAYS = new Map((paysJson as PaysPrix[]).map((p) => [p.id, p]));
+const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; pouvoir: number; defense: number }[]).map((c) => c.id));
+
+/** Carte connue : un pays ou une carte continent. */
+export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id);
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 export type Ouverture = { id: string; date: string; cartes: string[] };
 export type Recyclage = { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number };
 
 export function prixDuPays(id: string): number | null {
+  if (CONTINENTS.has(id)) return PRIX_CARTE_CONTINENT;
   const p = PAYS.get(id);
   return p ? prixDe(p.pouvoir, p.defense) : null;
 }
@@ -31,7 +37,7 @@ export async function lireOuvertureSignee(cle: string, v: unknown): Promise<(Ouv
     !Array.isArray(o.cartes) ||
     o.cartes.length < 1 ||
     o.cartes.length > CARTES_MAX ||
-    !o.cartes.every((c) => typeof c === 'string' && PAYS.has(c))
+    !o.cartes.every((c) => typeof c === 'string' && carteConnue(c))
   ) {
     return null;
   }

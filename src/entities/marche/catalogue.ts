@@ -13,6 +13,8 @@ export type ArticlePack = {
   cartes: number;
   /** Rareté imposée (pack déjà muté, qui ne peut plus muter) ; null : pack normal qui peut muter. */
   rarete: RareteMutation | null;
+  /** Pack continent : une carte continent tirée au hasard (chaque continent à chance égale). */
+  continent?: true;
 };
 
 export type ArticleSkin = {
@@ -67,8 +69,21 @@ export const PACKS_RARETES: readonly { rarete: RareteMutation; nom: string; unit
     },
   }));
 
+/** Pack continent : 1 carte continent, les 6 continents ont la même chance. */
+export const PACK_CONTINENT: ArticlePack = {
+  type: 'pack',
+  id: 'pack-continent',
+  nom: 'Pack continent',
+  description: '1 carte continent',
+  prix: 3500,
+  cartes: 1,
+  rarete: null,
+  continent: true,
+};
+
 export const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
+  PACK_CONTINENT,
   ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),
 ];
 

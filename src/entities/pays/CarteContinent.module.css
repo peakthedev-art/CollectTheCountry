@@ -1,0 +1,167 @@
+/* Carte continent : océan profond, liseré bronze, carte du continent, rose des vents. */
+.carte {
+  --bronze: #d49a5a;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  border-radius: 6% / 4.3%;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 3.2cqw;
+  background: linear-gradient(150deg, #f0c48e, #8a5a2b 35%, #e7b07a 55%, #6e4520 80%, #d49a5a);
+  box-shadow: var(--ombre);
+  color: #f2f7ff;
+}
+
+.interieur {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  padding: 5cqw;
+  border-radius: 4cqw;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(80, 170, 220, 0.35), transparent 60%),
+    repeating-radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.04) 0 1.2cqw, transparent 1.2cqw 4cqw),
+    linear-gradient(170deg, #0d3550, #071a2b);
+  box-shadow: inset 0 0 0 0.6cqw rgba(212, 154, 90, 0.7);
+}
+
+.type {
+  margin: 0;
+  text-align: center;
+  font-size: 5cqw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.badge {
+  position: absolute;
+  top: 2cqw;
+  right: 2cqw;
+  z-index: 1;
+  padding: 1cqw 3.5cqw;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 6cqw;
+  font-weight: 700;
+}
+
+.carto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  border-radius: 3cqw;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%);
+}
+
+.carto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Carte grise d'origine éclaircie en sable. */
+  filter: sepia(0.6) brightness(1.5) saturate(1.3);
+}
+
+.rose {
+  position: absolute;
+  right: 2cqw;
+  bottom: 2cqw;
+  width: 14cqw;
+  color: var(--bronze);
+}
+
+.nom {
+  margin: 1cqw 0 0;
+  font-size: 8.5cqw;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sous {
+  margin: 0;
+  text-align: center;
+  font-size: 5.5cqw;
+  color: #a9c4dc;
+}
+
+.jauges {
+  margin: auto 0 0;
+  display: grid;
+  gap: 2cqw;
+}
+
+.jauge {
+  display: grid;
+  grid-template-columns: 13cqw 1fr;
+  align-items: center;
+  font-size: 6cqw;
+}
+
+.jauge dt {
+  font-weight: 700;
+  color: var(--bronze);
+}
+
+.jauge abbr {
+  text-decoration: none;
+}
+
+.jauge dd {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 11cqw;
+  align-items: center;
+  gap: 2cqw;
+}
+
+.barre {
+  height: 2.6cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.barre span {
+  display: block;
+  height: 100%;
+  background: var(--bronze);
+  transform-origin: left;
+  transform: scaleX(var(--valeur));
+}
+
+.valeur {
+  text-align: right;
+  font-weight: 600;
+}
+
+.selection {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.carte[data-cliquable='true'] {
+  transition: transform 0.15s;
+}
+
+.carte[data-cliquable='true']:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte[data-cliquable='true'] {
+    transition: none;
+  }
+}

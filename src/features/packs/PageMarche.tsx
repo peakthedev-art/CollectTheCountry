@@ -5,9 +5,10 @@ import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { paysParId, PROBABILITES_INITIALES, type RareteMutation } from '@/entities/pays';
+import { carteParId, CARTES_CONTINENT, PROBABILITES_INITIALES, type RareteMutation } from '@/entities/pays';
 import {
   Pack,
+  PACK_CONTINENT,
   PACKS_CLASSIQUES,
   PACKS_RARETES,
   SKIN_DEFAUT,
@@ -70,7 +71,7 @@ export function PageMarche() {
       enregistrerAchat(r.achat, r.ouverture);
       if (article.type === 'pack' && r.ouverture) {
         const cartes = r.ouverture.cartes.map((id) => {
-          const pays = paysParId(id);
+          const pays = carteParId(id);
           if (!pays) throw new Error(`Carte inconnue : ${id}`);
           const nouvelle = !avant.has(id);
           avant.add(id);
@@ -199,6 +200,37 @@ export function PageMarche() {
         </ul>
       </section>
 
+      <section className={styles.rayon} aria-labelledby="titre-continents">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-continents">Pack continent</h2>
+          <p>
+            Une carte continent, rangée sur la page de son continent dans l’album. Les {CARTES_CONTINENT.length}{' '}
+            continents ont la même chance ; pouvoir et défense sont la moyenne de leurs pays.
+          </p>
+        </header>
+        <div className={styles.continent}>
+          <div className={styles.sceneContinent}>
+            <div className={styles.visuelContinent}>
+              <Pack continent cartes={PACK_CONTINENT.cartes} />
+            </div>
+          </div>
+          <div className={styles.corpsContinent}>
+            <h3>{PACK_CONTINENT.nom}</h3>
+            <ul className={styles.listeContinents}>
+              {CARTES_CONTINENT.map((c) => (
+                <li key={c.id}>
+                  <span>{c.nom}</span>
+                  <span className={styles.scores}>
+                    ATQ {c.pouvoir} · DEF {c.defense}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {bouton(PACK_CONTINENT)}
+          </div>
+        </div>
+      </section>
+
       <section className={styles.rayon} aria-labelledby="titre-skins">
         <header className={styles.enteteRayon}>
           <h2 id="titre-skins">Décorations de pack</h2>
@@ -248,6 +280,7 @@ export function PageMarche() {
           mutation={ouverture.mutation}
           nombreCartes={ouverture.article.cartes}
           rarete={ouverture.article.rarete}
+          continent={ouverture.article.continent === true}
           skin={skin}
           onFermer={() => setOuverture(null)}
         />

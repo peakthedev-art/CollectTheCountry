@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { CartePays, nomRarete, rareteDe, type Pays, type RareteMutation } from '@/entities/pays';
+import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
 import { pluriel } from '@/shared/format';
 import { Pack } from '@/entities/marche';
 import styles from './OuverturePack.module.css';
 
-export type CarteTiree = { pays: Pays; nouvelle: boolean };
+export type CarteTiree = { pays: Carte; nouvelle: boolean };
 
 type Props = {
   /** null tant que le serveur n'a pas répondu. */
@@ -16,6 +16,8 @@ type Props = {
   nombreCartes?: number;
   /** Pack acheté déjà muté (Rare, Epic…) : sa couleur dès le départ, sans animation de mutation. */
   rarete?: RareteMutation | null;
+  /** Pack continent : son propre habillage. */
+  continent?: boolean;
   /** Décoration du pack. */
   skin?: string;
   onFermer: () => void;
@@ -37,6 +39,7 @@ export function OuverturePack({
   mutation,
   nombreCartes = 3,
   rarete = null,
+  continent = false,
   skin,
   onFermer,
   onSuivant,
@@ -135,6 +138,7 @@ export function OuverturePack({
               mute={etape === 'mutation'}
               skin={skin}
               cartes={nombreCartes}
+              continent={continent}
             />
           </span>
           <span className={styles.attente} aria-live="polite">
@@ -153,7 +157,7 @@ export function OuverturePack({
                   key={i}
                   className={styles.emplacement}
                   data-retournee={retournee}
-                  data-rarete={rareteDe(c.pays.pouvoir, c.pays.defense)}
+                  data-rarete={rareteCarte(c.pays)}
                   style={{ '--rang': i } as CSSProperties}
                 >
                   <span className={styles.eclat} aria-hidden="true" />
@@ -181,7 +185,7 @@ export function OuverturePack({
                       <span className="visuellement-cache">Retourner la carte {i + 1}</span>
                     </button>
                     <div className={styles.face} aria-hidden={!retournee}>
-                      <CartePays pays={c.pays} badge={c.nouvelle ? 'Nouvelle !' : 'Doublon'} />
+                      <CarteJeu carte={c.pays} badge={c.nouvelle ? 'Nouvelle !' : 'Doublon'} />
                     </div>
                   </div>
                 </li>

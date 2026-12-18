@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { CONTINENTS, paysParId, type Continent, type Pays } from '@/entities/pays';
+import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
 import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
 import { cartesObtenues, possessions } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -39,7 +39,7 @@ export function PageAlbum() {
   const vues = useMemo(() => construireVues(double), [double]);
   const [params] = useSearchParams();
   const carteDemandee = params.get('carte');
-  const carteValide = carteDemandee && paysParId(carteDemandee) ? carteDemandee : null;
+  const carteValide = carteDemandee && carteParId(carteDemandee) ? carteDemandee : null;
 
   const [livre, setLivre] = useState<'ferme' | 'ouverture' | 'ouvert'>(carteValide ? 'ouvert' : 'ferme');
   const [ancre, setAncre] = useState(() =>
@@ -47,7 +47,7 @@ export function PageAlbum() {
   );
   const [tour, setTour] = useState<Tour | null>(null);
   const [pose, setPose] = useState<string | null>(carteValide);
-  const [agrandie, setAgrandie] = useState<Pays | null>(null);
+  const [agrandie, setAgrandie] = useState<Carte | null>(null);
   const [{ nouveaux, derniere }] = useState(calculerNouveaux);
   const toucher = useRef<{ x: number; y: number } | null>(null);
   const minuteurCouverture = useRef<number | undefined>(undefined);
@@ -285,7 +285,7 @@ export function PageAlbum() {
         <p className={styles.aide}>Flèches du clavier, boutons ‹ › ou glissement du doigt pour tourner les pages.</p>
       )}
 
-      {agrandie && <CarteAgrandie pays={agrandie} info={infos.get(agrandie.id)} onFermer={() => setAgrandie(null)} />}
+      {agrandie && <CarteAgrandie carte={agrandie} info={infos.get(agrandie.id)} onFermer={() => setAgrandie(null)} />}
     </>
   );
 }

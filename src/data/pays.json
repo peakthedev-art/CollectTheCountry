@@ -626,7 +626,7 @@
     "capitale": "Washington",
     "continent": "amerique-nord",
     "pouvoir": 100,
-    "defense": 98,
+    "defense": 100,
     "estime": false
   },
   {
@@ -1735,8 +1735,8 @@
     "nom": "Russie",
     "capitale": "Moscou",
     "continent": "europe",
-    "pouvoir": 81,
-    "defense": 87,
+    "pouvoir": 100,
+    "defense": 100,
     "estime": false
   },
   {

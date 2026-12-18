@@ -1,7 +1,6 @@
 /** Export et vérification des fichiers : le serveur rejoue tout l'historique avant de signer. */
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { signer, verifier } from './hmac.js';
-import { verifierRecyclages } from './recyclage.js';
+import { carteConnue, verifierRecyclages } from './recyclage.js';
 import { soldeJamaisNegatif, verifierAchats } from './marche.js';
 import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
@@ -13,7 +12,7 @@ import {
   type ContenuFichier,
 } from '../../src/shared/signature/fichier.js';
 
-const IDS_PAYS = new Set((paysJson as { id: string }[]).map((p) => p.id));
+
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 export const OUVERTURES_MAX = 25_000; // ~3,7 Mo, tient dans une requête Vercel
 
@@ -56,7 +55,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
       !Array.isArray(o.cartes) ||
       o.cartes.length < 1 ||
       o.cartes.length > CARTES_MAX ||
-      !o.cartes.every((c) => typeof c === 'string' && IDS_PAYS.has(c))
+      !o.cartes.every((c) => typeof c === 'string' && carteConnue(c))
     ) {
       return refus('forme', 'Historique invalide.', 400);
     }

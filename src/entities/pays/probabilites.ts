@@ -1,10 +1,11 @@
 /**
  * Probabilités du tirage, partagées entre le site et api/ (imports avec extension .js).
- * Les valeurs sont des poids : seule leur proportion compte (56 / 25 / 12 / 5 / 2 = 56 %, 25 %…).
+ * Les valeurs sont des poids : seule leur proportion compte (38 / 25 / 20 / 10 / 5 / 2 = 38 %, 25 %…).
  */
 import { RARETES, type Rarete } from './rarete.js';
 
-export type RareteMutation = Exclude<Rarete, 'commun'>;
+/** Raretés possibles d'une mutation (jamais Ultime). */
+export type RareteMutation = 'rare' | 'epic' | 'legendaire' | 'mythique';
 export const RARETES_MUTATION: readonly RareteMutation[] = ['rare', 'epic', 'legendaire', 'mythique'];
 
 export type Probabilites = {

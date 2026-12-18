@@ -156,6 +156,14 @@
   --couleur: var(--rarete-legendaire);
 }
 
+.emplacement[data-rarete='ultime'] {
+  --couleur: #f2f2f2;
+}
+
+.emplacement[data-rarete='continent'] {
+  --couleur: #d49a5a;
+}
+
 .emplacement[data-rarete='mythique'] {
   --couleur: #c58cff;
 }
@@ -231,6 +239,7 @@
 }
 
 .emplacement[data-retournee='true'][data-rarete='legendaire'] .eclat,
+.emplacement[data-retournee='true'][data-rarete='ultime'] .eclat,
 .emplacement[data-retournee='true'][data-rarete='mythique'] .eclat {
   animation: eclat-fort 1.5s ease-out;
 }

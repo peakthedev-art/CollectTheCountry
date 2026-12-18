@@ -13,17 +13,28 @@ type Props = {
   skin?: string;
   /** Nombre de cartes écrit sur le pack. */
   cartes?: number;
+  /** Pack continent : habillage océan et bronze, prime sur le skin. */
+  continent?: boolean;
 };
 
 /** Visuel d'un pack scellé. */
-export function Pack({ dechire = false, onAnimationFinie, mutation = null, mute = false, skin, cartes = 3 }: Props) {
+export function Pack({
+  dechire = false,
+  onAnimationFinie,
+  mutation = null,
+  mute = false,
+  skin,
+  cartes = 3,
+  continent = false,
+}: Props) {
   return (
     <div
       className={styles.pack}
       data-dechire={dechire}
       data-mutation={mutation ?? undefined}
       data-mute={mute}
-      data-skin={skin}
+      data-skin={continent ? undefined : skin}
+      data-continent={continent || undefined}
       aria-hidden="true"
     >
       <div className={styles.halo} />
@@ -38,8 +49,10 @@ export function Pack({ dechire = false, onAnimationFinie, mutation = null, mute 
           <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" strokeWidth="3" />
           <path d="M12 32h40M32 12c-8 6-8 34 0 40M32 12c8 6 8 34 0 40" fill="none" stroke="currentColor" strokeWidth="2.5" />
         </svg>
-        <span className={styles.titre}>Collect The Country</span>
-        <span className={styles.contenu}>{cartes} cartes</span>
+        <span className={styles.titre}>{continent ? 'Continent' : 'Collect The Country'}</span>
+        <span className={styles.contenu}>
+          {cartes} {cartes > 1 ? 'cartes' : 'carte'}
+        </span>
       </div>
       <div className={styles.reflet} />
       <div className={styles.flash} />
