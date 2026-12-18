@@ -28,7 +28,7 @@
 .danger {
   min-height: 44px;
   padding: 0.6rem 1.3rem;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   font-weight: 700;
   cursor: pointer;
 }

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import './styles/global.css';
 import { prechargerPages, routeur } from './routes';

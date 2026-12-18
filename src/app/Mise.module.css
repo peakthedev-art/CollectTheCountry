@@ -4,6 +4,13 @@
   padding: 1.5rem 1rem 3rem;
 }
 
+/* Téléphone : place pour la barre d'onglets du bas. */
+@media (max-width: 899px) {
+  .pied {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 .contenu:focus {
   outline: none;
 }
@@ -34,6 +41,14 @@
   margin: 0 auto;
   padding: 1.5rem 1rem 2.5rem;
   border-top: 1px solid var(--bordure);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--texte-doux);
+}
+
+.pied a {
+  color: var(--texte-doux);
+}
+
+.pied a:hover {
+  color: var(--texte);
 }

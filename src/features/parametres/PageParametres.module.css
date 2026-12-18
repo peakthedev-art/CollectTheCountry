@@ -27,7 +27,7 @@
   min-height: 44px;
   padding: 0.5rem 1rem;
   border: 1px solid var(--bordure);
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   cursor: pointer;
 }
 

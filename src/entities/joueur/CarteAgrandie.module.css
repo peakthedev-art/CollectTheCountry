@@ -79,7 +79,7 @@
   min-height: 44px;
   padding: 0.6rem 1.5rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   background: var(--accent);
   color: var(--sur-accent);
   font-weight: 700;

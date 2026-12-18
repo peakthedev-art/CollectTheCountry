@@ -381,7 +381,7 @@
   min-height: 48px;
   padding: 0.7rem 1.6rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   background: #c9a35a;
   color: #0c1424;
   font-weight: 700;

@@ -1,10 +1,12 @@
 /* Jetons de thème et base. Les styles de chaque écran sont dans des CSS Modules. */
 :root {
-  --police-titre: 'Fraunces Variable', Georgia, serif;
+  --police-titre: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
   --police-texte: 'Inter Variable', system-ui, sans-serif;
-  --rayon: 12px;
+  --rayon: 16px;
+  --rayon-petit: 10px;
   --largeur-max: 1200px;
   --duree-rapide: 150ms;
+  --hauteur-onglets: 0px;
 
   --rarete-commun: #b8bec7;
   --rarete-rare: #4f8fe8;
@@ -12,40 +14,55 @@
   --rarete-legendaire: #d6a93c;
   --rarete-mythique: linear-gradient(135deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b);
 
+  /* Or des pièces, indépendant du thème. */
+  --or: #f2b72f;
+  --or-fonce: #9a6a06;
+
+  /* Fond des pages de l'album (grain léger, comme du papier). */
   --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Nuit : encre bleu profond, accent turquoise « lagon ». */
 :root,
 [data-theme='sombre'] {
   color-scheme: dark;
-  --fond: #0c1424;
-  --fond-eleve: #15213a;
-  --fond-creux: #0a101d;
-  --texte: #f3eee3;
-  --texte-doux: #b7b2a6;
-  --accent: #c9a35a;
-  --accent-fort: #e0bd76;
-  --sur-accent: #0c1424;
-  --bordure: rgba(201, 163, 90, 0.28);
-  --ombre: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --fond: #0a0f1c;
+  --fond-eleve: #121a2e;
+  --fond-creux: #070b15;
+  --fond-survol: #1a2440;
+  --texte: #eef2fb;
+  --texte-doux: #97a3bd;
+  --accent: #2fd4b5;
+  --accent-fort: #5ce8cd;
+  --sur-accent: #04201a;
+  --bordure: rgba(148, 170, 220, 0.14);
+  --ombre: 0 10px 30px rgba(0, 0, 0, 0.35);
   --page: #2a3140;
   --page-ombre: rgba(0, 0, 0, 0.35);
+  --lueur-1: rgba(47, 212, 181, 0.12);
+  --lueur-2: rgba(91, 108, 255, 0.14);
+  --quadrillage: rgba(148, 170, 220, 0.06);
 }
 
+/* Jour : blanc bleuté, accent turquoise foncé (contraste AA). */
 [data-theme='clair'] {
   color-scheme: light;
-  --fond: #f5efe0;
-  --fond-eleve: #fffaf0;
-  --fond-creux: #ebe3cf;
-  --texte: #15213b;
-  --texte-doux: #4a5468;
-  --accent: #85600f;
-  --accent-fort: #6d4e0b;
-  --sur-accent: #fffaf0;
-  --bordure: rgba(133, 96, 15, 0.3);
-  --ombre: 0 8px 24px rgba(21, 33, 59, 0.15);
+  --fond: #eef3f9;
+  --fond-eleve: #ffffff;
+  --fond-creux: #e2e9f3;
+  --fond-survol: #e8eef7;
+  --texte: #0e1730;
+  --texte-doux: #4d5a74;
+  --accent: #0b8a76;
+  --accent-fort: #076b5b;
+  --sur-accent: #ffffff;
+  --bordure: rgba(14, 23, 48, 0.1);
+  --ombre: 0 10px 30px rgba(14, 23, 48, 0.08);
   --page: #f8f0dc;
   --page-ombre: rgba(21, 33, 59, 0.18);
+  --lueur-1: rgba(11, 138, 118, 0.1);
+  --lueur-2: rgba(91, 108, 255, 0.08);
+  --quadrillage: rgba(14, 23, 48, 0.05);
 }
 
 *,
@@ -62,7 +79,14 @@ body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--fond);
-  background-image: var(--texture);
+  /* Deux lueurs et un quadrillage de méridiens, fixes derrière le contenu. */
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, var(--lueur-2), transparent 70%),
+    radial-gradient(50rem 30rem at 0% 0%, var(--lueur-1), transparent 70%),
+    linear-gradient(var(--quadrillage) 1px, transparent 1px),
+    linear-gradient(90deg, var(--quadrillage) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
   color: var(--texte);
   font-family: var(--police-texte);
   font-size: 1rem;
@@ -74,8 +98,9 @@ h1,
 h2,
 h3 {
   font-family: var(--police-titre);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   margin: 0 0 0.5em;
 }
 
@@ -111,3 +136,14 @@ img {
 }
 
 /* Mouvements réduits : chaque module CSS remplace ses rotations par un fondu court. */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Les boutons prennent la police des titres : plus de caractère, style « jeu ». */
+button {
+  font-family: var(--police-titre);
+  font-weight: 700;
+}

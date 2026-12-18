@@ -291,7 +291,7 @@
 .secondaire {
   min-height: 44px;
   padding: 0.6rem 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -303,7 +303,17 @@
   border: 0;
   background: var(--accent);
   color: var(--sur-accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 50%, #000);
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
 }
+
+.principal:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 50%, #000);
+}
+
 
 .secondaire {
   border: 1px solid var(--bordure);

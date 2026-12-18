@@ -66,7 +66,7 @@ export function PageAPropos() {
           </li>
           <li>Liste des pays et capitales : projet mledoze/countries, licence ODbL 1.0.</li>
           <li>Drapeaux : projet lipis/flag-icons, licence MIT.</li>
-          <li>Polices : Fraunces et Inter, licence SIL Open Font License.</li>
+          <li>Polices : Bricolage Grotesque et Inter, licence SIL Open Font License.</li>
         </ul>
         <p className={styles.note}>
           Pour chaque pays, la dernière valeur disponible est retenue. Données calculées le{' '}

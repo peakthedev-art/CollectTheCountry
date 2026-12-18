@@ -68,13 +68,23 @@
   min-height: 48px;
   padding: 0.7rem 1.6rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   background: var(--accent);
   color: var(--sur-accent);
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: 800;
+  font-size: 1.1rem;
   cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 50%, #000);
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
 }
+
+.ouvrir:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 50%, #000);
+}
+
 
 .ouvrir:disabled {
   background: var(--fond-creux);
