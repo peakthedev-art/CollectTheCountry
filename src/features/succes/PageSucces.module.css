@@ -206,24 +206,24 @@
   }
 }
 
-/* Détails : seulement les badges obtenus et le prochain. */
-.details {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0.75rem 0 0;
-  border-top: 1px solid var(--bordure);
-  display: grid;
-  gap: 0.6rem;
+/* Badge touché : entouré, et ses détails sous la ligne. */
+.emplacement[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.details li {
+.details {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--bordure);
 }
 
-.details li[data-etat='obtenu'] .objectif {
-  color: var(--texte-doux);
+.details[data-etat='cache'] .miniBadge {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 
 .miniBadge {
@@ -275,11 +275,6 @@
 .debloquer:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.suite {
-  color: var(--texte-doux);
-  font-style: italic;
 }
 
 .gain {
