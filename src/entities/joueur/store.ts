@@ -190,11 +190,17 @@ export function enregistrer<K extends keyof Historique>(
   });
 }
 
-/** Enregistre la revente signée d'un doublon (ignorée si cette carte est déjà recyclée). */
-export function enregistrerRecyclage(recyclage: RecyclageSigne): void {
-  const carte = cleCarte(recyclage.ouverture, recyclage.index);
-  if (obtenirDonnees().recyclages.some((r) => cleCarte(r.ouverture, r.index) === carte)) return;
-  enregistrer('recyclages', recyclage);
+/** Enregistre des reventes signées en une seule écriture (une carte déjà recyclée est ignorée). */
+export function enregistrerRecyclages(recyclages: readonly RecyclageSigne[]): void {
+  const actuelles = obtenirDonnees();
+  const vues = new Set(actuelles.recyclages.map((r) => cleCarte(r.ouverture, r.index)));
+  const nouveaux = recyclages.filter((r) => {
+    const carte = cleCarte(r.ouverture, r.index);
+    if (vues.has(carte)) return false;
+    vues.add(carte);
+    return true;
+  });
+  if (nouveaux.length > 0) ecrireDonnees({ ...actuelles, recyclages: [...actuelles.recyclages, ...nouveaux] });
 }
 
 // --- Préférences ---

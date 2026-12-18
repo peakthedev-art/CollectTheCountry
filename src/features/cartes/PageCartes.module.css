@@ -99,6 +99,7 @@
 }
 
 .carte {
+  position: relative;
   width: 100%;
 }
 
@@ -223,4 +224,78 @@
       opacity: 0;
     }
   }
+}
+
+/* Recyclage groupé : mode sélection et « tout recycler ». */
+.lot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.lot .recycler {
+  margin-top: 0;
+}
+
+.element[data-choisie] .carte {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--rayon-petit);
+}
+
+.element[data-inactive] {
+  opacity: 0.4;
+}
+
+.coche {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: color-mix(in srgb, #000 45%, transparent);
+  color: #fff;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.element[data-choisie] .coche {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.recycler[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* Barre collée en bas de l'écran tant que la sélection est ouverte. */
+.barreSelection {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.barreSelection p {
+  margin: 0 auto 0 0;
+}
+
+.barreSelection .recyclerGrand {
+  margin-top: 0;
 }

@@ -14,9 +14,10 @@ import {
 } from '@/entities/pays';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
-import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
-import { enregistrerRecyclage, obtenirDonnees } from '@/entities/joueur/store';
-import type { RecyclageSigne } from '@/shared/evenements';
+import { demanderRecyclage, ErreurJeu, type Exemplaire } from '@/entities/joueur/api';
+import { enregistrerRecyclages, obtenirDonnees } from '@/entities/joueur/store';
+import { Confirmation } from '@/shared/Confirmation';
+import { cleCarte, RECYCLAGES_PAR_DEMANDE, type RecyclageSigne } from '@/shared/evenements';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './PageCartes.module.css';
 
@@ -62,6 +63,32 @@ function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   }
 }
 
+/**
+ * Demandes de recyclage : chaque doublon avec sa preuve, le premier exemplaire de son pays
+ * (jamais un doublon, il reste dans la collection). Découpées pour le serveur.
+ */
+function lotsDeRecyclage(cartes: readonly Carte[]): { carte: Exemplaire; preuve: Exemplaire }[][] {
+  const { ouvertures, recyclages } = obtenirDonnees();
+  const parId = new Map(ouvertures.map((o) => [o.id, o]));
+  const premiers = new Map(
+    cartesObtenues(ouvertures, recyclages)
+      .filter((c) => c.exemplaire === 1)
+      .map((c) => [c.paysId, c]),
+  );
+  const lot = cartes.flatMap((c) => {
+    const ouverture = parId.get(c.ouverture);
+    const premier = premiers.get(c.paysId);
+    const ouverturePreuve = premier && parId.get(premier.ouverture);
+    if (!c.doublon || !ouverture || !premier || !ouverturePreuve) return [];
+    return [{ carte: { ouverture, index: c.index }, preuve: { ouverture: ouverturePreuve, index: premier.index } }];
+  });
+  const lots = [];
+  for (let i = 0; i < lot.length; i += RECYCLAGES_PAR_DEMANDE) lots.push(lot.slice(i, i + RECYCLAGES_PAR_DEMANDE));
+  return lots;
+}
+
+const totalPrix = (cartes: readonly Carte[]): number => cartes.reduce((s, c) => s + c.prix, 0);
+
 function messageRecyclage(e: unknown): string {
   if (e instanceof ErreurJeu && e.code === 'reseau') return 'Connexion impossible : le recyclage demande le serveur.';
   if (e instanceof ErreurJeu) return `Recyclage refusé : ${e.message}`;
@@ -78,15 +105,18 @@ export function PageCartes() {
   const [enCours, setEnCours] = useState<Set<string>>(new Set());
   const [recyclees, setRecyclees] = useState<Map<string, number>>(new Map());
   const [erreur, setErreur] = useState<string | null>(null);
-  const enAttente = useRef(new Map<string, { recyclage: RecyclageSigne; minuteur: number }>());
+  /** Mode sélection : les doublons choisis (null : mode désactivé). */
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [toutRecycler, setToutRecycler] = useState(false);
+  const enAttente = useRef(new Map<number, { recyclages: RecyclageSigne[]; minuteur: number }>());
 
-  // Page quittée pendant une animation : le recyclage est enregistré quand même.
+  // Page quittée pendant une animation : les recyclages sont enregistrés quand même.
   useEffect(() => {
     const attente = enAttente.current;
     return () => {
-      for (const { recyclage, minuteur } of attente.values()) {
+      for (const { recyclages, minuteur } of attente.values()) {
         window.clearTimeout(minuteur);
-        enregistrerRecyclage(recyclage);
+        enregistrerRecyclages(recyclages);
       }
       attente.clear();
     };
@@ -117,42 +147,52 @@ export function PageCartes() {
     setAffichees(PAR_CHARGEMENT);
   }
 
-  async function recycler(carte: Carte) {
-    if (enCours.has(carte.cle) || recyclees.has(carte.cle)) return;
-    const { ouvertures: toutesOuvertures, recyclages: dejaRecycles } = obtenirDonnees();
-    // Preuve de doublon : le premier exemplaire restant du même pays.
-    const premiere = cartesObtenues(toutesOuvertures, dejaRecycles).find(
-      (c) => c.paysId === carte.paysId && c.cle !== carte.cle,
-    );
-    const ouverture = toutesOuvertures.find((o) => o.id === carte.ouverture);
-    const ouverturePreuve = premiere && toutesOuvertures.find((o) => o.id === premiere.ouverture);
-    if (!ouverture || !premiere || !ouverturePreuve || !carte.doublon) return;
+  const doublons = useMemo(() => toutes.filter((c) => c.doublon && !recyclees.has(c.cle)), [toutes, recyclees]);
+  const choisies = selection ? doublons.filter((c) => selection.has(c.cle)) : [];
 
+  function basculer(carte: Carte) {
+    if (!carte.doublon) return;
+    setSelection((s) => {
+      const suite = new Set(s);
+      if (!suite.delete(carte.cle)) suite.add(carte.cle);
+      return suite;
+    });
+  }
+
+  /** Recycle des doublons d'un coup : animation rapide, puis les cartes quittent la collection. */
+  async function recycler(cartes: readonly Carte[]) {
+    const aRecycler = cartes.filter((c) => c.doublon && !enCours.has(c.cle) && !recyclees.has(c.cle));
+    if (aRecycler.length === 0) return;
+    const cles = aRecycler.map((c) => c.cle);
     setErreur(null);
-    setEnCours((s) => new Set(s).add(carte.cle));
+    setEnCours((s) => new Set([...s, ...cles]));
     try {
-      const { recyclage } = await demanderRecyclage(
-        { ouverture, index: carte.index },
-        { ouverture: ouverturePreuve, index: premiere.index },
-      );
-      // Animation rapide, puis la carte quitte la collection.
-      setRecyclees((m) => new Map(m).set(carte.cle, recyclage.pieces));
-      const minuteur = window.setTimeout(() => {
-        enAttente.current.delete(carte.cle);
-        enregistrerRecyclage(recyclage);
+      for (const lot of lotsDeRecyclage(aRecycler)) {
+        const { recyclages } = await demanderRecyclage(lot);
         setRecyclees((m) => {
           const suite = new Map(m);
-          suite.delete(carte.cle);
+          for (const r of recyclages) suite.set(cleCarte(r.ouverture, r.index), r.pieces);
           return suite;
         });
-      }, DUREE_ANIMATION_RECYCLAGE);
-      enAttente.current.set(carte.cle, { recyclage, minuteur });
+        const numero = Date.now() + Math.random();
+        const minuteur = window.setTimeout(() => {
+          enAttente.current.delete(numero);
+          enregistrerRecyclages(recyclages);
+          setRecyclees((m) => {
+            const suite = new Map(m);
+            for (const r of recyclages) suite.delete(cleCarte(r.ouverture, r.index));
+            return suite;
+          });
+        }, DUREE_ANIMATION_RECYCLAGE);
+        enAttente.current.set(numero, { recyclages, minuteur });
+      }
+      setSelection(null);
     } catch (e) {
       setErreur(messageRecyclage(e));
     } finally {
       setEnCours((s) => {
         const suite = new Set(s);
-        suite.delete(carte.cle);
+        for (const cle of cles) suite.delete(cle);
         return suite;
       });
     }
@@ -162,7 +202,7 @@ export function PageCartes() {
     <>
       <h1 className={page.titre}>Mes cartes</h1>
       <p className={page.intro}>
-        Toutes vos cartes, doublons compris. Un doublon peut être recyclé contre des pièces.
+        Toutes vos cartes, doublons compris. Un doublon se recycle contre des pièces, seul, en sélection ou tous d’un coup.
       </p>
 
       {toutes.length === 0 ? (
@@ -213,6 +253,27 @@ export function PageCartes() {
             {nombre(filtrees.length)}
           </p>
 
+          {doublons.length > 0 && (
+            <div className={styles.lot} role="group" aria-label="Recycler plusieurs doublons">
+              <button
+                type="button"
+                className={styles.filtre}
+                aria-pressed={selection !== null}
+                onClick={() => setSelection((s) => (s ? null : new Set()))}
+              >
+                {selection ? 'Annuler la sélection' : 'Sélectionner des doublons'}
+              </button>
+              <button
+                type="button"
+                className={styles.recycler}
+                onClick={() => setToutRecycler(true)}
+                disabled={enCours.size > 0}
+              >
+                Recycler tous les doublons · {nombre(totalPrix(doublons))} <Piece />
+              </button>
+            </div>
+          )}
+
           {erreur && (
             <p className={styles.erreur} role="alert">
               {erreur}
@@ -226,13 +287,24 @@ export function PageCartes() {
               {visibles.map((c) => {
                 const gain = recyclees.get(c.cle);
                 return (
-                  <li key={c.cle} className={styles.element} data-recyclee={gain !== undefined}>
+                  <li
+                    key={c.cle}
+                    className={styles.element}
+                    data-recyclee={gain !== undefined}
+                    data-choisie={selection?.has(c.cle) || undefined}
+                    data-inactive={(selection && !c.doublon) || undefined}
+                  >
                     <div className={styles.carte}>
                       <CarteJeu
                         carte={c.pays}
                         badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
-                        onSelection={() => setChoisie(c)}
+                        onSelection={() => (selection ? basculer(c) : setChoisie(c))}
                       />
+                      {selection && c.doublon && (
+                        <span className={styles.coche} aria-hidden="true">
+                          {selection.has(c.cle) ? '✓' : ''}
+                        </span>
+                      )}
                     </div>
                     {gain !== undefined && (
                       <span className={styles.gain} aria-hidden="true">
@@ -243,11 +315,22 @@ export function PageCartes() {
                       {new Date(c.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                       {!c.doublon && c.total > 1 && ` · ${pluriel(c.total - 1, 'doublon')}`}
                     </p>
-                    {c.doublon && (
+                    {c.doublon && selection && (
                       <button
                         type="button"
                         className={styles.recycler}
-                        onClick={() => void recycler(c)}
+                        aria-pressed={selection.has(c.cle)}
+                        onClick={() => basculer(c)}
+                        disabled={enCours.has(c.cle) || gain !== undefined}
+                      >
+                        {selection.has(c.cle) ? 'Sélectionnée' : 'Sélectionner'} · {nombre(c.prix)} <Piece />
+                      </button>
+                    )}
+                    {c.doublon && !selection && (
+                      <button
+                        type="button"
+                        className={styles.recycler}
+                        onClick={() => void recycler([c])}
                         disabled={enCours.has(c.cle) || gain !== undefined}
                       >
                         Recycler · {nombre(c.prix)} <Piece />
@@ -272,6 +355,49 @@ export function PageCartes() {
         </>
       )}
 
+      {selection && (
+        <div className={styles.barreSelection} role="region" aria-label="Doublons sélectionnés">
+          <p aria-live="polite">
+            <strong>{pluriel(choisies.length, 'doublon')}</strong> · {nombre(totalPrix(choisies))} <Piece />
+          </p>
+          <button
+            type="button"
+            className={styles.filtre}
+            onClick={() => setSelection(new Set(filtrees.filter((c) => c.doublon && !recyclees.has(c.cle)).map((c) => c.cle)))}
+          >
+            Tout sélectionner
+          </button>
+          <button
+            type="button"
+            className={styles.recyclerGrand}
+            onClick={() => void recycler(choisies)}
+            disabled={choisies.length === 0 || enCours.size > 0}
+          >
+            {enCours.size > 0 ? 'Recyclage…' : 'Recycler la sélection'}
+          </button>
+        </div>
+      )}
+
+      {toutRecycler && (
+        <Confirmation
+          titre="Recycler tous les doublons ?"
+          libelleConfirmer={`Recycler ${pluriel(doublons.length, 'doublon')}`}
+          onAnnuler={() => setToutRecycler(false)}
+          onConfirmer={() => {
+            setToutRecycler(false);
+            void recycler(doublons);
+          }}
+        >
+          <p>
+            Vous gardez un exemplaire de chaque carte et gagnez{' '}
+            <strong>
+              {nombre(totalPrix(doublons))} <Piece />
+            </strong>
+            .
+          </p>
+        </Confirmation>
+      )}
+
       {choisie && (
         <CarteAgrandie
           carte={choisie.pays}
@@ -286,7 +412,7 @@ export function PageCartes() {
                 onClick={() => {
                   const carte = choisie;
                   setChoisie(null);
-                  void recycler(carte);
+                  void recycler([carte]);
                 }}
               >
                 Recycler ce doublon · {nombre(choisie.prix)} <Piece />

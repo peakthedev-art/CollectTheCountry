@@ -10,7 +10,7 @@
  *
  * nouveau                               réserve pleine signée pour un nouveau joueur
  * ouvrir       packs                    pack gratuit : ouverture signée + nouvel état de la réserve
- * recycler     carte, preuve            revente d'un doublon (prix selon la rareté)
+ * recycler     lot: [{ carte, preuve }] revente de doublons, un ou plusieurs (prix selon la rareté)
  * acheter      article, historique      achat au Marché : solde vérifié (+ ouverture du pack)
  * recompense   recompenses              récompense du jour (minuit à Paris) : pièces ou pack
  * partie                                jeton signé de début de partie contre le bot

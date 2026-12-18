@@ -10,6 +10,8 @@ export type Signe<T> = T & { sig: string };
 export type Ouverture = { id: string; date: string; cartes: string[] };
 /** Revente d'un doublon : la carte `index` de l'ouverture `ouverture`, contre `pieces` pièces. */
 export type Recyclage = { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number };
+/** Doublons recyclés au plus par demande au serveur. */
+export const RECYCLAGES_PAR_DEMANDE = 500;
 /** Achat au Marché ; `ouverture` : le pack acheté (null pour un skin). */
 export type Achat = { id: string; date: string; article: string; prix: number; ouverture: string | null };
 /** Récompense du jour (minuit à Paris) : des pièces ou un pack (`ouverture`). */

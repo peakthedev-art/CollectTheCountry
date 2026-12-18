@@ -93,12 +93,15 @@ export function demanderVerification(empreinte: string, signature: string): Prom
   return appeler({ action: 'verifier', empreinte, signature });
 }
 
-/** Revend un doublon ; `preuve` est un autre exemplaire du même pays, qui reste dans la collection. */
-export function demanderRecyclage(
-  carte: { ouverture: OuvertureSignee; index: number },
-  preuve: { ouverture: OuvertureSignee; index: number },
-): Promise<{ recyclage: RecyclageSigne }> {
-  return appeler({ action: 'recycler', carte, preuve });
+/** Un exemplaire, désigné par son ouverture signée et sa position. */
+export type Exemplaire = { ouverture: OuvertureSignee; index: number };
+
+/**
+ * Revend des doublons d'un coup ; chaque `preuve` est un autre exemplaire du même pays,
+ * qui reste dans la collection.
+ */
+export function demanderRecyclage(lot: { carte: Exemplaire; preuve: Exemplaire }[]): Promise<{ recyclages: RecyclageSigne[] }> {
+  return appeler({ action: 'recycler', lot });
 }
 
 /** Achat au Marché : le serveur recalcule le solde depuis l'historique. */
