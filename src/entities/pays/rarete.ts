@@ -3,12 +3,12 @@
 export type Rarete = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique' | 'ultime';
 
 export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPourcent: number }[] = [
-  { id: 'commun', nom: 'Commun', chance: 0.38, maxPourcent: 20 },
+  { id: 'commun', nom: 'Commun', chance: 0.5, maxPourcent: 20 },
   { id: 'rare', nom: 'Rare', chance: 0.25, maxPourcent: 40 },
-  { id: 'epic', nom: 'Epic', chance: 0.2, maxPourcent: 60 },
-  { id: 'legendaire', nom: 'Légendaire', chance: 0.1, maxPourcent: 80 },
-  { id: 'mythique', nom: 'Mythique', chance: 0.05, maxPourcent: 99 },
-  { id: 'ultime', nom: 'Ultime', chance: 0.02, maxPourcent: 100 },
+  { id: 'epic', nom: 'Epic', chance: 0.15, maxPourcent: 60 },
+  { id: 'legendaire', nom: 'Légendaire', chance: 0.07, maxPourcent: 80 },
+  { id: 'mythique', nom: 'Mythique', chance: 0.02, maxPourcent: 99 },
+  { id: 'ultime', nom: 'Ultime', chance: 0.01, maxPourcent: 100 },
 ];
 
 /** (pouvoir + défense) / 200, arrondi au pourcent le plus proche (41 / 200 = 20,5 % → 21 % → Rare). */

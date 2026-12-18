@@ -1,6 +1,6 @@
 /**
  * Probabilités du tirage, utilisées par le serveur (api/) pour tirer les cartes.
- * Les valeurs sont des poids : seule leur proportion compte (38 / 25 / 20 / 10 / 5 / 2 = 38 %, 25 %…).
+ * Les valeurs sont des poids : seule leur proportion compte (50 / 25 / 15 / 7 / 2 / 1 = 50 %, 25 %…).
  */
 import { RARETES, type Rarete } from './rarete.js';
 
