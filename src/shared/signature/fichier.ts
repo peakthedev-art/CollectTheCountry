@@ -7,11 +7,12 @@ import { empreinte } from './index.js';
 
 export const APPLICATION = 'collect-the-country';
 /**
- * Version 2 : recyclages ; 3 : achats du Marché ; 4 : récompenses du jour ; 5 : victoires contre le bot.
+ * Version 2 : recyclages ; 3 : achats du Marché ; 4 : récompenses du jour ; 5 : victoires contre le bot ;
+ * 6 : trophées (victoires et défaites).
  * Les versions précédentes restent lisibles.
  */
-export const VERSION_FICHIER = 5;
-const VERSIONS_LUES = [1, 2, 3, 4, 5];
+export const VERSION_FICHIER = 6;
+const VERSIONS_LUES = [1, 2, 3, 4, 5, 6];
 
 export type ContenuFichier = {
   application: string;
@@ -42,8 +43,12 @@ export type ContenuFichier = {
     debut: string;
     ouverture: string;
     pieces: number;
+    /** Absent des victoires d'avant les trophées. */
+    trophees?: number;
     sig: string;
   }[];
+  /** Absent avant la version 6. */
+  defaites?: { id: string; date: string; partie: string; debut: string; trophees: number; sig: string }[];
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -102,7 +107,20 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
             debut: v.debut,
             ouverture: v.ouverture,
             pieces: v.pieces,
+            ...(v.trophees === undefined ? {} : { trophees: v.trophees }),
             sig: v.sig,
+          })),
+        }
+      : {}),
+    ...(c.version >= 6
+      ? {
+          defaites: (c.defaites ?? []).map((d) => ({
+            id: d.id,
+            date: d.date,
+            partie: d.partie,
+            debut: d.debut,
+            trophees: d.trophees,
+            sig: d.sig,
           })),
         }
       : {}),
@@ -131,6 +149,7 @@ export function contenuValide(v: unknown): v is ContenuFichier {
     ((c.version as number) < 3 ? c.achats === undefined : achatsValides(c.achats)) &&
     ((c.version as number) < 4 ? c.recompenses === undefined : recompensesValides(c.recompenses)) &&
     ((c.version as number) < 5 ? c.victoires === undefined : victoiresValides(c.victoires)) &&
+    ((c.version as number) < 6 ? c.defaites === undefined : defaitesValides(c.defaites)) &&
     estTexte(c.exporteLe) &&
     typeof profil === 'object' &&
     profil !== null &&
@@ -230,6 +249,26 @@ function victoiresValides(v: unknown): boolean {
         estTexte(x.debut) &&
         estTexte(x.ouverture) &&
         Number.isInteger(x.pieces) &&
+        (x.trophees === undefined || Number.isInteger(x.trophees)) &&
+        estTexte(x.sig)
+      );
+    })
+  );
+}
+
+function defaitesValides(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((r: unknown) => {
+      const x = r as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.partie) &&
+        estTexte(x.debut) &&
+        Number.isInteger(x.trophees) &&
         estTexte(x.sig)
       );
     })

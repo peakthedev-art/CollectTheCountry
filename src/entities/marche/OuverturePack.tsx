@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
@@ -97,7 +96,6 @@ export function OuverturePack({
   }
 
   const nouvelles = cartes?.filter((c) => c.nouvelle).length ?? 0;
-  const cible = cartes?.find((c) => c.nouvelle) ?? cartes?.[0];
 
   return (
     <dialog
@@ -204,17 +202,12 @@ export function OuverturePack({
                   {nouvelles > 0 ? pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes') : 'Aucune nouvelle carte'}
                   {cartes.length - nouvelles > 0 && `, ${pluriel(cartes.length - nouvelles, 'doublon')}`}
                 </p>
-                {cible && (
-                  <Link className={styles.principal} to={`/album?carte=${cible.pays.id}`}>
-                    Voir dans l’album
-                  </Link>
-                )}
                 {onSuivant && (
                   <button type="button" className={styles.principal} onClick={onSuivant}>
                     Ouvrir le pack suivant
                   </button>
                 )}
-                <button type="button" className={styles.secondaire} onClick={onFermer}>
+                <button type="button" className={onSuivant ? styles.secondaire : styles.principal} onClick={onFermer}>
                   Fermer
                 </button>
               </>

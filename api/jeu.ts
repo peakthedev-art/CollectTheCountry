@@ -19,8 +19,10 @@
  * POST { action: 'recompense', recompenses, forcer? }
  *                              récompense du jour (une par jour, minuit à Paris) : pièces ou pack
  * POST { action: 'partie' }      jeton signé de début de partie contre le bot
- * POST { action: 'victoire', partie, victoires }
- *                              super pack offert pour une partie gagnée (une fois par jeton)
+ * POST { action: 'victoire', partie, survivantes, battues, victoires, defaites }
+ *                              super pack, pièces et trophées pour une partie gagnée (un résultat par jeton)
+ * POST { action: 'defaite', partie, perdues, adversesVivantes, victoires, defaites }
+ *                              défaite signée : trophées perdus (un résultat par jeton)
  * POST { action: 'debug-remplir' }
  *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
  *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
@@ -31,7 +33,7 @@ import { exporter, verifierFichier } from './_lib/export.js';
 import { recycler } from './_lib/recyclage.js';
 import { acheter } from './_lib/marche.js';
 import { reclamer } from './_lib/recompense.js';
-import { nouveauJeton, offrirVictoire } from './_lib/victoire.js';
+import { enregistrerDefaite, nouveauJeton, offrirVictoire } from './_lib/victoire.js';
 import { PROBABILITES_INITIALES, lireProbabilites, type Probabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
@@ -166,6 +168,12 @@ export async function traiter(
       const resultat = await offrirVictoire(cle, corps as Json, maintenant, heure, probas);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, { victoire: resultat.victoire, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
+    }
+
+    case 'defaite': {
+      const resultat = await enregistrerDefaite(cle, corps as Json, maintenant, heure);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { defaite: resultat.defaite, heure });
     }
 
     case 'recycler': {

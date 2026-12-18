@@ -1,18 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { carteParId, type Pays, type RareteMutation } from '@/entities/pays';
-import { articleParId, PACK_VICTOIRE, PIECES_PAR_SURVIVANTE, SKIN_DEFAUT } from '@/entities/marche';
+import {
+  articleParId,
+  PACK_VICTOIRE,
+  PIECES_PAR_SURVIVANTE,
+  SKIN_DEFAUT,
+  tropheesDefaite,
+  tropheesVictoire,
+} from '@/entities/marche';
+import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import { demanderVictoire, ErreurJeu, type JetonPartie } from '@/entities/joueur/api';
+import { demanderDefaite, demanderVictoire, ErreurJeu, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
-import { enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
+import { enregistrerDefaite, enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { decrireAction, deckBot, prochaineAction, type ActionBot } from './bot';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
+  cartePoseeDOffice,
   ciblesPossibles,
   commencer,
   COUT_ATTAQUE,
@@ -129,6 +138,8 @@ export function Partie({
   });
   /** Carte de la main choisie pendant le placement. */
   const [aPlacer, setAPlacer] = useState<string | null>(null);
+  /** Confirmation avant d'abandonner (compte comme une défaite). */
+  const [abandon, setAbandon] = useState(false);
   const enPlacement = partie.phase === 'placement';
   const enCours = partie.phase === 'jeu' && partie.vainqueur === null;
   const mortSubite = estMortSubite(partie);
@@ -319,6 +330,7 @@ export function Partie({
 
   /** Consigne et boutons de la barre d'actions. */
   function barre() {
+    const posee = tourJoueur ? cartePoseeDOffice(partie) : null;
     if (enPlacement) {
       const carte = moi.main.find((c) => c.uid === aPlacer);
       const placer = (role: 'defenseur' | 'attaquant') => {
@@ -477,8 +489,14 @@ export function Partie({
           >
             Faire revivre <small>{COUT_REVIVRE} ⚡</small>
           </button>
-          <button type="button" className={styles.finTour} onClick={() => jouer(finirTour(partie))}>
+          <button
+            type="button"
+            className={styles.finTour}
+            onClick={() => jouer(finirTour(partie))}
+            title={posee ? `Plateau vide : ${posee.nom} sera posée d’office en défense` : undefined}
+          >
             OK, fin du tour
+            {posee && <small> · {posee.nom} posée d’office</small>}
           </button>
         </div>
       </>
@@ -551,9 +569,31 @@ export function Partie({
         )}
       </div>
 
-      <button type="button" className={styles.quitter} onClick={onQuitter}>
+      <button
+        type="button"
+        className={styles.quitter}
+        onClick={() => (partie.phase === 'jeu' && enCours && jeton ? setAbandon(true) : onQuitter())}
+      >
         Quitter la partie
       </button>
+
+      {abandon && jeton && (
+        <Confirmation
+          titre="Abandonner la partie ?"
+          libelleConfirmer="Abandonner"
+          danger
+          onAnnuler={() => setAbandon(false)}
+          onConfirmer={() => {
+            void envoyerDefaite(jeton, vrai.cimetiere.length, survivantes(bot));
+            onQuitter();
+          }}
+        >
+          <p>
+            Abandonner compte comme une défaite : vous perdez{' '}
+            <strong>🏆 {-tropheesDefaite(vrai.cimetiere.length, survivantes(bot))} trophées</strong>.
+          </p>
+        </Confirmation>
+      )}
 
       {partie.vainqueur && (
         <FinDePartie
@@ -561,6 +601,9 @@ export function Partie({
           raison={partie.raison}
           jeton={jeton}
           survivantes={survivantes(partie.cotes.joueur)}
+          battues={partie.cotes.bot.cimetiere.length}
+          perdues={partie.cotes.joueur.cimetiere.length}
+          adversesVivantes={survivantes(partie.cotes.bot)}
           onQuitter={onQuitter}
         />
       )}
@@ -570,21 +613,69 @@ export function Partie({
 
 const ARTICLE_VICTOIRE = articleParId(PACK_VICTOIRE);
 
+/** Parties dont la défaite est déjà envoyée (évite un double envoi). */
+const defaitesEnvoyees = new Set<string>();
+
+/** Défaite signée par le serveur puis enregistrée : trophées perdus. `false` si l'envoi échoue. */
+async function envoyerDefaite(jeton: JetonPartie, perdues: number, adversesVivantes: number): Promise<boolean> {
+  if (defaitesEnvoyees.has(jeton.id)) return true;
+  defaitesEnvoyees.add(jeton.id);
+  try {
+    const d = obtenirDonnees();
+    const { defaite } = await demanderDefaite({
+      partie: jeton,
+      victoires: d.victoires,
+      defaites: d.defaites,
+      perdues,
+      adversesVivantes,
+    });
+    enregistrerDefaite(defaite);
+    return true;
+  } catch (e) {
+    // Déjà enregistrée côté serveur : rien à refaire ; sinon on pourra réessayer.
+    if (!(e instanceof ErreurJeu && e.code === 'deja')) defaitesEnvoyees.delete(jeton.id);
+    return e instanceof ErreurJeu && e.code === 'deja';
+  }
+}
+
 function FinDePartie({
   gagne,
   raison,
   jeton,
   survivantes: vivantes,
+  battues,
+  perdues,
+  adversesVivantes,
   onQuitter,
 }: {
   gagne: boolean;
   raison: string | null;
   jeton: JetonPartie | null;
-  /** Cartes du joueur encore en vie : 200 pièces chacune à la victoire. */
+  /** Cartes du joueur encore en vie : 200 pièces et 2 trophées chacune à la victoire. */
   survivantes: number;
+  /** Cartes du bot détruites : 1 trophée chacune à la victoire. */
+  battues: number;
+  /** Cartes du joueur détruites : −1 trophée chacune à la défaite. */
+  perdues: number;
+  /** Cartes du bot encore en vie : −2 trophées chacune à la défaite. */
+  adversesVivantes: number;
   onQuitter: () => void;
 }) {
   const pieces = vivantes * PIECES_PAR_SURVIVANTE;
+  const trophees = gagne ? tropheesVictoire(battues, vivantes) : tropheesDefaite(perdues, adversesVivantes);
+  const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
+
+  // La défaite est enregistrée d'elle-même (trophées perdus), sans attendre de clic.
+  useEffect(() => {
+    if (gagne || !jeton) return;
+    let actif = true;
+    void envoyerDefaite(jeton, perdues, adversesVivantes).then((ok) => {
+      if (actif) setDefaite(ok ? 'ok' : 'erreur');
+    });
+    return () => {
+      actif = false;
+    };
+  }, [gagne, jeton, perdues, adversesVivantes]);
   const dialogue = useRef<HTMLDialogElement>(null);
   const { skinPack } = useJoueur();
   const [pack, setPack] = useState<'attente' | 'demande' | 'ouvert' | 'recu'>('attente');
@@ -610,7 +701,13 @@ function FinDePartie({
     try {
       const d = obtenirDonnees();
       const avant = paysPossedes(d.ouvertures);
-      const r = await demanderVictoire({ partie: jeton, victoires: d.victoires, survivantes: vivantes });
+      const r = await demanderVictoire({
+        partie: jeton,
+        victoires: d.victoires,
+        defaites: d.defaites,
+        survivantes: vivantes,
+        battues,
+      });
       enregistrerVictoire(r.victoire, r.ouverture);
       const tirees = r.ouverture.cartes.flatMap((id) => {
         const carte = carteParId(id);
@@ -652,12 +749,9 @@ function FinDePartie({
         {raison && <p>{raison}</p>}
         {gagne && pack !== 'recu' && jeton && (
           <div className={styles.cadeau}>
+            <p className={styles.tropheesGagnes}>🏆 +{trophees} trophées</p>
             <p>
-              Récompense : <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
-              <strong>
-                {nombre(pieces)} <Piece />
-              </strong>{' '}
-              ({vivantes} carte{vivantes > 1 ? 's' : ''} en vie × {PIECES_PAR_SURVIVANTE})
+              Récompense : <strong>Super pack</strong>, <strong>{nombre(pieces)} pièces</strong>
             </p>
             <button
               type="button"
@@ -672,7 +766,14 @@ function FinDePartie({
         )}
         {gagne && pack === 'recu' && (
           <p className={styles.cadeau}>
-            Super pack ajouté à votre collection et {nombre(pieces)} <Piece /> gagnées.
+            Super pack ajouté à votre collection, {nombre(pieces)} <Piece /> et 🏆 {trophees} trophées gagnés.
+          </p>
+        )}
+        {!gagne && jeton && (
+          <p className={styles.perte}>
+            <strong>🏆 {trophees} trophées</strong>
+            {defaite === 'envoi' && ' · enregistrement…'}
+            {defaite === 'erreur' && ' · connexion impossible, non enregistrée'}
           </p>
         )}
         {gagne && !jeton && (

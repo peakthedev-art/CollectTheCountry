@@ -15,6 +15,7 @@ import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { tropheesJoueur } from '@/entities/marche';
 import styles from './PageProfil.module.css';
 
 const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
@@ -55,7 +56,7 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures, recyclages, achats, recompenses, victoires } = useJoueur();
+  const { profil, ouvertures, recyclages, achats, recompenses, victoires, defaites } = useJoueur();
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -79,11 +80,13 @@ export function PageProfil() {
       pieces: soldePieces(recyclages, achats, recompenses, victoires),
       recompenses: recompenses.length,
       victoires: victoires.length,
+      defaites: defaites.length,
+      trophees: tropheesJoueur(victoires, defaites),
       achats: achats.length,
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures, recyclages, achats, recompenses, victoires]);
+  }, [ouvertures, recyclages, achats, recompenses, victoires, defaites]);
 
   async function exporter() {
     setOccupe(true);
@@ -100,6 +103,7 @@ export function PageProfil() {
         achats: d.achats,
         recompenses: d.recompenses,
         victoires: d.victoires,
+        defaites: d.defaites,
       });
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
@@ -158,6 +162,7 @@ export function PageProfil() {
       achats: aImporter.achats ?? [],
       recompenses: aImporter.recompenses ?? [],
       victoires: aImporter.victoires ?? [],
+      defaites: aImporter.defaites ?? [],
     });
     const cartes =
       aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
@@ -218,8 +223,16 @@ export function PageProfil() {
             <dd>{nombre(stats.recompenses)}</dd>
           </div>
           <div>
+            <dt>Trophées</dt>
+            <dd>🏆 {nombre(stats.trophees)}</dd>
+          </div>
+          <div>
             <dt>Victoires contre le bot</dt>
             <dd>{nombre(stats.victoires)}</dd>
+          </div>
+          <div>
+            <dt>Défaites contre le bot</dt>
+            <dd>{nombre(stats.defaites)}</dd>
           </div>
           <div>
             <dt>Achats au Marché</dt>

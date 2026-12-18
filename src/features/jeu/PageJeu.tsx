@@ -19,12 +19,14 @@ import {
   GAIN_MAX,
   PIECES_PAR_SURVIVANTE,
 } from './moteur';
+import { tropheesJoueur } from '@/entities/marche';
 import { Partie } from './Partie';
 import styles from './PageJeu.module.css';
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites } = useJoueur();
+  const trophees = tropheesJoueur(victoires, defaites);
   const [enPartie, setEnPartie] = useState<{ numero: number; deck: Pays[]; jeton: JetonPartie | null } | null>(null);
   const [lancement, setLancement] = useState(false);
 
@@ -63,6 +65,9 @@ export function PageJeu() {
       <p className={page.intro}>
         Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un <strong>Super pack</strong>{' '}
         (5 cartes, il peut muter) et <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
+      </p>
+      <p className={styles.trophees}>
+        <span className={styles.tropheesTotal}>🏆 {trophees}</span> trophée{trophees > 1 ? 's' : ''}
       </p>
 
       <section className={page.encart} aria-labelledby="titre-deck-partie">
@@ -177,6 +182,11 @@ export function PageJeu() {
           <li>
             Victoire : détruire les {CARTES_PAR_DECK} cartes adverses, ou que l’adversaire, ayant perdu une carte,
             n’ait plus rien sur le plateau sans pouvoir rien poser ni faire revivre au début de son tour.
+          </li>
+          <li>
+            Trophées : une victoire rapporte 1 trophée par carte adverse détruite et 2 par carte à vous encore en vie ;
+            une défaite (ou un abandon) en retire 1 par carte à vous détruite et 2 par carte adverse encore en vie.
+            Jamais moins de 0.
           </li>
         </ul>
       </section>

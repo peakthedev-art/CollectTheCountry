@@ -406,11 +406,26 @@ export function revivre(partie: Partie, camp: Camp, uid: string): Partie {
   return suite;
 }
 
+/** Carte qui sera posée d'office si le camp dont c'est le tour le finit plateau vide (null sinon). */
+export function cartePoseeDOffice(partie: Partie): CarteEnJeu | null {
+  const cote = partie.cotes[partie.tour];
+  if (surPlateau(cote).length > 0) return null;
+  const abordables = cote.main.filter((c) => c.cout <= cote.eclairs).sort((a, b) => a.cout - b.cout);
+  return abordables[0] ?? null;
+}
+
 /** Fin du tour (« OK » ou minute écoulée) : la main passe à l'adversaire. */
 export function finirTour(partie: Partie, message?: string): Partie {
   if (partie.phase !== 'jeu' || partie.vainqueur !== null) return partie;
-  const suite = structuredClone(partie);
+  let suite = structuredClone(partie);
   if (message) noter(suite, message);
+  // Personne ne finit son tour plateau vide s'il peut poser : sinon l'adversaire n'a rien à attaquer
+  // et la partie ne finit jamais. La carte la moins chère est posée d'office en défense.
+  const aPoser = cartePoseeDOffice(suite);
+  if (aPoser) {
+    suite = poser(suite, suite.tour, aPoser.uid, 'defenseur');
+    noter(suite, 'Plateau vide : carte posée d’office');
+  }
   suite.numeroTour += 1;
   debutTour(suite, adversaire(partie.tour));
   if (suite.numeroTour === TOUR_MORT_SUBITE && suite.vainqueur === null) {

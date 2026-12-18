@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type AnimationEvent, type CSSProperties } from 'react';
 import type { CarteEnJeu } from './moteur';
 import styles from './Partie.module.css';
 
@@ -33,6 +33,13 @@ export function CarteCombat({
   onClick,
   libelle,
 }: Props) {
+  // Une animation d'action ne se joue qu'une fois : finie, on retire l'attribut pour qu'aucun changement
+  // de style ne la relance. Une carte détruite (fantôme) disparaît alors pour de bon.
+  const [finie, setFinie] = useState(false);
+  if (finie && anim === 'detruite') return null;
+  const surFin = (e: AnimationEvent) => {
+    if (e.target === e.currentTarget && !e.pseudoElement && anim) setFinie(true);
+  };
   const contenu = (
     <>
       {cout && <span className={styles.cout}>{carte.cout} ⚡</span>}
@@ -66,7 +73,8 @@ export function CarteCombat({
     'data-ciblable': ciblable || undefined,
     'data-choisissable': choisissable || undefined,
     'data-detruite': detruite || undefined,
-    'data-anim': anim,
+    'data-anim': finie ? undefined : anim,
+    onAnimationEnd: surFin,
   };
   return onClick ? (
     <button type="button" {...attributs} onClick={onClick} aria-label={libelle ?? carte.nom}>

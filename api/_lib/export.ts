@@ -3,7 +3,7 @@ import { signer, verifier } from './hmac.js';
 import { carteConnue, verifierRecyclages } from './recyclage.js';
 import { soldeJamaisNegatif, verifierAchats } from './marche.js';
 import { verifierRecompenses } from './recompense.js';
-import { verifierVictoires } from './victoire.js';
+import { verifierDefaites, verifierVictoires } from './victoire.js';
 import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import {
@@ -83,6 +83,8 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
       return refus('historique', 'Un pack de victoire est aussi acheté ou gagné.');
     }
   }
+  const defaites = await verifierDefaites(cle, d.defaites, new Set(victoires.victoires.map((v) => v.partie)));
+  if (!defaites.ok) return refus('defaite', defaites.message);
   const gratuites = ouvertures.filter(
     (o) => !achats.achetees.has(o.id) && !recompenses.gagnees.has(o.id) && !victoires.gagnees.has(o.id),
   );
@@ -114,6 +116,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     achats: achats.achats,
     recompenses: recompenses.recompenses,
     victoires: victoires.victoires,
+    defaites: defaites.defaites,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });
   return { ok: true, fichier: ecrireFichier(contenu, signature) };

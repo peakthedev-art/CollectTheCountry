@@ -53,8 +53,13 @@ export type VictoireSignee = {
   ouverture: string;
   /** Pièces gagnées : 200 par carte encore en vie. */
   pieces: number;
+  /** Trophées gagnés (absent des victoires d'avant les trophées). */
+  trophees?: number;
   sig: string;
 };
+
+/** Défaite contre le bot : trophées perdus (nombre négatif), une fois par partie. */
+export type DefaiteSignee = { id: string; date: string; partie: string; debut: string; trophees: number; sig: string };
 
 /** Nombre de decks et de cartes par deck pour jouer. */
 export const NOMBRE_DECKS = 3;
@@ -68,6 +73,7 @@ export type DonneesJoueur = {
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
+  defaites: DefaiteSignee[];
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
   /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
@@ -85,6 +91,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   achats: [],
   recompenses: [],
   victoires: [],
+  defaites: [],
   skinPack: null,
   decks: [[], [], []],
   deckActif: 0,
@@ -109,6 +116,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       achats: Array.isArray(brut.achats) ? brut.achats.filter(achatLisible) : [],
       recompenses: Array.isArray(brut.recompenses) ? brut.recompenses.filter(recompenseLisible) : [],
       victoires: Array.isArray(brut.victoires) ? brut.victoires.filter(victoireLisible) : [],
+      defaites: Array.isArray(brut.defaites) ? brut.defaites.filter(defaiteLisible) : [],
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       decks: lireDecks(brut.decks),
       deckActif:
@@ -191,6 +199,21 @@ function victoireLisible(v: unknown): v is VictoireSignee {
     typeof r.debut === 'string' &&
     typeof r.ouverture === 'string' &&
     Number.isInteger(r.pieces) &&
+    (r.trophees === undefined || Number.isInteger(r.trophees)) &&
+    typeof r.sig === 'string'
+  );
+}
+
+function defaiteLisible(v: unknown): v is DefaiteSignee {
+  const r = v as DefaiteSignee | null;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.id === 'string' &&
+    typeof r.date === 'string' &&
+    typeof r.partie === 'string' &&
+    typeof r.debut === 'string' &&
+    Number.isInteger(r.trophees) &&
     typeof r.sig === 'string'
   );
 }
@@ -309,6 +332,12 @@ export function enregistrerVictoire(victoire: VictoireSignee, ouverture: Ouvertu
     victoires: [...actuelles.victoires, victoire],
     ouvertures: [...actuelles.ouvertures, ouverture],
   });
+}
+
+export function enregistrerDefaite(defaite: DefaiteSignee): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.defaites.some((d) => d.id === defaite.id)) return;
+  ecrireDonnees({ ...actuelles, defaites: [...actuelles.defaites, defaite] });
 }
 
 export function choisirSkinPack(skin: string): void {

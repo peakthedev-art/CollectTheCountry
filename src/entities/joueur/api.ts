@@ -7,6 +7,7 @@ import type {
   RecompenseSignee,
   RecyclageSigne,
   VictoireSignee,
+  DefaiteSignee,
 } from './store';
 import { noterHeureServeur } from './horloge';
 
@@ -66,6 +67,7 @@ export function demanderExport(donnees: {
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
+  defaites: DefaiteSignee[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -119,13 +121,29 @@ export function demanderPartie(): Promise<{ partie: JetonPartie }> {
   return appeler({ action: 'partie' });
 }
 
-/** Super pack offert pour une partie gagnée. */
+/** Super pack, pièces et trophées pour une partie gagnée. */
 export function demanderVictoire(donnees: {
   partie: JetonPartie;
   victoires: VictoireSignee[];
-  /** Cartes encore en vie à la fin de la partie (200 pièces chacune). */
+  defaites: DefaiteSignee[];
+  /** Cartes encore en vie à la fin de la partie (200 pièces et 2 trophées chacune). */
   survivantes: number;
+  /** Cartes adverses détruites (1 trophée chacune). */
+  battues: number;
   probas?: Probabilites;
 }): Promise<{ victoire: VictoireSignee; ouverture: OuvertureSignee; mutation: RareteMutation | null }> {
   return appeler({ action: 'victoire', ...donnees });
+}
+
+/** Défaite signée : trophées perdus. */
+export function demanderDefaite(donnees: {
+  partie: JetonPartie;
+  victoires: VictoireSignee[];
+  defaites: DefaiteSignee[];
+  /** Mes cartes détruites (−1 trophée chacune). */
+  perdues: number;
+  /** Cartes adverses encore en vie (−2 trophées chacune). */
+  adversesVivantes: number;
+}): Promise<{ defaite: DefaiteSignee }> {
+  return appeler({ action: 'defaite', ...donnees });
 }
