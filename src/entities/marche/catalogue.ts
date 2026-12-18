@@ -13,8 +13,6 @@ export type ArticlePack = {
   cartes: number;
   /** Rareté imposée (pack déjà muté, qui ne peut plus muter) ; null : pack normal qui peut muter. */
   rarete: RareteMutation | null;
-  /** Nombre de packs vendus ensemble (lot ×5 : 5 packs de 3 cartes, ouverts d'un coup). */
-  lot: number;
 };
 
 export type ArticleSkin = {
@@ -27,9 +25,8 @@ export type ArticleSkin = {
 
 export type Article = ArticlePack | ArticleSkin;
 
-/** Rabais d'un lot de 5 packs de rareté, par rapport à 5 achats séparés. */
-export const RABAIS_LOT = 0.1;
-const TAILLE_LOT = 5;
+/** Super pack de rareté : 5 cartes, prix du pack de 3 au prorata (arrondi à la centaine). */
+const CARTES_SUPER = 5;
 
 const PACKS_RARETE: readonly { rarete: RareteMutation; nom: string; prix: number }[] = [
   { rarete: 'rare', nom: 'Rare', prix: 800 },
@@ -40,13 +37,13 @@ const PACKS_RARETE: readonly { rarete: RareteMutation; nom: string; prix: number
 
 /** Packs classiques : peuvent muter. */
 export const PACKS_CLASSIQUES: readonly ArticlePack[] = [
-  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 400, cartes: 3, rarete: null, lot: 1 },
-  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1500, cartes: 5, rarete: null, lot: 1 },
-  { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 5000, cartes: 10, rarete: null, lot: 1 },
+  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 400, cartes: 3, rarete: null },
+  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1500, cartes: 5, rarete: null },
+  { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 5000, cartes: 10, rarete: null },
 ];
 
-/** Packs déjà mutés, à l'unité et par lot de 5 : toutes les cartes de leur rareté, ne mutent pas. */
-export const PACKS_RARETES: readonly { rarete: RareteMutation; nom: string; unite: ArticlePack; lot: ArticlePack }[] =
+/** Packs déjà mutés, de 3 ou 5 cartes (super) : toutes les cartes de leur rareté, ne mutent pas. */
+export const PACKS_RARETES: readonly { rarete: RareteMutation; nom: string; unite: ArticlePack; super: ArticlePack }[] =
   PACKS_RARETE.map((p) => ({
     rarete: p.rarete,
     nom: p.nom,
@@ -58,23 +55,21 @@ export const PACKS_RARETES: readonly { rarete: RareteMutation; nom: string; unit
       prix: p.prix,
       cartes: 3,
       rarete: p.rarete,
-      lot: 1,
     },
-    lot: {
+    super: {
       type: 'pack',
-      id: `pack-${p.rarete}-x${TAILLE_LOT}`,
-      nom: `Lot de ${TAILLE_LOT} packs ${p.nom}`,
-      description: `${TAILLE_LOT * 3} cartes ${p.nom}`,
-      prix: Math.round((p.prix * TAILLE_LOT * (1 - RABAIS_LOT)) / 100) * 100,
-      cartes: TAILLE_LOT * 3,
+      id: `super-pack-${p.rarete}`,
+      nom: `Super pack ${p.nom}`,
+      description: `${CARTES_SUPER} cartes ${p.nom}`,
+      prix: Math.round((p.prix * CARTES_SUPER) / 3 / 100) * 100,
+      cartes: CARTES_SUPER,
       rarete: p.rarete,
-      lot: TAILLE_LOT,
     },
   }));
 
 export const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
-  ...PACKS_RARETES.flatMap((p) => [p.unite, p.lot]),
+  ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),
 ];
 
 /** Skin par défaut, toujours possédé. */

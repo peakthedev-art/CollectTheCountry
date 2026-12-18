@@ -10,7 +10,6 @@ import {
   Pack,
   PACKS_CLASSIQUES,
   PACKS_RARETES,
-  RABAIS_LOT,
   SKIN_DEFAUT,
   SKINS,
   type Article,
@@ -173,26 +172,26 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-raretes">Packs de rareté</h2>
           <p>
-            Déjà mutés : 3 cartes de la rareté garanties, sans nouvelle mutation. Le lot de 5 coûte{' '}
-            {Math.round(RABAIS_LOT * 100)} % de moins et s’ouvre d’un coup.
+            Déjà mutés : toutes les cartes sont de la rareté, sans nouvelle mutation. En pack de 3 cartes ou en
+            super pack de 5 cartes.
           </p>
         </header>
         <ul className={styles.vitrine}>
           {PACKS_RARETES.map((r) => (
             <li key={r.rarete} className={styles.article} data-rarete={r.rarete}>
               <div className={styles.scene}>
-                <div className={styles.pile}>
+                <div className={styles.visuel}>
                   <Pack skin={skin} mutation={r.rarete} cartes={3} />
                 </div>
               </div>
               <div className={styles.corps}>
                 <h3>{r.nom}</h3>
                 <p className={styles.etiquettes}>
-                  <span>{r.unite.description}</span>
+                  <span>Ne mute pas</span>
                 </p>
                 <div className={styles.options}>
-                  {bouton(r.unite, '×1')}
-                  {bouton(r.lot, `×5 · −${Math.round(RABAIS_LOT * 100)} %`)}
+                  {bouton(r.unite, 'Pack · 3 cartes')}
+                  {bouton(r.super, 'Super · 5 cartes')}
                 </div>
               </div>
             </li>
@@ -237,10 +236,7 @@ export function PageMarche() {
         >
           <p>
             {nombre(aConfirmer.prix)} pièces seront dépensées ; il vous en restera {nombre(solde - aConfirmer.prix)}.
-            {aConfirmer.type === 'pack' &&
-              (aConfirmer.lot > 1
-                ? ` Les ${aConfirmer.lot} packs (${aConfirmer.cartes} cartes) s’ouvrent aussitôt.`
-                : ' Le pack s’ouvre aussitôt.')}
+            {aConfirmer.type === 'pack' && ' Le pack s’ouvre aussitôt.'}
           </p>
         </Confirmation>
       )}

@@ -147,41 +147,8 @@
   transition: transform 0.2s;
 }
 
-.article:hover .visuel,
-.article:hover .pile {
+.article:hover .visuel {
   transform: translateY(-4px) rotate(-2deg);
-}
-
-/* Pile : le pack de rareté avec deux packs devinés derrière (lot ×5). */
-.pile {
-  position: relative;
-  width: min(100%, 110px);
-  transition: transform 0.2s;
-}
-
-.pile::before,
-.pile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 8%;
-  background: color-mix(in srgb, var(--teinte) 45%, var(--fond-creux));
-}
-
-.pile::before {
-  transform: translate(10px, 6px) rotate(5deg);
-  opacity: 0.6;
-}
-
-.pile::after {
-  transform: translate(18px, 12px) rotate(9deg);
-  opacity: 0.35;
-}
-
-.scene:has(.pile) {
-  isolation: isolate;
-  padding-right: 1.6rem;
 }
 
 .corps {
@@ -288,13 +255,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .visuel,
-  .pile,
   .acheter {
     transition: none;
   }
 
-  .article:hover .visuel,
-  .article:hover .pile {
+  .article:hover .visuel {
     transform: none;
   }
 }
