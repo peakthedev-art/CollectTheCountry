@@ -5,8 +5,17 @@ import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { paysParId, type RareteMutation } from '@/entities/pays';
-import { Pack, PACKS_MARCHE, SKIN_DEFAUT, SKINS, type Article, type ArticlePack } from '@/entities/marche';
+import { paysParId, PROBABILITES_INITIALES, type RareteMutation } from '@/entities/pays';
+import {
+  Pack,
+  PACKS_CLASSIQUES,
+  PACKS_RARETES,
+  RABAIS_LOT,
+  SKIN_DEFAUT,
+  SKINS,
+  type Article,
+  type ArticlePack,
+} from '@/entities/marche';
 import { DEBUG_ACTIF, demanderAchat, ErreurJeu } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
 import { enregistrerAchat, obtenirDonnees } from '@/entities/joueur/store';
@@ -28,7 +37,10 @@ function messageErreur(e: unknown): string {
   return e.message;
 }
 
-/** Marché : packs (normaux, super, mega, déjà mutés) et décorations de pack, payés en pièces. */
+/**
+ * Marché, en trois rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
+ * décorations de pack. Tout se paie en pièces.
+ */
 export function PageMarche() {
   const { recyclages, achats, skinPack } = useJoueur();
   const solde = soldePieces(recyclages, achats);
@@ -77,35 +89,39 @@ export function PageMarche() {
     }
   }
 
-  function bouton(article: Article, deja = false) {
-    if (deja) return <p className={styles.possede}>Possédée</p>;
+  /** Bouton d'achat avec le prix ; `libelle` précise l'option (×1, ×5). */
+  function bouton(article: Article, libelle?: string) {
     const manque = article.prix - solde;
     return (
-      <>
-        <button
-          type="button"
-          className={styles.acheter}
-          disabled={manque > 0 || enCours || !enLigne}
-          onClick={() => setAConfirmer(article)}
-        >
-          Acheter · {nombre(article.prix)} <Piece />
-        </button>
-        {manque > 0 && <p className={styles.manque}>Il manque {nombre(manque)} pièces</p>}
-      </>
+      <button
+        type="button"
+        className={styles.acheter}
+        disabled={manque > 0 || enCours || !enLigne}
+        onClick={() => setAConfirmer(article)}
+        title={manque > 0 ? `Il manque ${nombre(manque)} pièces` : undefined}
+      >
+        {libelle && <span className={styles.option}>{libelle}</span>}
+        <span className={styles.prix}>
+          <Piece /> {nombre(article.prix)}
+        </span>
+      </button>
     );
   }
 
   return (
     <>
-      <h1 className={page.titre}>Marché</h1>
-      <p className={page.intro}>
-        Dépensez les pièces gagnées en recyclant vos doublons. Un pack normal, super ou mega peut muter ; un pack déjà
-        muté donne toutes ses cartes de sa rareté.
-      </p>
-
-      <p className={styles.solde} aria-live="polite">
-        Solde : <strong>{nombre(solde)}</strong> <Piece taille="1.2em" />
-      </p>
+      <div className={styles.entete}>
+        <div>
+          <h1 className={page.titre}>Marché</h1>
+          <p className={page.intro}>Dépensez les pièces gagnées en recyclant vos doublons.</p>
+        </div>
+        <p className={styles.solde} aria-live="polite">
+          <span className={styles.soldeLibelle}>Votre solde</span>
+          <span className={styles.soldeValeur}>
+            <Piece taille="1em" /> {nombre(solde)}
+          </span>
+        </p>
+      </div>
 
       {!enLigne && (
         <p className={styles.alerte} role="status">
@@ -124,37 +140,89 @@ export function PageMarche() {
         </p>
       )}
 
-      <section className={page.encart} aria-labelledby="titre-packs">
-        <h2 id="titre-packs">Packs</h2>
-        <ul className={styles.grille}>
-          {PACKS_MARCHE.map((p) => (
+      <section className={styles.rayon} aria-labelledby="titre-classiques">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-classiques">Packs classiques</h2>
+          <p>
+            Chacun a {PROBABILITES_INITIALES.mutation} % de chances de muter : toutes ses cartes deviennent Rare, Epic,
+            Légendaire ou Mythique.
+          </p>
+        </header>
+        <ul className={styles.vitrine}>
+          {PACKS_CLASSIQUES.map((p) => (
             <li key={p.id} className={styles.article}>
-              <div className={styles.visuel}>
-                <Pack skin={skin} mutation={p.rarete} cartes={p.cartes} />
+              <div className={styles.scene}>
+                <div className={styles.visuel}>
+                  <Pack skin={skin} cartes={p.cartes} />
+                </div>
               </div>
-              <h3>{p.nom}</h3>
-              <p className={styles.description}>{p.description}</p>
-              {bouton(p)}
+              <div className={styles.corps}>
+                <h3>{p.nom}</h3>
+                <p className={styles.etiquettes}>
+                  <span>{p.description}</span>
+                  <span className={styles.mutable}>Peut muter</span>
+                </p>
+                {bouton(p)}
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={page.encart} aria-labelledby="titre-skins">
-        <h2 id="titre-skins">Décorations de pack</h2>
-        <p className={styles.description}>
-          Changent l’apparence de vos packs. Choisissez celle à utiliser dans les{' '}
-          <Link to="/parametres">paramètres</Link>.
-        </p>
-        <ul className={styles.grille}>
+      <section className={styles.rayon} aria-labelledby="titre-raretes">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-raretes">Packs de rareté</h2>
+          <p>
+            Déjà mutés : 3 cartes de la rareté garanties, sans nouvelle mutation. Le lot de 5 coûte{' '}
+            {Math.round(RABAIS_LOT * 100)} % de moins et s’ouvre d’un coup.
+          </p>
+        </header>
+        <ul className={styles.vitrine}>
+          {PACKS_RARETES.map((r) => (
+            <li key={r.rarete} className={styles.article} data-rarete={r.rarete}>
+              <div className={styles.scene}>
+                <div className={styles.pile}>
+                  <Pack skin={skin} mutation={r.rarete} cartes={3} />
+                </div>
+              </div>
+              <div className={styles.corps}>
+                <h3>{r.nom}</h3>
+                <p className={styles.etiquettes}>
+                  <span>{r.unite.description}</span>
+                </p>
+                <div className={styles.options}>
+                  {bouton(r.unite, '×1')}
+                  {bouton(r.lot, `×5 · −${Math.round(RABAIS_LOT * 100)} %`)}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.rayon} aria-labelledby="titre-skins">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-skins">Décorations de pack</h2>
+          <p>
+            Changent l’apparence de vos packs ; à choisir dans les <Link to="/parametres">paramètres</Link>. Un pack muté
+            garde la couleur de sa rareté.
+          </p>
+        </header>
+        <ul className={`${styles.vitrine} ${styles.vitrineSkins}`}>
           {SKINS.filter((s) => s.prix > 0).map((s) => (
             <li key={s.id} className={styles.article}>
-              <div className={styles.visuel}>
-                <Pack skin={s.id} />
+              <div className={styles.scene}>
+                <div className={styles.visuel}>
+                  <Pack skin={s.id} />
+                </div>
               </div>
-              <h3>{s.nom}</h3>
-              <p className={styles.description}>{s.description}</p>
-              {bouton(s, possedes.has(s.id))}
+              <div className={styles.corps}>
+                <h3>{s.nom}</h3>
+                <p className={styles.etiquettes}>
+                  <span>{s.description}</span>
+                </p>
+                {possedes.has(s.id) ? <p className={styles.possede}>Possédée</p> : bouton(s)}
+              </div>
             </li>
           ))}
         </ul>
@@ -169,7 +237,10 @@ export function PageMarche() {
         >
           <p>
             {nombre(aConfirmer.prix)} pièces seront dépensées ; il vous en restera {nombre(solde - aConfirmer.prix)}.
-            {aConfirmer.type === 'pack' && ' Le pack s’ouvre aussitôt.'}
+            {aConfirmer.type === 'pack' &&
+              (aConfirmer.lot > 1
+                ? ` Les ${aConfirmer.lot} packs (${aConfirmer.cartes} cartes) s’ouvrent aussitôt.`
+                : ' Le pack s’ouvre aussitôt.')}
           </p>
         </Confirmation>
       )}

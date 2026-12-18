@@ -1,20 +1,51 @@
-.solde {
+/* ---------- En-tête : titre et solde ---------- */
+.entete {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
 }
 
-.solde strong {
-  color: var(--accent-fort);
+.entete :global(p) {
+  margin-bottom: 0;
+}
+
+.solde {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--or) 40%, transparent);
+  border-radius: var(--rayon);
+  background: color-mix(in srgb, var(--or) 10%, var(--fond-eleve));
+}
+
+.soldeLibelle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.soldeValeur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--police-titre);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .alerte,
 .succes {
   padding: 0.6rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--rayon-petit);
 }
 
 .alerte {
@@ -27,63 +58,198 @@
   background: color-mix(in srgb, #4caf7d 12%, transparent);
 }
 
-/* Téléphone : 2 articles par ligne ; plus large : autant que possible. */
-.grille {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+/* ---------- Rayons ---------- */
+.rayon + .rayon {
+  margin-top: 2.75rem;
 }
 
-@media (min-width: 600px) {
-  .grille {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+.enteteRayon {
+  margin-bottom: 1.1rem;
+}
+
+.enteteRayon h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.enteteRayon p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--texte-doux);
+}
+
+/* Téléphone : 1 colonne puis 2 ; ordinateur : autant que la largeur le permet. */
+.vitrine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+
+.vitrineSkins {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+}
+
+@media (max-width: 599px) {
+  .vitrine,
+  .vitrineSkins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }
 
+/* ---------- Article ---------- */
 .article {
+  --teinte: var(--accent);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  text-align: center;
+  overflow: hidden;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+  box-shadow: var(--ombre);
+}
+
+.article[data-rarete='rare'] {
+  --teinte: var(--rarete-rare);
+}
+
+.article[data-rarete='epic'] {
+  --teinte: var(--rarete-epic);
+}
+
+.article[data-rarete='legendaire'] {
+  --teinte: var(--rarete-legendaire);
+}
+
+.article[data-rarete='mythique'] {
+  --teinte: #9b6bff;
+}
+
+/* Scène : le pack posé sur un fond légèrement teinté. */
+.scene {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem 1rem 1rem;
+  background: color-mix(in srgb, var(--teinte) 12%, var(--fond-creux));
+  border-bottom: 1px solid var(--bordure);
+}
+
+.article[data-rarete] .scene {
+  border-top: 4px solid var(--teinte);
 }
 
 .visuel {
-  width: min(100%, 150px);
-  margin-bottom: 0.4rem;
+  width: min(100%, 120px);
+  transition: transform 0.2s;
 }
 
-.article h3 {
-  margin: 0;
-  font-size: 1.1rem;
+.article:hover .visuel,
+.article:hover .pile {
+  transform: translateY(-4px) rotate(-2deg);
 }
 
-.description {
+/* Pile : le pack de rareté avec deux packs devinés derrière (lot ×5). */
+.pile {
+  position: relative;
+  width: min(100%, 110px);
+  transition: transform 0.2s;
+}
+
+.pile::before,
+.pile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8%;
+  background: color-mix(in srgb, var(--teinte) 45%, var(--fond-creux));
+}
+
+.pile::before {
+  transform: translate(10px, 6px) rotate(5deg);
+  opacity: 0.6;
+}
+
+.pile::after {
+  transform: translate(18px, 12px) rotate(9deg);
+  opacity: 0.35;
+}
+
+.scene:has(.pile) {
+  isolation: isolate;
+  padding-right: 1.6rem;
+}
+
+.corps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.corps h3 {
   margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.article[data-rarete] .corps h3 {
+  color: var(--teinte);
+}
+
+.etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
   color: var(--texte-doux);
-  font-size: 0.9rem;
+}
+
+.etiquettes span {
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--fond-creux);
+}
+
+.mutable {
+  color: var(--accent-fort);
+}
+
+/* ---------- Boutons d'achat ---------- */
+.options {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
 }
 
 .acheter {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.6rem;
   margin-top: auto;
   min-height: 44px;
-  padding: 0.45rem 1.1rem;
+  padding: 0.45rem 0.9rem;
   border: 0;
   border-radius: var(--rayon-petit);
   background: var(--accent);
   color: var(--sur-accent);
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 50%, #000);
   transition:
     transform 80ms,
     box-shadow 80ms;
+}
+
+.options .acheter {
+  justify-content: space-between;
 }
 
 .acheter:active:not(:disabled) {
@@ -92,21 +258,43 @@
 }
 
 .acheter:disabled {
-  opacity: 0.5;
+  background: var(--fond-creux);
+  color: var(--texte-doux);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
-.manque {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--texte-doux);
+.option {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.prix {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .possede {
   margin: auto 0 0;
-  padding: 0.45rem 1.1rem;
-  border: 1px solid var(--bordure);
+  padding: 0.55rem;
+  border: 1px dashed var(--bordure);
   border-radius: var(--rayon-petit);
+  text-align: center;
   color: var(--texte-doux);
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visuel,
+  .pile,
+  .acheter {
+    transition: none;
+  }
+
+  .article:hover .visuel,
+  .article:hover .pile {
+    transform: none;
+  }
 }
