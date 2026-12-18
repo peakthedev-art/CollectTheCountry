@@ -29,10 +29,7 @@ export function Case({ pays, obtenu, nouveau, pose, onAgrandir }: Props) {
   }
   return (
     <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
-      <CartePays pays={pays} badge={nouveau ? 'Nouveau' : undefined} />
-      <button type="button" className={styles.agrandir} onClick={() => onAgrandir(pays)}>
-        <span className="visuellement-cache">Agrandir la carte {pays.nom}</span>
-      </button>
+      <CartePays pays={pays} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(pays)} />
     </div>
   );
 }

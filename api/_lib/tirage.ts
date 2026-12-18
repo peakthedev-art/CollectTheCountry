@@ -23,7 +23,7 @@ export function grouperParRarete(pays: readonly PaysTirage[]): Map<Rarete, strin
 }
 
 const GROUPES = grouperParRarete(paysJson as PaysTirage[]);
-// Chances en pour mille : 500, 250, 180, 50, 20.
+// Chances en pour mille : 560, 250, 120, 50, 20.
 const POIDS = RARETES.map((r) => ({ id: r.id, poids: Math.round(r.chance * 1000) }));
 const TOTAL_POIDS = POIDS.reduce((s, r) => s + r.poids, 0);
 

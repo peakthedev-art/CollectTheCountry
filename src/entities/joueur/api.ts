@@ -57,3 +57,11 @@ export function demanderExport(donnees: {
 export function demanderVerification(empreinte: string, signature: string): Promise<{ valide: boolean }> {
   return appeler({ action: 'verifier', empreinte, signature });
 }
+
+/** Débogage : remet la réserve à 5 packs (refusé par le serveur hors mode débogage). */
+export function demanderDebugRemplir(): Promise<{ packs: EtatPacksSigne }> {
+  return appeler({ action: 'debug-remplir' });
+}
+
+/** Le bouton de débogage n'apparaît qu'en développement ou si VITE_DEBUG=1 au build. */
+export const DEBUG_ACTIF = import.meta.env.DEV || import.meta.env.VITE_DEBUG === '1';

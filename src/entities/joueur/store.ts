@@ -6,7 +6,12 @@ export const CLE_STOCKAGE = 'pays-collection';
 
 export type Theme = 'sombre' | 'clair';
 
-export type Profil = { prenom: string; theme: Theme };
+export type Profil = {
+  prenom: string;
+  theme: Theme;
+  /** Préférence : retourner les 3 cartes d'un pack en même temps (non exportée). */
+  retournerTout: boolean;
+};
 
 export type EtatPacksSigne = { reserve: number; depuis: string; sig: string };
 
@@ -21,7 +26,7 @@ export type DonneesJoueur = {
 };
 
 export const DONNEES_INITIALES: DonneesJoueur = {
-  profil: { prenom: '', theme: 'sombre' },
+  profil: { prenom: '', theme: 'sombre', retournerTout: false },
   packs: null,
   ouvertures: [],
   albumVu: null,
@@ -38,6 +43,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       profil: {
         prenom: typeof profil.prenom === 'string' ? profil.prenom.slice(0, 40) : '',
         theme: profil.theme === 'clair' ? 'clair' : 'sombre',
+        retournerTout: profil.retournerTout === true,
       },
       packs: packsLisibles(brut.packs) ? brut.packs : null,
       ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
@@ -121,8 +127,11 @@ export function marquerAlbumVu(date: string | null): void {
 }
 
 /** Remplace toutes les données (import) : tout ou rien. */
-export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu'>): void {
-  ecrireDonnees({ ...donnees, albumVu: null });
+export function remplacerDonnees(
+  donnees: Omit<DonneesJoueur, 'albumVu' | 'profil'> & { profil: Pick<Profil, 'prenom' | 'theme'> },
+): void {
+  // Les préférences d'affichage de cet appareil sont gardées.
+  ecrireDonnees({ ...donnees, profil: { ...obtenirDonnees().profil, ...donnees.profil }, albumVu: null });
 }
 
 /** Efface tout : le joueur repart comme un nouveau joueur. */

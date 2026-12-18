@@ -2,9 +2,9 @@
 export type Rarete = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique';
 
 export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPourcent: number }[] = [
-  { id: 'commun', nom: 'Commun', chance: 0.5, maxPourcent: 20 },
+  { id: 'commun', nom: 'Commun', chance: 0.56, maxPourcent: 20 },
   { id: 'rare', nom: 'Rare', chance: 0.25, maxPourcent: 40 },
-  { id: 'epic', nom: 'Epic', chance: 0.18, maxPourcent: 60 },
+  { id: 'epic', nom: 'Epic', chance: 0.12, maxPourcent: 60 },
   { id: 'legendaire', nom: 'Légendaire', chance: 0.05, maxPourcent: 80 },
   { id: 'mythique', nom: 'Mythique', chance: 0.02, maxPourcent: 100 },
 ];

@@ -30,7 +30,10 @@
   color: var(--texte-doux);
 }
 
-/* 2 cartes par ligne, 20 par chargement (10 lignes). */
+/*
+ * Téléphone : 2 cartes par ligne. Plus l'écran est large, plus il y a de cartes par ligne
+ * (cartes de 170 à ~230 px) ; 20 cartes par chargement.
+ */
 .grille {
   list-style: none;
   margin: 0;
@@ -38,7 +41,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  max-width: 640px;
+}
+
+@media (min-width: 600px) {
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 1.25rem;
+  }
 }
 
 .date {

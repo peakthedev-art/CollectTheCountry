@@ -1,5 +1,17 @@
+/*
+ * Carte d'un pays. Habillage par rareté :
+ *  Commun      cadre gris mat, fond uni, 1 gemme
+ *  Rare        cadre bleu métal, halo bleu, liseré, 2 gemmes
+ *  Epic        cadre améthyste, motif losangé violet, coins ornés, reflet discret, 3 gemmes
+ *  Légendaire  cadre or, rayons de soleil, double filet doré, reflet qui balaie, 4 gemmes
+ *  Mythique    cadre irisé qui tourne, ciel étoilé, holographie mouvante, 5 gemmes
+ * Animations : transform et opacity seulement.
+ */
 .carte {
-  --couleur: var(--rarete-commun);
+  --cadre: linear-gradient(145deg, #d3d8df, #8f97a3 50%, #c4c9d1);
+  --accent-carte: #aab2bd;
+  --jauge: #aab2bd;
+  --fond-carte: var(--fond-eleve);
   container-type: inline-size;
   position: relative;
   aspect-ratio: 5 / 7;
@@ -12,38 +24,43 @@
 }
 
 .carte[data-rarete='rare'] {
-  --couleur: var(--rarete-rare);
+  --cadre: linear-gradient(145deg, #9cc4ff, #2f6fd6 40%, #b9d6ff 52%, #2156b3);
+  --accent-carte: #6aa5ff;
+  --jauge: #5b9bf5;
 }
 
 .carte[data-rarete='epic'] {
-  --couleur: var(--rarete-epic);
+  --cadre: linear-gradient(145deg, #e3c7ff, #8a46e0 35%, #f0dcff 50%, #6a2fc0 65%, #b98af0);
+  --accent-carte: #c08cff;
+  --jauge: #b07af5;
 }
 
 .carte[data-rarete='legendaire'] {
-  --couleur: var(--rarete-legendaire);
+  --cadre: linear-gradient(145deg, #fff3c4, #e0b048 25%, #8a6416 45%, #ffe7a0 60%, #b8862b 80%, #f5d27a);
+  --accent-carte: #f0c75e;
+  --jauge: #e8b84a;
 }
 
-/* Cadre : la couleur de la rareté ; dégradé irisé qui tourne pour Mythique. */
+.carte[data-rarete='mythique'] {
+  --accent-carte: #e6b8ff;
+  --jauge: linear-gradient(90deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b);
+}
+
+/* ---------- Cadre ---------- */
 .cadre {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--couleur);
+  background: var(--cadre);
 }
 
 .carte[data-rarete='mythique'] .cadre {
   inset: -50%;
   background: conic-gradient(#ff6ec7, #7a5cff, #3ad1e0, #b6f26b, #ffd36e, #ff6ec7);
-  animation: irise 6s linear infinite;
+  animation: tourner 6s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .carte[data-rarete='mythique'] .cadre {
-    animation: none;
-  }
-}
-
-@keyframes irise {
+@keyframes tourner {
   to {
     transform: rotate(1turn);
   }
@@ -53,7 +70,9 @@
   position: absolute;
   inset: 3.2cqw;
   border-radius: 4cqw;
-  background: var(--fond-eleve);
+  overflow: hidden;
+  isolation: isolate; /* le décor (z-index -1) reste au-dessus du fond */
+  background: var(--fond-carte);
   background-image: var(--texture);
   display: flex;
   flex-direction: column;
@@ -61,6 +80,147 @@
   gap: 1.5cqw;
 }
 
+.carte[data-rarete='legendaire'] .interieur,
+.carte[data-rarete='mythique'] .interieur {
+  inset: 4cqw;
+}
+
+/* ---------- Fond propre à chaque rareté ---------- */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.carte[data-rarete='rare'] .decor {
+  background: radial-gradient(circle at 50% 0%, rgba(79, 143, 232, 0.35), transparent 65%);
+}
+
+.carte[data-rarete='epic'] .decor {
+  background:
+    radial-gradient(circle at 50% 15%, rgba(160, 102, 224, 0.4), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(192, 140, 255, 0.07) 0 3cqw, transparent 3cqw 6cqw),
+    repeating-linear-gradient(-45deg, rgba(192, 140, 255, 0.07) 0 3cqw, transparent 3cqw 6cqw);
+}
+
+.carte[data-rarete='legendaire'] .decor {
+  background:
+    radial-gradient(circle at 50% 22%, rgba(240, 199, 94, 0.45), transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 22%, rgba(240, 199, 94, 0.12) 0 6deg, transparent 6deg 18deg);
+}
+
+.carte[data-rarete='mythique'] .decor {
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 78% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 64% 44%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 22% 58%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 70%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 86%, #fff, transparent),
+    radial-gradient(circle at 20% 10%, rgba(255, 110, 199, 0.35), transparent 50%),
+    radial-gradient(circle at 85% 40%, rgba(58, 209, 224, 0.3), transparent 50%),
+    radial-gradient(circle at 40% 95%, rgba(122, 92, 255, 0.4), transparent 55%),
+    linear-gradient(170deg, #1a1036, #0b0a1e);
+}
+
+/* Le fond étoilé reste sombre même en thème clair : texte clair. */
+.carte[data-rarete='mythique'] .interieur {
+  color: #f6f0ff;
+  --texte-doux: #cbbfe6;
+  --fond-creux: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Ornements intérieurs ---------- */
+.ornements {
+  position: absolute;
+  inset: 1.6cqw;
+  border-radius: 3cqw;
+  pointer-events: none;
+}
+
+.carte[data-rarete='rare'] .ornements {
+  border: 0.5cqw solid rgba(106, 165, 255, 0.45);
+}
+
+.carte[data-rarete='epic'] .ornements {
+  border: 0.6cqw solid rgba(192, 140, 255, 0.55);
+  /* Coins ornés : petits losanges aux quatre angles. */
+  background:
+    linear-gradient(45deg, transparent 45%, #c08cff 45% 55%, transparent 55%) top left / 6cqw 6cqw no-repeat,
+    linear-gradient(-45deg, transparent 45%, #c08cff 45% 55%, transparent 55%) top right / 6cqw 6cqw no-repeat,
+    linear-gradient(-45deg, transparent 45%, #c08cff 45% 55%, transparent 55%) bottom left / 6cqw 6cqw no-repeat,
+    linear-gradient(45deg, transparent 45%, #c08cff 45% 55%, transparent 55%) bottom right / 6cqw 6cqw no-repeat;
+}
+
+.carte[data-rarete='legendaire'] .ornements {
+  border: 0.5cqw solid #e8b84a;
+  box-shadow:
+    inset 0 0 0 1.2cqw transparent,
+    inset 0 0 0 1.6cqw rgba(232, 184, 74, 0.55);
+}
+
+.carte[data-rarete='mythique'] .ornements {
+  border: 0.5cqw solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 6cqw rgba(122, 92, 255, 0.35);
+}
+
+/* ---------- Reflets ---------- */
+.reflet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Epic : léger éclat fixe en diagonale. */
+.carte[data-rarete='epic'] .reflet {
+  opacity: 1;
+  background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.12) 42%, transparent 52%);
+}
+
+/* Légendaire : un reflet doré balaie la carte. */
+.carte[data-rarete='legendaire'] .reflet {
+  opacity: 1;
+  inset: -20% -60%;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 240, 190, 0.38) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: balayage 4.5s ease-in-out infinite;
+}
+
+@keyframes balayage {
+  55%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+/* Mythique : holographie arc-en-ciel qui glisse. */
+.carte[data-rarete='mythique'] .reflet {
+  opacity: 0.35;
+  inset: -50%;
+  background: repeating-linear-gradient(
+    120deg,
+    #ff6ec7 0 6%,
+    #ffd36e 6% 12%,
+    #b6f26b 12% 18%,
+    #3ad1e0 18% 24%,
+    #7a5cff 24% 30%
+  );
+  mix-blend-mode: overlay;
+  animation: holo 7s linear infinite;
+}
+
+@keyframes holo {
+  from {
+    transform: translate(-10%, -10%);
+  }
+  to {
+    transform: translate(10%, 10%);
+  }
+}
+
+/* ---------- Contenu ---------- */
 .badge {
   position: absolute;
   top: 2cqw;
@@ -82,6 +242,22 @@
   box-shadow: 0 0 0 1px var(--bordure);
 }
 
+.carte[data-rarete='rare'] .drapeau {
+  box-shadow: 0 0 0 0.6cqw #4f8fe8;
+}
+
+.carte[data-rarete='epic'] .drapeau {
+  box-shadow: 0 0 0 0.7cqw #a066e0, 0 0 4cqw rgba(160, 102, 224, 0.5);
+}
+
+.carte[data-rarete='legendaire'] .drapeau {
+  box-shadow: 0 0 0 0.8cqw #e8b84a, 0 0 0 1.4cqw rgba(138, 100, 22, 0.7), 0 0 5cqw rgba(240, 199, 94, 0.5);
+}
+
+.carte[data-rarete='mythique'] .drapeau {
+  box-shadow: 0 0 0 0.8cqw rgba(255, 255, 255, 0.8), 0 0 6cqw rgba(122, 92, 255, 0.8);
+}
+
 .drapeau img {
   width: 100%;
   height: 100%;
@@ -93,6 +269,14 @@
   font-size: 9.5cqw;
   line-height: 1.1;
   overflow-wrap: anywhere;
+}
+
+.carte[data-rarete='legendaire'] .nom {
+  color: var(--accent-fort);
+}
+
+.carte[data-rarete='mythique'] .nom {
+  text-shadow: 0 0 3cqw rgba(230, 184, 255, 0.9);
 }
 
 .capitale {
@@ -116,7 +300,11 @@
 
 .jauge dt {
   font-weight: 700;
-  color: var(--accent-fort);
+  color: var(--accent-carte);
+}
+
+.carte[data-rarete='commun'] .jauge dt {
+  color: var(--texte-doux);
 }
 
 .jauge abbr {
@@ -141,7 +329,7 @@
 .barre span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--jauge);
   transform-origin: left;
   transform: scaleX(var(--valeur));
 }
@@ -160,14 +348,65 @@
 }
 
 .rarete {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.5cqw;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 700;
+  color: var(--accent-carte);
+}
+
+.carte[data-rarete='commun'] .rarete {
   color: var(--texte-doux);
+}
+
+.gemmes {
+  letter-spacing: 0.5cqw;
+  font-size: 4.5cqw;
 }
 
 .numero {
   font-family: var(--police-titre);
   color: var(--accent-fort);
   font-weight: 600;
+}
+
+.carte[data-rarete='mythique'] .numero {
+  color: #e6b8ff;
+}
+
+/* ---------- Carte cliquable ---------- */
+.selection {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.selection:focus-visible {
+  outline-offset: -4px;
+}
+
+.carte[data-cliquable='true'] {
+  transition: transform 0.15s;
+}
+
+.carte[data-cliquable='true']:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte[data-rarete='mythique'] .cadre,
+  .carte[data-rarete='legendaire'] .reflet,
+  .carte[data-rarete='mythique'] .reflet {
+    animation: none;
+  }
+
+  .carte[data-cliquable='true'] {
+    transition: none;
+  }
 }

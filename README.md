@@ -32,6 +32,12 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - `src/shared/packs.ts` : règles de la réserve (1 pack / 10 min, 5 au plus), partagées avec `api/`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
+## Débogage
+
+Un bouton « Debug : remettre 5 packs » apparaît sur l'accueil avec `npm run dev`. En production il
+reste caché et l'action est refusée, sauf si `DEBUG_PACKS=1` (serveur) et `VITE_DEBUG=1` (build)
+sont définis sur Vercel. Un historique rempli ainsi dépasse le rythme des packs : son export est refusé.
+
 ## Mise en production (Vercel)
 
 1. Importer le dépôt dans Vercel (framework Vite, détecté via `vercel.json`).

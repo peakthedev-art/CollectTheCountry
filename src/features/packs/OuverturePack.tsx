@@ -13,10 +13,12 @@ type Props = {
   onFermer: () => void;
   /** Absent s'il ne reste aucun pack. */
   onSuivant?: () => void;
+  /** Préférence : les 3 cartes se retournent ensemble dès leur apparition. */
+  retournerTout?: boolean;
 };
 
 /** Fenêtre d'ouverture : déchirure du pack, cartes face cachée, retournement une par une, récapitulatif. */
-export function OuverturePack({ cartes, onFermer, onSuivant }: Props) {
+export function OuverturePack({ cartes, onFermer, onSuivant, retournerTout = false }: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const [dechirureFinie, setDechirureFinie] = useState(false);
   const [retournees, setRetournees] = useState<boolean[]>([false, false, false]);
@@ -34,8 +36,19 @@ export function OuverturePack({ cartes, onFermer, onSuivant }: Props) {
   const toutesRetournees = enCartes && retournees.every(Boolean);
 
   useEffect(() => {
-    if (enCartes) boutonsDos.current[0]?.focus();
-  }, [enCartes]);
+    if (!enCartes) return;
+    if (!retournerTout) {
+      boutonsDos.current[0]?.focus();
+      return;
+    }
+    // Laisse les cartes se poser face cachée, puis les retourne ensemble.
+    const minuteur = window.setTimeout(() => {
+      setRetournees([true, true, true]);
+    }, 350);
+    return () => {
+      window.clearTimeout(minuteur);
+    };
+  }, [enCartes, retournerTout]);
 
   function retourner(i: number) {
     setRetournees((r) => r.map((v, j) => v || j === i));

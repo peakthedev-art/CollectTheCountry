@@ -11,6 +11,9 @@
  *                              rejoue l'historique, puis renvoie le fichier signé
  * POST { action: 'verifier', empreinte, signature }
  *                              vérifie un fichier importé (empreinte SHA-256 seulement)
+ * POST { action: 'debug-remplir' }
+ *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
+ *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
  */
 import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
@@ -38,10 +41,13 @@ function json(statut: number, corps: Json): Response {
 }
 
 /** Cœur de la fonction, testable sans Vercel : la clé et l'horloge sont injectées. */
+export type Options = { debug?: boolean };
+
 export async function traiter(
   requete: Request,
   cle: string | undefined,
   horloge: () => number = Date.now,
+  options: Options = {},
 ): Promise<Response> {
   const maintenant = horloge();
   const heure = new Date(maintenant).toISOString();
@@ -101,6 +107,12 @@ export async function traiter(
       });
     }
 
+    case 'debug-remplir': {
+      if (!options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
+      // Attention : un historique rempli ainsi dépasse le rythme et sera refusé à l'export.
+      return json(200, { packs: await signerPacks({ reserve: RESERVE_MAX, depuis: heure }), heure });
+    }
+
     case 'exporter': {
       const resultat = await exporter(cle, corps, maintenant);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
@@ -119,10 +131,12 @@ export async function traiter(
   }
 }
 
+const optionsProduction = (): Options => ({ debug: process.env.DEBUG_PACKS === '1' });
+
 export function GET(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE);
+  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, optionsProduction());
 }
 
 export function POST(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE);
+  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, optionsProduction());
 }

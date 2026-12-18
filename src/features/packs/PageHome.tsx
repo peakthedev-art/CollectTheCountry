@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { paysParId, TOTAL_PAYS } from '@/entities/pays';
-import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
+import { definirPacks, enregistrerOuverture, modifierProfil, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
+import { DEBUG_ACTIF, demanderDebugRemplir, demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { OuverturePack, type CarteTiree } from './OuverturePack';
 import { Pack } from './Pack';
@@ -68,6 +68,15 @@ export function PageHome() {
       setSession({ numero, cartes });
     } catch (e) {
       setSession(null);
+      setErreur(messageErreur(e));
+    }
+  }
+
+  async function remplirDebug() {
+    setErreur(null);
+    try {
+      definirPacks((await demanderDebugRemplir()).packs);
+    } catch (e) {
       setErreur(messageErreur(e));
     }
   }
@@ -135,6 +144,19 @@ export function PageHome() {
             >
               Ouvrir un pack
             </button>
+            <label className={styles.option}>
+              <input
+                type="checkbox"
+                checked={profil.retournerTout}
+                onChange={(e) => modifierProfil({ retournerTout: e.target.checked })}
+              />
+              Retourner les 3 cartes en même temps
+            </label>
+            {DEBUG_ACTIF && (
+              <button type="button" className={styles.debug} onClick={() => void remplirDebug()}>
+                Debug : remettre 5 packs
+              </button>
+            )}
           </>
         )}
 
@@ -180,6 +202,7 @@ export function PageHome() {
           cartes={session.cartes}
           onFermer={() => setSession(null)}
           onSuivant={disponibles > 0 ? () => void ouvrir() : undefined}
+          retournerTout={profil.retournerTout}
         />
       )}
     </>

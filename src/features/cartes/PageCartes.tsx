@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { CartePays, paysParId, RARETES, rareteDe, type Rarete } from '@/entities/pays';
-import { cartesObtenues } from '@/entities/joueur/collection';
+import { CartePays, paysParId, RARETES, rareteDe, type Pays, type Rarete } from '@/entities/pays';
+import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
+import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { nombre, pluriel } from '@/shared/format';
 import styles from './PageCartes.module.css';
@@ -21,6 +22,8 @@ export function PageCartes() {
   const { ouvertures } = useJoueur();
   const [filtre, setFiltre] = useState<Filtre>('tout');
   const [affichees, setAffichees] = useState(PAR_CHARGEMENT);
+  const [choisie, setChoisie] = useState<(CarteObtenue & { pays: Pays }) | null>(null);
+  const infos = useMemo(() => possessions(ouvertures), [ouvertures]);
 
   // De la plus récente à la plus ancienne ; un doublon est une carte à part.
   const toutes = useMemo(
@@ -87,6 +90,7 @@ export function PageCartes() {
                   <CartePays
                     pays={c.pays}
                     badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
+                    onSelection={() => setChoisie(c)}
                   />
                   <p className={styles.date}>
                     {new Date(c.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -107,6 +111,15 @@ export function PageCartes() {
             </button>
           )}
         </>
+      )}
+
+      {choisie && (
+        <CarteAgrandie
+          pays={choisie.pays}
+          info={infos.get(choisie.paysId)}
+          exemplaire={{ rang: choisie.exemplaire, total: choisie.total, date: choisie.date }}
+          onFermer={() => setChoisie(null)}
+        />
       )}
     </>
   );

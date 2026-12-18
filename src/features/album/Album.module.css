@@ -465,15 +465,6 @@
   color: var(--accent-fort);
 }
 
-.agrandir {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  border-radius: 6% / 4.3%;
-  background: transparent;
-  cursor: zoom-in;
-}
-
 /* Reflet animé « Nouveau ». */
 .case[data-nouveau='true'] {
   overflow: hidden;
@@ -508,88 +499,6 @@
     transform: translateY(-40px) scale(1.25) rotate(-6deg);
     opacity: 0;
   }
-}
-
-/* ---------- Carte agrandie ---------- */
-.agrandie {
-  width: min(100vw - 2rem, 640px);
-  max-height: calc(100dvh - 2rem);
-  padding: 1.25rem;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  background: var(--fond);
-  color: var(--texte);
-  overflow-y: auto;
-}
-
-.agrandie::backdrop {
-  background: rgba(5, 9, 18, 0.8);
-}
-
-.agrandieContenu {
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-}
-
-@media (min-width: 600px) {
-  .agrandieContenu {
-    grid-template-columns: 240px 1fr;
-    align-items: start;
-    justify-items: stretch;
-  }
-
-  .estime,
-  .fermer {
-    grid-column: 1 / -1;
-  }
-}
-
-.agrandieCarte {
-  width: min(240px, 70vw);
-}
-
-.details {
-  margin: 0;
-  display: grid;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.details div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--bordure);
-}
-
-.details dt {
-  color: var(--texte-doux);
-}
-
-.details dd {
-  margin: 0;
-  font-weight: 600;
-  text-align: right;
-}
-
-.estime {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--texte-doux);
-}
-
-.fermer {
-  justify-self: center;
-  min-height: 44px;
-  padding: 0.6rem 1.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--sur-accent);
-  font-weight: 700;
-  cursor: pointer;
 }
 
 /* ---------- Mouvements réduits : fondus courts à la place des rotations ---------- */

@@ -6,7 +6,7 @@ import paysJson from '../../src/data/pays.json' with { type: 'json' };
 const N = 10_000;
 
 describe('tirage', () => {
-  it('sur 10 000 tirages, les raretés suivent 50 / 25 / 18 / 5 / 2 %', () => {
+  it('sur 10 000 tirages, les raretés suivent 56 / 25 / 12 / 5 / 2 %', () => {
     const compte = new Map<string, number>();
     for (let i = 0; i < N; i++) {
       const r = tirerRarete();

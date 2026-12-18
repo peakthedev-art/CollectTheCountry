@@ -6,7 +6,7 @@ import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
 import { cartesObtenues, possessions } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { useMediaQuery } from '@/shared/useMediaQuery';
-import { CarteAgrandie } from './CarteAgrandie';
+import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { PageLivre } from './PageLivre';
 import { construireVues, continentDeVue, vueDeCarte, vueDeContinent, type PageAlbum, type Vue } from './pages';
 import styles from './Album.module.css';
