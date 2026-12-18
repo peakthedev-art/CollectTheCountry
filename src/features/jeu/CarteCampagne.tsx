@@ -165,16 +165,12 @@ function MondeCarte({
         </span>
       </h3>
       <div className={styles.terrain} style={{ height: HAUTEUR_MONDE }}>
-        <span className={styles.nuage} style={{ top: '12%', animationDuration: '38s' }} aria-hidden="true">
-          ☁️
-        </span>
+        <span className={styles.nuage} style={{ top: '12%', animationDuration: '38s' }} aria-hidden="true" />
         <span
           className={styles.nuage}
           style={{ top: '58%', animationDuration: '52s', animationDelay: '-20s' }}
           aria-hidden="true"
-        >
-          ☁️
-        </span>
+        />
         <span className={styles.repere} aria-hidden="true">
           {theme.repere}
         </span>

@@ -149,10 +149,37 @@
   position: absolute;
   z-index: 2;
   left: -15%;
-  font-size: 2.4rem;
+  width: 84px;
+  height: 26px;
+  border-radius: 999px;
+  background: #fff;
   opacity: 0.75;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.12);
   pointer-events: none;
   animation: nuage linear infinite;
+}
+
+/* Nuage dessiné en CSS (un emoji animé et translucide laisse un carré gris dans certains navigateurs). */
+.nuage::before,
+.nuage::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.nuage::before {
+  left: 12px;
+  bottom: 8px;
+  width: 34px;
+  height: 34px;
+}
+
+.nuage::after {
+  left: 34px;
+  bottom: 6px;
+  width: 42px;
+  height: 42px;
 }
 
 @keyframes nuage {
