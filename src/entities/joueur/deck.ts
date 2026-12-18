@@ -13,12 +13,12 @@ export const COUT_PLACEMENT_MAX = 4;
 /** Cartes posées gratuitement au début : un défenseur et un attaquant. */
 export const CARTES_PLACEMENT = 2;
 /** Bonus de pouvoir des cartes d'un continent présent au moins 3 fois dans le deck. */
-export const SEUIL_CONTINENT = 3;
+const SEUIL_CONTINENT = 3;
 export const BONUS_CONTINENT = 0.1;
 
 export const coutPays = (p: Pays): number => COUT_ECLAIRS[rareteDe(p.pouvoir, p.defense)];
 
-export type BilanDeck = {
+type BilanDeck = {
   valide: boolean;
   cout: number;
   placables: number;

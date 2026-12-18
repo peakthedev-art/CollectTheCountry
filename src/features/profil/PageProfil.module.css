@@ -16,42 +16,6 @@
   font: inherit;
 }
 
-.groupe {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.groupe legend {
-  padding: 0;
-}
-
-.choix {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.option {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-petit);
-  cursor: pointer;
-}
-
-.option:has(input:checked) {
-  border-color: var(--accent);
-  color: var(--accent-fort);
-}
-
-.option input {
-  accent-color: var(--accent);
-}
-
 .note {
   color: var(--texte-doux);
   margin: 0;

@@ -17,9 +17,8 @@ import {
   DUREE_TOUR,
   ECLAIRS_DEPART,
   GAIN_MAX,
-  PIECES_PAR_SURVIVANTE,
 } from './moteur';
-import { etoilesParNiveau, NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import { adversaireDuNiveau } from './campagne';
 import { CarteCampagne } from './CarteCampagne';
 import { Partie } from './Partie';
@@ -88,7 +87,7 @@ export function PageJeu() {
     setLancement(true);
     let jeton: JetonNiveau | null;
     try {
-      jeton = (await demanderDebutNiveau({ niveau: numero, niveaux: d.niveaux })).partie;
+      jeton = (await demanderDebutNiveau(numero)).partie;
     } catch {
       jeton = null;
     }

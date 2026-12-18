@@ -1,31 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { carteParId, type Pays, type RareteMutation } from '@/entities/pays';
-import {
-  articleParId,
-  PACK_VICTOIRE,
-  PIECES_PAR_SURVIVANTE,
-  SKIN_DEFAUT,
-  tropheesDefaite,
-  tropheesVictoire,
-} from '@/entities/marche';
-import { Confirmation } from '@/shared/Confirmation';
-import { Piece } from '@/shared/Piece';
-import { nombre } from '@/shared/format';
+import type { Pays } from '@/entities/pays';
+import { tropheesDefaite } from '@/entities/marche';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import {
-  demanderDefaite,
-  demanderVictoire,
-  ErreurJeu,
-  type JetonNiveau,
-  type JetonPartie,
-} from '@/entities/joueur/api';
-import { paysPossedes } from '@/entities/joueur/collection';
-import { enregistrerDefaite, enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
-import { useJoueur } from '@/entities/joueur/useJoueur';
-import { decrireAction, deckBot, prochaineAction, STRATEGIE_COMPLETE, type ActionBot } from './bot';
+import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
+import { Confirmation } from '@/shared/Confirmation';
+import { decrireAction, deckBot, jouerAction, prochaineAction, STRATEGIE_COMPLETE, type ActionBot } from './bot';
 import type { Adversaire } from './campagne';
+import { FinDePartie } from './FinDePartie';
 import { FinNiveau } from './FinNiveau';
+import { envoyerDefaite } from './resultats';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
@@ -64,21 +47,6 @@ const PAUSE_INTENTION = 1300;
 const DELAI_BOT_DEBUT = 1700;
 
 type Anim = 'pose' | 'attaque-haut' | 'attaque-bas' | 'touche' | 'soin' | 'revit';
-
-function appliquer(p: EtatPartie, action: ActionBot): EtatPartie {
-  switch (action.type) {
-    case 'poser':
-      return poser(p, 'bot', action.uid, action.role);
-    case 'attaquer':
-      return attaquer(p, 'bot', action.attaquant, action.cible);
-    case 'soigner':
-      return soigner(p, 'bot', action.uid);
-    case 'revivre':
-      return revivre(p, 'bot', action.uid);
-    default:
-      return finirTour(p, action.message);
-  }
-}
 
 /** Action choisie avec les boutons, puis la ou les cartes concernées. */
 type Mode =
@@ -210,7 +178,7 @@ export function Partie({
     } else {
       minuteur = window.setTimeout(
         () => {
-          setPartie((p) => (p.tour === 'bot' && p.numeroTour === intentionActive.numero ? appliquer(p, intentionActive.action) : p));
+          setPartie((p) => (p.tour === 'bot' && p.numeroTour === intentionActive.numero ? jouerAction(p, intentionActive.action) : p));
           setIntention(null);
         },
         intentionActive.action.type === 'fin' ? PAUSE_INTENTION / 2 : PAUSE_INTENTION,
@@ -645,200 +613,5 @@ export function Partie({
         />
       )}
     </div>
-  );
-}
-
-const ARTICLE_VICTOIRE = articleParId(PACK_VICTOIRE);
-
-/** Parties dont la défaite est déjà envoyée (évite un double envoi). */
-const defaitesEnvoyees = new Set<string>();
-
-/** Défaite signée par le serveur puis enregistrée : trophées perdus. `false` si l'envoi échoue. */
-async function envoyerDefaite(jeton: JetonPartie, perdues: number, adversesVivantes: number): Promise<boolean> {
-  if (defaitesEnvoyees.has(jeton.id)) return true;
-  defaitesEnvoyees.add(jeton.id);
-  try {
-    const d = obtenirDonnees();
-    const { defaite } = await demanderDefaite({
-      partie: jeton,
-      victoires: d.victoires,
-      defaites: d.defaites,
-      perdues,
-      adversesVivantes,
-    });
-    enregistrerDefaite(defaite);
-    return true;
-  } catch (e) {
-    // Déjà enregistrée côté serveur : rien à refaire ; sinon on pourra réessayer.
-    if (!(e instanceof ErreurJeu && e.code === 'deja')) defaitesEnvoyees.delete(jeton.id);
-    return e instanceof ErreurJeu && e.code === 'deja';
-  }
-}
-
-function FinDePartie({
-  gagne,
-  raison,
-  jeton,
-  survivantes: vivantes,
-  battues,
-  perdues,
-  adversesVivantes,
-  onQuitter,
-}: {
-  gagne: boolean;
-  raison: string | null;
-  jeton: JetonPartie | null;
-  /** Cartes du joueur encore en vie : 200 pièces et 2 trophées chacune à la victoire. */
-  survivantes: number;
-  /** Cartes du bot détruites : 1 trophée chacune à la victoire. */
-  battues: number;
-  /** Cartes du joueur détruites : −1 trophée chacune à la défaite. */
-  perdues: number;
-  /** Cartes du bot encore en vie : −2 trophées chacune à la défaite. */
-  adversesVivantes: number;
-  onQuitter: () => void;
-}) {
-  const pieces = vivantes * PIECES_PAR_SURVIVANTE;
-  const trophees = gagne ? tropheesVictoire(battues, vivantes) : tropheesDefaite(perdues, adversesVivantes);
-  const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
-
-  // La défaite est enregistrée d'elle-même (trophées perdus), sans attendre de clic.
-  useEffect(() => {
-    if (gagne || !jeton) return;
-    let actif = true;
-    void envoyerDefaite(jeton, perdues, adversesVivantes).then((ok) => {
-      if (actif) setDefaite(ok ? 'ok' : 'erreur');
-    });
-    return () => {
-      actif = false;
-    };
-  }, [gagne, jeton, perdues, adversesVivantes]);
-  const dialogue = useRef<HTMLDialogElement>(null);
-  const { skinPack } = useJoueur();
-  const [pack, setPack] = useState<'attente' | 'demande' | 'ouvert' | 'recu'>('attente');
-  const [cartes, setCartes] = useState<{ cartes: CarteTiree[] | null; mutation: RareteMutation | null } | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
-
-  // Ouverte une seule fois : la refermer à chaque changement rejouerait son apparition (« Victoire ! » en double).
-  // Le pack s'ouvre par-dessus, dans sa propre fenêtre.
-  useEffect(() => {
-    const d = dialogue.current;
-    if (d && !d.open) d.showModal();
-    return () => {
-      d?.close();
-    };
-  }, []);
-
-  async function ouvrirPack() {
-    if (!jeton) return;
-    setErreur(null);
-    setPack('demande');
-    try {
-      const d = obtenirDonnees();
-      const avant = paysPossedes(d.ouvertures);
-      const r = await demanderVictoire({
-        partie: jeton,
-        victoires: d.victoires,
-        defaites: d.defaites,
-        survivantes: vivantes,
-        battues,
-      });
-      enregistrerVictoire(r.victoire, r.ouverture);
-      const tirees = r.ouverture.cartes.flatMap((id) => {
-        const carte = carteParId(id);
-        if (!carte) return [];
-        const nouvelle = !avant.has(id);
-        avant.add(id);
-        return [{ pays: carte, nouvelle }];
-      });
-      setCartes({ cartes: tirees, mutation: r.mutation });
-      setPack('ouvert');
-    } catch (e) {
-      setPack('attente');
-      setErreur(
-        e instanceof ErreurJeu && e.code === 'reseau'
-          ? 'Connexion impossible : réessayez dans un instant.'
-          : e instanceof Error
-            ? e.message
-            : 'Une erreur inattendue est survenue.',
-      );
-    }
-  }
-
-  return (
-    <>
-      <dialog
-        ref={dialogue}
-        className={styles.fin}
-        data-gagne={gagne}
-        aria-labelledby="titre-fin"
-        onCancel={(e) => {
-          e.preventDefault();
-          onQuitter();
-        }}
-      >
-        <p className={styles.finEmoji} aria-hidden="true">
-          {gagne ? '🏆' : '💥'}
-        </p>
-        <h2 id="titre-fin">{gagne ? 'Victoire !' : 'Défaite…'}</h2>
-        {raison && <p>{raison}</p>}
-        {gagne && pack !== 'recu' && jeton && (
-          <div className={styles.cadeau}>
-            <p className={styles.tropheesGagnes}>🏆 +{trophees} trophées</p>
-            <p>
-              Récompense : <strong>Super pack</strong>, <strong>{nombre(pieces)} pièces</strong>
-            </p>
-            <button
-              type="button"
-              className={styles.finBouton}
-              onClick={() => void ouvrirPack()}
-              disabled={pack === 'demande'}
-              autoFocus
-            >
-              {pack === 'demande' ? 'Ouverture…' : 'Récupérer ma récompense'}
-            </button>
-          </div>
-        )}
-        {gagne && pack === 'recu' && (
-          <p className={styles.cadeau}>
-            Super pack ajouté à votre collection, {nombre(pieces)} <Piece /> et 🏆 {trophees} trophées gagnés.
-          </p>
-        )}
-        {!gagne && jeton && (
-          <p className={styles.perte}>
-            <strong>🏆 {trophees} trophées</strong>
-            {defaite === 'envoi' && ' · enregistrement…'}
-            {defaite === 'erreur' && ' · connexion impossible, non enregistrée'}
-          </p>
-        )}
-        {gagne && !jeton && (
-          <p className={styles.cadeau}>Partie lancée hors ligne : pas de récompense pour cette victoire.</p>
-        )}
-        {erreur && (
-          <p className={styles.erreur} role="alert">
-            {erreur}
-          </p>
-        )}
-        <button
-          type="button"
-          className={gagne && jeton && pack !== 'recu' ? styles.quitter : styles.finBouton}
-          onClick={onQuitter}
-          autoFocus={!gagne || !jeton || pack === 'recu'}
-        >
-          Retour au menu
-        </button>
-      </dialog>
-
-      {pack === 'ouvert' && cartes && ARTICLE_VICTOIRE?.type === 'pack' && (
-        <OuverturePack
-          cartes={cartes.cartes}
-          mutation={cartes.mutation}
-          nombreCartes={ARTICLE_VICTOIRE.cartes}
-          rarete={ARTICLE_VICTOIRE.rarete}
-          skin={skinPack ?? SKIN_DEFAUT}
-          onFermer={() => setPack('recu')}
-        />
-      )}
-    </>
   );
 }

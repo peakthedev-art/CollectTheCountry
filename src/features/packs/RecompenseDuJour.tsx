@@ -3,23 +3,25 @@ import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { carteParId, type RareteMutation } from '@/entities/pays';
+import type { RareteMutation } from '@/entities/pays';
 import {
   articleParId,
   avantMinuit,
+  cartesTirees,
   jourDe,
   lotParId,
   LOTS_RECOMPENSE,
   nomLot,
+  OuverturePack,
   SKIN_DEFAUT,
   type ArticlePack,
+  type CarteTiree,
 } from '@/entities/marche';
-import { demanderRecompense, ErreurJeu } from '@/entities/joueur/api';
+import { demanderRecompense, messageErreur } from '@/entities/joueur/api';
 import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
-import { enregistrerRecompense, obtenirDonnees } from '@/entities/joueur/store';
+import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
 import styles from './RecompenseDuJour.module.css';
 
 const DUREE_COFFRE = 900;
@@ -58,38 +60,24 @@ export function RecompenseDuJour() {
     if (etat === 'secousse') return;
     setErreur(null);
     setEtat('secousse');
-    const d = obtenirDonnees();
-    const avant = paysPossedes(d.ouvertures);
+    const avant = paysPossedes(obtenirDonnees().ouvertures);
     const debut = Date.now();
     try {
-      const r = await demanderRecompense({ recompenses: d.recompenses });
+      const r = await demanderRecompense();
       // Le coffre tremble au moins un instant, même si le serveur répond vite.
       await new Promise((ok) => window.setTimeout(ok, Math.max(0, DUREE_COFFRE - (Date.now() - debut))));
-      enregistrerRecompense(r.recompense, r.ouverture);
+      enregistrer('recompenses', r.recompense, r.ouverture);
       const lot = lotParId(r.recompense.lot);
       if (lot?.type === 'pack' && r.ouverture) {
         const article = articleParId(lot.article);
         if (article?.type === 'pack') {
-          const cartes = r.ouverture.cartes.flatMap((id) => {
-            const carte = carteParId(id);
-            if (!carte) return [];
-            const nouvelle = !avant.has(id);
-            avant.add(id);
-            return [{ pays: carte, nouvelle }];
-          });
-          setOuverture({ article, cartes, mutation: r.mutation });
+          setOuverture({ article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
         }
       }
       setEtat('ouvert');
     } catch (e) {
       setEtat('repos');
-      setErreur(
-        e instanceof ErreurJeu && e.code === 'reseau'
-          ? 'Connexion impossible : la récompense demande le serveur.'
-          : e instanceof Error
-            ? e.message
-            : 'Une erreur inattendue est survenue.',
-      );
+      setErreur(messageErreur(e, 'Connexion impossible : la récompense demande le serveur.'));
     }
   }
 

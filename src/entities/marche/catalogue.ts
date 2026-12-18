@@ -17,7 +17,7 @@ export type ArticlePack = {
   continent?: true;
 };
 
-export type ArticleSkin = {
+type ArticleSkin = {
   type: 'skin';
   id: string;
   nom: string;
@@ -81,7 +81,7 @@ export const PACK_CONTINENT: ArticlePack = {
   continent: true,
 };
 
-export const PACKS_MARCHE: readonly ArticlePack[] = [
+const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
   PACK_CONTINENT,
   ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),

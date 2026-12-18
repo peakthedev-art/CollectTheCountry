@@ -1,6 +1,6 @@
 import { CARTES_CONTINENT, CONTINENTS, PAYS, type Continent, type Pays } from '@/entities/pays';
 
-export const CASES_PAR_PAGE = 9;
+const CASES_PAR_PAGE = 9;
 
 export type PageAlbum =
   | { type: 'sommaire' }

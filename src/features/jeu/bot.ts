@@ -6,17 +6,22 @@
 import { PAYS, type Pays } from '@/entities/pays';
 import { bilanDeck } from '@/entities/joueur/deck';
 import {
+  attaquer,
   ciblesPossibles,
   COUT_ATTAQUE,
   COUT_REVIVRE,
   COUT_SOIN,
   DEFENSEURS_MAX,
   degatsMin,
+  finirTour,
   gainDuTour,
   peutAttaquer,
   peutPoser,
   peutRevivre,
   peutSoigner,
+  poser,
+  revivre,
+  soigner,
   surPlateau,
   type CarteEnJeu,
   type Partie,
@@ -171,6 +176,22 @@ export function deckBot(taille: number, alea: () => number = Math.random): Pays[
   }
   // Repli improbable : les 5 premiers communs.
   return PAYS.filter((p) => p.pouvoir + p.defense <= 40).slice(0, taille);
+}
+
+/** Joue l'action choisie par le bot. */
+export function jouerAction(partie: Partie, action: ActionBot): Partie {
+  switch (action.type) {
+    case 'poser':
+      return poser(partie, 'bot', action.uid, action.role);
+    case 'attaquer':
+      return attaquer(partie, 'bot', action.attaquant, action.cible);
+    case 'soigner':
+      return soigner(partie, 'bot', action.uid);
+    case 'revivre':
+      return revivre(partie, 'bot', action.uid);
+    default:
+      return finirTour(partie, action.message);
+  }
 }
 
 /** Phrase qui annonce l'action du bot avant qu'il la joue. */

@@ -17,7 +17,7 @@ export type Probabilites = {
   cartes: Record<Rarete, number>;
 };
 
-export const PROBABILITES_INITIALES: Probabilites = {
+export const PROBABILITES: Probabilites = {
   mutation: 15,
   mutations: { rare: 50, epic: 35, legendaire: 10, mythique: 5 },
   cartes: Object.fromEntries(RARETES.map((r) => [r.id, Math.round(r.chance * 100)])) as Record<Rarete, number>,

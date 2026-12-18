@@ -12,7 +12,7 @@ import {
   totalEtoiles,
   type Monde,
 } from '@/entities/marche';
-import type { NiveauSigne } from '@/entities/joueur/store';
+import type { NiveauSigne } from '@/shared/evenements';
 import { nombre } from '@/shared/format';
 import { adversaireDuNiveau } from './campagne';
 import styles from './CarteCampagne.module.css';

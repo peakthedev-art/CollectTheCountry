@@ -22,7 +22,7 @@ describe('lecture des packs et ouvertures', () => {
     const d = lireDonnees(
       JSON.stringify({
         packs: { reserve: 3, depuis: '2026-12-18T10:00:00.000Z', sig: 's' },
-        ouvertures: [{ id: 'a', date: 'd', cartes: ['112'], sig: 's' }, { id: 'b' }, null],
+        ouvertures: [{ id: 'a', date: '2026-12-18T10:00:00.000Z', cartes: ['112'], sig: 's' }, { id: 'b' }, null],
       }),
     );
     expect(d.packs?.reserve).toBe(3);

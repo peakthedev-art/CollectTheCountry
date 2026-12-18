@@ -15,7 +15,8 @@ import {
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
-import { enregistrerRecyclage, obtenirDonnees, type RecyclageSigne } from '@/entities/joueur/store';
+import { enregistrerRecyclage, obtenirDonnees } from '@/entities/joueur/store';
+import type { RecyclageSigne } from '@/shared/evenements';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './PageCartes.module.css';
 

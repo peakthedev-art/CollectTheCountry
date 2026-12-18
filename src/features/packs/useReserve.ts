@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { EtatPacksSigne } from '@/entities/joueur/store';
+import type { EtatPacksSigne } from '@/shared/packs';
 import { calculerReserve, type Reserve } from '@/shared/packs';
 import { maintenantServeur } from '@/entities/joueur/horloge';
 

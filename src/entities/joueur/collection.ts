@@ -1,6 +1,6 @@
 import { estCarteContinent } from '../pays/cartesContinent';
-import type { AchatSigne, OuvertureSignee, RecompenseSignee, RecyclageSigne, VictoireSignee,
-  NiveauSigne } from './store';
+import { cleCarte, parDate, type AchatSigne, type Historique, type OuvertureSignee, type RecyclageSigne } from '@/shared/evenements';
+import { solde } from '@/shared/solde';
 
 export type CarteObtenue = {
   /** Identifiant unique de l'exemplaire : ouverture + position dans le pack. */
@@ -17,8 +17,6 @@ export type CarteObtenue = {
   doublon: boolean;
 };
 
-const cleCarte = (ouverture: string, index: number) => `${ouverture}-${index}`;
-
 /**
  * Cartes possédées : toutes celles des ouvertures, moins les doublons recyclés,
  * de la plus ancienne à la plus récente, doublons marqués.
@@ -29,7 +27,7 @@ export function cartesObtenues(
 ): CarteObtenue[] {
   const recyclees = new Set(recyclages.map((r) => cleCarte(r.ouverture, r.index)));
   const compte = new Map<string, number>();
-  const triees = [...ouvertures].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const triees = [...ouvertures].sort(parDate);
   const cartes: CarteObtenue[] = [];
   for (const o of triees) {
     o.cartes.forEach((paysId, index) => {
@@ -56,22 +54,8 @@ export function nombrePaysPossedes(possedes: ReadonlySet<string>): number {
   return n;
 }
 
-/** Solde : pièces des recyclages, des récompenses et des victoires signés, moins le prix des achats. */
-export function soldePieces(
-  recyclages: readonly RecyclageSigne[],
-  achats: readonly AchatSigne[] = [],
-  recompenses: readonly RecompenseSignee[] = [],
-  victoires: readonly VictoireSignee[] = [],
-  niveaux: readonly NiveauSigne[] = [],
-): number {
-  return (
-    niveaux.reduce((total, n) => total + n.pieces, 0) +
-    recyclages.reduce((total, r) => total + r.pieces, 0) +
-    recompenses.reduce((total, r) => total + r.pieces, 0) +
-    victoires.reduce((total, v) => total + v.pieces, 0) -
-    achats.reduce((total, a) => total + a.prix, 0)
-  );
-}
+/** Pièces du joueur, calculées comme le serveur les calcule. */
+export const soldePieces = (historique: Historique): number => solde(historique);
 
 /** Skins possédés : le skin par défaut et ceux achetés. */
 export function skinsPossedes(achats: readonly AchatSigne[], skinDefaut: string): Set<string> {

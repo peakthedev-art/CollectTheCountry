@@ -1,5 +1,5 @@
 /**
- * Moteur d'une partie (prototype, joué dans le navigateur contre un bot).
+ * Moteur d'une partie, jouée dans le navigateur contre le bot.
  *
  * Règles :
  * - Deck de 5 cartes (25 ⚡ au plus, voir entities/joueur/deck), toutes en main, et 5 éclairs.
@@ -15,12 +15,12 @@
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
  * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
  * - Mort subite à partir de la 11e manche : plus de soins, dégâts doublés (une partie finit toujours).
+ * - Personne ne finit son tour plateau vide s'il peut poser : la carte la moins chère est posée d'office.
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
 import { COUT_ECLAIRS, rareteDe, type Pays, type Rarete } from '@/entities/pays';
 import { BONUS_CONTINENT, continentsBonus, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-export { PIECES_PAR_SURVIVANTE } from '@/entities/marche';
 
 export type Camp = 'joueur' | 'bot';
 export type Role = 'defenseur' | 'attaquant';
@@ -32,14 +32,13 @@ export const DEFENSEURS_MAX = 2;
 export const COUT_ATTAQUE = 3;
 export const COUT_SOIN = 3;
 /** Part de la défense maximale rendue par un soin. */
-export const PART_SOIN = 0.5;
+const PART_SOIN = 0.5;
 export const COUT_REVIVRE = 6;
 /** Gain maximal d'éclairs par tour (atteint au 6e tour). */
 export const GAIN_MAX = 5;
 export const DEFENSE_MIN = 10;
 /** Dégâts d'une attaque : de cette part du pouvoir jusqu'au pouvoir entier. */
-export const PART_DEGATS_MIN = 0.5;
-export { COUT_PLACEMENT_MAX };
+const PART_DEGATS_MIN = 0.5;
 
 /** Gain d'éclairs au début du `n`-ième tour d'un camp (le premier n'en rapporte pas). */
 export const gainDuTour = (n: number): number => Math.min(Math.max(0, n - 1), GAIN_MAX);
@@ -47,7 +46,7 @@ export const gainDuTour = (n: number): number => Math.min(Math.max(0, n - 1), GA
 export const degatsMin = (pouvoir: number): number => Math.max(1, Math.ceil(pouvoir * PART_DEGATS_MIN));
 
 /** Premier tour (les deux camps confondus) de la mort subite : 11e manche. */
-export const TOUR_MORT_SUBITE = 21;
+const TOUR_MORT_SUBITE = 21;
 export const estMortSubite = (partie: Partie): boolean => partie.phase === 'jeu' && partie.numeroTour >= TOUR_MORT_SUBITE;
 /** Durée maximale d'un tour, en millisecondes : au-delà, la main passe. */
 export const DUREE_TOUR = 60_000;
@@ -69,7 +68,7 @@ export type CarteEnJeu = {
   revivee: boolean;
 };
 
-export type Cote = {
+type Cote = {
   eclairs: number;
   main: CarteEnJeu[];
   defenseurs: CarteEnJeu[];
@@ -81,7 +80,7 @@ export type Cote = {
 };
 
 /** Dernière action jouée : sert aux animations (pose, attaque, soin, retour en main). */
-export type Coup = {
+type Coup = {
   id: number;
   camp: Camp;
   type: 'pose' | 'attaque' | 'soin' | 'revivre';
@@ -113,7 +112,7 @@ export type Partie = {
   journal: string[];
 };
 
-export type Alea = () => number;
+type Alea = () => number;
 
 export const adversaire = (c: Camp): Camp => (c === 'joueur' ? 'bot' : 'joueur');
 const sujet = (c: Camp) => (c === 'joueur' ? 'Vous' : 'Le bot');
@@ -214,7 +213,7 @@ export const placable = (c: CarteEnJeu): boolean => c.cout <= COUT_PLACEMENT_MAX
  * Choix du bot pour le placement, parmi ses cartes à 4 ⚡ au plus : la plus forte derrière,
  * la plus solide des autres devant.
  */
-export function placementBot(partie: Partie): { defenseur: string; attaquant: string } {
+function placementBot(partie: Partie): { defenseur: string; attaquant: string } {
   const main = partie.cotes.bot.main.filter(placable);
   const attaquant = [...main].sort((a, b) => b.pouvoir - a.pouvoir)[0]!;
   const defenseur = main.filter((c) => c.uid !== attaquant.uid).sort((a, b) => b.defenseMax - a.defenseMax)[0]!;

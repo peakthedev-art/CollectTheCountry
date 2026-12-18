@@ -3,11 +3,12 @@
  * Calcul à partir d'horodatages : les packs s'accumulent même site fermé. Ce fichier n'importe rien.
  */
 export const RESERVE_MAX = 5;
-export const INTERVALLE_MS = 10 * 60 * 1000;
+const INTERVALLE_MS = 10 * 60 * 1000;
 export const CARTES_PAR_PACK = 3;
 
 /** État signé par le serveur : `reserve` packs gardés, minuteur parti de `depuis` (heure du serveur). */
 export type EtatPacks = { reserve: number; depuis: string };
+export type EtatPacksSigne = EtatPacks & { sig: string };
 
 export type Reserve = {
   /** Packs disponibles maintenant (0 à 5). */

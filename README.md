@@ -25,11 +25,24 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 ## Organisation
 
 - `src/app/` : point d'entrée, routes, en-tête (burger sous 1080 px), thème.
-- `src/features/{packs,cartes,album,profil}/` : une page chacune ; une fonctionnalité n'importe jamais une autre.
-- `src/entities/` : pays (raretés) et joueur (store localStorage `pays-collection`).
-- `src/shared/signature/` : mise en forme canonique et empreintes, partagée avec `api/`.
-- `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; tire les cartes (`api/_lib/tirage.ts`) et signe (`api/_lib/hmac.ts`).
-- `src/shared/packs.ts` : règles de la réserve (1 pack / 10 min, 5 au plus), partagées avec `api/`.
+- `src/features/` : une fonctionnalité par dossier, qui n'en importe jamais une autre :
+  - `packs/` : accueil (packs gratuits), Marché, récompense du jour ;
+  - `cartes/`, `album/` : la collection ;
+  - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`), campagne solo (`campagne.ts`, carte des niveaux), fins de partie ;
+  - `profil/` : statistiques, export / import ; `parametres/` : thème, decks, décor des packs ; `apropos/`.
+- `src/entities/` :
+  - `pays/` : pays, raretés, cartes continent, probabilités du tirage ;
+  - `marche/` : catalogue, récompense du jour, trophées, barème de la campagne, ouverture animée des packs ;
+  - `joueur/` : store localStorage `pays-collection`, appels à `api/jeu`, collection, decks.
+- `src/shared/` : ce qui est partagé avec `api/` (imports en `.js`) :
+  - `evenements.ts` : forme de chaque événement signé (ouvertures, recyclages, achats, récompenses, victoires, défaites, niveaux) ;
+  - `solde.ts` : pièces du joueur, calculées de la même façon par le site et le serveur ;
+  - `packs.ts` : règles de la réserve (1 pack / 10 min, 5 au plus) ;
+  - `signature/` : mise en forme canonique, empreintes, fichier d'export.
+- `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; aiguille chaque action vers `api/_lib/` :
+  - `commun.ts` (refus, lecture et authentification des événements), `evenements.ts` (types signés et historique),
+    `tirage.ts`, `hmac.ts`, `ouverture.ts` (packs tirés et reliés) ;
+  - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `export.ts`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
 ## Mise en production (Vercel)
@@ -39,7 +52,7 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
    `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 3. **Redéployer** : la clé n'est prise en compte qu'au déploiement suivant.
 4. Appel de test : `GET https://<domaine>/api/jeu` doit répondre `200` avec `"pret": true` (`503` = clé absente).
-5. Vérifier les 4 pages (`/`, `/cartes`, `/album`, `/profil`) en 375 px et sur ordinateur.
+5. Vérifier les pages en 375 px et sur ordinateur.
 
 ## Avancement
 
@@ -50,3 +63,6 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Lot 4 : album
 - [x] Lot 5 : profil (export / import)
 - [x] Lot 6 : finitions (code découpé par page, hors ligne via service worker)
+- [x] Marché, récompense du jour, cartes continent
+- [x] Jeu contre le bot, trophées
+- [x] Campagne solo : 50 niveaux, étoiles

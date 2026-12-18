@@ -42,7 +42,7 @@ export { COUT_ECLAIRS, rareteDe, RARETES, nomRarete, type Rarete } from './raret
 export { CartePays } from './CartePays';
 export { prixDe, pourcentageScores, TRANCHES_PRIX } from './prix';
 export {
-  PROBABILITES_INITIALES,
+  PROBABILITES,
   RARETES_MUTATION,
   type Probabilites,
   type RareteMutation,

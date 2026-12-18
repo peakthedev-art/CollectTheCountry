@@ -31,14 +31,6 @@ function messageExport(e: unknown): string {
       return 'Export refusé : l’historique de vos packs dépasse le rythme du jeu (1 pack toutes les 10 minutes, 5 en réserve).';
     case 'signature':
       return 'Export refusé : vos données ont été modifiées.';
-    case 'recyclage':
-    case 'achat':
-    case 'recompense':
-    case 'victoire':
-    case 'niveau':
-    case 'defaite':
-    case 'historique':
-      return `Export refusé : ${e.message}`;
     default:
       return `Export refusé : ${e.message}`;
   }
@@ -58,7 +50,8 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures, recyclages, achats, recompenses, victoires, defaites, niveaux } = useJoueur();
+  const joueur = useJoueur();
+  const { profil, ouvertures, recyclages, victoires, defaites, niveaux } = joueur;
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -77,7 +70,7 @@ export function PageProfil() {
       cartes: cartes.length,
       pays: PAYS.filter((p) => possedes.has(p.id)).length,
       packs: ouvertures.length,
-      pieces: soldePieces(recyclages, achats, recompenses, victoires, niveaux),
+      pieces: soldePieces(joueur),
       victoires: victoires.length,
       defaites: defaites.length,
       niveaux: progressionCampagne(niveaux).finis.size,
@@ -86,26 +79,15 @@ export function PageProfil() {
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures, recyclages, achats, recompenses, victoires, defaites, niveaux]);
+  }, [joueur, ouvertures, recyclages, victoires, defaites, niveaux]);
 
   async function exporter() {
     setOccupe(true);
     setMessage(null);
     try {
       if (!obtenirDonnees().packs) await preparerNouveauJoueur();
-      const d = obtenirDonnees();
-      if (!d.packs) throw new Error('Réserve absente');
-      const { fichier } = await demanderExport({
-        profil: d.profil,
-        packs: d.packs,
-        ouvertures: d.ouvertures,
-        recyclages: d.recyclages,
-        achats: d.achats,
-        recompenses: d.recompenses,
-        victoires: d.victoires,
-        defaites: d.defaites,
-        niveaux: d.niveaux,
-      });
+      if (!obtenirDonnees().packs) throw new Error('Réserve absente');
+      const { fichier } = await demanderExport();
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
       setMessage({ type: 'info', texte: 'Fichier exporté et signé.' });
@@ -155,19 +137,8 @@ export function PageProfil() {
   function confirmerImport() {
     if (!aImporter) return;
     // Tout ou rien : les données actuelles sont remplacées d'un bloc.
-    remplacerDonnees({
-      profil: aImporter.profil,
-      packs: aImporter.packs,
-      ouvertures: aImporter.ouvertures,
-      recyclages: aImporter.recyclages ?? [],
-      achats: aImporter.achats ?? [],
-      recompenses: aImporter.recompenses ?? [],
-      victoires: aImporter.victoires ?? [],
-      defaites: aImporter.defaites ?? [],
-      niveaux: aImporter.niveaux ?? [],
-    });
-    const cartes =
-      aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
+    remplacerDonnees(aImporter);
+    const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - aImporter.recyclages.length;
     setAImporter(null);
     setMessage({ type: 'info', texte: `Données importées : ${pluriel(cartes, 'carte')}.` });
   }

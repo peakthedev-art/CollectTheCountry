@@ -4,7 +4,7 @@
  */
 import { articleParId } from './catalogue.js';
 
-export type LotRecompense =
+type LotRecompense =
   | { id: string; type: 'pieces'; pieces: number; chance: number }
   | { id: string; type: 'pack'; article: string; chance: number };
 

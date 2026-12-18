@@ -40,7 +40,7 @@ const PACKS_NIVEAU: Readonly<Record<number, string>> = {
   50: 'super-pack-mythique',
 };
 
-export type RecompenseNiveau = { pieces: number; pack: string | null };
+type RecompenseNiveau = { pieces: number; pack: string | null };
 
 /** Récompense de la première victoire au niveau `n` : 115 pièces au niveau 1, 850 au niveau 50, +50 % pour un boss. */
 export function recompenseNiveau(n: number): RecompenseNiveau {

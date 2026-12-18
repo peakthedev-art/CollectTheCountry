@@ -5,8 +5,10 @@ import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { carteParId, CARTES_CONTINENT, PROBABILITES_INITIALES, type RareteMutation } from '@/entities/pays';
+import { CARTES_CONTINENT, PROBABILITES, type RareteMutation } from '@/entities/pays';
 import {
+  cartesTirees,
+  OuverturePack,
   Pack,
   PACK_CONTINENT,
   PACKS_CLASSIQUES,
@@ -15,12 +17,12 @@ import {
   SKINS,
   type Article,
   type ArticlePack,
+  type CarteTiree,
 } from '@/entities/marche';
-import { demanderAchat, ErreurJeu } from '@/entities/joueur/api';
+import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
-import { enregistrerAchat, obtenirDonnees } from '@/entities/joueur/store';
+import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
@@ -31,19 +33,14 @@ type Ouverture = {
   mutation: RareteMutation | null;
 };
 
-function messageErreur(e: unknown): string {
-  if (!(e instanceof ErreurJeu)) return 'Une erreur inattendue est survenue.';
-  if (e.code === 'reseau') return 'Connexion impossible : acheter demande le serveur. Aucune pièce n’a été dépensée.';
-  return e.message;
-}
-
 /**
  * Marché, en trois rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
  * décorations de pack. Tout se paie en pièces.
  */
 export function PageMarche() {
-  const { recyclages, achats, recompenses, victoires, niveaux, skinPack } = useJoueur();
-  const solde = soldePieces(recyclages, achats, recompenses, victoires, niveaux);
+  const joueur = useJoueur();
+  const { achats, skinPack } = joueur;
+  const solde = soldePieces(joueur);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const skin = skinPack ?? SKIN_DEFAUT;
   const enLigne = useEnLigne();
@@ -58,34 +55,19 @@ export function PageMarche() {
     setEnCours(true);
     const numero = (ouverture?.numero ?? 0) + 1;
     if (article.type === 'pack') setOuverture({ numero, article, cartes: null, mutation: null });
-    const d = obtenirDonnees();
-    const avant = paysPossedes(d.ouvertures);
+    const avant = paysPossedes(obtenirDonnees().ouvertures);
     try {
-      const r = await demanderAchat({
-        article: article.id,
-        recyclages: d.recyclages,
-        achats: d.achats,
-        recompenses: d.recompenses,
-        victoires: d.victoires,
-        niveaux: d.niveaux,
-      });
+      const r = await demanderAchat(article.id);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
-      enregistrerAchat(r.achat, r.ouverture);
+      enregistrer('achats', r.achat, r.ouverture);
       if (article.type === 'pack' && r.ouverture) {
-        const cartes = r.ouverture.cartes.map((id) => {
-          const pays = carteParId(id);
-          if (!pays) throw new Error(`Carte inconnue : ${id}`);
-          const nouvelle = !avant.has(id);
-          avant.add(id);
-          return { pays, nouvelle };
-        });
-        setOuverture({ numero, article, cartes, mutation: r.mutation });
+        setOuverture({ numero, article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
       } else {
         setMessage({ type: 'succes', texte: `Décoration « ${article.nom} » achetée.` });
       }
     } catch (e) {
       setOuverture(null);
-      setMessage({ type: 'erreur', texte: messageErreur(e) });
+      setMessage({ type: 'erreur', texte: messageErreur(e, 'Connexion impossible : acheter demande le serveur. Aucune pièce n’a été dépensée.') });
     } finally {
       setEnCours(false);
     }
@@ -148,7 +130,7 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-classiques">Packs classiques</h2>
           <p>
-            Chacun a {PROBABILITES_INITIALES.mutation} % de chances de muter : toutes ses cartes deviennent Rare, Epic,
+            Chacun a {PROBABILITES.mutation} % de chances de muter : toutes ses cartes deviennent Rare, Epic,
             Légendaire ou Mythique.
           </p>
         </header>

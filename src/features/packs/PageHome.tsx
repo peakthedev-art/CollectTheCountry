@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
-import { paysParId, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
+import { TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { nombrePaysPossedes, paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -9,8 +9,7 @@ import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
-import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import { Pack, SKIN_DEFAUT } from '@/entities/marche';
+import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -59,14 +58,7 @@ export function PageHome() {
       const r = await demanderOuverture(etat);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrerOuverture(r.ouverture, r.packs);
-      const cartes = r.ouverture.cartes.map((id) => {
-        const pays = paysParId(id);
-        if (!pays) throw new Error(`Carte inconnue : ${id}`);
-        const nouvelle = !avant.has(id);
-        avant.add(id);
-        return { pays, nouvelle };
-      });
-      setSession({ numero, cartes, mutation: r.mutation });
+      setSession({ numero, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
     } catch (e) {
       setSession(null);
       setErreur(messageErreur(e));

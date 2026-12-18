@@ -1,0 +1,65 @@
+/**
+ * Ouvertures de packs : tirées et signées par le serveur, relues quand le navigateur les renvoie.
+ * Un pack acheté ou gagné est relié à son ouverture : même date, bon nombre de cartes, une seule fois.
+ */
+import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { articleParId, CARTES_MAX } from '../../src/entities/marche/catalogue.js';
+import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
+import { signer } from './hmac.js';
+import { identifiantAleatoire, tirerPack, type Tirage } from './tirage.js';
+import type { Sorte } from './commun.js';
+import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
+import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
+
+const PAYS = new Set((paysJson as { id: string }[]).map((p) => p.id));
+const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; pouvoir: number; defense: number }[]).map((c) => c.id));
+
+/** Carte connue : un pays ou une carte continent. */
+export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id);
+
+export const OUVERTURE: Sorte<Ouverture> = {
+  type: 'ouverture',
+  forme: {
+    ...FORME_OUVERTURE,
+    id: (v) => typeof v === 'string' && /^[0-9a-f]{12}$/.test(v),
+    cartes: (v) => FORME_OUVERTURE.cartes(v) && (v as string[]).length <= CARTES_MAX && (v as string[]).every(carteConnue),
+  },
+  invalides: 'Historique invalide.',
+  modifie: 'Une ouverture a été modifiée.',
+};
+
+/** Ouverture renvoyée au navigateur ; la mutation sert seulement à l'affichage. */
+export type PackOuvert = { ouverture: OuvertureSignee; mutation: RareteMutation | null };
+export const AUCUN_PACK = { ouverture: null, mutation: null } as const;
+
+export async function signerOuverture(cle: string, heure: string, tirage: Tirage): Promise<PackOuvert> {
+  const contenu: Ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
+  return { ouverture: { ...contenu, sig: await signer(cle, 'ouverture', contenu) }, mutation: tirage.mutation };
+}
+
+/** Tire et signe un pack du catalogue (acheté ou gagné) ; null si l'article n'est pas un pack. */
+export async function ouvrirPack(cle: string, heure: string, idArticle: string): Promise<PackOuvert | null> {
+  const article = articleParId(idArticle);
+  if (article?.type !== 'pack') return null;
+  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true }));
+}
+
+/**
+ * Relie, à l'export, un pack acheté ou gagné à son ouverture : elle existe, porte la même date,
+ * a le nombre de cartes du pack et n'est pas déjà reliée (ajoutée alors à `reliees`).
+ */
+export function relierPack(
+  idArticle: string,
+  idOuverture: string | null,
+  date: string,
+  ouvertures: ReadonlyMap<string, Ouverture>,
+  reliees: Set<string>,
+): boolean {
+  const article = articleParId(idArticle);
+  const o = idOuverture === null ? undefined : ouvertures.get(idOuverture);
+  if (article?.type !== 'pack' || !o || o.date !== date || o.cartes.length !== article.cartes || reliees.has(o.id)) {
+    return false;
+  }
+  reliees.add(o.id);
+  return true;
+}
