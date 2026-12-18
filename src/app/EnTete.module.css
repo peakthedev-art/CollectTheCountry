@@ -7,7 +7,7 @@
   top: 0;
   z-index: 10;
   background: color-mix(in srgb, var(--fond) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--bordure);
 }
 
@@ -36,9 +36,8 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: linear-gradient(140deg, var(--accent), #5b6cff);
-  color: #fff;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent);
+  color: var(--sur-accent);
   transform: rotate(-6deg);
   transition: transform 0.25s;
 }
@@ -131,7 +130,6 @@
   .ongletsHaut .actif:hover {
     color: var(--sur-accent);
     background: var(--accent);
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
   }
 }
 
@@ -144,7 +142,7 @@
   z-index: 10;
   padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--fond-eleve) 92%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px);
   border-top: 1px solid var(--bordure);
 }
 
@@ -254,8 +252,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(140deg, #5b6cff, var(--accent));
-  color: #fff;
+  background: var(--accent);
+  color: var(--sur-accent);
   font-family: var(--police-titre);
   font-weight: 800;
   font-size: 0.9rem;
