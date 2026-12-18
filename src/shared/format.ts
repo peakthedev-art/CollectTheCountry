@@ -8,3 +8,11 @@ export function nombre(n: number): string {
 export function pluriel(n: number, singulier: string, pluriel = singulier + 's'): string {
   return `${nombre(n)} ${Math.abs(n) >= 2 ? pluriel : singulier}`;
 }
+
+/** Durée en « 7 min 05 s » (ou « 45 s »). */
+export function duree(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const secondes = total % 60;
+  return minutes > 0 ? `${minutes} min ${String(secondes).padStart(2, '0')} s` : `${secondes} s`;
+}

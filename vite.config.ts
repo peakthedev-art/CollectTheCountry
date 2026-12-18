@@ -10,12 +10,20 @@ function apiLocale(cle: string | undefined): Plugin {
   return {
     name: 'api-locale',
     configureServer(serveur: ViteDevServer) {
-      serveur.middlewares.use('/api/jeu', (req, res, suivant) => {
+      serveur.middlewares.use('/api/jeu', (req, res) => {
         void (async () => {
           const module = (await serveur.ssrLoadModule('/api/jeu.ts')) as { traiter: Traiter };
           const reponse = await module.traiter(await versRequete(req), cle);
           await envoyer(reponse, res);
-        })().catch(suivant);
+        })().catch((e: unknown) => {
+          // Requête abandonnée par le navigateur (page quittée) : rien à répondre.
+          if (req.destroyed || res.destroyed) return;
+          // Ne pas passer l'erreur à Vite : il l'afficherait en surimpression dans tous les onglets.
+          serveur.config.logger.error(`[api/jeu] ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
+          res.statusCode = 500;
+          res.setHeader('content-type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ erreur: 'Erreur interne (serveur local).', code: 'serveur' }));
+        });
       });
     },
   };

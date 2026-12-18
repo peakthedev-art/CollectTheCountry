@@ -15,3 +15,7 @@ export function rareteDe(pouvoir: number, defense: number): Rarete {
   const trouvee = RARETES.find((r) => pourcent <= r.maxPourcent);
   return trouvee ? trouvee.id : 'mythique';
 }
+
+export function nomRarete(r: Rarete): string {
+  return RARETES.find((x) => x.id === r)?.nom ?? r;
+}

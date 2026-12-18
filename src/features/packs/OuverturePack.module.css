@@ -1,0 +1,287 @@
+.dialogue {
+  width: min(100vw, 960px);
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 1.25rem 1rem 1.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  background-image: var(--texture);
+  color: var(--texte);
+  overflow-x: hidden; /* l'éclat déborde des cartes sans créer de défilement */
+  overflow-y: auto;
+}
+
+.dialogue::backdrop {
+  background: rgba(5, 9, 18, 0.82);
+}
+
+.titre {
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.zonePack {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 0 2rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pack {
+  display: block;
+  width: min(60vw, 240px);
+}
+
+.attente {
+  min-height: 1.5em;
+  color: var(--texte-doux);
+}
+
+/* Téléphone : 2 cartes puis 1 centrée ; dès 640 px : 3 de front. */
+.cartes {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 400px;
+  perspective: 1400px;
+}
+
+.emplacement:nth-child(3) {
+  grid-column: 1 / -1;
+  width: calc(50% - 0.5rem);
+  justify-self: center;
+}
+
+@media (min-width: 640px) {
+  .cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 780px;
+    gap: 1.5rem;
+  }
+
+  .emplacement:nth-child(3) {
+    grid-column: auto;
+    width: auto;
+  }
+}
+
+.emplacement {
+  --couleur: var(--rarete-commun);
+  position: relative;
+  aspect-ratio: 5 / 7;
+  animation: arrivee 0.35s ease-out backwards;
+  animation-delay: calc(var(--rang) * 90ms);
+}
+
+.emplacement[data-rarete='rare'] {
+  --couleur: var(--rarete-rare);
+}
+
+.emplacement[data-rarete='epic'] {
+  --couleur: var(--rarete-epic);
+}
+
+.emplacement[data-rarete='legendaire'] {
+  --couleur: var(--rarete-legendaire);
+}
+
+.emplacement[data-rarete='mythique'] {
+  --couleur: #c58cff;
+}
+
+@keyframes arrivee {
+  from {
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.pivot {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.emplacement[data-retournee='true'] .pivot {
+  transform: rotateY(180deg);
+}
+
+.dos,
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.face {
+  transform: rotateY(180deg);
+}
+
+/* Dos de carte : cuir bleu nuit et dorure (les % suivent la carte, format 5 × 7). */
+.dos {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6% / 4.3%;
+  cursor: pointer;
+  color: #c9a35a;
+  background:
+    repeating-linear-gradient(45deg, rgba(201, 163, 90, 0.08) 0 4px, transparent 4px 12px),
+    linear-gradient(160deg, #1b2a4a, #0c1528);
+  box-shadow:
+    inset 0 0 0 5px #0c1528,
+    inset 0 0 0 7px #c9a35a,
+    var(--ombre);
+  transition: transform 0.15s;
+}
+
+.embleme {
+  width: 55%;
+}
+
+.dos:hover:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+/* Éclat à la couleur de la rareté, plus long et plus fort pour Légendaire et Mythique. */
+.eclat {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--couleur), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.emplacement[data-retournee='true'] .eclat {
+  animation: eclat 0.9s ease-out;
+}
+
+.emplacement[data-retournee='true'][data-rarete='legendaire'] .eclat,
+.emplacement[data-retournee='true'][data-rarete='mythique'] .eclat {
+  animation: eclat-fort 1.5s ease-out;
+}
+
+.emplacement[data-retournee='true'][data-rarete='mythique'] .eclat {
+  background: conic-gradient(from 0deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b, #ffd36e, #ff6ec7);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
+
+@keyframes eclat {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes eclat-fort {
+  0% {
+    transform: scale(0.5) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.4) rotate(120deg);
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.bilan {
+  flex-basis: 100%;
+  text-align: center;
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.principal,
+.secondaire {
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.principal {
+  border: 0;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.secondaire {
+  border: 1px solid var(--bordure);
+  background: transparent;
+  color: var(--texte);
+}
+
+/* Mouvements réduits : pas de rotation, un fondu court. */
+@media (prefers-reduced-motion: reduce) {
+  .emplacement {
+    animation: none;
+  }
+
+  .pivot {
+    transition: none;
+  }
+
+  .emplacement[data-retournee='true'] .pivot {
+    transform: none;
+  }
+
+  .face {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .dos {
+    transition: opacity 0.2s;
+  }
+
+  .emplacement[data-retournee='true'] .face {
+    opacity: 1;
+  }
+
+  .emplacement[data-retournee='true'] .dos {
+    opacity: 0;
+  }
+
+  .emplacement[data-retournee='true'] .eclat {
+    animation: none;
+  }
+}

@@ -1,0 +1,87 @@
+import page from '@/shared/Page.module.css';
+import sources from '@/data/sources.json';
+import { TOTAL_PAYS } from '@/entities/pays';
+import styles from './PageAPropos.module.css';
+
+export function PageAPropos() {
+  return (
+    <>
+      <h1 className={page.titre}>À propos</h1>
+      <p className={page.intro}>
+        Collect The Country réunit {TOTAL_PAYS} pays : les 193 membres de l’ONU, le Vatican, la Palestine, le Kosovo et
+        Taïwan. Chaque carte montre deux repères réels, ramenés sur une échelle de 0 à 100.
+      </p>
+
+      <section className={page.encart} aria-labelledby="titre-calcul">
+        <h2 id="titre-calcul">Calcul des points</h2>
+        <ul className={styles.liste}>
+          <li>
+            <strong>Pouvoir (ATQ)</strong> : le PIB du pays.
+          </li>
+          <li>
+            <strong>Défense (DEF)</strong> : 70 % les dépenses militaires, 30 % les effectifs des forces armées.
+          </li>
+          <li>
+            Échelle logarithmique : score = 100 × (ln valeur − ln minimum) ÷ (ln maximum − ln minimum), arrondi. Seul le
+            plus grand obtient 100.
+          </li>
+          <li>
+            Rareté : total des deux scores sur 200 — Commun jusqu’à 20 %, Rare jusqu’à 40 %, Epic jusqu’à 60 %,
+            Légendaire jusqu’à 80 %, Mythique au-delà.
+          </li>
+        </ul>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-sources">
+        <h2 id="titre-sources">Sources</h2>
+        <div className={styles.tableau}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Usage</th>
+                <th scope="col">Série</th>
+                <th scope="col">Dernière année</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.series.map((s) => (
+                <tr key={s.indicateur}>
+                  <td>{s.usage}</td>
+                  <td>
+                    {s.nom} <span className={styles.code}>({s.indicateur})</span>
+                  </td>
+                  <td>{s.annee}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className={styles.liste}>
+          <li>
+            PIB et effectifs : Banque mondiale, licence CC BY 4.0. Effectifs d’après l’IISS (The Military Balance).
+          </li>
+          <li>
+            Dépenses militaires : SIPRI Military Expenditure Database, via la Banque mondiale, usage non commercial avec
+            citation.
+          </li>
+          <li>Liste des pays et capitales : projet mledoze/countries, licence ODbL 1.0.</li>
+          <li>Drapeaux : projet lipis/flag-icons, licence MIT.</li>
+          <li>Polices : Fraunces et Inter, licence SIL Open Font License.</li>
+        </ul>
+        <p className={styles.note}>
+          Pour chaque pays, la dernière valeur disponible est retenue. Données calculées le{' '}
+          {new Date(sources.genereLe).toLocaleDateString('fr-FR', { dateStyle: 'long' })}.
+        </p>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-estimes">
+        <h2 id="titre-estimes">Scores estimés à la main</h2>
+        <p>
+          Faute de donnée publiée, un score a été estimé pour {sources.estimes.length} pays ; un pays sans armée reçoit
+          une défense de 0 à 5.
+        </p>
+        <p className={styles.note}>{sources.estimes.join(', ')}.</p>
+      </section>
+    </>
+  );
+}

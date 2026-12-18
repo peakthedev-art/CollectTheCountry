@@ -1,0 +1,173 @@
+.carte {
+  --couleur: var(--rarete-commun);
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  border-radius: 6% / 4.3%; /* pas de cqw ici : il viserait le conteneur parent */
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--ombre);
+  color: var(--texte);
+}
+
+.carte[data-rarete='rare'] {
+  --couleur: var(--rarete-rare);
+}
+
+.carte[data-rarete='epic'] {
+  --couleur: var(--rarete-epic);
+}
+
+.carte[data-rarete='legendaire'] {
+  --couleur: var(--rarete-legendaire);
+}
+
+/* Cadre : la couleur de la rareté ; dégradé irisé qui tourne pour Mythique. */
+.cadre {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--couleur);
+}
+
+.carte[data-rarete='mythique'] .cadre {
+  inset: -50%;
+  background: conic-gradient(#ff6ec7, #7a5cff, #3ad1e0, #b6f26b, #ffd36e, #ff6ec7);
+  animation: irise 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte[data-rarete='mythique'] .cadre {
+    animation: none;
+  }
+}
+
+@keyframes irise {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.interieur {
+  position: absolute;
+  inset: 3.2cqw;
+  border-radius: 4cqw;
+  background: var(--fond-eleve);
+  background-image: var(--texture);
+  display: flex;
+  flex-direction: column;
+  padding: 5cqw;
+  gap: 1.5cqw;
+}
+
+.badge {
+  position: absolute;
+  top: 2cqw;
+  right: 2cqw;
+  z-index: 1;
+  padding: 1cqw 3.5cqw;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 6cqw;
+  font-weight: 700;
+}
+
+.drapeau {
+  aspect-ratio: 4 / 3;
+  border-radius: 2.5cqw;
+  overflow: hidden;
+  background: var(--fond-creux);
+  box-shadow: 0 0 0 1px var(--bordure);
+}
+
+.drapeau img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nom {
+  margin: 2cqw 0 0;
+  font-size: 9.5cqw;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.capitale {
+  margin: 0;
+  font-size: 6cqw;
+  color: var(--texte-doux);
+}
+
+.jauges {
+  margin: auto 0 0;
+  display: grid;
+  gap: 2cqw;
+}
+
+.jauge {
+  display: grid;
+  grid-template-columns: 13cqw 1fr;
+  align-items: center;
+  font-size: 6cqw;
+}
+
+.jauge dt {
+  font-weight: 700;
+  color: var(--accent-fort);
+}
+
+.jauge abbr {
+  text-decoration: none;
+}
+
+.jauge dd {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 11cqw;
+  align-items: center;
+  gap: 2cqw;
+}
+
+.barre {
+  height: 2.6cqw;
+  border-radius: 99px;
+  background: var(--fond-creux);
+  overflow: hidden;
+}
+
+.barre span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--valeur));
+}
+
+.valeur {
+  text-align: right;
+  font-weight: 600;
+}
+
+.pied {
+  margin: 1cqw 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 5.5cqw;
+}
+
+.rarete {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+
+.numero {
+  font-family: var(--police-titre);
+  color: var(--accent-fort);
+  font-weight: 600;
+}

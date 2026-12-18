@@ -1,0 +1,96 @@
+.pack {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+}
+
+.haut,
+.corps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 40%, rgba(255, 255, 255, 0.12) 70%, transparent),
+    linear-gradient(160deg, #1d2d50, #0e1830 60%, #1d2d50);
+  box-shadow: inset 0 0 0 2cqw #c9a35a;
+}
+
+.haut {
+  top: 0;
+  height: 16%;
+  border-radius: 6cqw 6cqw 0 0;
+  /* Bord dentelé de la languette. */
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 92% 100%, 84% 80%, 76% 100%, 68% 80%, 60% 100%, 52% 80%, 44% 100%, 36% 80%, 28% 100%, 20% 80%, 12% 100%, 4% 80%, 0 100%);
+}
+
+.corps {
+  top: 14%;
+  bottom: 0;
+  border-radius: 0 0 6cqw 6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  color: #e0bd76;
+  text-align: center;
+}
+
+.embleme {
+  width: 40cqw;
+}
+
+.titre {
+  font-family: var(--police-titre);
+  font-size: 9cqw;
+  font-weight: 600;
+  line-height: 1.1;
+  padding: 0 8cqw;
+}
+
+.contenu {
+  font-size: 7cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3eee3;
+}
+
+/* Ouverture : la languette part, puis le corps s'efface (~1 s). */
+.pack[data-dechire='true'] .haut {
+  animation: languette 0.55s ease-in forwards;
+}
+
+.pack[data-dechire='true'] .corps {
+  animation: corps 0.5s ease-in 0.5s forwards;
+}
+
+@keyframes languette {
+  to {
+    transform: translate(18%, -160%) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes corps {
+  to {
+    transform: translateY(12%) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack[data-dechire='true'] .haut {
+    animation: fondu 0.2s forwards;
+  }
+
+  .pack[data-dechire='true'] .corps {
+    animation: fondu 0.2s forwards;
+  }
+
+  @keyframes fondu {
+    to {
+      opacity: 0;
+    }
+  }
+}

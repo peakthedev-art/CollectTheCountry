@@ -1,14 +1,123 @@
-.bientot {
+.enteteReserve {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.compte {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.compte strong {
+  font-family: var(--police-titre);
+  font-size: 2rem;
+  color: var(--accent-fort);
+}
+
+.doux {
   color: var(--texte-doux);
   margin: 0;
 }
 
-.progression {
+.packs {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 560px;
+}
+
+.packBouton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: transform 0.15s;
+}
+
+.packBouton:hover:not(:disabled) {
+  transform: translateY(-4px) rotate(-2deg);
+}
+
+.packBouton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.packVide {
+  display: block;
+  aspect-ratio: 5 / 7;
+  border: 2px dashed var(--bordure);
+  border-radius: 8px;
+}
+
+.minuteur {
+  margin: 1rem 0;
+  color: var(--texte-doux);
+}
+
+.ouvrir,
+.reessayer {
+  min-height: 48px;
+  padding: 0.7rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.ouvrir:disabled {
+  background: var(--fond-creux);
+  color: var(--texte-doux);
+  cursor: not-allowed;
+}
+
+.erreur {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #d46a6a;
+  background: color-mix(in srgb, #d46a6a 12%, transparent);
+}
+
+.erreur p {
+  margin: 0 0 0.5rem;
+}
+
+.erreur p:last-child {
   margin: 0;
+}
+
+.progression {
+  margin: 0 0 0.5rem;
   font-size: 1.25rem;
 }
 
 .progression strong {
   color: var(--accent-fort);
   font-size: 1.75rem;
+}
+
+.barre {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--fond-creux);
+  overflow: hidden;
+}
+
+.barre span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
 }

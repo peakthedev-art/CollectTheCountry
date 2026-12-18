@@ -16,3 +16,16 @@ describe('lecture des données du joueur', () => {
     expect(lireDonnees(JSON.stringify({ profil: { theme: 'rose' } })).profil.theme).toBe('sombre');
   });
 });
+
+describe('lecture des packs et ouvertures', () => {
+  it('écarte les ouvertures mal formées', () => {
+    const d = lireDonnees(
+      JSON.stringify({
+        packs: { reserve: 3, depuis: '2026-12-18T10:00:00.000Z', sig: 's' },
+        ouvertures: [{ id: 'a', date: 'd', cartes: ['112'], sig: 's' }, { id: 'b' }, null],
+      }),
+    );
+    expect(d.packs?.reserve).toBe(3);
+    expect(d.ouvertures).toHaveLength(1);
+  });
+});

@@ -1,0 +1,1972 @@
+[
+  {
+    "id": "001",
+    "code": "ZAF",
+    "nom": "Afrique du Sud",
+    "capitale": "Pretoria",
+    "continent": "afrique",
+    "pouvoir": 67,
+    "defense": 53,
+    "estime": false
+  },
+  {
+    "id": "002",
+    "code": "DZA",
+    "nom": "Algérie",
+    "capitale": "Alger",
+    "continent": "afrique",
+    "pouvoir": 64,
+    "defense": 70,
+    "estime": false
+  },
+  {
+    "id": "003",
+    "code": "AGO",
+    "nom": "Angola",
+    "capitale": "Luanda",
+    "continent": "afrique",
+    "pouvoir": 57,
+    "defense": 49,
+    "estime": false
+  },
+  {
+    "id": "004",
+    "code": "BEN",
+    "nom": "Bénin",
+    "capitale": "Porto-Novo",
+    "continent": "afrique",
+    "pouvoir": 46,
+    "defense": 30,
+    "estime": false
+  },
+  {
+    "id": "005",
+    "code": "BWA",
+    "nom": "Botswana",
+    "capitale": "Gaborone",
+    "continent": "afrique",
+    "pouvoir": 43,
+    "defense": 36,
+    "estime": false
+  },
+  {
+    "id": "006",
+    "code": "BFA",
+    "nom": "Burkina Faso",
+    "capitale": "Ouagadougou",
+    "continent": "afrique",
+    "pouvoir": 46,
+    "defense": 39,
+    "estime": false
+  },
+  {
+    "id": "007",
+    "code": "BDI",
+    "nom": "Burundi",
+    "capitale": "Gitega",
+    "continent": "afrique",
+    "pouvoir": 30,
+    "defense": 33,
+    "estime": false
+  },
+  {
+    "id": "008",
+    "code": "CMR",
+    "nom": "Cameroun",
+    "capitale": "Yaoundé",
+    "continent": "afrique",
+    "pouvoir": 52,
+    "defense": 40,
+    "estime": false
+  },
+  {
+    "id": "009",
+    "code": "CPV",
+    "nom": "Cap-Vert",
+    "capitale": "Praia",
+    "continent": "afrique",
+    "pouvoir": 29,
+    "defense": 7,
+    "estime": false
+  },
+  {
+    "id": "010",
+    "code": "COM",
+    "nom": "Comores",
+    "capitale": "Moroni",
+    "continent": "afrique",
+    "pouvoir": 25,
+    "defense": 5,
+    "estime": true
+  },
+  {
+    "id": "011",
+    "code": "CIV",
+    "nom": "Côte d’Ivoire",
+    "capitale": "Yamoussoukro",
+    "continent": "afrique",
+    "pouvoir": 56,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "012",
+    "code": "DJI",
+    "nom": "Djibouti",
+    "capitale": "Djibouti",
+    "continent": "afrique",
+    "pouvoir": 32,
+    "defense": 44,
+    "estime": false
+  },
+  {
+    "id": "013",
+    "code": "EGY",
+    "nom": "Égypte",
+    "capitale": "Le Caire",
+    "continent": "afrique",
+    "pouvoir": 66,
+    "defense": 58,
+    "estime": false
+  },
+  {
+    "id": "014",
+    "code": "ERI",
+    "nom": "Érythrée",
+    "capitale": "Asmara",
+    "continent": "afrique",
+    "pouvoir": 26,
+    "defense": 72,
+    "estime": false
+  },
+  {
+    "id": "015",
+    "code": "SWZ",
+    "nom": "Eswatini",
+    "capitale": "Mbabane",
+    "continent": "afrique",
+    "pouvoir": 33,
+    "defense": 17,
+    "estime": false
+  },
+  {
+    "id": "016",
+    "code": "ETH",
+    "nom": "Éthiopie",
+    "capitale": "Addis-Abeba",
+    "continent": "afrique",
+    "pouvoir": 58,
+    "defense": 43,
+    "estime": false
+  },
+  {
+    "id": "017",
+    "code": "GAB",
+    "nom": "Gabon",
+    "capitale": "Libreville",
+    "continent": "afrique",
+    "pouvoir": 45,
+    "defense": 32,
+    "estime": false
+  },
+  {
+    "id": "018",
+    "code": "GMB",
+    "nom": "Gambie",
+    "capitale": "Banjul",
+    "continent": "afrique",
+    "pouvoir": 28,
+    "defense": 10,
+    "estime": false
+  },
+  {
+    "id": "019",
+    "code": "GHA",
+    "nom": "Ghana",
+    "capitale": "Accra",
+    "continent": "afrique",
+    "pouvoir": 57,
+    "defense": 36,
+    "estime": false
+  },
+  {
+    "id": "020",
+    "code": "GIN",
+    "nom": "Guinée",
+    "capitale": "Conakry",
+    "continent": "afrique",
+    "pouvoir": 49,
+    "defense": 36,
+    "estime": false
+  },
+  {
+    "id": "021",
+    "code": "GNQ",
+    "nom": "Guinée équatoriale",
+    "capitale": "Malabo",
+    "continent": "afrique",
+    "pouvoir": 40,
+    "defense": 19,
+    "estime": false
+  },
+  {
+    "id": "022",
+    "code": "GNB",
+    "nom": "Guinée-Bissau",
+    "capitale": "Bissau",
+    "continent": "afrique",
+    "pouvoir": 28,
+    "defense": 12,
+    "estime": false
+  },
+  {
+    "id": "023",
+    "code": "KEN",
+    "nom": "Kenya",
+    "capitale": "Nairobi",
+    "continent": "afrique",
+    "pouvoir": 58,
+    "defense": 44,
+    "estime": false
+  },
+  {
+    "id": "024",
+    "code": "LSO",
+    "nom": "Lesotho",
+    "capitale": "Maseru",
+    "continent": "afrique",
+    "pouvoir": 28,
+    "defense": 14,
+    "estime": false
+  },
+  {
+    "id": "025",
+    "code": "LBR",
+    "nom": "Liberia",
+    "capitale": "Monrovia",
+    "continent": "afrique",
+    "pouvoir": 33,
+    "defense": 15,
+    "estime": false
+  },
+  {
+    "id": "026",
+    "code": "LBY",
+    "nom": "Libye",
+    "capitale": "Tripoli",
+    "continent": "afrique",
+    "pouvoir": 50,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "027",
+    "code": "MDG",
+    "nom": "Madagascar",
+    "capitale": "Antananarivo",
+    "continent": "afrique",
+    "pouvoir": 43,
+    "defense": 28,
+    "estime": false
+  },
+  {
+    "id": "028",
+    "code": "MWI",
+    "nom": "Malawi",
+    "capitale": "Lilongwe",
+    "continent": "afrique",
+    "pouvoir": 41,
+    "defense": 29,
+    "estime": false
+  },
+  {
+    "id": "029",
+    "code": "MLI",
+    "nom": "Mali",
+    "capitale": "Bamako",
+    "continent": "afrique",
+    "pouvoir": 47,
+    "defense": 43,
+    "estime": false
+  },
+  {
+    "id": "030",
+    "code": "MAR",
+    "nom": "Maroc",
+    "capitale": "Rabat",
+    "continent": "afrique",
+    "pouvoir": 61,
+    "defense": 61,
+    "estime": false
+  },
+  {
+    "id": "031",
+    "code": "MUS",
+    "nom": "Maurice",
+    "capitale": "Port-Louis",
+    "continent": "afrique",
+    "pouvoir": 43,
+    "defense": 12,
+    "estime": false
+  },
+  {
+    "id": "032",
+    "code": "MRT",
+    "nom": "Mauritanie",
+    "capitale": "Nouakchott",
+    "continent": "afrique",
+    "pouvoir": 40,
+    "defense": 34,
+    "estime": false
+  },
+  {
+    "id": "033",
+    "code": "MOZ",
+    "nom": "Mozambique",
+    "capitale": "Maputo",
+    "continent": "afrique",
+    "pouvoir": 45,
+    "defense": 34,
+    "estime": false
+  },
+  {
+    "id": "034",
+    "code": "NAM",
+    "nom": "Namibie",
+    "capitale": "Windhoek",
+    "continent": "afrique",
+    "pouvoir": 41,
+    "defense": 35,
+    "estime": false
+  },
+  {
+    "id": "035",
+    "code": "NER",
+    "nom": "Niger",
+    "capitale": "Niamey",
+    "continent": "afrique",
+    "pouvoir": 44,
+    "defense": 35,
+    "estime": false
+  },
+  {
+    "id": "036",
+    "code": "NGA",
+    "nom": "Nigeria",
+    "capitale": "Abuja",
+    "continent": "afrique",
+    "pouvoir": 64,
+    "defense": 53,
+    "estime": false
+  },
+  {
+    "id": "037",
+    "code": "UGA",
+    "nom": "Ouganda",
+    "capitale": "Kampala",
+    "continent": "afrique",
+    "pouvoir": 52,
+    "defense": 45,
+    "estime": false
+  },
+  {
+    "id": "038",
+    "code": "CAF",
+    "nom": "République centrafricaine",
+    "capitale": "Bangui",
+    "continent": "afrique",
+    "pouvoir": 33,
+    "defense": 23,
+    "estime": false
+  },
+  {
+    "id": "039",
+    "code": "COD",
+    "nom": "République démocratique du Congo",
+    "capitale": "Kinshasa",
+    "continent": "afrique",
+    "pouvoir": 55,
+    "defense": 48,
+    "estime": false
+  },
+  {
+    "id": "040",
+    "code": "COG",
+    "nom": "République du Congo",
+    "capitale": "Brazzaville",
+    "continent": "afrique",
+    "pouvoir": 42,
+    "defense": 30,
+    "estime": false
+  },
+  {
+    "id": "041",
+    "code": "RWA",
+    "nom": "Rwanda",
+    "capitale": "Kigali",
+    "continent": "afrique",
+    "pouvoir": 42,
+    "defense": 32,
+    "estime": false
+  },
+  {
+    "id": "042",
+    "code": "STP",
+    "nom": "Sao Tomé-et-Principe",
+    "capitale": "Sao Tomé",
+    "continent": "afrique",
+    "pouvoir": 20,
+    "defense": 2,
+    "estime": true
+  },
+  {
+    "id": "043",
+    "code": "SEN",
+    "nom": "Sénégal",
+    "capitale": "Dakar",
+    "continent": "afrique",
+    "pouvoir": 49,
+    "defense": 38,
+    "estime": false
+  },
+  {
+    "id": "044",
+    "code": "SYC",
+    "nom": "Seychelles",
+    "capitale": "Victoria",
+    "continent": "afrique",
+    "pouvoir": 27,
+    "defense": 7,
+    "estime": false
+  },
+  {
+    "id": "045",
+    "code": "SLE",
+    "nom": "Sierra Leone",
+    "capitale": "Freetown",
+    "continent": "afrique",
+    "pouvoir": 36,
+    "defense": 17,
+    "estime": false
+  },
+  {
+    "id": "046",
+    "code": "SOM",
+    "nom": "Somalie",
+    "capitale": "Mogadiscio",
+    "continent": "afrique",
+    "pouvoir": 40,
+    "defense": 30,
+    "estime": false
+  },
+  {
+    "id": "047",
+    "code": "SDN",
+    "nom": "Soudan",
+    "capitale": "Khartoum",
+    "continent": "afrique",
+    "pouvoir": 52,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "048",
+    "code": "SSD",
+    "nom": "Soudan du Sud",
+    "capitale": "Juba",
+    "continent": "afrique",
+    "pouvoir": 40,
+    "defense": 34,
+    "estime": false
+  },
+  {
+    "id": "049",
+    "code": "TZA",
+    "nom": "Tanzanie",
+    "capitale": "Dodoma",
+    "continent": "afrique",
+    "pouvoir": 56,
+    "defense": 42,
+    "estime": false
+  },
+  {
+    "id": "050",
+    "code": "TCD",
+    "nom": "Tchad",
+    "capitale": "N’Djaména",
+    "continent": "afrique",
+    "pouvoir": 44,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "051",
+    "code": "TGO",
+    "nom": "Togo",
+    "capitale": "Lomé",
+    "continent": "afrique",
+    "pouvoir": 40,
+    "defense": 29,
+    "estime": false
+  },
+  {
+    "id": "052",
+    "code": "TUN",
+    "nom": "Tunisie",
+    "capitale": "Tunis",
+    "continent": "afrique",
+    "pouvoir": 52,
+    "defense": 47,
+    "estime": false
+  },
+  {
+    "id": "053",
+    "code": "ZMB",
+    "nom": "Zambie",
+    "capitale": "Lusaka",
+    "continent": "afrique",
+    "pouvoir": 47,
+    "defense": 35,
+    "estime": false
+  },
+  {
+    "id": "054",
+    "code": "ZWE",
+    "nom": "Zimbabwe",
+    "capitale": "Harare",
+    "continent": "afrique",
+    "pouvoir": 50,
+    "defense": 33,
+    "estime": false
+  },
+  {
+    "id": "055",
+    "code": "ATG",
+    "nom": "Antigua-et-Barbuda",
+    "capitale": "Saint John’s",
+    "continent": "amerique-nord",
+    "pouvoir": 27,
+    "defense": 0,
+    "estime": false
+  },
+  {
+    "id": "056",
+    "code": "BHS",
+    "nom": "Bahamas",
+    "capitale": "Nassau",
+    "continent": "amerique-nord",
+    "pouvoir": 42,
+    "defense": 25,
+    "estime": false
+  },
+  {
+    "id": "057",
+    "code": "BRB",
+    "nom": "Barbade",
+    "capitale": "Bridgetown",
+    "continent": "amerique-nord",
+    "pouvoir": 36,
+    "defense": 18,
+    "estime": false
+  },
+  {
+    "id": "058",
+    "code": "BLZ",
+    "nom": "Belize",
+    "capitale": "Belmopan",
+    "continent": "amerique-nord",
+    "pouvoir": 30,
+    "defense": 12,
+    "estime": false
+  },
+  {
+    "id": "059",
+    "code": "CAN",
+    "nom": "Canada",
+    "capitale": "Ottawa",
+    "continent": "amerique-nord",
+    "pouvoir": 80,
+    "defense": 68,
+    "estime": false
+  },
+  {
+    "id": "060",
+    "code": "CRI",
+    "nom": "Costa Rica",
+    "capitale": "San José",
+    "continent": "amerique-nord",
+    "pouvoir": 56,
+    "defense": 3,
+    "estime": true
+  },
+  {
+    "id": "061",
+    "code": "CUB",
+    "nom": "Cuba",
+    "capitale": "La Havane",
+    "continent": "amerique-nord",
+    "pouvoir": 56,
+    "defense": 33,
+    "estime": false
+  },
+  {
+    "id": "062",
+    "code": "DMA",
+    "nom": "Dominique",
+    "capitale": "Roseau",
+    "continent": "amerique-nord",
+    "pouvoir": 18,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "063",
+    "code": "USA",
+    "nom": "États-Unis",
+    "capitale": "Washington",
+    "continent": "amerique-nord",
+    "pouvoir": 100,
+    "defense": 98,
+    "estime": false
+  },
+  {
+    "id": "064",
+    "code": "GRD",
+    "nom": "Grenade",
+    "capitale": "Saint-Georges",
+    "continent": "amerique-nord",
+    "pouvoir": 23,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "065",
+    "code": "GTM",
+    "nom": "Guatemala",
+    "capitale": "Guatemala",
+    "continent": "amerique-nord",
+    "pouvoir": 58,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "066",
+    "code": "HTI",
+    "nom": "Haïti",
+    "capitale": "Port-au-Prince",
+    "continent": "amerique-nord",
+    "pouvoir": 47,
+    "defense": 12,
+    "estime": false
+  },
+  {
+    "id": "067",
+    "code": "HND",
+    "nom": "Honduras",
+    "capitale": "Tegucigalpa",
+    "continent": "amerique-nord",
+    "pouvoir": 49,
+    "defense": 38,
+    "estime": false
+  },
+  {
+    "id": "068",
+    "code": "JAM",
+    "nom": "Jamaïque",
+    "capitale": "Kingston",
+    "continent": "amerique-nord",
+    "pouvoir": 44,
+    "defense": 30,
+    "estime": false
+  },
+  {
+    "id": "069",
+    "code": "MEX",
+    "nom": "Mexique",
+    "capitale": "Mexico",
+    "continent": "amerique-nord",
+    "pouvoir": 78,
+    "defense": 67,
+    "estime": false
+  },
+  {
+    "id": "070",
+    "code": "NIC",
+    "nom": "Nicaragua",
+    "capitale": "Managua",
+    "continent": "amerique-nord",
+    "pouvoir": 44,
+    "defense": 26,
+    "estime": false
+  },
+  {
+    "id": "071",
+    "code": "PAN",
+    "nom": "Panama",
+    "capitale": "Panama",
+    "continent": "amerique-nord",
+    "pouvoir": 55,
+    "defense": 5,
+    "estime": true
+  },
+  {
+    "id": "072",
+    "code": "DOM",
+    "nom": "République dominicaine",
+    "capitale": "Saint-Domingue",
+    "continent": "amerique-nord",
+    "pouvoir": 58,
+    "defense": 45,
+    "estime": false
+  },
+  {
+    "id": "073",
+    "code": "KNA",
+    "nom": "Saint-Christophe-et-Niévès",
+    "capitale": "Basseterre",
+    "continent": "amerique-nord",
+    "pouvoir": 22,
+    "defense": 2,
+    "estime": true
+  },
+  {
+    "id": "074",
+    "code": "VCT",
+    "nom": "Saint-Vincent-et-les-Grenadines",
+    "capitale": "Kingstown",
+    "continent": "amerique-nord",
+    "pouvoir": 22,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "075",
+    "code": "LCA",
+    "nom": "Sainte-Lucie",
+    "capitale": "Castries",
+    "continent": "amerique-nord",
+    "pouvoir": 28,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "076",
+    "code": "SLV",
+    "nom": "Salvador",
+    "capitale": "San Salvador",
+    "continent": "amerique-nord",
+    "pouvoir": 48,
+    "defense": 39,
+    "estime": false
+  },
+  {
+    "id": "077",
+    "code": "TTO",
+    "nom": "Trinité-et-Tobago",
+    "capitale": "Port-d’Espagne",
+    "continent": "amerique-nord",
+    "pouvoir": 46,
+    "defense": 28,
+    "estime": false
+  },
+  {
+    "id": "078",
+    "code": "ARG",
+    "nom": "Argentine",
+    "capitale": "Buenos Aires",
+    "continent": "amerique-sud",
+    "pouvoir": 71,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "079",
+    "code": "BOL",
+    "nom": "Bolivie",
+    "capitale": "Sucre",
+    "continent": "amerique-sud",
+    "pouvoir": 53,
+    "defense": 43,
+    "estime": false
+  },
+  {
+    "id": "080",
+    "code": "BRA",
+    "nom": "Brésil",
+    "capitale": "Brasília",
+    "continent": "amerique-sud",
+    "pouvoir": 80,
+    "defense": 73,
+    "estime": false
+  },
+  {
+    "id": "081",
+    "code": "CHL",
+    "nom": "Chili",
+    "capitale": "Santiago",
+    "continent": "amerique-sud",
+    "pouvoir": 66,
+    "defense": 57,
+    "estime": false
+  },
+  {
+    "id": "082",
+    "code": "COL",
+    "nom": "Colombie",
+    "capitale": "Bogotá",
+    "continent": "amerique-sud",
+    "pouvoir": 68,
+    "defense": 67,
+    "estime": false
+  },
+  {
+    "id": "083",
+    "code": "ECU",
+    "nom": "Équateur",
+    "capitale": "Quito",
+    "continent": "amerique-sud",
+    "pouvoir": 58,
+    "defense": 50,
+    "estime": false
+  },
+  {
+    "id": "084",
+    "code": "GUY",
+    "nom": "Guyana",
+    "capitale": "Georgetown",
+    "continent": "amerique-sud",
+    "pouvoir": 46,
+    "defense": 26,
+    "estime": false
+  },
+  {
+    "id": "085",
+    "code": "PRY",
+    "nom": "Paraguay",
+    "capitale": "Asunción",
+    "continent": "amerique-sud",
+    "pouvoir": 50,
+    "defense": 37,
+    "estime": false
+  },
+  {
+    "id": "086",
+    "code": "PER",
+    "nom": "Pérou",
+    "capitale": "Lima",
+    "continent": "amerique-sud",
+    "pouvoir": 65,
+    "defense": 54,
+    "estime": false
+  },
+  {
+    "id": "087",
+    "code": "SUR",
+    "nom": "Suriname",
+    "capitale": "Paramaribo",
+    "continent": "amerique-sud",
+    "pouvoir": 32,
+    "defense": 25,
+    "estime": false
+  },
+  {
+    "id": "088",
+    "code": "URY",
+    "nom": "Uruguay",
+    "capitale": "Montevideo",
+    "continent": "amerique-sud",
+    "pouvoir": 55,
+    "defense": 46,
+    "estime": false
+  },
+  {
+    "id": "089",
+    "code": "VEN",
+    "nom": "Venezuela",
+    "capitale": "Caracas",
+    "continent": "amerique-sud",
+    "pouvoir": 56,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "090",
+    "code": "AFG",
+    "nom": "Afghanistan",
+    "capitale": "Kaboul",
+    "continent": "asie",
+    "pouvoir": 43,
+    "defense": 40,
+    "estime": false
+  },
+  {
+    "id": "091",
+    "code": "SAU",
+    "nom": "Arabie saoudite",
+    "capitale": "Riyad",
+    "continent": "asie",
+    "pouvoir": 75,
+    "defense": 77,
+    "estime": false
+  },
+  {
+    "id": "092",
+    "code": "ARM",
+    "nom": "Arménie",
+    "capitale": "Erevan",
+    "continent": "asie",
+    "pouvoir": 46,
+    "defense": 47,
+    "estime": false
+  },
+  {
+    "id": "093",
+    "code": "AZE",
+    "nom": "Azerbaïdjan",
+    "capitale": "Bakou",
+    "continent": "asie",
+    "pouvoir": 54,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "094",
+    "code": "BHR",
+    "nom": "Bahreïn",
+    "capitale": "Manama",
+    "continent": "asie",
+    "pouvoir": 50,
+    "defense": 44,
+    "estime": false
+  },
+  {
+    "id": "095",
+    "code": "BGD",
+    "nom": "Bangladesh",
+    "capitale": "Dhaka",
+    "continent": "asie",
+    "pouvoir": 68,
+    "defense": 57,
+    "estime": false
+  },
+  {
+    "id": "096",
+    "code": "BTN",
+    "nom": "Bhoutan",
+    "capitale": "Thimphou",
+    "continent": "asie",
+    "pouvoir": 30,
+    "defense": 18,
+    "estime": true
+  },
+  {
+    "id": "097",
+    "code": "MMR",
+    "nom": "Birmanie",
+    "capitale": "Naypyidaw",
+    "continent": "asie",
+    "pouvoir": 55,
+    "defense": 61,
+    "estime": false
+  },
+  {
+    "id": "098",
+    "code": "BRN",
+    "nom": "Brunei",
+    "capitale": "Bandar Seri Begawan",
+    "continent": "asie",
+    "pouvoir": 41,
+    "defense": 35,
+    "estime": false
+  },
+  {
+    "id": "099",
+    "code": "KHM",
+    "nom": "Cambodge",
+    "capitale": "Phnom Penh",
+    "continent": "asie",
+    "pouvoir": 51,
+    "defense": 46,
+    "estime": false
+  },
+  {
+    "id": "100",
+    "code": "CHN",
+    "nom": "Chine",
+    "capitale": "Pékin",
+    "continent": "asie",
+    "pouvoir": 96,
+    "defense": 93,
+    "estime": false
+  },
+  {
+    "id": "101",
+    "code": "PRK",
+    "nom": "Corée du Nord",
+    "capitale": "Pyongyang",
+    "continent": "asie",
+    "pouvoir": 47,
+    "defense": 57,
+    "estime": true
+  },
+  {
+    "id": "102",
+    "code": "KOR",
+    "nom": "Corée du Sud",
+    "capitale": "Séoul",
+    "continent": "asie",
+    "pouvoir": 78,
+    "defense": 76,
+    "estime": false
+  },
+  {
+    "id": "103",
+    "code": "ARE",
+    "nom": "Émirats arabes unis",
+    "capitale": "Abou Dabi",
+    "continent": "asie",
+    "pouvoir": 70,
+    "defense": 64,
+    "estime": false
+  },
+  {
+    "id": "104",
+    "code": "GEO",
+    "nom": "Géorgie",
+    "capitale": "Tbilisi",
+    "continent": "asie",
+    "pouvoir": 49,
+    "defense": 39,
+    "estime": false
+  },
+  {
+    "id": "105",
+    "code": "IND",
+    "nom": "Inde",
+    "capitale": "New Delhi",
+    "continent": "asie",
+    "pouvoir": 84,
+    "defense": 85,
+    "estime": false
+  },
+  {
+    "id": "106",
+    "code": "IDN",
+    "nom": "Indonésie",
+    "capitale": "Jakarta",
+    "continent": "asie",
+    "pouvoir": 76,
+    "defense": 69,
+    "estime": false
+  },
+  {
+    "id": "107",
+    "code": "IRQ",
+    "nom": "Irak",
+    "capitale": "Bagdad",
+    "continent": "asie",
+    "pouvoir": 62,
+    "defense": 63,
+    "estime": false
+  },
+  {
+    "id": "108",
+    "code": "IRN",
+    "nom": "Iran",
+    "capitale": "Téhéran",
+    "continent": "asie",
+    "pouvoir": 67,
+    "defense": 64,
+    "estime": false
+  },
+  {
+    "id": "109",
+    "code": "ISR",
+    "nom": "Israël",
+    "capitale": "Jérusalem",
+    "continent": "asie",
+    "pouvoir": 70,
+    "defense": 72,
+    "estime": false
+  },
+  {
+    "id": "110",
+    "code": "JPN",
+    "nom": "Japon",
+    "capitale": "Tokyo",
+    "continent": "asie",
+    "pouvoir": 85,
+    "defense": 75,
+    "estime": false
+  },
+  {
+    "id": "111",
+    "code": "JOR",
+    "nom": "Jordanie",
+    "capitale": "Amman",
+    "continent": "asie",
+    "pouvoir": 52,
+    "defense": 53,
+    "estime": false
+  },
+  {
+    "id": "112",
+    "code": "KAZ",
+    "nom": "Kazakhstan",
+    "capitale": "Astana",
+    "continent": "asie",
+    "pouvoir": 65,
+    "defense": 46,
+    "estime": false
+  },
+  {
+    "id": "113",
+    "code": "KGZ",
+    "nom": "Kirghizistan",
+    "capitale": "Bichkek",
+    "continent": "asie",
+    "pouvoir": 44,
+    "defense": 38,
+    "estime": false
+  },
+  {
+    "id": "114",
+    "code": "KWT",
+    "nom": "Koweït",
+    "capitale": "Koweït",
+    "continent": "asie",
+    "pouvoir": 59,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "115",
+    "code": "LAO",
+    "nom": "Laos",
+    "capitale": "Vientiane",
+    "continent": "asie",
+    "pouvoir": 43,
+    "defense": 23,
+    "estime": false
+  },
+  {
+    "id": "116",
+    "code": "LBN",
+    "nom": "Liban",
+    "capitale": "Beyrouth",
+    "continent": "asie",
+    "pouvoir": 48,
+    "defense": 44,
+    "estime": false
+  },
+  {
+    "id": "117",
+    "code": "MYS",
+    "nom": "Malaisie",
+    "capitale": "Kuala Lumpur",
+    "continent": "asie",
+    "pouvoir": 68,
+    "defense": 57,
+    "estime": false
+  },
+  {
+    "id": "118",
+    "code": "MDV",
+    "nom": "Maldives",
+    "capitale": "Malé",
+    "continent": "asie",
+    "pouvoir": 36,
+    "defense": 21,
+    "estime": true
+  },
+  {
+    "id": "119",
+    "code": "MNG",
+    "nom": "Mongolie",
+    "capitale": "Oulan-Bator",
+    "continent": "asie",
+    "pouvoir": 45,
+    "defense": 31,
+    "estime": false
+  },
+  {
+    "id": "120",
+    "code": "NPL",
+    "nom": "Népal",
+    "capitale": "Katmandou",
+    "continent": "asie",
+    "pouvoir": 50,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "121",
+    "code": "OMN",
+    "nom": "Oman",
+    "capitale": "Mascate",
+    "continent": "asie",
+    "pouvoir": 57,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "122",
+    "code": "UZB",
+    "nom": "Ouzbékistan",
+    "capitale": "Tachkent",
+    "continent": "asie",
+    "pouvoir": 60,
+    "defense": 47,
+    "estime": false
+  },
+  {
+    "id": "123",
+    "code": "PAK",
+    "nom": "Pakistan",
+    "capitale": "Islamabad",
+    "continent": "asie",
+    "pouvoir": 67,
+    "defense": 68,
+    "estime": false
+  },
+  {
+    "id": "124",
+    "code": "PSE",
+    "nom": "Palestine",
+    "capitale": "Ramallah",
+    "continent": "asie",
+    "pouvoir": 42,
+    "defense": 44,
+    "estime": true
+  },
+  {
+    "id": "125",
+    "code": "PHL",
+    "nom": "Philippines",
+    "capitale": "Manille",
+    "continent": "asie",
+    "pouvoir": 68,
+    "defense": 59,
+    "estime": false
+  },
+  {
+    "id": "126",
+    "code": "QAT",
+    "nom": "Qatar",
+    "capitale": "Doha",
+    "continent": "asie",
+    "pouvoir": 62,
+    "defense": 59,
+    "estime": false
+  },
+  {
+    "id": "127",
+    "code": "SGP",
+    "nom": "Singapour",
+    "capitale": "Singapour",
+    "continent": "asie",
+    "pouvoir": 70,
+    "defense": 63,
+    "estime": false
+  },
+  {
+    "id": "128",
+    "code": "LKA",
+    "nom": "Sri Lanka",
+    "capitale": "Colombo",
+    "continent": "asie",
+    "pouvoir": 57,
+    "defense": 52,
+    "estime": false
+  },
+  {
+    "id": "129",
+    "code": "SYR",
+    "nom": "Syrie",
+    "capitale": "Damas",
+    "continent": "asie",
+    "pouvoir": 45,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "130",
+    "code": "TJK",
+    "nom": "Tadjikistan",
+    "capitale": "Douchanbé",
+    "continent": "asie",
+    "pouvoir": 43,
+    "defense": 32,
+    "estime": false
+  },
+  {
+    "id": "131",
+    "code": "TWN",
+    "nom": "Taïwan",
+    "capitale": "Taipei",
+    "continent": "asie",
+    "pouvoir": 72,
+    "defense": 66,
+    "estime": true
+  },
+  {
+    "id": "132",
+    "code": "THA",
+    "nom": "Thaïlande",
+    "capitale": "Bangkok",
+    "continent": "asie",
+    "pouvoir": 69,
+    "defense": 62,
+    "estime": false
+  },
+  {
+    "id": "133",
+    "code": "TLS",
+    "nom": "Timor oriental",
+    "capitale": "Dili",
+    "continent": "asie",
+    "pouvoir": 26,
+    "defense": 15,
+    "estime": false
+  },
+  {
+    "id": "134",
+    "code": "TKM",
+    "nom": "Turkménistan",
+    "capitale": "Achgabat",
+    "continent": "asie",
+    "pouvoir": 51,
+    "defense": 59,
+    "estime": false
+  },
+  {
+    "id": "135",
+    "code": "TUR",
+    "nom": "Turquie",
+    "capitale": "Ankara",
+    "continent": "asie",
+    "pouvoir": 77,
+    "defense": 73,
+    "estime": false
+  },
+  {
+    "id": "136",
+    "code": "VNM",
+    "nom": "Viêt Nam",
+    "capitale": "Hanoi",
+    "continent": "asie",
+    "pouvoir": 69,
+    "defense": 66,
+    "estime": false
+  },
+  {
+    "id": "137",
+    "code": "YEM",
+    "nom": "Yémen",
+    "capitale": "Sanaa",
+    "continent": "asie",
+    "pouvoir": 44,
+    "defense": 47,
+    "estime": false
+  },
+  {
+    "id": "138",
+    "code": "ALB",
+    "nom": "Albanie",
+    "capitale": "Tirana",
+    "continent": "europe",
+    "pouvoir": 47,
+    "defense": 36,
+    "estime": false
+  },
+  {
+    "id": "139",
+    "code": "DEU",
+    "nom": "Allemagne",
+    "capitale": "Berlin",
+    "continent": "europe",
+    "pouvoir": 86,
+    "defense": 78,
+    "estime": false
+  },
+  {
+    "id": "140",
+    "code": "AND",
+    "nom": "Andorre",
+    "capitale": "Andorre-la-Vieille",
+    "continent": "europe",
+    "pouvoir": 32,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "141",
+    "code": "AUT",
+    "nom": "Autriche",
+    "capitale": "Vienne",
+    "continent": "europe",
+    "pouvoir": 70,
+    "defense": 54,
+    "estime": false
+  },
+  {
+    "id": "142",
+    "code": "BEL",
+    "nom": "Belgique",
+    "capitale": "Bruxelles",
+    "continent": "europe",
+    "pouvoir": 71,
+    "defense": 58,
+    "estime": false
+  },
+  {
+    "id": "143",
+    "code": "BLR",
+    "nom": "Biélorussie",
+    "capitale": "Minsk",
+    "continent": "europe",
+    "pouvoir": 55,
+    "defense": 52,
+    "estime": false
+  },
+  {
+    "id": "144",
+    "code": "BIH",
+    "nom": "Bosnie-Herzégovine",
+    "capitale": "Sarajevo",
+    "continent": "europe",
+    "pouvoir": 47,
+    "defense": 30,
+    "estime": false
+  },
+  {
+    "id": "145",
+    "code": "BGR",
+    "nom": "Bulgarie",
+    "capitale": "Sofia",
+    "continent": "europe",
+    "pouvoir": 58,
+    "defense": 49,
+    "estime": false
+  },
+  {
+    "id": "146",
+    "code": "CYP",
+    "nom": "Chypre",
+    "capitale": "Nicosie",
+    "continent": "europe",
+    "pouvoir": 49,
+    "defense": 37,
+    "estime": false
+  },
+  {
+    "id": "147",
+    "code": "HRV",
+    "nom": "Croatie",
+    "capitale": "Zagreb",
+    "continent": "europe",
+    "pouvoir": 56,
+    "defense": 46,
+    "estime": false
+  },
+  {
+    "id": "148",
+    "code": "DNK",
+    "nom": "Danemark",
+    "capitale": "Copenhague",
+    "continent": "europe",
+    "pouvoir": 68,
+    "defense": 57,
+    "estime": false
+  },
+  {
+    "id": "149",
+    "code": "ESP",
+    "nom": "Espagne",
+    "capitale": "Madrid",
+    "continent": "europe",
+    "pouvoir": 79,
+    "defense": 71,
+    "estime": false
+  },
+  {
+    "id": "150",
+    "code": "EST",
+    "nom": "Estonie",
+    "capitale": "Tallinn",
+    "continent": "europe",
+    "pouvoir": 50,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "151",
+    "code": "FIN",
+    "nom": "Finlande",
+    "capitale": "Helsinki",
+    "continent": "europe",
+    "pouvoir": 65,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "152",
+    "code": "FRA",
+    "nom": "France",
+    "capitale": "Paris",
+    "continent": "europe",
+    "pouvoir": 83,
+    "defense": 76,
+    "estime": false
+  },
+  {
+    "id": "153",
+    "code": "GRC",
+    "nom": "Grèce",
+    "capitale": "Athènes",
+    "continent": "europe",
+    "pouvoir": 64,
+    "defense": 61,
+    "estime": false
+  },
+  {
+    "id": "154",
+    "code": "HUN",
+    "nom": "Hongrie",
+    "capitale": "Budapest",
+    "continent": "europe",
+    "pouvoir": 63,
+    "defense": 54,
+    "estime": false
+  },
+  {
+    "id": "155",
+    "code": "IRL",
+    "nom": "Irlande",
+    "capitale": "Dublin",
+    "continent": "europe",
+    "pouvoir": 71,
+    "defense": 41,
+    "estime": false
+  },
+  {
+    "id": "156",
+    "code": "ISL",
+    "nom": "Islande",
+    "capitale": "Reykjavik",
+    "continent": "europe",
+    "pouvoir": 49,
+    "defense": 3,
+    "estime": false
+  },
+  {
+    "id": "157",
+    "code": "ITA",
+    "nom": "Italie",
+    "capitale": "Rome",
+    "continent": "europe",
+    "pouvoir": 81,
+    "defense": 74,
+    "estime": false
+  },
+  {
+    "id": "158",
+    "code": "XKX",
+    "nom": "Kosovo",
+    "capitale": "Pristina",
+    "continent": "europe",
+    "pouvoir": 40,
+    "defense": 25,
+    "estime": false
+  },
+  {
+    "id": "159",
+    "code": "LVA",
+    "nom": "Lettonie",
+    "capitale": "Riga",
+    "continent": "europe",
+    "pouvoir": 50,
+    "defense": 42,
+    "estime": false
+  },
+  {
+    "id": "160",
+    "code": "LIE",
+    "nom": "Liechtenstein",
+    "capitale": "Vaduz",
+    "continent": "europe",
+    "pouvoir": 37,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "161",
+    "code": "LTU",
+    "nom": "Lituanie",
+    "capitale": "Vilnius",
+    "continent": "europe",
+    "pouvoir": 56,
+    "defense": 50,
+    "estime": false
+  },
+  {
+    "id": "162",
+    "code": "LUX",
+    "nom": "Luxembourg",
+    "capitale": "Luxembourg",
+    "continent": "europe",
+    "pouvoir": 56,
+    "defense": 31,
+    "estime": false
+  },
+  {
+    "id": "163",
+    "code": "MKD",
+    "nom": "Macédoine du Nord",
+    "capitale": "Skopje",
+    "continent": "europe",
+    "pouvoir": 44,
+    "defense": 34,
+    "estime": false
+  },
+  {
+    "id": "164",
+    "code": "MLT",
+    "nom": "Malte",
+    "capitale": "La Valette",
+    "continent": "europe",
+    "pouvoir": 46,
+    "defense": 21,
+    "estime": false
+  },
+  {
+    "id": "165",
+    "code": "MDA",
+    "nom": "Moldavie",
+    "capitale": "Chisinau",
+    "continent": "europe",
+    "pouvoir": 44,
+    "defense": 23,
+    "estime": false
+  },
+  {
+    "id": "166",
+    "code": "MCO",
+    "nom": "Monaco",
+    "capitale": "Monaco",
+    "continent": "europe",
+    "pouvoir": 40,
+    "defense": 2,
+    "estime": true
+  },
+  {
+    "id": "167",
+    "code": "MNE",
+    "nom": "Monténégro",
+    "capitale": "Podgorica",
+    "continent": "europe",
+    "pouvoir": 38,
+    "defense": 28,
+    "estime": false
+  },
+  {
+    "id": "168",
+    "code": "NOR",
+    "nom": "Norvège",
+    "capitale": "Oslo",
+    "continent": "europe",
+    "pouvoir": 69,
+    "defense": 60,
+    "estime": false
+  },
+  {
+    "id": "169",
+    "code": "NLD",
+    "nom": "Pays-Bas",
+    "capitale": "Amsterdam",
+    "continent": "europe",
+    "pouvoir": 76,
+    "defense": 64,
+    "estime": false
+  },
+  {
+    "id": "170",
+    "code": "POL",
+    "nom": "Pologne",
+    "capitale": "Varsovie",
+    "continent": "europe",
+    "pouvoir": 74,
+    "defense": 72,
+    "estime": false
+  },
+  {
+    "id": "171",
+    "code": "PRT",
+    "nom": "Portugal",
+    "capitale": "Lisbonne",
+    "continent": "europe",
+    "pouvoir": 66,
+    "defense": 55,
+    "estime": false
+  },
+  {
+    "id": "172",
+    "code": "ROU",
+    "nom": "Roumanie",
+    "capitale": "Bucarest",
+    "continent": "europe",
+    "pouvoir": 67,
+    "defense": 61,
+    "estime": false
+  },
+  {
+    "id": "173",
+    "code": "GBR",
+    "nom": "Royaume-Uni",
+    "capitale": "Londres",
+    "continent": "europe",
+    "pouvoir": 84,
+    "defense": 76,
+    "estime": false
+  },
+  {
+    "id": "174",
+    "code": "RUS",
+    "nom": "Russie",
+    "capitale": "Moscou",
+    "continent": "europe",
+    "pouvoir": 81,
+    "defense": 87,
+    "estime": false
+  },
+  {
+    "id": "175",
+    "code": "SMR",
+    "nom": "Saint-Marin",
+    "capitale": "Saint-Marin",
+    "continent": "europe",
+    "pouvoir": 26,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "176",
+    "code": "SRB",
+    "nom": "Serbie",
+    "capitale": "Belgrade",
+    "continent": "europe",
+    "pouvoir": 56,
+    "defense": 49,
+    "estime": false
+  },
+  {
+    "id": "177",
+    "code": "SVK",
+    "nom": "Slovaquie",
+    "capitale": "Bratislava",
+    "continent": "europe",
+    "pouvoir": 59,
+    "defense": 48,
+    "estime": false
+  },
+  {
+    "id": "178",
+    "code": "SVN",
+    "nom": "Slovénie",
+    "capitale": "Ljubljana",
+    "continent": "europe",
+    "pouvoir": 54,
+    "defense": 39,
+    "estime": false
+  },
+  {
+    "id": "179",
+    "code": "SWE",
+    "nom": "Suède",
+    "capitale": "Stockholm",
+    "continent": "europe",
+    "pouvoir": 71,
+    "defense": 58,
+    "estime": false
+  },
+  {
+    "id": "180",
+    "code": "CHE",
+    "nom": "Suisse",
+    "capitale": "Berne",
+    "continent": "europe",
+    "pouvoir": 74,
+    "defense": 54,
+    "estime": false
+  },
+  {
+    "id": "181",
+    "code": "CZE",
+    "nom": "Tchéquie",
+    "capitale": "Prague",
+    "continent": "europe",
+    "pouvoir": 66,
+    "defense": 54,
+    "estime": false
+  },
+  {
+    "id": "182",
+    "code": "UKR",
+    "nom": "Ukraine",
+    "capitale": "Kyiv",
+    "continent": "europe",
+    "pouvoir": 62,
+    "defense": 77,
+    "estime": false
+  },
+  {
+    "id": "183",
+    "code": "VAT",
+    "nom": "Vatican",
+    "capitale": "Vatican",
+    "continent": "europe",
+    "pouvoir": 11,
+    "defense": 2,
+    "estime": true
+  },
+  {
+    "id": "184",
+    "code": "AUS",
+    "nom": "Australie",
+    "capitale": "Canberra",
+    "continent": "oceanie",
+    "pouvoir": 78,
+    "defense": 67,
+    "estime": false
+  },
+  {
+    "id": "185",
+    "code": "FJI",
+    "nom": "Fidji",
+    "capitale": "Suva",
+    "continent": "oceanie",
+    "pouvoir": 34,
+    "defense": 20,
+    "estime": false
+  },
+  {
+    "id": "186",
+    "code": "MHL",
+    "nom": "Îles Marshall",
+    "capitale": "Majuro",
+    "continent": "oceanie",
+    "pouvoir": 11,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "187",
+    "code": "SLB",
+    "nom": "Îles Salomon",
+    "capitale": "Honiara",
+    "continent": "oceanie",
+    "pouvoir": 25,
+    "defense": 1,
+    "estime": true
+  },
+  {
+    "id": "188",
+    "code": "KIR",
+    "nom": "Kiribati",
+    "capitale": "Tarawa-Sud",
+    "continent": "oceanie",
+    "pouvoir": 13,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "189",
+    "code": "FSM",
+    "nom": "Micronésie",
+    "capitale": "Palikir",
+    "continent": "oceanie",
+    "pouvoir": 15,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "190",
+    "code": "NRU",
+    "nom": "Nauru",
+    "capitale": "Yaren",
+    "continent": "oceanie",
+    "pouvoir": 7,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "191",
+    "code": "NZL",
+    "nom": "Nouvelle-Zélande",
+    "capitale": "Wellington",
+    "continent": "oceanie",
+    "pouvoir": 63,
+    "defense": 46,
+    "estime": false
+  },
+  {
+    "id": "192",
+    "code": "PLW",
+    "nom": "Palaos",
+    "capitale": "Ngerulmud",
+    "continent": "oceanie",
+    "pouvoir": 12,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "193",
+    "code": "PNG",
+    "nom": "Papouasie-Nouvelle-Guinée",
+    "capitale": "Port Moresby",
+    "continent": "oceanie",
+    "pouvoir": 47,
+    "defense": 22,
+    "estime": false
+  },
+  {
+    "id": "194",
+    "code": "WSM",
+    "nom": "Samoa",
+    "capitale": "Apia",
+    "continent": "oceanie",
+    "pouvoir": 22,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "195",
+    "code": "TON",
+    "nom": "Tonga",
+    "capitale": "Nukuʻalofa",
+    "continent": "oceanie",
+    "pouvoir": 18,
+    "defense": 4,
+    "estime": true
+  },
+  {
+    "id": "196",
+    "code": "TUV",
+    "nom": "Tuvalu",
+    "capitale": "Funafuti",
+    "continent": "oceanie",
+    "pouvoir": 0,
+    "defense": 0,
+    "estime": true
+  },
+  {
+    "id": "197",
+    "code": "VUT",
+    "nom": "Vanuatu",
+    "capitale": "Port Vila",
+    "continent": "oceanie",
+    "pouvoir": 23,
+    "defense": 2,
+    "estime": true
+  }
+]

@@ -11,5 +11,5 @@ export default defineConfig({
     { name: 'telephone', use: { ...devices['Pixel 7'], viewport: { width: 375, height: 812 }, channel: 'chrome' } },
   ],
   // Port dédié, jamais réutilisé : npm run dev (port 8000) peut être occupé par un autre projet.
-  webServer: { command: 'npx vite --port 8010', url: 'http://localhost:8010', reuseExistingServer: false, timeout: 60_000 },
+  webServer: { command: 'npx vite --port 8010 --strictPort --bypass-lock', url: 'http://localhost:8010', reuseExistingServer: false, timeout: 60_000 },
 });

@@ -1,0 +1,127 @@
+{
+  "AND": {
+    "defense": 1,
+    "note": "Pas d'armée ; défense assurée par la France et l'Espagne."
+  },
+  "BTN": {
+    "depensesMilitaires": 40000000,
+    "effectifs": 8000,
+    "note": "Armée royale du Bhoutan (~8 000), budget non publié : ordre de grandeur."
+  },
+  "COM": {
+    "depensesMilitaires": 12000000,
+    "effectifs": 800,
+    "note": "Armée nationale de développement (~800), budget non publié : ordre de grandeur."
+  },
+  "CRI": {
+    "defense": 3,
+    "note": "Armée abolie en 1948 ; les effectifs publiés sont ceux de la force publique (police)."
+  },
+  "DMA": {
+    "defense": 1,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "FSM": {
+    "defense": 0,
+    "note": "Pas d'armée ; défense assurée par les États-Unis."
+  },
+  "GRD": {
+    "defense": 1,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "KIR": {
+    "defense": 0,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "KNA": {
+    "depensesMilitaires": 6000000,
+    "effectifs": 300,
+    "note": "Force de défense (~300), budget non publié : ordre de grandeur."
+  },
+  "LCA": {
+    "defense": 1,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "LIE": {
+    "defense": 0,
+    "note": "Armée abolie en 1868."
+  },
+  "MCO": {
+    "defense": 2,
+    "note": "Pas d'armée ; Compagnie des carabiniers du Prince, défense assurée par la France."
+  },
+  "MDV": {
+    "depensesMilitaires": 90000000,
+    "effectifs": 4000,
+    "note": "Forces de défense nationale des Maldives (~4 000), budget ~90 millions $."
+  },
+  "MHL": {
+    "defense": 0,
+    "note": "Pas d'armée ; défense assurée par les États-Unis."
+  },
+  "NRU": {
+    "defense": 0,
+    "note": "Pas d'armée ; défense assurée par l'Australie."
+  },
+  "PAN": {
+    "defense": 5,
+    "note": "Armée abolie en 1990 ; les effectifs publiés sont ceux des forces de sécurité (frontières, police)."
+  },
+  "PLW": {
+    "defense": 0,
+    "note": "Pas d'armée ; défense assurée par les États-Unis."
+  },
+  "PRK": {
+    "pib": 30000000000,
+    "note": "Aucun PIB publié : ordre de grandeur de la Banque de Corée (~40 000 milliards de wons). Défense : données Banque mondiale."
+  },
+  "PSE": {
+    "depensesMilitaires": 1000000000,
+    "note": "Pas d'armée ; forces de sécurité de l'Autorité palestinienne. Dépenses non publiées par le SIPRI : ordre de grandeur du budget de la sécurité (~1 milliard $). Effectifs : Banque mondiale (2012)."
+  },
+  "SLB": {
+    "defense": 1,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "SMR": {
+    "defense": 1,
+    "note": "Pas d'armée de métier ; corps militaires cérémoniels."
+  },
+  "STP": {
+    "depensesMilitaires": 3000000,
+    "effectifs": 300,
+    "note": "Forces armées (~300), budget non publié : ordre de grandeur."
+  },
+  "TON": {
+    "depensesMilitaires": 10000000,
+    "effectifs": 600,
+    "note": "Forces armées de Sa Majesté (~600), budget ~10 millions $."
+  },
+  "TUV": {
+    "defense": 0,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "TWN": {
+    "pib": 800000000000,
+    "depensesMilitaires": 17000000000,
+    "effectifs": 170000,
+    "note": "Absent de la Banque mondiale. PIB : ordre de grandeur du FMI (WEO) 2025. Dépenses : budget de défense publié (~17 milliards $). Effectifs d'active (~170 000)."
+  },
+  "VAT": {
+    "pib": 300000000,
+    "defense": 2,
+    "note": "Absent de la Banque mondiale. PIB remplacé par l'ordre de grandeur du budget du Saint-Siège. Pas d'armée : Garde suisse pontificale (~135 hommes)."
+  },
+  "VCT": {
+    "defense": 1,
+    "note": "Pas d'armée ; police uniquement."
+  },
+  "VUT": {
+    "defense": 2,
+    "note": "Pas d'armée ; force mobile paramilitaire au sein de la police."
+  },
+  "WSM": {
+    "defense": 0,
+    "note": "Pas d'armée ; police uniquement."
+  }
+}

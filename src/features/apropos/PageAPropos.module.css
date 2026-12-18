@@ -1,0 +1,35 @@
+.liste {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tableau {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tableau th,
+.tableau td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+
+.code {
+  color: var(--texte-doux);
+  font-size: 0.85em;
+}
+
+.note {
+  color: var(--texte-doux);
+  margin: 0.75rem 0 0;
+}

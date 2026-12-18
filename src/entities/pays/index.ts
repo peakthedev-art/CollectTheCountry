@@ -1,3 +1,16 @@
-/** Nombre de cartes prévu (193 membres de l'ONU, Vatican, Palestine, Kosovo, Taïwan). pays.json arrive au lot 1. */
-export const TOTAL_PAYS = 197;
-export { rareteDe, RARETES, type Rarete } from './rarete';
+import donnees from '@/data/pays.json';
+import { validerPays } from './valider';
+import type { Pays } from './types';
+
+export const PAYS: readonly Pays[] = validerPays(donnees);
+export const TOTAL_PAYS = PAYS.length;
+
+const parId = new Map(PAYS.map((p) => [p.id, p]));
+
+export function paysParId(id: string): Pays | undefined {
+  return parId.get(id);
+}
+
+export { CONTINENTS, type Continent, type Pays } from './types';
+export { rareteDe, RARETES, nomRarete, type Rarete } from './rarete';
+export { CartePays } from './CartePays';

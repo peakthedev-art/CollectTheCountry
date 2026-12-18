@@ -1,0 +1,57 @@
+{
+  "genereLe": "2026-12-18",
+  "series": [
+    {
+      "usage": "Pouvoir",
+      "nom": "PIB en dollars courants",
+      "indicateur": "NY.GDP.MKTP.CD",
+      "annee": 2025,
+      "detail": "Banque mondiale, NY.GDP.MKTP.CD, mise à jour 2026-12-16, téléchargé le 2026-12-18"
+    },
+    {
+      "usage": "Défense (70 %)",
+      "nom": "Dépenses militaires (SIPRI)",
+      "indicateur": "MS.MIL.XPND.CD",
+      "annee": 2025,
+      "detail": "Banque mondiale, MS.MIL.XPND.CD, mise à jour 2026-12-16, téléchargé le 2026-12-18"
+    },
+    {
+      "usage": "Défense (30 %)",
+      "nom": "Effectifs des forces armées (IISS)",
+      "indicateur": "MS.MIL.TOTL.P1",
+      "annee": 2020,
+      "detail": "Banque mondiale, MS.MIL.TOTL.P1, mise à jour 2026-12-16, téléchargé le 2026-12-18"
+    }
+  ],
+  "estimes": [
+    "Comores",
+    "Sao Tomé-et-Principe",
+    "Costa Rica",
+    "Dominique",
+    "Grenade",
+    "Panama",
+    "Saint-Christophe-et-Niévès",
+    "Saint-Vincent-et-les-Grenadines",
+    "Sainte-Lucie",
+    "Bhoutan",
+    "Corée du Nord",
+    "Maldives",
+    "Palestine",
+    "Taïwan",
+    "Andorre",
+    "Liechtenstein",
+    "Monaco",
+    "Saint-Marin",
+    "Vatican",
+    "Îles Marshall",
+    "Îles Salomon",
+    "Kiribati",
+    "Micronésie",
+    "Nauru",
+    "Palaos",
+    "Samoa",
+    "Tonga",
+    "Tuvalu",
+    "Vanuatu"
+  ]
+}

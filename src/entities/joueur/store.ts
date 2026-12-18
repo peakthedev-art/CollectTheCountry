@@ -1,7 +1,6 @@
 /**
  * Données du joueur dans localStorage « pays-collection », exposées par un store observable
- * (à lire avec useSyncExternalStore). Lot 0 : profil seulement ; packs et ouvertures signés
- * arrivent au lot 2.
+ * (à lire avec useSyncExternalStore). On ne stocke que des événements signés ; le reste s'en déduit.
  */
 export const CLE_STOCKAGE = 'pays-collection';
 
@@ -37,12 +36,31 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
         prenom: typeof profil.prenom === 'string' ? profil.prenom.slice(0, 40) : '',
         theme: profil.theme === 'clair' ? 'clair' : 'sombre',
       },
-      packs: brut.packs ?? null,
-      ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures : [],
+      packs: packsLisibles(brut.packs) ? brut.packs : null,
+      ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
     };
   } catch {
     return DONNEES_INITIALES;
   }
+}
+
+// Contrôle de forme seulement : l'authenticité est vérifiée par le serveur (signatures).
+function packsLisibles(v: unknown): v is EtatPacksSigne {
+  const p = v as EtatPacksSigne | null;
+  return typeof p === 'object' && p !== null && typeof p.reserve === 'number' && typeof p.depuis === 'string' && typeof p.sig === 'string';
+}
+
+function ouvertureLisible(v: unknown): v is OuvertureSignee {
+  const o = v as OuvertureSignee | null;
+  return (
+    typeof o === 'object' &&
+    o !== null &&
+    typeof o.id === 'string' &&
+    typeof o.date === 'string' &&
+    typeof o.sig === 'string' &&
+    Array.isArray(o.cartes) &&
+    o.cartes.every((c) => typeof c === 'string')
+  );
 }
 
 type Ecouteur = () => void;
@@ -75,6 +93,21 @@ export function ecrireDonnees(donnees: DonneesJoueur): void {
 export function modifierProfil(modif: Partial<Profil>): void {
   const actuelles = obtenirDonnees();
   ecrireDonnees({ ...actuelles, profil: { ...actuelles.profil, ...modif } });
+}
+
+/** État de la réserve reçu du serveur (nouveau joueur). */
+export function definirPacks(packs: EtatPacksSigne): void {
+  ecrireDonnees({ ...obtenirDonnees(), packs });
+}
+
+/**
+ * Enregistre une ouverture et le nouvel état de la réserve en une seule écriture :
+ * le pack n'est retiré que lorsque ses cartes signées sont enregistrées.
+ */
+export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPacksSigne): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.ouvertures.some((o) => o.id === ouverture.id)) return;
+  ecrireDonnees({ ...actuelles, packs, ouvertures: [...actuelles.ouvertures, ouverture] });
 }
 
 export function abonner(ecouteur: Ecouteur): () => void {

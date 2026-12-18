@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { EnTete } from './EnTete';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
@@ -15,6 +15,9 @@ export function Mise() {
       <main id="contenu" className={styles.contenu} tabIndex={-1}>
         <Outlet />
       </main>
+      <footer className={styles.pied}>
+        <Link to="/a-propos">À propos, sources et licences</Link>
+      </footer>
     </>
   );
 }

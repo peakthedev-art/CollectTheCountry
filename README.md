@@ -18,6 +18,8 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 | `npm test` | Vitest (signature de référence, api/jeu, raretés, store) |
 | `npm run test:e2e` | Playwright sur le Chrome installé, serveur dédié sur le port 8010 |
 | `npm run build` | Build de production dans `dist/` |
+| `npm run donnees:calculer` | Recalcule `src/data/pays.json` et les drapeaux depuis `donnees-sources/` |
+| `npm run donnees:telecharger` | Retélécharge les séries de la Banque mondiale (rarement) |
 
 ## Organisation
 
@@ -25,7 +27,9 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - `src/features/{packs,cartes,album,profil}/` : une page chacune ; une fonctionnalité n'importe jamais une autre.
 - `src/entities/` : pays (raretés) et joueur (store localStorage `pays-collection`).
 - `src/shared/signature/` : mise en forme canonique et empreintes, partagée avec `api/`.
-- `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; `api/_lib/hmac.ts` signe et vérifie.
+- `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; tire les cartes (`api/_lib/tirage.ts`) et signe (`api/_lib/hmac.ts`).
+- `src/shared/packs.ts` : règles de la réserve (1 pack / 10 min, 5 au plus), partagées avec `api/`.
+- `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
 ## Mise en production (Vercel)
 
@@ -39,8 +43,8 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 ## Avancement
 
 - [x] Lot 0 : socle
-- [ ] Lot 1 : pays
-- [ ] Lot 2 : packs
+- [x] Lot 1 : pays
+- [x] Lot 2 : packs
 - [ ] Lot 3 : Mes cartes
 - [ ] Lot 4 : album
 - [ ] Lot 5 : profil (export / import)

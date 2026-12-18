@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "collect-the-country", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "8020"], "port": 8020 }
+    { "name": "collect-the-country", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "8020", "--strictPort", "--bypass-lock"], "port": 8020 }
   ]
 }
