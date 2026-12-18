@@ -2,17 +2,31 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { COUT_ECLAIRS, nomRarete, paysParId, rareteDe, type Pays } from '@/entities/pays';
+import { demanderPartie, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, DEFENSEURS_MAX, DUREE_TOUR, ECLAIRS_DEPART, GAIN_MAX, GAIN_MIN } from './moteur';
+import { bilanDeck, BUDGET_DECK, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import {
+  BONUS_SECOND,
+  COUT_ATTAQUE,
+  COUT_REVIVRE,
+  COUT_SOIN,
+  DEFENSE_MIN,
+  DEFENSEURS_MAX,
+  DUREE_TOUR,
+  ECLAIRS_DEPART,
+  GAIN_MAX,
+  PIECES_PAR_SURVIVANTE,
+} from './moteur';
 import { Partie } from './Partie';
 import styles from './PageJeu.module.css';
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
   const { ouvertures, decks, deckActif } = useJoueur();
-  const [enPartie, setEnPartie] = useState<{ numero: number; deck: Pays[] } | null>(null);
+  const [enPartie, setEnPartie] = useState<{ numero: number; deck: Pays[]; jeton: JetonPartie | null } | null>(null);
+  const [lancement, setLancement] = useState(false);
 
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const cartesDe = (i: number) =>
@@ -21,22 +35,42 @@ export function PageJeu() {
       .map((id) => paysParId(id))
       .filter((p): p is Pays => p !== undefined);
   const deck = cartesDe(deckActif);
-  const valide = deck.length === CARTES_PAR_DECK;
+  const bilan = bilanDeck(deck);
+  const valide = bilan.valide;
 
   if (enPartie) {
-    return <Partie key={enPartie.numero} deck={enPartie.deck} onQuitter={() => setEnPartie(null)} />;
+    return (
+      <Partie key={enPartie.numero} deck={enPartie.deck} jeton={enPartie.jeton} onQuitter={() => setEnPartie(null)} />
+    );
+  }
+
+  /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
+  async function lancer() {
+    setLancement(true);
+    let jeton: JetonPartie | null;
+    try {
+      jeton = (await demanderPartie()).partie;
+    } catch {
+      jeton = null;
+    }
+    setLancement(false);
+    setEnPartie({ numero: Date.now(), deck, jeton });
   }
 
   return (
     <>
       <h1 className={page.titre}>Jouer</h1>
-      <p className={page.intro}>Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Prototype : vos retours sont bienvenus !</p>
+      <p className={page.intro}>
+        Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un <strong>Super pack</strong>{' '}
+        (5 cartes, il peut muter) et <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
+      </p>
 
       <section className={page.encart} aria-labelledby="titre-deck-partie">
         <h2 id="titre-deck-partie">Votre deck</h2>
         <div className={styles.choixDeck} role="radiogroup" aria-label="Deck utilisé">
           {Array.from({ length: NOMBRE_DECKS }, (_, i) => {
-            const n = cartesDe(i).length;
+            const d = cartesDe(i);
+            const pret = bilanDeck(d).valide;
             return (
               <button
                 key={i}
@@ -47,7 +81,7 @@ export function PageJeu() {
                 onClick={() => choisirDeck(i)}
               >
                 Deck {i + 1}
-                <small>{n === CARTES_PAR_DECK ? 'Prêt' : `${n}/${CARTES_PAR_DECK}`}</small>
+                <small>{pret ? 'Prêt' : d.length < CARTES_PAR_DECK ? `${d.length}/${CARTES_PAR_DECK}` : 'Invalide'}</small>
               </button>
             );
           })}
@@ -79,16 +113,20 @@ export function PageJeu() {
           <button
             type="button"
             className={styles.lancer}
-            onClick={() => setEnPartie({ numero: Date.now(), deck })}
+            disabled={lancement}
+            onClick={() => void lancer()}
           >
-            Lancer une partie
+            {lancement ? 'Préparation…' : 'Lancer une partie'}
           </button>
         ) : (
           <p className={styles.invalide} role="status">
-            Ce deck n’a que {deck.length} carte{deck.length > 1 ? 's' : ''} sur {CARTES_PAR_DECK} : impossible de lancer
-            une partie. <Link to="/parametres">Composer mes decks</Link>
+            Impossible de lancer une partie : {bilan.raison} <Link to="/parametres">Composer mes decks</Link>
           </p>
         )}
+        <p className={styles.budget}>
+          Coût du deck : {bilan.cout} / {BUDGET_DECK} ⚡
+          {bilan.continents.length > 0 && ' · bonus de continent +10 %'}
+        </p>
         {valide && (
           <p className={styles.lienDecks}>
             <Link to="/parametres">Modifier mes decks</Link>
@@ -100,19 +138,23 @@ export function PageJeu() {
         <h2 id="titre-regles">Règles</h2>
         <ul className={styles.regles}>
           <li>
-            Chaque joueur commence avec ses {CARTES_PAR_DECK} cartes en main et {ECLAIRS_DEPART} ⚡. Le premier joueur
-            est tiré au sort.
+            Deck : {CARTES_PAR_DECK} pays pour {BUDGET_DECK} ⚡ au plus (Commun 1, Rare 2, Epic 4, Légendaire 6,
+            Mythique 9, Ultime 12). 3 pays d’un même continent : +10 % de pouvoir pour eux.
           </li>
           <li>
-            Votre premier tour se joue avec ces {ECLAIRS_DEPART} ⚡ ; ensuite, chaque tour commence par +{GAIN_MIN} à{' '}
-            {GAIN_MAX} ⚡. Les éclairs non dépensés se gardent.
+            Placement gratuit : avant le premier tour, chacun pose un défenseur et un attaquant à {COUT_PLACEMENT_MAX} ⚡
+            ou moins. Puis le premier joueur est tiré au sort ; le second reçoit {BONUS_SECOND} ⚡ de plus.
+          </li>
+          <li>
+            Votre premier tour se joue avec {ECLAIRS_DEPART} ⚡. Ensuite : +1 ⚡ au 2e tour, +2 au 3e… jusqu’à +{GAIN_MAX}{' '}
+            par tour. Les éclairs non dépensés se gardent.
           </li>
           <li>
             Pendant votre tour, enchaînez autant d’actions que vos éclairs le permettent :
             <ul>
-              <li>poser une carte : Commun 1, Rare 2, Epic 4, Légendaire 6, Mythique 9, Ultime 12 ⚡ ;</li>
+              <li>poser une carte : son coût ;</li>
               <li>attaquer avec un attaquant : {COUT_ATTAQUE} ⚡ ;</li>
-              <li>soigner une carte du plateau (défense au maximum) : {COUT_SOIN} ⚡ ;</li>
+              <li>soigner une carte du plateau (+50 % de sa défense) : {COUT_SOIN} ⚡ ;</li>
               <li>faire revivre une carte détruite (elle revient en main) : {COUT_REVIVRE} ⚡.</li>
             </ul>
           </li>
@@ -121,13 +163,13 @@ export function PageJeu() {
             main passe.
           </li>
           <li>
-            <strong>Défenseurs</strong> (devant, {DEFENSEURS_MAX} au plus) : ils n’attaquent pas, ils protègent.{' '}
-            <strong>Attaquants</strong> (derrière) : ils visent le défenseur de leur choix ; sans défenseur, un attaquant
-            adverse.
+            <strong>Défenseurs</strong> (devant, {DEFENSEURS_MAX} au plus) : ils n’attaquent pas, mais ripostent de 25 %
+            de leur pouvoir s’ils survivent à une attaque. <strong>Attaquants</strong> (derrière, sans limite) : ils
+            visent le défenseur de leur choix ; sans défenseur, un attaquant adverse.
           </li>
           <li>
-            Une attaque inflige de 1 au pouvoir de la carte, au hasard, retirés de la défense de la cible. À 0, la carte
-            est détruite.
+            Une attaque inflige de 50 % à 100 % du pouvoir de la carte, retirés de la défense de la cible (au moins{' '}
+            {DEFENSE_MIN}). À 0, la carte est détruite.
           </li>
           <li>
             Victoire : détruire les {CARTES_PAR_DECK} cartes adverses, ou que l’adversaire, ayant perdu une carte,

@@ -7,11 +7,11 @@ import { empreinte } from './index.js';
 
 export const APPLICATION = 'collect-the-country';
 /**
- * Version 2 : recyclages ; 3 : achats du Marché ; 4 : récompenses du jour.
+ * Version 2 : recyclages ; 3 : achats du Marché ; 4 : récompenses du jour ; 5 : victoires contre le bot.
  * Les versions précédentes restent lisibles.
  */
-export const VERSION_FICHIER = 4;
-const VERSIONS_LUES = [1, 2, 3, 4];
+export const VERSION_FICHIER = 5;
+const VERSIONS_LUES = [1, 2, 3, 4, 5];
 
 export type ContenuFichier = {
   application: string;
@@ -32,6 +32,16 @@ export type ContenuFichier = {
     lot: string;
     pieces: number;
     ouverture: string | null;
+    sig: string;
+  }[];
+  /** Absent avant la version 5. */
+  victoires?: {
+    id: string;
+    date: string;
+    partie: string;
+    debut: string;
+    ouverture: string;
+    pieces: number;
     sig: string;
   }[];
 };
@@ -83,6 +93,19 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
           })),
         }
       : {}),
+    ...(c.version >= 5
+      ? {
+          victoires: (c.victoires ?? []).map((v) => ({
+            id: v.id,
+            date: v.date,
+            partie: v.partie,
+            debut: v.debut,
+            ouverture: v.ouverture,
+            pieces: v.pieces,
+            sig: v.sig,
+          })),
+        }
+      : {}),
     signature,
   };
   return JSON.stringify(fichier, null, 2) + '\n';
@@ -107,6 +130,7 @@ export function contenuValide(v: unknown): v is ContenuFichier {
     (c.version === 1 ? c.recyclages === undefined : recyclagesValides(c.recyclages)) &&
     ((c.version as number) < 3 ? c.achats === undefined : achatsValides(c.achats)) &&
     ((c.version as number) < 4 ? c.recompenses === undefined : recompensesValides(c.recompenses)) &&
+    ((c.version as number) < 5 ? c.victoires === undefined : victoiresValides(c.victoires)) &&
     estTexte(c.exporteLe) &&
     typeof profil === 'object' &&
     profil !== null &&
@@ -186,6 +210,26 @@ function recompensesValides(v: unknown): boolean {
         estTexte(x.lot) &&
         Number.isInteger(x.pieces) &&
         (x.ouverture === null || estTexte(x.ouverture)) &&
+        estTexte(x.sig)
+      );
+    })
+  );
+}
+
+function victoiresValides(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((r: unknown) => {
+      const x = r as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.partie) &&
+        estTexte(x.debut) &&
+        estTexte(x.ouverture) &&
+        Number.isInteger(x.pieces) &&
         estTexte(x.sig)
       );
     })

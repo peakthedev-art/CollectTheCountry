@@ -24,6 +24,11 @@ export function CarteCombat({ carte, cout, selectionnee, ciblable, choisissable,
     <>
       {cout && <span className={styles.cout}>{carte.cout} ⚡</span>}
       <img src={`/drapeaux/${carte.code}.svg`} alt="" className={styles.drapeau} />
+      {carte.bonus && (
+        <span className={styles.bonus} title="Bonus de continent : +10 % de pouvoir">
+          +10 %
+        </span>
+      )}
       <span className={styles.nomCarte}>{carte.nom}</span>
       <span className={styles.stats}>
         <span title="Pouvoir : dégâts de 1 à cette valeur">⚔ {carte.pouvoir}</span>

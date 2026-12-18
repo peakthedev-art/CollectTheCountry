@@ -19,7 +19,7 @@ import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrerRecompense, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { OuverturePack, type CarteTiree } from './OuverturePack';
+import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
 import { probasDebug } from './probasDebug';
 import styles from './RecompenseDuJour.module.css';
 

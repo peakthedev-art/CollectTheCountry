@@ -9,7 +9,7 @@ import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { DEBUG_ACTIF, demanderDebugRemplir, demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
-import { OuverturePack, type CarteTiree } from './OuverturePack';
+import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
 import { Pack, SKIN_DEFAUT } from '@/entities/marche';
 import { PanneauProbas } from './PanneauProbas';
 import { probasDebug } from './probasDebug';

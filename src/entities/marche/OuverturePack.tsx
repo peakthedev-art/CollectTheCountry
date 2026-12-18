@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
 import { pluriel } from '@/shared/format';
-import { Pack } from '@/entities/marche';
+import { Pack } from './Pack';
 import styles from './OuverturePack.module.css';
 
 export type CarteTiree = { pays: Carte; nouvelle: boolean };

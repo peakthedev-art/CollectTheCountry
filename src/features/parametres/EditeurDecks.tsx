@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COUT_ECLAIRS, nomRarete, PAYS, RARETES, rareteDe, type Pays, type Rarete } from '@/entities/pays';
 import { paysPossedes } from '@/entities/joueur/collection';
+import {
+  ajoutPossible,
+  bilanDeck,
+  BUDGET_DECK,
+  CARTES_PLACEMENT,
+  COUT_PLACEMENT_MAX,
+} from '@/entities/joueur/deck';
+import { CONTINENTS } from '@/entities/pays';
+
+const nomContinent = (id: string) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 import { CARTES_PAR_DECK, choisirDeck, definirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './EditeurDecks.module.css';
@@ -18,14 +28,15 @@ export function EditeurDecks() {
   return (
     <>
       <p className={styles.note}>
-        {CARTES_PAR_DECK} pays différents par deck, parmi ceux que vous possédez. Le deck utilisé sert pour les parties
-        dans « Jouer ».
+        {CARTES_PAR_DECK} pays différents par deck, parmi ceux que vous possédez, pour {BUDGET_DECK} ⚡ au plus en tout
+        (coût de pose : Commun 1, Rare 2, Epic 4, Légendaire 6, Mythique 9, Ultime 12). Au moins {CARTES_PLACEMENT}{' '}
+        cartes à {COUT_PLACEMENT_MAX} ⚡ ou moins pour le placement gratuit. 3 pays d’un même continent : +10 % de
+        pouvoir pour eux.
       </p>
       <ul className={styles.decks}>
         {Array.from({ length: NOMBRE_DECKS }, (_, i) => {
           const cartes = (decks[i] ?? []).map((id) => parId.get(id)).filter((p): p is Pays => p !== undefined);
-          const complet = cartes.length === CARTES_PAR_DECK;
-          const cout = cartes.reduce((s, p) => s + COUT_ECLAIRS[rareteDe(p.pouvoir, p.defense)], 0);
+          const bilan = bilanDeck(cartes);
           return (
             <li key={i} className={styles.deck} data-actif={deckActif === i}>
               <div className={styles.enteteDeck}>
@@ -52,9 +63,12 @@ export function EditeurDecks() {
                   );
                 })}
               </ol>
-              <p className={styles.etat} data-complet={complet}>
-                {complet ? 'Prêt à jouer' : `${cartes.length} / ${CARTES_PAR_DECK} cartes`} · {cout} ⚡ au total
+              <p className={styles.etat} data-complet={bilan.valide}>
+                {bilan.valide ? 'Prêt à jouer' : bilan.raison} · {bilan.cout} / {BUDGET_DECK} ⚡
               </p>
+              {bilan.continents.length > 0 && (
+                <p className={styles.bonus}>Bonus +10 % : {bilan.continents.map((c) => nomContinent(c)).join(', ')}</p>
+              )}
               <button type="button" className={styles.modifier} onClick={() => setEdition(i)}>
                 Modifier
               </button>
@@ -101,6 +115,8 @@ function Choix({
     };
   }, []);
 
+  const deck = choisis.map((id) => possedes.find((p) => p.id === id)).filter((p): p is Pays => p !== undefined);
+  const bilan = bilanDeck(deck);
   const texte = recherche.trim().toLocaleLowerCase('fr');
   const visibles = possedes
     .filter((p) => filtre === 'tout' || rareteDe(p.pouvoir, p.defense) === filtre)
@@ -108,9 +124,10 @@ function Choix({
     .sort((a, b) => b.pouvoir + b.defense - (a.pouvoir + a.defense));
 
   function basculer(id: string) {
+    const pays = possedes.find((p) => p.id === id);
     const suite = choisis.includes(id)
       ? choisis.filter((x) => x !== id)
-      : choisis.length < CARTES_PAR_DECK
+      : pays && ajoutPossible(deck, pays)
         ? [...choisis, id]
         : choisis;
     setChoisis(suite);
@@ -130,7 +147,7 @@ function Choix({
       <div className={styles.enteteChoix}>
         <h2 id="titre-choix-deck">Deck {index + 1}</h2>
         <p aria-live="polite">
-          <strong>{choisis.length}</strong> / {CARTES_PAR_DECK} cartes
+          <strong>{choisis.length}</strong> / {CARTES_PAR_DECK} cartes · <strong>{bilan.cout}</strong> / {BUDGET_DECK} ⚡
         </p>
       </div>
       <div className={styles.outils}>
@@ -163,7 +180,7 @@ function Choix({
                   className={styles.vignette}
                   data-rarete={rarete}
                   aria-pressed={choisi}
-                  disabled={!choisi && choisis.length >= CARTES_PAR_DECK}
+                  disabled={!choisi && !ajoutPossible(deck, p)}
                   onClick={() => basculer(p.id)}
                 >
                   <img src={`/drapeaux/${p.code}.svg`} alt="" />
@@ -180,6 +197,7 @@ function Choix({
           })}
         </ul>
       )}
+      {deck.length > 0 && !bilan.valide && <p className={styles.note}>{bilan.raison}</p>}
       <div className={styles.actionsChoix}>
         <button
           type="button"

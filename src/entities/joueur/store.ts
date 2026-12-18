@@ -44,6 +44,18 @@ export type RecompenseSignee = {
   sig: string;
 };
 
+/** Victoire contre le bot : super pack offert (ouverture reliée), une fois par partie. */
+export type VictoireSignee = {
+  id: string;
+  date: string;
+  partie: string;
+  debut: string;
+  ouverture: string;
+  /** Pièces gagnées : 200 par carte encore en vie. */
+  pieces: number;
+  sig: string;
+};
+
 /** Nombre de decks et de cartes par deck pour jouer. */
 export const NOMBRE_DECKS = 3;
 export const CARTES_PAR_DECK = 5;
@@ -55,6 +67,7 @@ export type DonneesJoueur = {
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
+  victoires: VictoireSignee[];
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
   /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
@@ -71,6 +84,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   recyclages: [],
   achats: [],
   recompenses: [],
+  victoires: [],
   skinPack: null,
   decks: [[], [], []],
   deckActif: 0,
@@ -94,6 +108,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       recyclages: Array.isArray(brut.recyclages) ? brut.recyclages.filter(recyclageLisible) : [],
       achats: Array.isArray(brut.achats) ? brut.achats.filter(achatLisible) : [],
       recompenses: Array.isArray(brut.recompenses) ? brut.recompenses.filter(recompenseLisible) : [],
+      victoires: Array.isArray(brut.victoires) ? brut.victoires.filter(victoireLisible) : [],
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       decks: lireDecks(brut.decks),
       deckActif:
@@ -163,6 +178,21 @@ function lireDecks(v: unknown): string[][] {
       ? [...new Set(d.filter((x): x is string => typeof x === 'string'))].slice(0, CARTES_PAR_DECK)
       : [];
   });
+}
+
+function victoireLisible(v: unknown): v is VictoireSignee {
+  const r = v as VictoireSignee | null;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.id === 'string' &&
+    typeof r.date === 'string' &&
+    typeof r.partie === 'string' &&
+    typeof r.debut === 'string' &&
+    typeof r.ouverture === 'string' &&
+    Number.isInteger(r.pieces) &&
+    typeof r.sig === 'string'
+  );
 }
 
 function recompenseLisible(v: unknown): v is RecompenseSignee {
@@ -268,6 +298,17 @@ export function definirDeck(index: number, cartes: string[]): void {
 
 export function choisirDeck(index: number): void {
   if (index >= 0 && index < NOMBRE_DECKS) ecrireDonnees({ ...obtenirDonnees(), deckActif: index });
+}
+
+/** Enregistre une victoire et l'ouverture de son super pack, en une seule écriture. */
+export function enregistrerVictoire(victoire: VictoireSignee, ouverture: OuvertureSignee): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.victoires.some((v) => v.id === victoire.id)) return;
+  ecrireDonnees({
+    ...actuelles,
+    victoires: [...actuelles.victoires, victoire],
+    ouvertures: [...actuelles.ouvertures, ouverture],
+  });
 }
 
 export function choisirSkinPack(skin: string): void {

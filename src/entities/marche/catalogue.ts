@@ -108,3 +108,8 @@ export function articleParId(id: string): Article | undefined {
 
 /** Nombre de cartes maximum d'une ouverture (Mega pack). */
 export const CARTES_MAX = Math.max(...PACKS_MARCHE.map((p) => p.cartes));
+
+/** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie (5 au plus). */
+export const PACK_VICTOIRE = 'super-pack';
+export const PIECES_PAR_SURVIVANTE = 200;
+export const SURVIVANTES_MAX = 5;

@@ -202,6 +202,18 @@ button.carte:hover {
   font-weight: 800;
 }
 
+.bonus {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--or);
+  color: #2a1a00;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
 .drapeau {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -487,6 +499,31 @@ button.carte:hover {
 
 .fin p {
   color: var(--texte-doux);
+}
+
+.cadeau {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, var(--or) 14%, transparent);
+}
+
+.cadeau p {
+  margin: 0 0 0.5rem;
+  color: var(--texte);
+}
+
+.cadeau strong {
+  color: var(--or);
+}
+
+.erreur {
+  color: #e08a8a !important;
+}
+
+.fin .quitter {
+  display: block;
+  margin: 0.75rem auto 0;
 }
 
 .finBouton {

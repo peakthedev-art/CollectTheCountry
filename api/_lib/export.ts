@@ -3,6 +3,7 @@ import { signer, verifier } from './hmac.js';
 import { carteConnue, verifierRecyclages } from './recyclage.js';
 import { soldeJamaisNegatif, verifierAchats } from './marche.js';
 import { verifierRecompenses } from './recompense.js';
+import { verifierVictoires } from './victoire.js';
 import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import {
@@ -75,7 +76,16 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
   for (const id of recompenses.gagnees) {
     if (achats.achetees.has(id)) return refus('historique', 'Un pack est à la fois acheté et gagné.');
   }
-  const gratuites = ouvertures.filter((o) => !achats.achetees.has(o.id) && !recompenses.gagnees.has(o.id));
+  const victoires = await verifierVictoires(cle, d.victoires, ouvertures);
+  if (!victoires.ok) return refus('victoire', victoires.message);
+  for (const id of victoires.gagnees) {
+    if (achats.achetees.has(id) || recompenses.gagnees.has(id)) {
+      return refus('historique', 'Un pack de victoire est aussi acheté ou gagné.');
+    }
+  }
+  const gratuites = ouvertures.filter(
+    (o) => !achats.achetees.has(o.id) && !recompenses.gagnees.has(o.id) && !victoires.gagnees.has(o.id),
+  );
   if (gratuites.some((o) => o.cartes.length !== CARTES_PAR_PACK)) return refus('historique', 'Un pack gratuit n’a pas 3 cartes.');
 
   // Rythme : jamais plus de 5 packs d'avance + 1 pack par 10 minutes.
@@ -88,7 +98,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
 
   const recyclages = await verifierRecyclages(cle, d.recyclages, ouvertures);
   if (!recyclages.ok) return refus('recyclage', recyclages.message);
-  if (!soldeJamaisNegatif(recyclages.recyclages, achats.achats, recompenses.recompenses)) {
+  if (!soldeJamaisNegatif(recyclages.recyclages, achats.achats, recompenses.recompenses, victoires.victoires)) {
     return refus('achat', 'Des achats dépassent les pièces gagnées.');
   }
 
@@ -103,6 +113,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     recyclages: recyclages.recyclages,
     achats: achats.achats,
     recompenses: recompenses.recompenses,
+    victoires: victoires.victoires,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });
   return { ok: true, fichier: ecrireFichier(contenu, signature) };

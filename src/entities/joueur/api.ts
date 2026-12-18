@@ -1,5 +1,13 @@
 import type { Probabilites, RareteMutation } from '@/entities/pays';
-import type { AchatSigne, EtatPacksSigne, OuvertureSignee, Profil, RecompenseSignee, RecyclageSigne } from './store';
+import type {
+  AchatSigne,
+  EtatPacksSigne,
+  OuvertureSignee,
+  Profil,
+  RecompenseSignee,
+  RecyclageSigne,
+  VictoireSignee,
+} from './store';
 import { noterHeureServeur } from './horloge';
 
 export class ErreurJeu extends Error {
@@ -57,6 +65,7 @@ export function demanderExport(donnees: {
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
+  victoires: VictoireSignee[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -88,6 +97,7 @@ export function demanderAchat(donnees: {
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
+  victoires: VictoireSignee[];
   probas?: Probabilites;
 }): Promise<{ achat: AchatSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'acheter', ...donnees });
@@ -100,4 +110,22 @@ export function demanderRecompense(donnees: {
   forcer?: boolean;
 }): Promise<{ recompense: RecompenseSignee; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'recompense', ...donnees });
+}
+
+export type JetonPartie = { id: string; date: string; sig: string };
+
+/** Jeton signé de début de partie contre le bot (nécessaire pour gagner un pack). */
+export function demanderPartie(): Promise<{ partie: JetonPartie }> {
+  return appeler({ action: 'partie' });
+}
+
+/** Super pack offert pour une partie gagnée. */
+export function demanderVictoire(donnees: {
+  partie: JetonPartie;
+  victoires: VictoireSignee[];
+  /** Cartes encore en vie à la fin de la partie (200 pièces chacune). */
+  survivantes: number;
+  probas?: Probabilites;
+}): Promise<{ victoire: VictoireSignee; ouverture: OuvertureSignee; mutation: RareteMutation | null }> {
+  return appeler({ action: 'victoire', ...donnees });
 }

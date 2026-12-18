@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Pays } from '@/entities/pays';
+import { carteParId, type Pays, type RareteMutation } from '@/entities/pays';
+import { articleParId, PACK_VICTOIRE, PIECES_PAR_SURVIVANTE, SKIN_DEFAUT } from '@/entities/marche';
+import { Piece } from '@/shared/Piece';
+import { nombre } from '@/shared/format';
+import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
+import { demanderVictoire, ErreurJeu, type JetonPartie } from '@/entities/joueur/api';
+import { paysPossedes } from '@/entities/joueur/collection';
+import { enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import { deckBot, prochaineAction } from './bot';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
@@ -17,10 +26,12 @@ import {
   peutPoser,
   peutRevivre,
   peutSoigner,
+  placable,
   poser,
   revivre,
   soigner,
   surPlateau,
+  survivantes,
   type Camp,
   type CarteEnJeu,
   type Partie as EtatPartie,
@@ -67,7 +78,16 @@ function Chrono({ onFin }: { onFin: () => void }) {
 }
 
 /** Une partie contre le bot : placement gratuit, tirage au sort, puis tours jusqu'à la victoire ou la défaite. */
-export function Partie({ deck, onQuitter }: { deck: readonly Pays[]; onQuitter: () => void }) {
+export function Partie({
+  deck,
+  jeton,
+  onQuitter,
+}: {
+  deck: readonly Pays[];
+  /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */
+  jeton: JetonPartie | null;
+  onQuitter: () => void;
+}) {
   const [partie, setPartie] = useState<EtatPartie>(() => creerPartie(deck, deckBot(deck.length)));
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
@@ -138,7 +158,10 @@ export function Partie({ deck, onQuitter }: { deck: readonly Pays[]; onQuitter: 
 
   function effetSur(uid: string) {
     const coup = partie.dernierCoup;
-    return coup && coup.cible === uid ? { id: coup.id, type: coup.type, valeur: coup.valeur } : null;
+    if (!coup) return null;
+    if (coup.cible === uid) return { id: coup.id, type: coup.type, valeur: coup.valeur };
+    if (coup.riposte?.cible === uid) return { id: coup.id, type: 'attaque' as const, valeur: coup.riposte.valeur };
+    return null;
   }
 
   function jouer(suite: EtatPartie) {
@@ -149,7 +172,7 @@ export function Partie({ deck, onQuitter }: { deck: readonly Pays[]; onQuitter: 
   /** Clic sur une de mes cartes, selon l'action en cours. */
   function clicMaCarte(c: CarteEnJeu, zone: 'main' | 'defenseur' | 'attaquant' | 'cimetiere'): (() => void) | undefined {
     if (enPlacement) {
-      if (zone === 'main') return () => setAPlacer(aPlacer === c.uid ? null : c.uid);
+      if (zone === 'main') return placable(c) ? () => setAPlacer(aPlacer === c.uid ? null : c.uid) : undefined;
       if (zone === 'defenseur' || zone === 'attaquant') return () => setPlacement((p) => ({ ...p, [zone]: null }));
       return undefined;
     }
@@ -235,7 +258,7 @@ export function Partie({ deck, onQuitter }: { deck: readonly Pays[]; onQuitter: 
               ? 'Prêt ! Touchez une carte posée pour la reprendre en main.'
               : carte
                 ? `${carte.nom} : où la placer ?`
-                : 'Placement gratuit : choisissez dans votre main un défenseur et un attaquant.'}
+                : `Placement gratuit : choisissez dans votre main un défenseur et un attaquant à ${COUT_PLACEMENT_MAX} ⚡ ou moins.`}
           </p>
           <div className={styles.boutons}>
             {carte && (
@@ -422,39 +445,154 @@ export function Partie({ deck, onQuitter }: { deck: readonly Pays[]; onQuitter: 
         Quitter la partie
       </button>
 
-      {partie.vainqueur && <FinDePartie gagne={partie.vainqueur === 'joueur'} raison={partie.raison} onQuitter={onQuitter} />}
+      {partie.vainqueur && (
+        <FinDePartie
+          gagne={partie.vainqueur === 'joueur'}
+          raison={partie.raison}
+          jeton={jeton}
+          survivantes={survivantes(partie.cotes.joueur)}
+          onQuitter={onQuitter}
+        />
+      )}
     </div>
   );
 }
 
-function FinDePartie({ gagne, raison, onQuitter }: { gagne: boolean; raison: string | null; onQuitter: () => void }) {
+const ARTICLE_VICTOIRE = articleParId(PACK_VICTOIRE);
+
+function FinDePartie({
+  gagne,
+  raison,
+  jeton,
+  survivantes: vivantes,
+  onQuitter,
+}: {
+  gagne: boolean;
+  raison: string | null;
+  jeton: JetonPartie | null;
+  /** Cartes du joueur encore en vie : 200 pièces chacune à la victoire. */
+  survivantes: number;
+  onQuitter: () => void;
+}) {
+  const pieces = vivantes * PIECES_PAR_SURVIVANTE;
   const dialogue = useRef<HTMLDialogElement>(null);
+  const { skinPack } = useJoueur();
+  const [pack, setPack] = useState<'attente' | 'demande' | 'ouvert' | 'recu'>('attente');
+  const [cartes, setCartes] = useState<{ cartes: CarteTiree[] | null; mutation: RareteMutation | null } | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+
   useEffect(() => {
     const d = dialogue.current;
+    if (pack === 'ouvert') {
+      d?.close();
+      return;
+    }
     if (d && !d.open) d.showModal();
     return () => {
       d?.close();
     };
-  }, []);
+  }, [pack]);
+
+  async function ouvrirPack() {
+    if (!jeton) return;
+    setErreur(null);
+    setPack('demande');
+    try {
+      const d = obtenirDonnees();
+      const avant = paysPossedes(d.ouvertures);
+      const r = await demanderVictoire({ partie: jeton, victoires: d.victoires, survivantes: vivantes });
+      enregistrerVictoire(r.victoire, r.ouverture);
+      const tirees = r.ouverture.cartes.flatMap((id) => {
+        const carte = carteParId(id);
+        if (!carte) return [];
+        const nouvelle = !avant.has(id);
+        avant.add(id);
+        return [{ pays: carte, nouvelle }];
+      });
+      setCartes({ cartes: tirees, mutation: r.mutation });
+      setPack('ouvert');
+    } catch (e) {
+      setPack('attente');
+      setErreur(
+        e instanceof ErreurJeu && e.code === 'reseau'
+          ? 'Connexion impossible : réessayez dans un instant.'
+          : e instanceof Error
+            ? e.message
+            : 'Une erreur inattendue est survenue.',
+      );
+    }
+  }
+
   return (
-    <dialog
-      ref={dialogue}
-      className={styles.fin}
-      data-gagne={gagne}
-      aria-labelledby="titre-fin"
-      onCancel={(e) => {
-        e.preventDefault();
-        onQuitter();
-      }}
-    >
-      <p className={styles.finEmoji} aria-hidden="true">
-        {gagne ? '🏆' : '💥'}
-      </p>
-      <h2 id="titre-fin">{gagne ? 'Victoire !' : 'Défaite…'}</h2>
-      {raison && <p>{raison}</p>}
-      <button type="button" className={styles.finBouton} onClick={onQuitter} autoFocus>
-        Retour au menu
-      </button>
-    </dialog>
+    <>
+      <dialog
+        ref={dialogue}
+        className={styles.fin}
+        data-gagne={gagne}
+        aria-labelledby="titre-fin"
+        onCancel={(e) => {
+          e.preventDefault();
+          onQuitter();
+        }}
+      >
+        <p className={styles.finEmoji} aria-hidden="true">
+          {gagne ? '🏆' : '💥'}
+        </p>
+        <h2 id="titre-fin">{gagne ? 'Victoire !' : 'Défaite…'}</h2>
+        {raison && <p>{raison}</p>}
+        {gagne && pack !== 'recu' && jeton && (
+          <div className={styles.cadeau}>
+            <p>
+              Récompense : <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
+              <strong>
+                {nombre(pieces)} <Piece />
+              </strong>{' '}
+              ({vivantes} carte{vivantes > 1 ? 's' : ''} en vie × {PIECES_PAR_SURVIVANTE})
+            </p>
+            <button
+              type="button"
+              className={styles.finBouton}
+              onClick={() => void ouvrirPack()}
+              disabled={pack === 'demande'}
+              autoFocus
+            >
+              {pack === 'demande' ? 'Ouverture…' : 'Récupérer ma récompense'}
+            </button>
+          </div>
+        )}
+        {gagne && pack === 'recu' && (
+          <p className={styles.cadeau}>
+            Super pack ajouté à votre collection et {nombre(pieces)} <Piece /> gagnées.
+          </p>
+        )}
+        {gagne && !jeton && (
+          <p className={styles.cadeau}>Partie lancée hors ligne : pas de récompense pour cette victoire.</p>
+        )}
+        {erreur && (
+          <p className={styles.erreur} role="alert">
+            {erreur}
+          </p>
+        )}
+        <button
+          type="button"
+          className={gagne && jeton && pack !== 'recu' ? styles.quitter : styles.finBouton}
+          onClick={onQuitter}
+          autoFocus={!gagne || !jeton || pack === 'recu'}
+        >
+          Retour au menu
+        </button>
+      </dialog>
+
+      {pack === 'ouvert' && cartes && ARTICLE_VICTOIRE?.type === 'pack' && (
+        <OuverturePack
+          cartes={cartes.cartes}
+          mutation={cartes.mutation}
+          nombreCartes={ARTICLE_VICTOIRE.cartes}
+          rarete={ARTICLE_VICTOIRE.rarete}
+          skin={skinPack ?? SKIN_DEFAUT}
+          onFermer={() => setPack('recu')}
+        />
+      )}
+    </>
   );
 }

@@ -18,6 +18,9 @@
  *                              achat au Marché : solde vérifié, achat signé (+ ouverture du pack)
  * POST { action: 'recompense', recompenses, forcer? }
  *                              récompense du jour (une par jour, minuit à Paris) : pièces ou pack
+ * POST { action: 'partie' }      jeton signé de début de partie contre le bot
+ * POST { action: 'victoire', partie, victoires }
+ *                              super pack offert pour une partie gagnée (une fois par jeton)
  * POST { action: 'debug-remplir' }
  *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
  *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
@@ -28,6 +31,7 @@ import { exporter, verifierFichier } from './_lib/export.js';
 import { recycler } from './_lib/recyclage.js';
 import { acheter } from './_lib/marche.js';
 import { reclamer } from './_lib/recompense.js';
+import { nouveauJeton, offrirVictoire } from './_lib/victoire.js';
 import { PROBABILITES_INITIALES, lireProbabilites, type Probabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
@@ -150,6 +154,18 @@ export async function traiter(
         mutation: resultat.mutation,
         heure,
       });
+    }
+
+    case 'partie': {
+      return json(200, { partie: await nouveauJeton(cle, heure), heure });
+    }
+
+    case 'victoire': {
+      const probas = probabilitesDemandees(corps as Json, options);
+      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
+      const resultat = await offrirVictoire(cle, corps as Json, maintenant, heure, probas);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { victoire: resultat.victoire, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
     }
 
     case 'recycler': {

@@ -1,23 +1,25 @@
 /**
- * Bot simple (prototype) : un coup à la fois, pour que le joueur voie chaque action.
- * 1. Plateau vide et rien d'abordable en main : il fait revivre sa meilleure carte détruite.
- * 2. Sans attaquant, il pose sa carte la plus forte en attaque.
- * 3. Si vous avez des attaquants, il complète sa défense.
- * 4. Il attaque la cible la plus fragile tant qu'il a des éclairs.
- * 5. Il soigne une carte très abîmée, fait revivre une carte s'il le peut, pose ses autres cartes.
- * 6. Il valide son tour.
+ * Bot (prototype) : un coup à la fois, pour que le joueur voie chaque action.
+ * Il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte qu'il peut
+ * détruire à coup sûr, éviter une riposte mortelle et faire revivre sa meilleure carte.
  */
 import { PAYS, type Pays } from '@/entities/pays';
+import { bilanDeck } from '@/entities/joueur/deck';
 import {
   ciblesPossibles,
   COUT_ATTAQUE,
   COUT_REVIVRE,
+  COUT_SOIN,
   DEFENSEURS_MAX,
+  degatsMin,
+  gainDuTour,
   peutAttaquer,
   peutPoser,
   peutRevivre,
   peutSoigner,
+  riposteDe,
   surPlateau,
+  type CarteEnJeu,
   type Partie,
   type Role,
 } from './moteur';
@@ -29,56 +31,92 @@ export type ActionBot =
   | { type: 'revivre'; uid: string }
   | { type: 'fin' };
 
-const plusFort = <T extends { pouvoir: number }>(l: T[]) => [...l].sort((a, b) => b.pouvoir - a.pouvoir)[0];
-const plusSolide = <T extends { defenseMax: number }>(l: T[]) => [...l].sort((a, b) => b.defenseMax - a.defenseMax)[0];
+const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
+const meilleure = <T,>(l: T[], note: (c: T) => number): T | undefined => [...l].sort((a, b) => note(b) - note(a))[0];
 
 export function prochaineAction(partie: Partie): ActionBot {
   const cote = partie.cotes.bot;
+  const adverse = partie.cotes.joueur;
   const abordables = (role: Role) => cote.main.filter((c) => peutPoser(partie, 'bot', c.uid, role));
+  const menaceMax = Math.max(0, ...adverse.attaquants.map((c) => c.pouvoir));
 
   // 1. Plus rien sur le plateau : revenir dans la partie.
   if (surPlateau(cote).length === 0 && abordables('attaquant').length === 0) {
-    const mort = plusFort(cote.cimetiere.filter((c) => peutRevivre(partie, 'bot', c.uid)));
+    const mort = meilleure(cote.cimetiere.filter((c) => peutRevivre(partie, 'bot', c.uid)), valeur);
     if (mort) return { type: 'revivre', uid: mort.uid };
   }
 
-  // 2. Au moins un attaquant.
+  // 2. Toujours au moins un attaquant.
   if (cote.attaquants.length === 0) {
-    const carte = plusFort(abordables('attaquant'));
+    const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
     if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
   }
 
-  // 3. Se protéger des attaquants adverses.
-  if (cote.defenseurs.length < DEFENSEURS_MAX && partie.cotes.joueur.attaquants.length > 0) {
-    const carte = plusSolide(abordables('defenseur'));
-    if (carte && cote.eclairs - carte.cout >= COUT_ATTAQUE) return { type: 'poser', uid: carte.uid, role: 'defenseur' };
+  // 3. Soigner une bonne carte que la prochaine attaque adverse peut détruire.
+  const enDanger = meilleure(
+    surPlateau(cote).filter(
+      (c) => menaceMax > 0 && c.defense <= menaceMax && c.defenseMax >= 30 && peutSoigner(partie, 'bot', c.uid),
+    ),
+    valeur,
+  );
+  if (enDanger && cote.eclairs >= COUT_SOIN + COUT_ATTAQUE) return { type: 'soigner', uid: enDanger.uid };
+
+  // 4. Un défenseur si l'adversaire a des attaquants.
+  if (cote.defenseurs.length < DEFENSEURS_MAX && adverse.attaquants.length > 0) {
+    const carte = meilleure(
+      abordables('defenseur').filter((c) => cote.eclairs - c.cout >= COUT_ATTAQUE || cote.attaquants.length === 0),
+      (c) => c.defenseMax,
+    );
+    if (carte) return { type: 'poser', uid: carte.uid, role: 'defenseur' };
   }
 
-  // 4. Attaquer la cible la plus fragile avec l'attaquant le plus fort.
-  const cible = [...ciblesPossibles(partie, 'bot')].sort((a, b) => a.defense - b.defense)[0];
-  const attaquant = plusFort(cote.attaquants);
-  if (cible && attaquant && peutAttaquer(partie, 'bot', attaquant.uid, cible.uid)) {
-    return { type: 'attaquer', attaquant: attaquant.uid, cible: cible.uid };
-  }
+  // 5. Économiser pour une grosse carte posable d'ici deux tours, sauf destruction assurée.
+  const prochainGain = gainDuTour(cote.tours + 1);
+  const grosse = meilleure(
+    cote.main.filter((c) => c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
+    valeur,
+  );
 
-  // 5. Soigner, faire revivre, poser le reste.
-  const abimee = surPlateau(cote).find((c) => c.defense / c.defenseMax < 0.4 && peutSoigner(partie, 'bot', c.uid));
-  if (abimee) return { type: 'soigner', uid: abimee.uid };
+  // 6. Attaquer : de préférence une cible détruite à coup sûr, sans mourir de la riposte.
+  const cibles = ciblesPossibles(partie, 'bot');
+  const choix: { attaquant: CarteEnJeu; cible: CarteEnJeu; note: number }[] = [];
+  for (const a of cote.attaquants) {
+    for (const c of cibles) {
+      if (!peutAttaquer(partie, 'bot', a.uid, c.uid)) continue;
+      const sur = degatsMin(a.pouvoir) >= c.defense;
+      const moyen = (degatsMin(a.pouvoir) + a.pouvoir) / 2;
+      const estDefenseur = adverse.defenseurs.some((d) => d.uid === c.uid);
+      const riposteMortelle = estDefenseur && !sur && riposteDe(c.pouvoir) >= a.defense;
+      const note = (sur ? 1000 + valeur(c) : (moyen / c.defense) * 100) - (riposteMortelle ? 500 : 0);
+      choix.push({ attaquant: a, cible: c, note });
+    }
+  }
+  const coup = meilleure(choix, (x) => x.note);
+  if (coup && coup.note > 0 && (!grosse || coup.note >= 1000 || cote.eclairs - COUT_ATTAQUE >= grosse.cout)) {
+    return { type: 'attaquer', attaquant: coup.attaquant.uid, cible: coup.cible.uid };
+  }
+  if (grosse) return { type: 'fin' };
+
+  // 7. Faire revivre une bonne carte, poser le reste.
   if (cote.eclairs >= COUT_REVIVRE) {
-    const mort = plusFort(cote.cimetiere);
-    if (mort) return { type: 'revivre', uid: mort.uid };
+    const mort = meilleure(cote.cimetiere, valeur);
+    if (mort && valeur(mort) >= 80) return { type: 'revivre', uid: mort.uid };
   }
-  const carte = plusFort(abordables('attaquant'));
+  const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
   if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
   return { type: 'fin' };
 }
 
-/** Deck du bot : 5 pays tirés au hasard parmi tous les pays, toutes raretés confondues. */
+/** Deck du bot : 5 pays tirés au hasard parmi tous les pays, qui respectent les règles de deck. */
 export function deckBot(taille: number, alea: () => number = Math.random): Pays[] {
-  const restants = [...PAYS];
-  const deck: Pays[] = [];
-  while (deck.length < taille && restants.length > 0) {
-    deck.push(restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
+  for (let essai = 0; essai < 500; essai++) {
+    const restants = [...PAYS];
+    const deck: Pays[] = [];
+    while (deck.length < taille && restants.length > 0) {
+      deck.push(restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
+    }
+    if (bilanDeck(deck).valide) return deck;
   }
-  return deck;
+  // Repli improbable : les 5 premiers communs.
+  return PAYS.filter((p) => p.pouvoir + p.defense <= 40).slice(0, taille);
 }
