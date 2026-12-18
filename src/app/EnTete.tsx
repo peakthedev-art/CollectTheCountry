@@ -1,18 +1,16 @@
-import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { soldePieces } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { nombre } from '@/shared/format';
 import { Piece } from '@/shared/Piece';
-import { IconeAlbum, IconeCartes, IconeMarche, IconePack, IconeParametres, IconeProfil } from './Icones';
 import styles from './EnTete.module.css';
 
 /** Les 4 espaces du jeu : onglets au centre sur ordinateur, barre du bas sur téléphone. */
-const ONGLETS: { vers: string; libelle: string; icone: ReactNode }[] = [
-  { vers: '/', libelle: 'Packs', icone: <IconePack /> },
-  { vers: '/cartes', libelle: 'Mes cartes', icone: <IconeCartes /> },
-  { vers: '/album', libelle: 'Album', icone: <IconeAlbum /> },
-  { vers: '/marche', libelle: 'Marché', icone: <IconeMarche /> },
+const ONGLETS: { vers: string; libelle: string }[] = [
+  { vers: '/', libelle: 'Packs' },
+  { vers: '/cartes', libelle: 'Mes cartes' },
+  { vers: '/album', libelle: 'Album' },
+  { vers: '/marche', libelle: 'Marché' },
 ];
 
 const classeOnglet = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.onglet} ${styles.actif}` : styles.onglet);
@@ -20,17 +18,15 @@ const classeBouton = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${styles.bouton} ${styles.boutonActif}` : styles.bouton;
 
 export function EnTete() {
-  const { recyclages, achats, profil } = useJoueur();
+  const { recyclages, achats } = useJoueur();
   const pieces = soldePieces(recyclages, achats);
-  const initiale = profil.prenom.trim().charAt(0).toUpperCase();
 
   const onglets = (
     <ul>
       {ONGLETS.map((o) => (
         <li key={o.vers}>
           <NavLink to={o.vers} end={o.vers === '/'} className={classeOnglet}>
-            <span className={styles.iconeOnglet}>{o.icone}</span>
-            <span>{o.libelle}</span>
+            {o.libelle}
           </NavLink>
         </li>
       ))}
@@ -67,13 +63,11 @@ export function EnTete() {
               </span>
               <span className="visuellement-cache"> pièces</span>
             </Link>
-            <NavLink to="/profil" className={classeBouton} title="Profil">
-              {initiale ? <span className={styles.initiale}>{initiale}</span> : <IconeProfil />}
-              <span className="visuellement-cache">Profil</span>
+            <NavLink to="/profil" className={classeBouton}>
+              Profil
             </NavLink>
-            <NavLink to="/parametres" className={classeBouton} title="Paramètres">
-              <IconeParametres />
-              <span className="visuellement-cache">Paramètres</span>
+            <NavLink to="/parametres" className={classeBouton}>
+              Paramètres
             </NavLink>
           </div>
         </div>

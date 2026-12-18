@@ -93,10 +93,6 @@
     background-color var(--duree-rapide);
 }
 
-.iconeOnglet {
-  display: grid;
-  place-items: center;
-}
 
 /* Ordinateur : rail d'onglets, l'onglet actif est une pastille pleine. */
 .ongletsHaut {
@@ -133,7 +129,7 @@
   }
 }
 
-/* Téléphone : barre du bas, icône au-dessus du libellé. */
+/* Téléphone : barre du bas, libellés seuls. */
 .ongletsBas {
   position: fixed;
   left: 0;
@@ -155,25 +151,17 @@
 }
 
 .ongletsBas .onglet {
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.3rem 0;
-  font-size: 0.72rem;
-}
-
-.ongletsBas .iconeOnglet {
-  width: 52px;
-  height: 30px;
-  border-radius: 999px;
-  transition: background-color var(--duree-rapide);
+  justify-content: center;
+  margin: 0 0.15rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: var(--rayon-petit);
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 .ongletsBas .actif {
-  color: var(--accent-fort);
-}
-
-.ongletsBas .actif .iconeOnglet {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--sur-accent);
+  background: var(--accent);
 }
 
 @media (min-width: 900px) {
@@ -223,11 +211,13 @@
 }
 
 .bouton {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border-radius: var(--rayon-petit);
+  font-family: var(--police-titre);
+  font-weight: 600;
   color: var(--texte-doux);
   text-decoration: none;
   transition:
@@ -246,22 +236,16 @@
   background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
-.initiale {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--sur-accent);
-  font-family: var(--police-titre);
-  font-weight: 800;
-  font-size: 0.9rem;
-}
 
-@media (max-width: 420px) {
-  .nomMarque span {
+/* Petit téléphone : le logo seul, pour laisser la place aux pièces, Profil et Paramètres. */
+@media (max-width: 520px) {
+  .nomMarque {
     display: none;
+  }
+
+  .bouton {
+    padding: 0 0.5rem;
+    font-size: 0.9rem;
   }
 }
 
