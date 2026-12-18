@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
 import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
@@ -33,7 +33,16 @@ function calculerNouveaux(): { nouveaux: Set<string>; derniere: string | null } 
   return { nouveaux, derniere: cartes.at(-1)?.date ?? albumVu };
 }
 
+/**
+ * Chaque arrivée sur l'album (onglet, « Voir dans l'album ») est une nouvelle visite :
+ * les cartes déjà vues perdent leur badge « Nouveau ».
+ */
 export function PageAlbum() {
+  const { key } = useLocation();
+  return <Album key={key} />;
+}
+
+function Album() {
   const { ouvertures, recyclages } = useJoueur();
   const double = useMediaQuery('(min-width: 900px)');
   const vues = useMemo(() => construireVues(double), [double]);
@@ -48,7 +57,7 @@ export function PageAlbum() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [pose, setPose] = useState<string | null>(carteValide);
   const [agrandie, setAgrandie] = useState<Carte | null>(null);
-  const [{ nouveaux, derniere }] = useState(calculerNouveaux);
+  const [{ nouveaux, derniere }, setNouveaux] = useState(calculerNouveaux);
   const toucher = useRef<{ x: number; y: number } | null>(null);
   const minuteurCouverture = useRef<number | undefined>(undefined);
 
@@ -123,7 +132,13 @@ export function PageAlbum() {
         possedes={possedes}
         nouveaux={nouveaux}
         pose={pose}
-        onAgrandir={setAgrandie}
+        onAgrandir={(carte: Carte) => {
+          setAgrandie(carte);
+          // Une carte regardée de près n'est plus « Nouveau ».
+          if (nouveaux.has(carte.id)) {
+            setNouveaux((n) => ({ ...n, nouveaux: new Set([...n.nouveaux].filter((id) => id !== carte.id)) }));
+          }
+        }}
         onAllerContinent={(c: Continent) => aller(vueDeContinent(vues, c))}
       />
     ) : null;

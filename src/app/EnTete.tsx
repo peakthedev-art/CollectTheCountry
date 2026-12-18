@@ -5,11 +5,12 @@ import { nombre } from '@/shared/format';
 import { Piece } from '@/shared/Piece';
 import styles from './EnTete.module.css';
 
-/** Les 4 espaces du jeu : onglets au centre sur ordinateur, barre du bas sur téléphone. */
+/** Les 5 espaces du jeu : onglets au centre sur ordinateur, barre du bas sur téléphone. */
 const ONGLETS: { vers: string; libelle: string }[] = [
   { vers: '/', libelle: 'Packs' },
   { vers: '/cartes', libelle: 'Mes cartes' },
   { vers: '/album', libelle: 'Album' },
+  { vers: '/jouer', libelle: 'Jouer' },
   { vers: '/marche', libelle: 'Marché' },
 ];
 

@@ -1,0 +1,279 @@
+.note {
+  margin: 0 0 1rem;
+  color: var(--texte-doux);
+}
+
+.decks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-creux);
+}
+
+.deck[data-actif='true'] {
+  border-color: var(--accent);
+}
+
+.enteteDeck {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.enteteDeck h3 {
+  margin: 0;
+}
+
+.utiliser {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.utiliser input {
+  accent-color: var(--accent);
+}
+
+.emplacements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.emplacements li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 64px;
+  padding: 0.3rem;
+  border-radius: 8px;
+  border: 2px solid var(--rarete-commun);
+  background: var(--fond-eleve);
+  font-size: 0.65rem;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.emplacements li[data-vide='true'] {
+  border: 2px dashed var(--bordure);
+  background: transparent;
+}
+
+.emplacements img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.emplacements li[data-rarete='rare'],
+.vignette[data-rarete='rare'] {
+  border-color: var(--rarete-rare);
+}
+
+.emplacements li[data-rarete='epic'],
+.vignette[data-rarete='epic'] {
+  border-color: var(--rarete-epic);
+}
+
+.emplacements li[data-rarete='legendaire'],
+.vignette[data-rarete='legendaire'] {
+  border-color: var(--rarete-legendaire);
+}
+
+.emplacements li[data-rarete='mythique'],
+.vignette[data-rarete='mythique'] {
+  border-color: #b48cff;
+}
+
+.emplacements li[data-rarete='ultime'],
+.vignette[data-rarete='ultime'] {
+  border-color: #000;
+  box-shadow: 0 0 0 1px #8a8a8a;
+}
+
+.etat {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.etat[data-complet='true'] {
+  color: var(--accent-fort);
+  font-weight: 700;
+}
+
+.modifier,
+.secondaire,
+.principal {
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  border-radius: var(--rayon-petit);
+  cursor: pointer;
+}
+
+.modifier,
+.secondaire {
+  border: 1px solid var(--bordure);
+  background: var(--fond-eleve);
+}
+
+.modifier {
+  align-self: flex-start;
+}
+
+.principal {
+  border: 0;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* ---------- Choix des cartes ---------- */
+.dialogue {
+  width: min(100vw - 1rem, 900px);
+  max-height: calc(100dvh - 1rem);
+  padding: 1.25rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.dialogue::backdrop {
+  background: rgba(5, 9, 18, 0.8);
+}
+
+.enteteChoix {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.enteteChoix p {
+  margin: 0;
+}
+
+.outils {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.outils input {
+  min-height: 42px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font: inherit;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filtres button {
+  min-height: 34px;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.filtres button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--sur-accent);
+}
+
+.choix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.6rem;
+}
+
+.vignette {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--rarete-commun);
+  border-radius: 10px;
+  background: var(--fond-eleve);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vignette img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.vignette[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--fond-eleve));
+}
+
+.vignette:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nomVignette {
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.infos {
+  font-family: var(--police-texte);
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--texte-doux);
+}
+
+.actionsChoix {
+  position: sticky;
+  bottom: -1.25rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 1rem -1.25rem -1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--fond);
+  border-top: 1px solid var(--bordure);
+}

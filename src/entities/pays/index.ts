@@ -38,7 +38,7 @@ export function prixCarte(c: Carte): number {
 }
 
 export { CONTINENTS, type Continent, type Pays } from './types';
-export { rareteDe, RARETES, nomRarete, type Rarete } from './rarete';
+export { COUT_ECLAIRS, rareteDe, RARETES, nomRarete, type Rarete } from './rarete';
 export { CartePays } from './CartePays';
 export { prixDe, pourcentageScores, TRANCHES_PRIX } from './prix';
 export {

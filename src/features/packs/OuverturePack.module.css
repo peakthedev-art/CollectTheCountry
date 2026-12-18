@@ -98,6 +98,12 @@
   color: var(--texte-doux);
 }
 
+/* Une seule carte (pack continent) : centrée, à la taille d'une carte d'un pack de 3. */
+.cartes[data-nombre='1'] {
+  grid-template-columns: minmax(0, 240px);
+  justify-content: center;
+}
+
 /* Téléphone : 2 cartes puis 1 centrée ; dès 640 px : 3 de front. */
 .cartes {
   list-style: none;
@@ -129,7 +135,7 @@
   }
 
   /* Super pack (5) et Mega pack (10) : autant de cartes par ligne que possible. */
-  .cartes:not([data-nombre='3']) {
+  .cartes:not([data-nombre='3'], [data-nombre='1']) {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     max-width: 940px;
     gap: 1rem;

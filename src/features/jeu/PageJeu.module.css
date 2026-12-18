@@ -1,0 +1,145 @@
+.choixDeck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ongletDeck {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  min-height: 48px;
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-creux);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ongletDeck small {
+  font-family: var(--police-texte);
+  font-weight: 500;
+  color: var(--texte-doux);
+}
+
+.ongletDeck[aria-checked='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--fond-creux));
+}
+
+.apercu {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.6rem;
+}
+
+.apercu li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border: 2px solid var(--rarete-commun);
+  border-radius: 10px;
+  background: var(--fond-creux);
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.apercu li strong {
+  color: var(--texte);
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.apercu img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.apercu .vide {
+  min-height: 140px;
+  border: 2px dashed var(--bordure);
+  background: transparent;
+}
+
+.apercu li[data-rarete='rare'] {
+  border-color: var(--rarete-rare);
+}
+
+.apercu li[data-rarete='epic'] {
+  border-color: var(--rarete-epic);
+}
+
+.apercu li[data-rarete='legendaire'] {
+  border-color: var(--rarete-legendaire);
+}
+
+.apercu li[data-rarete='mythique'] {
+  border-color: #b48cff;
+}
+
+.apercu li[data-rarete='ultime'] {
+  border-color: #000;
+  box-shadow: 0 0 0 1px #8a8a8a;
+}
+
+.lancer {
+  min-height: 52px;
+  padding: 0.7rem 1.8rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+.lancer:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+.invalide {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, #e08a8a 14%, transparent);
+  color: var(--texte);
+}
+
+.invalide a,
+.lienDecks a {
+  color: var(--accent-fort);
+  font-weight: 700;
+}
+
+.lienDecks {
+  margin: 0.75rem 0 0;
+}
+
+.regles {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--texte-doux);
+}
+
+.regles strong {
+  color: var(--texte);
+}
+
+.regles ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}

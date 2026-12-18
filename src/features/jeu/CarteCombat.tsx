@@ -1,0 +1,69 @@
+import type { CSSProperties } from 'react';
+import type { CarteEnJeu } from './moteur';
+import styles from './Partie.module.css';
+
+type Props = {
+  carte: CarteEnJeu;
+  /** Affiche le coût en éclairs (cartes en main). */
+  cout?: boolean;
+  selectionnee?: boolean;
+  ciblable?: boolean;
+  /** Carte à choisir pour l'action en cours. */
+  choisissable?: boolean;
+  /** Carte détruite (cimetière). */
+  detruite?: boolean;
+  /** Effet du dernier coup sur la carte (clé = id du coup, pour rejouer l'animation). */
+  effet?: { id: number; type: 'attaque' | 'soin'; valeur: number } | null;
+  onClick?: () => void;
+  libelle?: string;
+};
+
+/** Carte compacte du plateau : drapeau, nom, pouvoir, défense restante. */
+export function CarteCombat({ carte, cout, selectionnee, ciblable, choisissable, detruite, effet, onClick, libelle }: Props) {
+  const contenu = (
+    <>
+      {cout && <span className={styles.cout}>{carte.cout} ⚡</span>}
+      <img src={`/drapeaux/${carte.code}.svg`} alt="" className={styles.drapeau} />
+      <span className={styles.nomCarte}>{carte.nom}</span>
+      <span className={styles.stats}>
+        <span title="Pouvoir : dégâts de 1 à cette valeur">⚔ {carte.pouvoir}</span>
+        <span title="Défense restante">🛡 {carte.defense}</span>
+      </span>
+      <span className={styles.vie} aria-hidden="true">
+        <span style={{ '--vie': carte.defense / carte.defenseMax } as CSSProperties} />
+      </span>
+      {effet && (
+        <span key={effet.id} className={styles.degats} data-type={effet.type} aria-hidden="true">
+          {effet.type === 'soin' ? '+' : '−'}
+          {effet.valeur}
+        </span>
+      )}
+    </>
+  );
+  const attributs = {
+    className: styles.carte,
+    'data-rarete': carte.rarete,
+    'data-selectionnee': selectionnee || undefined,
+    'data-ciblable': ciblable || undefined,
+    'data-choisissable': choisissable || undefined,
+    'data-detruite': detruite || undefined,
+  };
+  return onClick ? (
+    <button type="button" {...attributs} onClick={onClick} aria-label={libelle ?? carte.nom}>
+      {contenu}
+    </button>
+  ) : (
+    <div {...attributs}>{contenu}</div>
+  );
+}
+
+export function DosCarte() {
+  return (
+    <div className={styles.dos} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="40%" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M3.5 12h17M12 3.5c-3 2.4-3 14.6 0 17M12 3.5c3 2.4 3 14.6 0 17" />
+      </svg>
+    </div>
+  );
+}

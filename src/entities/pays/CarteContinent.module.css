@@ -8,15 +8,15 @@
   border-radius: 6% / 4.3%;
   overflow: hidden;
   isolation: isolate;
-  padding: 3.2cqw;
   background: linear-gradient(150deg, #f0c48e, #8a5a2b 35%, #e7b07a 55%, #6e4520 80%, #d49a5a);
   box-shadow: var(--ombre);
   color: #f2f7ff;
 }
 
 .interieur {
-  position: relative;
-  height: 100%;
+  /* inset en cqw sur un enfant : mesuré sur la carte (pas de cqw sur le conteneur lui-même). */
+  position: absolute;
+  inset: 3.2cqw;
   display: flex;
   flex-direction: column;
   gap: 1.5cqw;

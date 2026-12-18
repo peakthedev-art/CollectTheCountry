@@ -44,6 +44,10 @@ export type RecompenseSignee = {
   sig: string;
 };
 
+/** Nombre de decks et de cartes par deck pour jouer. */
+export const NOMBRE_DECKS = 3;
+export const CARTES_PAR_DECK = 5;
+
 export type DonneesJoueur = {
   profil: Profil;
   packs: EtatPacksSigne | null;
@@ -53,6 +57,9 @@ export type DonneesJoueur = {
   recompenses: RecompenseSignee[];
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
+  /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
+  decks: string[][];
+  deckActif: number;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
   albumVu: string | null;
 };
@@ -65,6 +72,8 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   achats: [],
   recompenses: [],
   skinPack: null,
+  decks: [[], [], []],
+  deckActif: 0,
   albumVu: null,
 };
 
@@ -86,6 +95,11 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       achats: Array.isArray(brut.achats) ? brut.achats.filter(achatLisible) : [],
       recompenses: Array.isArray(brut.recompenses) ? brut.recompenses.filter(recompenseLisible) : [],
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
+      decks: lireDecks(brut.decks),
+      deckActif:
+        Number.isInteger(brut.deckActif) && (brut.deckActif as number) >= 0 && (brut.deckActif as number) < NOMBRE_DECKS
+          ? (brut.deckActif as number)
+          : 0,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
     };
   } catch {
@@ -139,6 +153,16 @@ function achatLisible(v: unknown): v is AchatSigne {
     (a.ouverture === null || typeof a.ouverture === 'string') &&
     typeof a.sig === 'string'
   );
+}
+
+function lireDecks(v: unknown): string[][] {
+  const decks = Array.isArray(v) ? v : [];
+  return Array.from({ length: NOMBRE_DECKS }, (_, i) => {
+    const d: unknown = decks[i];
+    return Array.isArray(d)
+      ? [...new Set(d.filter((x): x is string => typeof x === 'string'))].slice(0, CARTES_PAR_DECK)
+      : [];
+  });
 }
 
 function recompenseLisible(v: unknown): v is RecompenseSignee {
@@ -235,6 +259,17 @@ export function enregistrerRecompense(recompense: RecompenseSignee, ouverture: O
   });
 }
 
+/** Remplace le contenu d'un deck (5 pays différents au plus). */
+export function definirDeck(index: number, cartes: string[]): void {
+  const actuelles = obtenirDonnees();
+  const decks = actuelles.decks.map((d, i) => (i === index ? [...new Set(cartes)].slice(0, CARTES_PAR_DECK) : d));
+  ecrireDonnees({ ...actuelles, decks });
+}
+
+export function choisirDeck(index: number): void {
+  if (index >= 0 && index < NOMBRE_DECKS) ecrireDonnees({ ...obtenirDonnees(), deckActif: index });
+}
+
 export function choisirSkinPack(skin: string): void {
   ecrireDonnees({ ...obtenirDonnees(), skinPack: skin });
 }
@@ -246,9 +281,11 @@ export function marquerAlbumVu(date: string | null): void {
 }
 
 /** Remplace toutes les données (import) : tout ou rien. */
-export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu' | 'skinPack'>): void {
+export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu' | 'skinPack' | 'decks' | 'deckActif'>): void {
   ecrireDonnees({
     ...donnees,
+    decks: DONNEES_INITIALES.decks,
+    deckActif: 0,
     profil: { prenom: donnees.profil.prenom, theme: donnees.profil.theme },
     skinPack: null,
     albumVu: null,

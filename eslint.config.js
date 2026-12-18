@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-const FONCTIONNALITES = ['packs', 'cartes', 'album', 'profil', 'parametres', 'apropos'];
+const FONCTIONNALITES = ['packs', 'cartes', 'album', 'jeu', 'profil', 'parametres', 'apropos'];
 
 /** Une fonctionnalité n'importe jamais une autre fonctionnalité (ni app/). */
 const frontieresFonctionnalites = FONCTIONNALITES.map((f) => ({

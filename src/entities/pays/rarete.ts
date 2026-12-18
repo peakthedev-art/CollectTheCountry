@@ -21,3 +21,13 @@ export function rareteDe(pouvoir: number, defense: number): Rarete {
 export function nomRarete(r: Rarete): string {
   return RARETES.find((x) => x.id === r)?.nom ?? r;
 }
+
+/** Coût d'une carte en éclairs pour la poser en partie. */
+export const COUT_ECLAIRS: Record<Rarete, number> = {
+  commun: 1,
+  rare: 2,
+  epic: 4,
+  legendaire: 6,
+  mythique: 9,
+  ultime: 12,
+};

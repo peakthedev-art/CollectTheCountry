@@ -8,6 +8,7 @@ import { PageHome } from '@/features/packs/PageHome';
 const chargeurs = {
   cartes: () => import('@/features/cartes/PageCartes').then((m) => ({ Component: m.PageCartes })),
   album: () => import('@/features/album/PageAlbum').then((m) => ({ Component: m.PageAlbum })),
+  jeu: () => import('@/features/jeu/PageJeu').then((m) => ({ Component: m.PageJeu })),
   marche: () => import('@/features/packs/PageMarche').then((m) => ({ Component: m.PageMarche })),
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
   parametres: () => import('@/features/parametres/PageParametres').then((m) => ({ Component: m.PageParametres })),
@@ -27,6 +28,7 @@ export const routeur = createBrowserRouter([
       { path: '/', element: <PageHome /> },
       { path: '/cartes', lazy: chargeurs.cartes },
       { path: '/album', lazy: chargeurs.album },
+      { path: '/jouer', lazy: chargeurs.jeu },
       { path: '/marche', lazy: chargeurs.marche },
       { path: '/profil', lazy: chargeurs.profil },
       { path: '/parametres', lazy: chargeurs.parametres },
