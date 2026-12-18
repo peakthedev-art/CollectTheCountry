@@ -1,0 +1,30 @@
+.contenu {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.contenu:focus {
+  outline: none;
+}
+
+.evitement {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: var(--sur-accent);
+  border-radius: 8px;
+}
+
+.evitement:focus {
+  top: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .contenu {
+    padding: 2.5rem 2rem 4rem;
+  }
+}

@@ -1,0 +1,47 @@
+# Collect The Country
+
+Jeu de collection de cartes des pays du monde, dans le navigateur, gratuit et sans compte.
+React 19 + TypeScript strict + Vite, une seule fonction Vercel (`api/jeu.ts`) qui tire les cartes et signe tout.
+
+## Démarrer
+
+```bash
+npm install
+cp .env.example .env   # puis renseigner CLE_SIGNATURE
+npm run dev            # http://localhost:8000, sert aussi /api/jeu
+```
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run lint` | ESLint (frontières entre fonctionnalités, effets entre accolades) |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Vitest (signature de référence, api/jeu, raretés, store) |
+| `npm run test:e2e` | Playwright sur le Chrome installé, serveur dédié sur le port 8010 |
+| `npm run build` | Build de production dans `dist/` |
+
+## Organisation
+
+- `src/app/` : point d'entrée, routes, en-tête (burger sous 1080 px), thème.
+- `src/features/{packs,cartes,album,profil}/` : une page chacune ; une fonctionnalité n'importe jamais une autre.
+- `src/entities/` : pays (raretés) et joueur (store localStorage `pays-collection`).
+- `src/shared/signature/` : mise en forme canonique et empreintes, partagée avec `api/`.
+- `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; `api/_lib/hmac.ts` signe et vérifie.
+
+## Mise en production (Vercel)
+
+1. Importer le dépôt dans Vercel (framework Vite, détecté via `vercel.json`).
+2. Créer la variable d'environnement `CLE_SIGNATURE` (Production et Preview), générée par
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+3. **Redéployer** : la clé n'est prise en compte qu'au déploiement suivant.
+4. Appel de test : `GET https://<domaine>/api/jeu` doit répondre `200` avec `"pret": true` (`503` = clé absente).
+5. Vérifier les 4 pages (`/`, `/cartes`, `/album`, `/profil`) en 375 px et sur ordinateur.
+
+## Avancement
+
+- [x] Lot 0 : socle
+- [ ] Lot 1 : pays
+- [ ] Lot 2 : packs
+- [ ] Lot 3 : Mes cartes
+- [ ] Lot 4 : album
+- [ ] Lot 5 : profil (export / import)
+- [ ] Lot 6 : finitions

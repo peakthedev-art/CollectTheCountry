@@ -1,0 +1,56 @@
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
+import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+type Traiter = (requete: Request, cle: string | undefined) => Promise<Response>;
+
+/** Sert api/jeu.ts sur /api/jeu pendant `npm run dev`, avec la clé du .env. */
+function apiLocale(cle: string | undefined): Plugin {
+  return {
+    name: 'api-locale',
+    configureServer(serveur: ViteDevServer) {
+      serveur.middlewares.use('/api/jeu', (req, res, suivant) => {
+        void (async () => {
+          const module = (await serveur.ssrLoadModule('/api/jeu.ts')) as { traiter: Traiter };
+          const reponse = await module.traiter(await versRequete(req), cle);
+          await envoyer(reponse, res);
+        })().catch(suivant);
+      });
+    },
+  };
+}
+
+async function versRequete(req: IncomingMessage): Promise<Request> {
+  const morceaux: Buffer[] = [];
+  for await (const morceau of req) morceaux.push(morceau as Buffer);
+  const corps = morceaux.length > 0 ? Buffer.concat(morceaux) : undefined;
+  const entetes = new Headers();
+  for (const [nom, valeur] of Object.entries(req.headers)) {
+    if (typeof valeur === 'string') entetes.set(nom, valeur);
+  }
+  const avecCorps = req.method !== 'GET' && req.method !== 'HEAD';
+  return new Request(`http://localhost/api/jeu${req.url === '/' ? '' : (req.url ?? '')}`, {
+    method: req.method,
+    headers: entetes,
+    body: avecCorps ? corps : undefined,
+  });
+}
+
+async function envoyer(reponse: Response, res: ServerResponse): Promise<void> {
+  res.statusCode = reponse.status;
+  reponse.headers.forEach((valeur, nom) => {
+    res.setHeader(nom, valeur);
+  });
+  res.end(Buffer.from(await reponse.arrayBuffer()));
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  return {
+    plugins: [react(), apiLocale(env.CLE_SIGNATURE || undefined)],
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    server: { port: 8000, strictPort: true },
+    preview: { port: 8001, strictPort: true },
+  };
+});

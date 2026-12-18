@@ -1,0 +1,14 @@
+.bientot {
+  color: var(--texte-doux);
+  margin: 0;
+}
+
+.progression {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.progression strong {
+  color: var(--accent-fort);
+  font-size: 1.75rem;
+}

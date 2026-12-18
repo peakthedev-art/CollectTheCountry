@@ -1,0 +1,22 @@
+/* Éléments de page communs (titre, encart). */
+.titre {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+.intro {
+  color: var(--texte-doux);
+  max-width: 60ch;
+  margin: 0 0 1.5rem;
+}
+
+.encart {
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.25rem;
+  box-shadow: var(--ombre);
+}
+
+.encart + .encart {
+  margin-top: 1rem;
+}
