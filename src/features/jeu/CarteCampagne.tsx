@@ -214,7 +214,12 @@ function MondeCarte({
                   }`}
                   onClick={() => onChoisir(n)}
                 >
-                  {etat === 'verrouille' ? '🔒' : boss ? '👑' : n}
+                  {n}
+                  {(etat === 'verrouille' || boss) && (
+                    <span className={styles.badgeNiveau} aria-hidden="true">
+                      {etat === 'verrouille' ? '🔒' : '👑'}
+                    </span>
+                  )}
                 </button>
                 {etat === 'fini' && <Etoiles nombre={e} className={styles.etoilesNiveau} />}
                 {n === prochain && (
@@ -303,6 +308,7 @@ function Fiche({
             <li key={etoiles} data-recu={etoiles <= record || undefined}>
               <span aria-label={`${etoiles} étoile${etoiles > 1 ? 's' : ''}`}>{'★'.repeat(etoiles)}</span>
               {nombre(piecesNiveau(niveau, etoiles))} pièces
+              {etoiles > 1 && <small>+{nombre(piecesNiveau(niveau, etoiles) - piecesNiveau(niveau, etoiles - 1))} si déjà {'★'.repeat(etoiles - 1)}</small>}
             </li>
           );
         })}
