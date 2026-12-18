@@ -1,7 +1,7 @@
 /**
- * Bot (prototype) : un coup à la fois, pour que le joueur voie chaque action.
- * Il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte qu'il peut
- * détruire à coup sûr et faire revivre sa meilleure carte.
+ * Bot : un coup à la fois, pour que le joueur voie chaque action.
+ * À pleine force, il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte
+ * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne l'affaiblit (Strategie).
  */
 import { PAYS, type Pays } from '@/entities/pays';
 import { bilanDeck } from '@/entities/joueur/deck';
@@ -30,11 +30,64 @@ export type ActionBot =
   | { type: 'revivre'; uid: string }
   | { type: 'fin'; message?: string };
 
+/** Ce que le bot sait faire : la campagne commence avec un bot maladroit et finit avec le bot complet. */
+export type Strategie = {
+  /** Chance, à chaque action, de jouer un coup au hasard plutôt que le meilleur. */
+  hasard: number;
+  /** Chance, à chaque action, de finir son tour trop tôt. */
+  paresse: number;
+  /** Vise les cartes qu'il peut détruire à coup sûr (sinon une cible au hasard). */
+  vise: boolean;
+  /** Soigne ses cartes en danger. */
+  soigne: boolean;
+  /** Fait revivre ses bonnes cartes détruites. */
+  revit: boolean;
+  /** Garde ses éclairs pour poser une grosse carte. */
+  economise: boolean;
+};
+
+export const STRATEGIE_COMPLETE: Strategie = {
+  hasard: 0,
+  paresse: 0,
+  vise: true,
+  soigne: true,
+  revit: true,
+  economise: true,
+};
+
 const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
+
+/** Un coup permis au hasard (poser, attaquer, soigner), ou la fin du tour s'il n'y en a aucun. */
+function coupAuHasard(partie: Partie, alea: () => number): ActionBot {
+  const cote = partie.cotes.bot;
+  const coups: ActionBot[] = [];
+  for (const c of cote.main) {
+    for (const role of ['attaquant', 'defenseur'] as const) {
+      if (peutPoser(partie, 'bot', c.uid, role)) coups.push({ type: 'poser', uid: c.uid, role });
+    }
+  }
+  for (const a of cote.attaquants) {
+    for (const c of ciblesPossibles(partie, 'bot')) {
+      if (peutAttaquer(partie, 'bot', a.uid, c.uid)) coups.push({ type: 'attaquer', attaquant: a.uid, cible: c.uid });
+    }
+  }
+  for (const c of surPlateau(cote)) if (peutSoigner(partie, 'bot', c.uid)) coups.push({ type: 'soigner', uid: c.uid });
+  return coups[Math.floor(alea() * coups.length)] ?? { type: 'fin' };
+}
 const meilleure = <T,>(l: T[], note: (c: T) => number): T | undefined => [...l].sort((a, b) => note(b) - note(a))[0];
 
-export function prochaineAction(partie: Partie): ActionBot {
+export function prochaineAction(
+  partie: Partie,
+  strategie: Strategie = STRATEGIE_COMPLETE,
+  alea: () => number = Math.random,
+): ActionBot {
   const cote = partie.cotes.bot;
+  // Bot maladroit : il s'arrête parfois trop tôt, ou joue n'importe quoi.
+  if (strategie.paresse > 0 && surPlateau(cote).length > 0 && alea() < strategie.paresse) {
+    return { type: 'fin', message: 'Le bot hésite… et passe son tour.' };
+  }
+  if (strategie.hasard > 0 && alea() < strategie.hasard) return coupAuHasard(partie, alea);
+
   const adverse = partie.cotes.joueur;
   const abordables = (role: Role) => cote.main.filter((c) => peutPoser(partie, 'bot', c.uid, role));
   const menaceMax = Math.max(0, ...adverse.attaquants.map((c) => c.pouvoir));
@@ -58,7 +111,7 @@ export function prochaineAction(partie: Partie): ActionBot {
     ),
     valeur,
   );
-  if (enDanger && cote.eclairs >= COUT_SOIN + COUT_ATTAQUE) return { type: 'soigner', uid: enDanger.uid };
+  if (strategie.soigne && enDanger && cote.eclairs >= COUT_SOIN + COUT_ATTAQUE) return { type: 'soigner', uid: enDanger.uid };
 
   // 4. Un défenseur si l'adversaire a des attaquants.
   if (cote.defenseurs.length < DEFENSEURS_MAX && adverse.attaquants.length > 0) {
@@ -71,10 +124,12 @@ export function prochaineAction(partie: Partie): ActionBot {
 
   // 5. Économiser pour une grosse carte (6 ⚡ et plus) posable d'ici deux tours, sauf destruction assurée.
   const prochainGain = gainDuTour(cote.tours + 1);
-  const grosse = meilleure(
-    cote.main.filter((c) => c.cout >= 6 && c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
-    valeur,
-  );
+  const grosse = strategie.economise
+    ? meilleure(
+        cote.main.filter((c) => c.cout >= 6 && c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
+        valeur,
+      )
+    : undefined;
 
   // 6. Attaquer : de préférence une cible détruite à coup sûr.
   const cibles = ciblesPossibles(partie, 'bot');
@@ -84,7 +139,7 @@ export function prochaineAction(partie: Partie): ActionBot {
       if (!peutAttaquer(partie, 'bot', a.uid, c.uid)) continue;
       const sur = degatsMin(a.pouvoir) >= c.defense;
       const moyen = (degatsMin(a.pouvoir) + a.pouvoir) / 2;
-      const note = sur ? 1000 + valeur(c) : (moyen / c.defense) * 100;
+      const note = !strategie.vise ? 1 + alea() : sur ? 1000 + valeur(c) : (moyen / c.defense) * 100;
       choix.push({ attaquant: a, cible: c, note });
     }
   }
@@ -95,7 +150,7 @@ export function prochaineAction(partie: Partie): ActionBot {
   if (grosse) return { type: 'fin', message: `Le bot économise pour poser ${grosse.nom}…` };
 
   // 7. Faire revivre une bonne carte, poser le reste.
-  if (cote.eclairs >= COUT_REVIVRE) {
+  if (strategie.revit && cote.eclairs >= COUT_REVIVRE) {
     const mort = meilleure(cote.cimetiere.filter((c) => !c.revivee), valeur);
     if (mort && valeur(mort) >= 80) return { type: 'revivre', uid: mort.uid };
   }

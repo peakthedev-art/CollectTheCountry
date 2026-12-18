@@ -166,3 +166,38 @@
   color: var(--texte-doux);
   font-size: 0.9rem;
 }
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.mode {
+  display: grid;
+  gap: 0.15rem;
+  min-height: 64px;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-creux);
+  color: var(--texte);
+  font-family: var(--police-titre);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mode small {
+  font-family: var(--police-texte);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texte-doux);
+}
+
+.mode[aria-checked='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--fond-creux));
+}

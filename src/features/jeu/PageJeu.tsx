@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { COUT_ECLAIRS, nomRarete, paysParId, rareteDe, type Pays } from '@/entities/pays';
-import { demanderPartie, type JetonPartie } from '@/entities/joueur/api';
+import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
-import { CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
+import { CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import {
@@ -19,15 +19,25 @@ import {
   GAIN_MAX,
   PIECES_PAR_SURVIVANTE,
 } from './moteur';
-import { tropheesJoueur } from '@/entities/marche';
+import { NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import { adversaireDuNiveau } from './campagne';
+import { CarteCampagne } from './CarteCampagne';
 import { Partie } from './Partie';
 import styles from './PageJeu.module.css';
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux } = useJoueur();
+  const [params, setParams] = useSearchParams();
+  const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
-  const [enPartie, setEnPartie] = useState<{ numero: number; deck: Pays[]; jeton: JetonPartie | null } | null>(null);
+  const [enPartie, setEnPartie] = useState<{
+    numero: number;
+    deck: Pays[];
+    jeton: JetonPartie | null;
+    /** Niveau de campagne joué (absent : partie classée). */
+    niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean };
+  } | null>(null);
   const [lancement, setLancement] = useState(false);
 
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
@@ -41,9 +51,46 @@ export function PageJeu() {
   const valide = bilan.valide;
 
   if (enPartie) {
+    const niveau = enPartie.niveau;
     return (
-      <Partie key={enPartie.numero} deck={enPartie.deck} jeton={enPartie.jeton} onQuitter={() => setEnPartie(null)} />
+      <Partie
+        key={enPartie.numero}
+        deck={enPartie.deck}
+        jeton={enPartie.jeton}
+        campagne={
+          niveau && {
+            adversaire: adversaireDuNiveau(niveau.numero),
+            jeton: niveau.jeton,
+            dejaFini: niveau.dejaFini,
+            onSuivant: niveau.numero < NIVEAUX_CAMPAGNE ? () => void lancerNiveau(niveau.numero + 1) : null,
+            onRejouer: () => void lancerNiveau(niveau.numero),
+          }
+        }
+        onQuitter={() => setEnPartie(null)}
+      />
     );
+  }
+
+  /** Niveau de campagne : seulement s'il est débloqué ; sa récompense n'est signée qu'à la première victoire. */
+  async function lancerNiveau(numero: number) {
+    const d = obtenirDonnees();
+    const { finis, prochain } = progressionCampagne(d.niveaux);
+    if (!valide || (!finis.has(numero) && numero !== prochain)) {
+      setEnPartie(null);
+      return;
+    }
+    const dejaFini = finis.has(numero);
+    setLancement(true);
+    let jeton: JetonNiveau | null = null;
+    if (!dejaFini) {
+      try {
+        jeton = (await demanderDebutNiveau({ niveau: numero, niveaux: d.niveaux })).partie;
+      } catch {
+        jeton = null;
+      }
+    }
+    setLancement(false);
+    setEnPartie({ numero: Date.now(), deck, jeton: null, niveau: { numero, jeton, dejaFini } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
@@ -62,13 +109,48 @@ export function PageJeu() {
   return (
     <>
       <h1 className={page.titre}>Jouer</h1>
-      <p className={page.intro}>
-        Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un <strong>Super pack</strong>{' '}
-        (5 cartes, il peut muter) et <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
-      </p>
-      <p className={styles.trophees}>
-        <span className={styles.tropheesTotal}>🏆 {trophees}</span> trophée{trophees > 1 ? 's' : ''}
-      </p>
+      <div className={styles.modes} role="radiogroup" aria-label="Mode de jeu">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!campagne}
+          className={styles.mode}
+          onClick={() => setParams({}, { replace: true })}
+        >
+          <span aria-hidden="true">⚔️</span> Contre le bot
+          <small>Trophées, Super pack à chaque victoire</small>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={campagne}
+          className={styles.mode}
+          onClick={() => setParams({ mode: 'campagne' }, { replace: true })}
+        >
+          <span aria-hidden="true">🗺️</span> Campagne solo
+          <small>
+            {progressionCampagne(niveaux).finis.size} / {NIVEAUX_CAMPAGNE} niveaux
+          </small>
+        </button>
+      </div>
+
+      {campagne ? (
+        <p className={page.intro}>
+          {NIVEAUX_CAMPAGNE} niveaux en 5 mondes, à réussir dans l’ordre, contre des bots de plus en plus forts et rusés.
+          Chaque niveau réussi pour la première fois rapporte des pièces, et un pack tous les 5 niveaux.
+        </p>
+      ) : (
+        <>
+          <p className={page.intro}>
+            Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un{' '}
+            <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
+            <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
+          </p>
+          <p className={styles.trophees}>
+            <span className={styles.tropheesTotal}>🏆 {trophees}</span> trophée{trophees > 1 ? 's' : ''}
+          </p>
+        </>
+      )}
 
       <section className={page.encart} aria-labelledby="titre-deck-partie">
         <h2 id="titre-deck-partie">Votre deck</h2>
@@ -114,7 +196,7 @@ export function PageJeu() {
           })}
         </ul>
 
-        {valide ? (
+        {campagne && valide ? null : valide ? (
           <button
             type="button"
             className={styles.lancer}
@@ -138,6 +220,13 @@ export function PageJeu() {
           </p>
         )}
       </section>
+
+      {campagne && (
+        <section className={page.encart} aria-labelledby="titre-campagne">
+          <h2 id="titre-campagne">Carte de la campagne</h2>
+          <CarteCampagne niveaux={niveaux} peutJouer={valide} occupe={lancement} onJouer={(n) => void lancerNiveau(n)} />
+        </section>
+      )}
 
       <section className={page.encart} aria-labelledby="titre-regles">
         <h2 id="titre-regles">Règles</h2>

@@ -20,6 +20,10 @@
  * POST { action: 'partie' }      jeton signé de début de partie contre le bot
  * POST { action: 'victoire', partie, survivantes, battues, victoires, defaites }
  *                              super pack, pièces et trophées pour une partie gagnée (un résultat par jeton)
+ * POST { action: 'niveau-debut', niveau, niveaux }
+ *                              jeton signé d'un niveau de campagne (le précédent doit être fini)
+ * POST { action: 'niveau', partie, niveaux }
+ *                              récompense de la première victoire à un niveau de campagne
  * POST { action: 'defaite', partie, perdues, adversesVivantes, victoires, defaites }
  *                              défaite signée : trophées perdus (un résultat par jeton)
  */
@@ -30,6 +34,7 @@ import { recycler } from './_lib/recyclage.js';
 import { acheter } from './_lib/marche.js';
 import { reclamer } from './_lib/recompense.js';
 import { enregistrerDefaite, nouveauJeton, offrirVictoire } from './_lib/victoire.js';
+import { debuterNiveau, terminerNiveau } from './_lib/campagne.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -140,6 +145,18 @@ export async function traiter(requete: Request, cle: string | undefined, horloge
       const resultat = await offrirVictoire(cle, corps as Json, maintenant, heure);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, { victoire: resultat.victoire, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
+    }
+
+    case 'niveau-debut': {
+      const resultat = await debuterNiveau(cle, corps as Json, heure);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { partie: resultat.jeton, heure });
+    }
+
+    case 'niveau': {
+      const resultat = await terminerNiveau(cle, corps as Json, maintenant, heure);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { niveau: resultat.niveau, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
     }
 
     case 'defaite': {

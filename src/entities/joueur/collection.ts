@@ -1,5 +1,6 @@
 import { estCarteContinent } from '../pays/cartesContinent';
-import type { AchatSigne, OuvertureSignee, RecompenseSignee, RecyclageSigne, VictoireSignee } from './store';
+import type { AchatSigne, OuvertureSignee, RecompenseSignee, RecyclageSigne, VictoireSignee,
+  NiveauSigne } from './store';
 
 export type CarteObtenue = {
   /** Identifiant unique de l'exemplaire : ouverture + position dans le pack. */
@@ -61,8 +62,10 @@ export function soldePieces(
   achats: readonly AchatSigne[] = [],
   recompenses: readonly RecompenseSignee[] = [],
   victoires: readonly VictoireSignee[] = [],
+  niveaux: readonly NiveauSigne[] = [],
 ): number {
   return (
+    niveaux.reduce((total, n) => total + n.pieces, 0) +
     recyclages.reduce((total, r) => total + r.pieces, 0) +
     recompenses.reduce((total, r) => total + r.pieces, 0) +
     victoires.reduce((total, v) => total + v.pieces, 0) -

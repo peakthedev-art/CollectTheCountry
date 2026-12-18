@@ -58,6 +58,18 @@ export type VictoireSignee = {
   sig: string;
 };
 
+/** Niveau de campagne gagné pour la première fois : pièces et parfois un pack (ouverture reliée). */
+export type NiveauSigne = {
+  id: string;
+  date: string;
+  partie: string;
+  debut: string;
+  niveau: number;
+  pieces: number;
+  ouverture: string | null;
+  sig: string;
+};
+
 /** Défaite contre le bot : trophées perdus (nombre négatif), une fois par partie. */
 export type DefaiteSignee = { id: string; date: string; partie: string; debut: string; trophees: number; sig: string };
 
@@ -74,6 +86,7 @@ export type DonneesJoueur = {
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
   defaites: DefaiteSignee[];
+  niveaux: NiveauSigne[];
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
   /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
@@ -92,6 +105,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   recompenses: [],
   victoires: [],
   defaites: [],
+  niveaux: [],
   skinPack: null,
   decks: [[], [], []],
   deckActif: 0,
@@ -117,6 +131,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       recompenses: Array.isArray(brut.recompenses) ? brut.recompenses.filter(recompenseLisible) : [],
       victoires: Array.isArray(brut.victoires) ? brut.victoires.filter(victoireLisible) : [],
       defaites: Array.isArray(brut.defaites) ? brut.defaites.filter(defaiteLisible) : [],
+      niveaux: Array.isArray(brut.niveaux) ? brut.niveaux.filter(niveauLisible) : [],
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       decks: lireDecks(brut.decks),
       deckActif:
@@ -200,6 +215,22 @@ function victoireLisible(v: unknown): v is VictoireSignee {
     typeof r.ouverture === 'string' &&
     Number.isInteger(r.pieces) &&
     (r.trophees === undefined || Number.isInteger(r.trophees)) &&
+    typeof r.sig === 'string'
+  );
+}
+
+function niveauLisible(v: unknown): v is NiveauSigne {
+  const r = v as NiveauSigne | null;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.id === 'string' &&
+    typeof r.date === 'string' &&
+    typeof r.partie === 'string' &&
+    typeof r.debut === 'string' &&
+    Number.isInteger(r.niveau) &&
+    Number.isInteger(r.pieces) &&
+    (r.ouverture === null || typeof r.ouverture === 'string') &&
     typeof r.sig === 'string'
   );
 }
@@ -331,6 +362,17 @@ export function enregistrerVictoire(victoire: VictoireSignee, ouverture: Ouvertu
     ...actuelles,
     victoires: [...actuelles.victoires, victoire],
     ouvertures: [...actuelles.ouvertures, ouverture],
+  });
+}
+
+/** Enregistre un niveau gagné et l'ouverture de son pack éventuel, en une seule écriture. */
+export function enregistrerNiveau(niveau: NiveauSigne, ouverture: OuvertureSignee | null): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.niveaux.some((n) => n.id === niveau.id)) return;
+  ecrireDonnees({
+    ...actuelles,
+    niveaux: [...actuelles.niveaux, niveau],
+    ouvertures: ouverture ? [...actuelles.ouvertures, ouverture] : actuelles.ouvertures,
   });
 }
 

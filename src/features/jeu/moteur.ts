@@ -182,11 +182,12 @@ function terminer(partie: Partie, vainqueur: Camp, raison: string): void {
   noter(partie, vainqueur === 'joueur' ? 'Victoire !' : 'Défaite…');
 }
 
-export function creerPartie(deckJoueur: readonly Pays[], deckBot: readonly Pays[]): Partie {
+/** `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne). */
+export function creerPartie(deckJoueur: readonly Pays[], deckBot: readonly Pays[], eclairsBot = 0): Partie {
   const cote = (deck: readonly Pays[], camp: Camp): Cote => {
     const bonus = new Set(continentsBonus(deck));
     return {
-    eclairs: ECLAIRS_DEPART,
+    eclairs: ECLAIRS_DEPART + (camp === 'bot' ? eclairsBot : 0),
     main: deck.map((p, i) => versCarte(p, camp, i, bonus.has(p.continent))),
     defenseurs: [],
     attaquants: [],

@@ -8,6 +8,7 @@ import type {
   RecyclageSigne,
   VictoireSignee,
   DefaiteSignee,
+  NiveauSigne,
 } from './store';
 import { noterHeureServeur } from './horloge';
 
@@ -66,6 +67,7 @@ export function demanderExport(donnees: {
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
   defaites: DefaiteSignee[];
+  niveaux: NiveauSigne[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -90,6 +92,7 @@ export function demanderAchat(donnees: {
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
+  niveaux: NiveauSigne[];
 }): Promise<{ achat: AchatSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'acheter', ...donnees });
 }
@@ -132,4 +135,19 @@ export function demanderDefaite(donnees: {
   adversesVivantes: number;
 }): Promise<{ defaite: DefaiteSignee }> {
   return appeler({ action: 'defaite', ...donnees });
+}
+
+export type JetonNiveau = { id: string; date: string; niveau: number; sig: string };
+
+/** Jeton signé de début d'un niveau de campagne (refusé si le précédent n'est pas fini). */
+export function demanderDebutNiveau(donnees: { niveau: number; niveaux: NiveauSigne[] }): Promise<{ partie: JetonNiveau }> {
+  return appeler({ action: 'niveau-debut', ...donnees });
+}
+
+/** Récompense de la première victoire à un niveau de campagne. */
+export function demanderNiveau(donnees: {
+  partie: JetonNiveau;
+  niveaux: NiveauSigne[];
+}): Promise<{ niveau: NiveauSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
+  return appeler({ action: 'niveau', ...donnees });
 }

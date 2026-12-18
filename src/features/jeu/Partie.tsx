@@ -13,11 +13,19 @@ import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import { demanderDefaite, demanderVictoire, ErreurJeu, type JetonPartie } from '@/entities/joueur/api';
+import {
+  demanderDefaite,
+  demanderVictoire,
+  ErreurJeu,
+  type JetonNiveau,
+  type JetonPartie,
+} from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrerDefaite, enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { decrireAction, deckBot, prochaineAction, type ActionBot } from './bot';
+import { decrireAction, deckBot, prochaineAction, STRATEGIE_COMPLETE, type ActionBot } from './bot';
+import type { Adversaire } from './campagne';
+import { FinNiveau } from './FinNiveau';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
@@ -118,18 +126,36 @@ function Annonce({ texte, camp }: { texte: string; camp: Camp }) {
   );
 }
 
+/** Niveau de campagne joué : adversaire imposé, récompense de niveau au lieu des trophées. */
+export type PartieCampagne = {
+  adversaire: Adversaire;
+  /** Jeton signé du début du niveau : sans lui (hors ligne, ou niveau déjà fini), pas de récompense. */
+  jeton: JetonNiveau | null;
+  dejaFini: boolean;
+  onSuivant: (() => void) | null;
+  onRejouer: () => void;
+};
+
 /** Une partie contre le bot : placement gratuit, tirage au sort, puis tours jusqu'à la victoire ou la défaite. */
 export function Partie({
   deck,
   jeton,
+  campagne,
   onQuitter,
 }: {
   deck: readonly Pays[];
   /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */
   jeton: JetonPartie | null;
+  /** Niveau de campagne (absent : partie classée contre le bot). */
+  campagne?: PartieCampagne;
   onQuitter: () => void;
 }) {
-  const [partie, setPartie] = useState<EtatPartie>(() => creerPartie(deck, deckBot(deck.length)));
+  const [partie, setPartie] = useState<EtatPartie>(() =>
+    campagne
+      ? creerPartie(deck, campagne.adversaire.deck, campagne.adversaire.eclairs)
+      : creerPartie(deck, deckBot(deck.length)),
+  );
+  const strategie = campagne?.adversaire.strategie ?? STRATEGIE_COMPLETE;
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
   const [placement, setPlacement] = useState<{ defenseur: string | null; attaquant: string | null }>({
@@ -174,7 +200,7 @@ export function Partie({
       const debut = /^(Tour du bot|Mort subite|Tirage au sort)/.test(partie.journal[0] ?? '');
       minuteur = window.setTimeout(
         () => {
-          const action = prochaineAction(partie);
+          const action = prochaineAction(partie, strategie);
           setIntention({ action, numero: partie.numeroTour, texte: decrireAction(partie, action) });
         },
         debut ? DELAI_BOT_DEBUT : PAUSE_REFLEXION,
@@ -191,7 +217,7 @@ export function Partie({
     return () => {
       window.clearTimeout(minuteur);
     };
-  }, [partie, tourBot, intentionActive]);
+  }, [partie, tourBot, intentionActive, strategie]);
 
   // Cartes mises en avant par l'intention du bot.
   const intentionSource =
@@ -507,7 +533,7 @@ export function Partie({
     <div className={styles.partie} data-tour={enCours ? partie.tour : undefined}>
       {/* ---------- Bot ---------- */}
       <div className={styles.bandeau} data-camp="bot" data-actif={partie.tour === 'bot' && enCours}>
-        <span className={styles.qui}>Bot</span>
+        <span className={styles.qui}>{campagne ? campagne.adversaire.nom : 'Bot'}</span>
         <span className={styles.eclairs}>{bot.eclairs} ⚡</span>
         <span className={styles.compte}>
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
@@ -572,7 +598,7 @@ export function Partie({
       <button
         type="button"
         className={styles.quitter}
-        onClick={() => (partie.phase === 'jeu' && enCours && jeton ? setAbandon(true) : onQuitter())}
+        onClick={() => (partie.phase === 'jeu' && enCours && jeton && !campagne ? setAbandon(true) : onQuitter())}
       >
         Quitter la partie
       </button>
@@ -595,7 +621,10 @@ export function Partie({
         </Confirmation>
       )}
 
-      {partie.vainqueur && (
+      {partie.vainqueur && campagne && (
+        <FinNiveau gagne={partie.vainqueur === 'joueur'} raison={partie.raison} campagne={campagne} onQuitter={onQuitter} />
+      )}
+      {partie.vainqueur && !campagne && (
         <FinDePartie
           gagne={partie.vainqueur === 'joueur'}
           raison={partie.raison}

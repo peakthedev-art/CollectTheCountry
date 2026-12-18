@@ -975,3 +975,10 @@ button.carte:hover {
     animation-name: fondu;
   }
 }
+
+.finActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}

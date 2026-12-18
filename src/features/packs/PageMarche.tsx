@@ -42,8 +42,8 @@ function messageErreur(e: unknown): string {
  * décorations de pack. Tout se paie en pièces.
  */
 export function PageMarche() {
-  const { recyclages, achats, recompenses, victoires, skinPack } = useJoueur();
-  const solde = soldePieces(recyclages, achats, recompenses, victoires);
+  const { recyclages, achats, recompenses, victoires, niveaux, skinPack } = useJoueur();
+  const solde = soldePieces(recyclages, achats, recompenses, victoires, niveaux);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const skin = skinPack ?? SKIN_DEFAUT;
   const enLigne = useEnLigne();
@@ -67,6 +67,7 @@ export function PageMarche() {
         achats: d.achats,
         recompenses: d.recompenses,
         victoires: d.victoires,
+        niveaux: d.niveaux,
       });
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrerAchat(r.achat, r.ouverture);

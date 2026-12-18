@@ -1,0 +1,367 @@
+.campagne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 899px) {
+  .campagne {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Carte ---------- */
+.carte {
+  max-height: 75vh;
+  overflow-y: auto;
+  border-radius: var(--rayon);
+  border: 2px solid var(--bordure);
+}
+
+.monde {
+  --sol: #3c6e3a;
+  --sol-fonce: #24461f;
+  --route: #f2d58a;
+  position: relative;
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--sol) 70%, #fff) 0 6%, transparent 7%),
+    radial-gradient(circle at 80% 65%, color-mix(in srgb, var(--sol) 70%, #fff) 0 5%, transparent 6%),
+    radial-gradient(circle at 70% 15%, color-mix(in srgb, var(--sol) 75%, #fff) 0 4%, transparent 5%),
+    linear-gradient(to top, var(--sol-fonce), var(--sol));
+}
+
+.monde[data-monde='1'] {
+  --sol: #c98b3b;
+  --sol-fonce: #7a4b19;
+  --route: #fff0c8;
+}
+
+.monde[data-monde='2'] {
+  --sol: #3f8c4a;
+  --sol-fonce: #1d4f27;
+}
+
+.monde[data-monde='3'] {
+  --sol: #b4486a;
+  --sol-fonce: #5e1f38;
+  --route: #ffe1ec;
+}
+
+.monde[data-monde='4'] {
+  --sol: #2a86a8;
+  --sol-fonce: #134a63;
+  --route: #e6fbff;
+}
+
+.monde[data-monde='5'] {
+  --sol: #5a5f9e;
+  --sol-fonce: #24264f;
+  --route: #e7e8ff;
+}
+
+.monde + .monde {
+  border-bottom: 4px dashed rgba(255, 255, 255, 0.35);
+}
+
+.nomMonde {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: color-mix(in srgb, var(--sol-fonce) 85%, transparent);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+}
+
+.terrain {
+  position: relative;
+}
+
+.chemin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chemin path {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 14px;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.niveaux {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.niveaux li {
+  position: absolute;
+  transform: translate(-50%, 50%);
+}
+
+.niveau {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #8a8f99;
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+
+.niveau:hover {
+  transform: translateY(-3px);
+}
+
+.niveau[data-boss] {
+  width: 68px;
+  height: 68px;
+  font-size: 1.6rem;
+}
+
+.niveau[data-etat='fini'] {
+  background: linear-gradient(#ffd75e, #e0a10b);
+  color: #5a3a00;
+}
+
+.niveau[data-etat='ouvert'] {
+  background: linear-gradient(#ff7b6b, #d93b2b);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.niveau[data-etat='verrouille'] {
+  background: #5d626b;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+.niveau[aria-pressed='true'] {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.etoile {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  color: #fff6c2;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.pion {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-10%);
+  font-size: 1.7rem;
+  pointer-events: none;
+  animation: saut 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 0 0 10px rgba(255, 123, 107, 0.35);
+  }
+}
+
+@keyframes saut {
+  50% {
+    transform: translateX(-10%) translateY(-6px);
+  }
+}
+
+/* ---------- Fiche du niveau ---------- */
+.fiche {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+}
+
+.fiche[data-boss] {
+  border-color: #e0a10b;
+  box-shadow: 0 0 0 1px #e0a10b, 0 8px 24px rgba(224, 161, 11, 0.18);
+}
+
+.fiche h3,
+.fiche h4,
+.fiche p {
+  margin: 0;
+}
+
+.fiche h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--police-titre);
+  font-size: 1.5rem;
+}
+
+.fiche h4 {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texte-doux);
+}
+
+.progression {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.badgeBoss {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #e0a10b;
+  color: #3b2600;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sousTitre {
+  color: var(--texte-doux);
+}
+
+.difficulte {
+  color: #f2b705;
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+}
+
+.difficulte span {
+  color: var(--bordure);
+}
+
+.difficulte small {
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
+
+.deck {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.deck li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.45rem;
+  border-left: 4px solid var(--rarete-commun);
+  border-radius: 6px;
+  background: var(--fond-creux);
+}
+
+.deck li[data-rarete='rare'] {
+  border-left-color: var(--rarete-rare);
+}
+
+.deck li[data-rarete='epic'] {
+  border-left-color: var(--rarete-epic);
+}
+
+.deck li[data-rarete='legendaire'] {
+  border-left-color: var(--rarete-legendaire);
+}
+
+.deck li[data-rarete='mythique'] {
+  border-left-color: #b48cff;
+}
+
+.deck li[data-rarete='ultime'] {
+  border-left-color: #000;
+}
+
+.deck img {
+  width: 34px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.deck span {
+  display: grid;
+  line-height: 1.2;
+}
+
+.deck small {
+  color: var(--texte-doux);
+  font-size: 0.75rem;
+}
+
+.recompense {
+  font-weight: 800;
+}
+
+.recompense[data-fini] {
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.verrou {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  background: var(--fond-creux);
+  color: var(--texte-doux);
+}
+
+.jouer {
+  min-height: 52px;
+  margin-top: 0.4rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+.jouer:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+.jouer:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .niveau,
+  .pion {
+    animation: none;
+    transition: none;
+  }
+}

@@ -15,7 +15,7 @@ import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { tropheesJoueur } from '@/entities/marche';
+import { NIVEAUX_CAMPAGNE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import styles from './PageProfil.module.css';
 
 const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
@@ -35,6 +35,8 @@ function messageExport(e: unknown): string {
     case 'achat':
     case 'recompense':
     case 'victoire':
+    case 'niveau':
+    case 'defaite':
     case 'historique':
       return `Export refusé : ${e.message}`;
     default:
@@ -56,7 +58,7 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures, recyclages, achats, recompenses, victoires, defaites } = useJoueur();
+  const { profil, ouvertures, recyclages, achats, recompenses, victoires, defaites, niveaux } = useJoueur();
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -77,16 +79,17 @@ export function PageProfil() {
       doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
       premiere: cartes[0]?.date ?? null,
-      pieces: soldePieces(recyclages, achats, recompenses, victoires),
+      pieces: soldePieces(recyclages, achats, recompenses, victoires, niveaux),
       recompenses: recompenses.length,
       victoires: victoires.length,
       defaites: defaites.length,
+      niveaux: progressionCampagne(niveaux).finis.size,
       trophees: tropheesJoueur(victoires, defaites),
       achats: achats.length,
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures, recyclages, achats, recompenses, victoires, defaites]);
+  }, [ouvertures, recyclages, achats, recompenses, victoires, defaites, niveaux]);
 
   async function exporter() {
     setOccupe(true);
@@ -104,6 +107,7 @@ export function PageProfil() {
         recompenses: d.recompenses,
         victoires: d.victoires,
         defaites: d.defaites,
+        niveaux: d.niveaux,
       });
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
@@ -163,6 +167,7 @@ export function PageProfil() {
       recompenses: aImporter.recompenses ?? [],
       victoires: aImporter.victoires ?? [],
       defaites: aImporter.defaites ?? [],
+      niveaux: aImporter.niveaux ?? [],
     });
     const cartes =
       aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
@@ -233,6 +238,12 @@ export function PageProfil() {
           <div>
             <dt>Défaites contre le bot</dt>
             <dd>{nombre(stats.defaites)}</dd>
+          </div>
+          <div>
+            <dt>Campagne</dt>
+            <dd>
+              {nombre(stats.niveaux)} / {NIVEAUX_CAMPAGNE} niveaux
+            </dd>
           </div>
           <div>
             <dt>Achats au Marché</dt>
