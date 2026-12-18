@@ -16,6 +16,8 @@
  * POST { action: 'ouvrir', packs, probas? }  probas : debug seulement (voir src/entities/pays/probabilites.ts)
  * POST { action: 'acheter', article, recyclages, achats, probas? }
  *                              achat au Marché : solde vérifié, achat signé (+ ouverture du pack)
+ * POST { action: 'recompense', recompenses, forcer? }
+ *                              récompense du jour (une par jour, minuit à Paris) : pièces ou pack
  * POST { action: 'debug-remplir' }
  *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
  *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
@@ -25,6 +27,7 @@ import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { recycler } from './_lib/recyclage.js';
 import { acheter } from './_lib/marche.js';
+import { reclamer } from './_lib/recompense.js';
 import { PROBABILITES_INITIALES, lireProbabilites, type Probabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
@@ -132,6 +135,21 @@ export async function traiter(
       const resultat = await acheter(cle, corps as Json, heure, probas);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, { achat: resultat.achat, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
+    }
+
+    case 'recompense': {
+      const probas = probabilitesDemandees(corps as Json, options);
+      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
+      const forcer = (corps as Json).forcer === true;
+      if (forcer && !options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
+      const resultat = await reclamer(cle, corps as Json, maintenant, heure, probas, forcer);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, {
+        recompense: resultat.recompense,
+        ouverture: resultat.ouverture,
+        mutation: resultat.mutation,
+        heure,
+      });
     }
 
     case 'recycler': {

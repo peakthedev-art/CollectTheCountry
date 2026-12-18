@@ -6,9 +6,12 @@
 import { empreinte } from './index.js';
 
 export const APPLICATION = 'collect-the-country';
-/** Version 2 : recyclages ; version 3 : achats du Marché. Les versions précédentes restent lisibles. */
-export const VERSION_FICHIER = 3;
-const VERSIONS_LUES = [1, 2, 3];
+/**
+ * Version 2 : recyclages ; 3 : achats du Marché ; 4 : récompenses du jour.
+ * Les versions précédentes restent lisibles.
+ */
+export const VERSION_FICHIER = 4;
+const VERSIONS_LUES = [1, 2, 3, 4];
 
 export type ContenuFichier = {
   application: string;
@@ -21,6 +24,16 @@ export type ContenuFichier = {
   recyclages?: { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number; sig: string }[];
   /** Absent avant la version 3. */
   achats?: { id: string; date: string; article: string; prix: number; ouverture: string | null; sig: string }[];
+  /** Absent avant la version 4. */
+  recompenses?: {
+    id: string;
+    date: string;
+    jour: string;
+    lot: string;
+    pieces: number;
+    ouverture: string | null;
+    sig: string;
+  }[];
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -57,6 +70,19 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
           })),
         }
       : {}),
+    ...(c.version >= 4
+      ? {
+          recompenses: (c.recompenses ?? []).map((r) => ({
+            id: r.id,
+            date: r.date,
+            jour: r.jour,
+            lot: r.lot,
+            pieces: r.pieces,
+            ouverture: r.ouverture,
+            sig: r.sig,
+          })),
+        }
+      : {}),
     signature,
   };
   return JSON.stringify(fichier, null, 2) + '\n';
@@ -80,6 +106,7 @@ export function contenuValide(v: unknown): v is ContenuFichier {
     VERSIONS_LUES.includes(c.version as number) &&
     (c.version === 1 ? c.recyclages === undefined : recyclagesValides(c.recyclages)) &&
     ((c.version as number) < 3 ? c.achats === undefined : achatsValides(c.achats)) &&
+    ((c.version as number) < 4 ? c.recompenses === undefined : recompensesValides(c.recompenses)) &&
     estTexte(c.exporteLe) &&
     typeof profil === 'object' &&
     profil !== null &&
@@ -138,6 +165,26 @@ function achatsValides(v: unknown): boolean {
         estTexte(x.date) &&
         estTexte(x.article) &&
         Number.isInteger(x.prix) &&
+        (x.ouverture === null || estTexte(x.ouverture)) &&
+        estTexte(x.sig)
+      );
+    })
+  );
+}
+
+function recompensesValides(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((r: unknown) => {
+      const x = r as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.jour) &&
+        estTexte(x.lot) &&
+        Number.isInteger(x.pieces) &&
         (x.ouverture === null || estTexte(x.ouverture)) &&
         estTexte(x.sig)
       );

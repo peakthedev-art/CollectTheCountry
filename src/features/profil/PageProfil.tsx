@@ -32,6 +32,7 @@ function messageExport(e: unknown): string {
       return 'Export refusé : vos données ont été modifiées.';
     case 'recyclage':
     case 'achat':
+    case 'recompense':
     case 'historique':
       return `Export refusé : ${e.message}`;
     default:
@@ -53,7 +54,7 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures, recyclages, achats } = useJoueur();
+  const { profil, ouvertures, recyclages, achats, recompenses } = useJoueur();
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -74,12 +75,13 @@ export function PageProfil() {
       doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
       premiere: cartes[0]?.date ?? null,
-      pieces: soldePieces(recyclages, achats),
+      pieces: soldePieces(recyclages, achats, recompenses),
+      recompenses: recompenses.length,
       achats: achats.length,
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures, recyclages, achats]);
+  }, [ouvertures, recyclages, achats, recompenses]);
 
   async function exporter() {
     setOccupe(true);
@@ -94,6 +96,7 @@ export function PageProfil() {
         ouvertures: d.ouvertures,
         recyclages: d.recyclages,
         achats: d.achats,
+        recompenses: d.recompenses,
       });
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
@@ -150,6 +153,7 @@ export function PageProfil() {
       ouvertures: aImporter.ouvertures,
       recyclages: aImporter.recyclages ?? [],
       achats: aImporter.achats ?? [],
+      recompenses: aImporter.recompenses ?? [],
     });
     const cartes =
       aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
@@ -204,6 +208,10 @@ export function PageProfil() {
           <div>
             <dt>Doublons recyclés</dt>
             <dd>{nombre(stats.recyclees)}</dd>
+          </div>
+          <div>
+            <dt>Récompenses du jour</dt>
+            <dd>{nombre(stats.recompenses)}</dd>
           </div>
           <div>
             <dt>Achats au Marché</dt>

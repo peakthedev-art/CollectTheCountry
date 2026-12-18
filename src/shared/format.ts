@@ -12,6 +12,10 @@ export function pluriel(n: number, singulier: string, pluriel = singulier + 's')
 /** Durée en « 7 min 05 s » (ou « 45 s »). */
 export function duree(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
+  if (total >= 3600) {
+    const heures = Math.floor(total / 3600);
+    return `${heures} h ${String(Math.floor((total % 3600) / 60)).padStart(2, '0')} min`;
+  }
   const minutes = Math.floor(total / 60);
   const secondes = total % 60;
   return minutes > 0 ? `${minutes} min ${String(secondes).padStart(2, '0')} s` : `${secondes} s`;

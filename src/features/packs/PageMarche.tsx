@@ -22,6 +22,7 @@ import { enregistrerAchat, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { OuverturePack, type CarteTiree } from './OuverturePack';
 import { probasDebug } from './probasDebug';
+import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
 type Ouverture = {
@@ -42,8 +43,8 @@ function messageErreur(e: unknown): string {
  * décorations de pack. Tout se paie en pièces.
  */
 export function PageMarche() {
-  const { recyclages, achats, skinPack } = useJoueur();
-  const solde = soldePieces(recyclages, achats);
+  const { recyclages, achats, recompenses, skinPack } = useJoueur();
+  const solde = soldePieces(recyclages, achats, recompenses);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const skin = skinPack ?? SKIN_DEFAUT;
   const enLigne = useEnLigne();
@@ -65,6 +66,7 @@ export function PageMarche() {
         article: article.id,
         recyclages: d.recyclages,
         achats: d.achats,
+        recompenses: d.recompenses,
         ...(DEBUG_ACTIF && article.type === 'pack' ? { probas: probasDebug() } : {}),
       });
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
@@ -139,6 +141,8 @@ export function PageMarche() {
           )}
         </p>
       )}
+
+      <RecompenseDuJour />
 
       <section className={styles.rayon} aria-labelledby="titre-classiques">
         <header className={styles.enteteRayon}>

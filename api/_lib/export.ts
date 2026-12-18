@@ -2,6 +2,7 @@
 import { signer, verifier } from './hmac.js';
 import { carteConnue, verifierRecyclages } from './recyclage.js';
 import { soldeJamaisNegatif, verifierAchats } from './marche.js';
+import { verifierRecompenses } from './recompense.js';
 import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import {
@@ -69,7 +70,12 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
   // Packs achetés au Marché : reliés à leur achat signé, hors du rythme des packs gratuits.
   const achats = await verifierAchats(cle, d.achats, ouvertures);
   if (!achats.ok) return refus('achat', achats.message);
-  const gratuites = ouvertures.filter((o) => !achats.achetees.has(o.id));
+  const recompenses = await verifierRecompenses(cle, d.recompenses, ouvertures);
+  if (!recompenses.ok) return refus('recompense', recompenses.message);
+  for (const id of recompenses.gagnees) {
+    if (achats.achetees.has(id)) return refus('historique', 'Un pack est à la fois acheté et gagné.');
+  }
+  const gratuites = ouvertures.filter((o) => !achats.achetees.has(o.id) && !recompenses.gagnees.has(o.id));
   if (gratuites.some((o) => o.cartes.length !== CARTES_PAR_PACK)) return refus('historique', 'Un pack gratuit n’a pas 3 cartes.');
 
   // Rythme : jamais plus de 5 packs d'avance + 1 pack par 10 minutes.
@@ -82,7 +88,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
 
   const recyclages = await verifierRecyclages(cle, d.recyclages, ouvertures);
   if (!recyclages.ok) return refus('recyclage', recyclages.message);
-  if (!soldeJamaisNegatif(recyclages.recyclages, achats.achats)) {
+  if (!soldeJamaisNegatif(recyclages.recyclages, achats.achats, recompenses.recompenses)) {
     return refus('achat', 'Des achats dépassent les pièces gagnées.');
   }
 
@@ -96,6 +102,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     ouvertures,
     recyclages: recyclages.recyclages,
     achats: achats.achats,
+    recompenses: recompenses.recompenses,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });
   return { ok: true, fichier: ecrireFichier(contenu, signature) };

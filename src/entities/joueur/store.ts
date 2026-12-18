@@ -33,12 +33,24 @@ export type AchatSigne = {
   sig: string;
 };
 
+/** Récompense du jour : `pieces` gagnées, ou `ouverture` du pack gagné. */
+export type RecompenseSignee = {
+  id: string;
+  date: string;
+  jour: string;
+  lot: string;
+  pieces: number;
+  ouverture: string | null;
+  sig: string;
+};
+
 export type DonneesJoueur = {
   profil: Profil;
   packs: EtatPacksSigne | null;
   ouvertures: OuvertureSignee[];
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
+  recompenses: RecompenseSignee[];
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
@@ -51,6 +63,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   ouvertures: [],
   recyclages: [],
   achats: [],
+  recompenses: [],
   skinPack: null,
   albumVu: null,
 };
@@ -71,6 +84,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
       recyclages: Array.isArray(brut.recyclages) ? brut.recyclages.filter(recyclageLisible) : [],
       achats: Array.isArray(brut.achats) ? brut.achats.filter(achatLisible) : [],
+      recompenses: Array.isArray(brut.recompenses) ? brut.recompenses.filter(recompenseLisible) : [],
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
     };
@@ -124,6 +138,21 @@ function achatLisible(v: unknown): v is AchatSigne {
     Number.isInteger(a.prix) &&
     (a.ouverture === null || typeof a.ouverture === 'string') &&
     typeof a.sig === 'string'
+  );
+}
+
+function recompenseLisible(v: unknown): v is RecompenseSignee {
+  const r = v as RecompenseSignee | null;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.id === 'string' &&
+    typeof r.date === 'string' &&
+    typeof r.jour === 'string' &&
+    typeof r.lot === 'string' &&
+    Number.isInteger(r.pieces) &&
+    (r.ouverture === null || typeof r.ouverture === 'string') &&
+    typeof r.sig === 'string'
   );
 }
 
@@ -191,6 +220,17 @@ export function enregistrerAchat(achat: AchatSigne, ouverture: OuvertureSignee |
   ecrireDonnees({
     ...actuelles,
     achats: [...actuelles.achats, achat],
+    ouvertures: ouverture ? [...actuelles.ouvertures, ouverture] : actuelles.ouvertures,
+  });
+}
+
+/** Enregistre la récompense du jour et, pour un pack, son ouverture, en une seule écriture. */
+export function enregistrerRecompense(recompense: RecompenseSignee, ouverture: OuvertureSignee | null): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.recompenses.some((r) => r.id === recompense.id)) return;
+  ecrireDonnees({
+    ...actuelles,
+    recompenses: [...actuelles.recompenses, recompense],
     ouvertures: ouverture ? [...actuelles.ouvertures, ouverture] : actuelles.ouvertures,
   });
 }

@@ -7,6 +7,7 @@ import { articleParId, type Article } from '../../src/entities/marche/catalogue.
 import type { Probabilites, RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { signer, verifier } from './hmac.js';
 import { identifiantAleatoire, tirerPack } from './tirage.js';
+import { lireRecompenses } from './recompense.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 export const EVENEMENTS_MAX = 100_000;
@@ -71,8 +72,8 @@ function lireRecyclage(v: unknown): (Recyclage & { sig: string }) | null {
 
 type Solde = { ok: true; solde: number; skins: Set<string> } | { ok: false; message: string };
 
-/** Solde = pièces des recyclages − prix des achats, chaque événement compté une seule fois. */
-async function soldeSigne(cle: string, recyclagesBruts: unknown, achatsBruts: unknown): Promise<Solde> {
+/** Solde = pièces des recyclages et des récompenses − prix des achats, chaque événement compté une fois. */
+async function soldeSigne(cle: string, recyclagesBruts: unknown, achatsBruts: unknown, recompensesBrutes: unknown): Promise<Solde> {
   const recyclages = recyclagesBruts ?? [];
   const achats = achatsBruts ?? [];
   if (!Array.isArray(recyclages) || !Array.isArray(achats) || recyclages.length + achats.length > EVENEMENTS_MAX) {
@@ -90,6 +91,9 @@ async function soldeSigne(cle: string, recyclagesBruts: unknown, achatsBruts: un
     cartes.add(carte);
     solde += r.pieces;
   }
+  const recompenses = await lireRecompenses(cle, recompensesBrutes);
+  if (!recompenses.ok) return { ok: false, message: recompenses.message };
+  for (const r of recompenses.recompenses) solde += r.pieces;
   const skins = new Set<string>();
   for (const brut of achats as unknown[]) {
     const a = lireAchat(brut);
@@ -120,7 +124,7 @@ export async function acheter(
   const article: Article | undefined = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
   if (!article || article.prix <= 0) return { ok: false, statut: 400, code: 'article', message: 'Article inconnu.' };
 
-  const solde = await soldeSigne(cle, corps.recyclages, corps.achats);
+  const solde = await soldeSigne(cle, corps.recyclages, corps.achats, corps.recompenses);
   if (!solde.ok) return { ok: false, statut: 403, code: 'signature', message: solde.message };
   if (article.type === 'skin' && solde.skins.has(article.id)) {
     return { ok: false, statut: 409, code: 'possede', message: 'Vous possédez déjà cette décoration.' };
@@ -186,10 +190,12 @@ export async function verifierAchats(
 export function soldeJamaisNegatif(
   recyclages: readonly { date: string; pieces: number }[],
   achats: readonly { date: string; prix: number }[],
+  recompenses: readonly { date: string; pieces: number }[] = [],
 ): boolean {
   // À date égale, le gain passe avant la dépense.
   const evenements = [
     ...recyclages.map((r) => ({ date: r.date, montant: r.pieces, ordre: 0 })),
+    ...recompenses.map((r) => ({ date: r.date, montant: r.pieces, ordre: 0 })),
     ...achats.map((a) => ({ date: a.date, montant: -a.prix, ordre: 1 })),
   ].sort((x, y) => x.date.localeCompare(y.date) || x.ordre - y.ordre);
   let solde = 0;

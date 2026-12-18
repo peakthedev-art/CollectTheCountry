@@ -18,8 +18,8 @@ const classeBouton = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${styles.bouton} ${styles.boutonActif}` : styles.bouton;
 
 export function EnTete() {
-  const { recyclages, achats } = useJoueur();
-  const pieces = soldePieces(recyclages, achats);
+  const { recyclages, achats, recompenses } = useJoueur();
+  const pieces = soldePieces(recyclages, achats, recompenses);
 
   const onglets = (
     <ul>

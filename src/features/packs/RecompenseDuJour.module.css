@@ -1,0 +1,278 @@
+.encart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2.75rem;
+  border-color: color-mix(in srgb, var(--or) 45%, transparent);
+  background:
+    radial-gradient(circle at 10% 50%, color-mix(in srgb, var(--or) 16%, transparent), transparent 55%),
+    var(--fond-eleve);
+}
+
+.texte h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.gratuit {
+  padding: 0.1rem 0.55rem;
+  border-radius: 6px;
+  background: var(--or);
+  color: #2a1a00;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 479px) {
+  .texte h2 {
+    justify-content: center;
+  }
+}
+
+.doux {
+  margin: 0 0 0.75rem;
+  color: var(--texte-doux);
+}
+
+.resultat {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.resultat strong {
+  color: var(--or);
+}
+
+.erreur {
+  margin: 0.5rem 0 0;
+  color: #e08a8a;
+}
+
+.ouvrir {
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--or);
+  color: #2a1a00;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--or-fonce);
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
+}
+
+.ouvrir:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--or-fonce);
+}
+
+.ouvrir:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.lots {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.lots summary {
+  cursor: pointer;
+  color: var(--texte-doux);
+}
+
+.lots ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.2rem 1.5rem;
+}
+
+.lots li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.debug {
+  display: block;
+  margin-top: 0.75rem;
+  min-height: 34px;
+  padding: 0.25rem 0.8rem;
+  border: 1px dashed #d46a6a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e08a8a;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* ---------- Coffre ---------- */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.coffre {
+  position: relative;
+  width: clamp(90px, 22vw, 130px);
+}
+
+.svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.couvercle {
+  transform-box: fill-box;
+  transform-origin: 10% 100%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.lueur {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--or) 70%, transparent), transparent);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  transition:
+    transform 0.5s ease-out,
+    opacity 0.5s ease-out;
+}
+
+/* Au repos : le coffre attend, il sautille. */
+.coffre[data-etat='repos'] {
+  animation: sautille 2.4s ease-in-out infinite;
+}
+
+@keyframes sautille {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  86% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+.coffre[data-etat='secousse'] {
+  animation: secousse 0.3s ease-in-out infinite;
+}
+
+@keyframes secousse {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+.coffre[data-etat='ouvert'] .couvercle {
+  transform: rotate(-28deg) translateY(-6%);
+}
+
+.coffre[data-etat='ouvert'] .lueur {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+/* Gain de pièces qui jaillit du coffre. */
+.gain {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--or);
+  color: #2a1a00;
+  font-family: var(--police-titre);
+  font-weight: 800;
+  white-space: nowrap;
+  animation: jaillit 1.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes jaillit {
+  from {
+    transform: translate(-50%, 20px) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -18px) scale(1.15);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -30px) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -44px) scale(1);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .encart {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .lots {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffre[data-etat='repos'],
+  .coffre[data-etat='secousse'] {
+    animation: none;
+  }
+
+  .couvercle,
+  .lueur {
+    transition: none;
+  }
+
+  .gain {
+    animation: fondu 1.6s forwards;
+    transform: translate(-50%, -30px);
+  }
+
+  @keyframes fondu {
+    80% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}

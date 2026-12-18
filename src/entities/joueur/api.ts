@@ -1,5 +1,5 @@
 import type { Probabilites, RareteMutation } from '@/entities/pays';
-import type { AchatSigne, EtatPacksSigne, OuvertureSignee, Profil, RecyclageSigne } from './store';
+import type { AchatSigne, EtatPacksSigne, OuvertureSignee, Profil, RecompenseSignee, RecyclageSigne } from './store';
 import { noterHeureServeur } from './horloge';
 
 export class ErreurJeu extends Error {
@@ -56,6 +56,7 @@ export function demanderExport(donnees: {
   ouvertures: OuvertureSignee[];
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
+  recompenses: RecompenseSignee[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -86,7 +87,17 @@ export function demanderAchat(donnees: {
   article: string;
   recyclages: RecyclageSigne[];
   achats: AchatSigne[];
+  recompenses: RecompenseSignee[];
   probas?: Probabilites;
 }): Promise<{ achat: AchatSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'acheter', ...donnees });
+}
+
+/** Récompense du jour ; `forcer` (débogage) ignore la limite d'une par jour. */
+export function demanderRecompense(donnees: {
+  recompenses: RecompenseSignee[];
+  probas?: Probabilites;
+  forcer?: boolean;
+}): Promise<{ recompense: RecompenseSignee; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
+  return appeler({ action: 'recompense', ...donnees });
 }

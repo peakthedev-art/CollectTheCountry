@@ -1,5 +1,5 @@
 import { estCarteContinent } from '../pays/cartesContinent';
-import type { AchatSigne, OuvertureSignee, RecyclageSigne } from './store';
+import type { AchatSigne, OuvertureSignee, RecompenseSignee, RecyclageSigne } from './store';
 
 export type CarteObtenue = {
   /** Identifiant unique de l'exemplaire : ouverture + position dans le pack. */
@@ -55,9 +55,17 @@ export function nombrePaysPossedes(possedes: ReadonlySet<string>): number {
   return n;
 }
 
-/** Solde : pièces des recyclages signés moins le prix des achats. */
-export function soldePieces(recyclages: readonly RecyclageSigne[], achats: readonly AchatSigne[] = []): number {
-  return recyclages.reduce((total, r) => total + r.pieces, 0) - achats.reduce((total, a) => total + a.prix, 0);
+/** Solde : pièces des recyclages et des récompenses signés, moins le prix des achats. */
+export function soldePieces(
+  recyclages: readonly RecyclageSigne[],
+  achats: readonly AchatSigne[] = [],
+  recompenses: readonly RecompenseSignee[] = [],
+): number {
+  return (
+    recyclages.reduce((total, r) => total + r.pieces, 0) +
+    recompenses.reduce((total, r) => total + r.pieces, 0) -
+    achats.reduce((total, a) => total + a.prix, 0)
+  );
 }
 
 /** Skins possédés : le skin par défaut et ceux achetés. */
