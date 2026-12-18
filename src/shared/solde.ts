@@ -1,7 +1,7 @@
 /**
  * Pièces du joueur, partagé avec api/ (imports en .js) : gains − achats de l'historique signé.
- * Une carte n'est revendue qu'une fois, une partie n'a qu'une victoire et seule la première
- * victoire d'un niveau rapporte : le site affiche exactement le solde que le serveur accepte.
+ * Une carte n'est revendue qu'une fois, une partie n'a qu'une victoire et une victoire de niveau
+ * ne rapporte que si elle bat le record d'étoiles : le site affiche exactement le solde que le serveur accepte.
  */
 import { cleCarte, parDate, type Historique } from './evenements.js';
 
@@ -19,13 +19,24 @@ function premiers<T extends { date: string; id: string }>(liste: readonly T[], c
   });
 }
 
+/** Victoires de niveau qui battent le record d'étoiles du niveau (la première victoire comprise). */
+function records(niveaux: Gains['niveaux']): Gains['niveaux'] {
+  const meilleures = new Map<number, number>();
+  return premiers(niveaux, (n) => n.partie).filter((n) => {
+    const etoiles = n.etoiles ?? 1;
+    if (etoiles <= (meilleures.get(n.niveau) ?? 0)) return false;
+    meilleures.set(n.niveau, etoiles);
+    return true;
+  });
+}
+
 function mouvements(h: Gains): Mouvement[] {
   const gain = (e: { date: string; pieces: number }): Mouvement => ({ date: e.date, montant: e.pieces });
   return [
     ...premiers(premiers(h.recyclages, (r) => r.id), (r) => cleCarte(r.ouverture, r.index)).map(gain),
     ...premiers(h.recompenses, (r) => r.id).map(gain),
     ...premiers(h.victoires, (v) => v.partie).map(gain),
-    ...premiers(h.niveaux, (n) => n.niveau).map(gain),
+    ...records(h.niveaux).map(gain),
     ...premiers(h.achats, (a) => a.id).map((a) => ({ date: a.date, montant: -a.prix })),
   ];
 }

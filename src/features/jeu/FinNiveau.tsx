@@ -9,8 +9,8 @@ import { useRecompense } from './useRecompense';
 import styles from './Partie.module.css';
 
 /**
- * Fin d'un niveau de campagne : étoiles, récompense de la première victoire (ou nouveau record
- * d'étoiles enregistré de lui-même), puis niveau suivant ou carte.
+ * Fin d'un niveau de campagne : étoiles, récompense de la première victoire (ou nouveau record,
+ * payé pour les étoiles nouvelles et enregistré de lui-même), puis niveau suivant ou carte.
  */
 export function FinNiveau({
   gagne,
@@ -28,14 +28,14 @@ export function FinNiveau({
 }) {
   const { jeton, dejaFini, adversaire } = campagne;
   const etoiles = etoilesDe(detruites);
-  const recompense = recompenseNiveau(adversaire.niveau);
+  const recompense = recompenseNiveau(adversaire.niveau, etoiles, campagne.record);
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
   const aRecompenser = gagne && !dejaFini && jeton !== null;
   const nouveauRecord = gagne && dejaFini && jeton !== null && etoiles > campagne.record;
   const reclamation = useRecompense();
   const [record, setRecord] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
 
-  // Victoire rejouée avec plus d'étoiles : le record s'enregistre sans clic (ni pièces, ni pack).
+  // Victoire rejouée avec plus d'étoiles : le record et ses pièces s'enregistrent sans clic.
   useEffect(() => {
     if (!nouveauRecord || !jeton) return;
     let actif = true;
@@ -114,14 +114,15 @@ export function FinNiveau({
       {aRecompenser && reclamation.etat === 'recu' && <p className={styles.cadeau}>{libelleRecompense} gagnés.</p>}
       {nouveauRecord && (
         <p className={styles.cadeau}>
-          Nouveau record pour ce niveau !
+          Nouveau record pour ce niveau !{record === 'ok' && ` +${nombre(recompense.pieces)} pièces.`}
           {record === 'envoi' && ' Enregistrement…'}
           {record === 'erreur' && ' Connexion impossible : record non enregistré.'}
         </p>
       )}
       {gagne && dejaFini && !nouveauRecord && (
         <p className={styles.cadeau}>
-          Niveau déjà réussi ({'★'.repeat(campagne.record)}) : sa récompense n’est donnée qu’une fois.
+          Pas mieux que votre record ({'★'.repeat(campagne.record)}) : rien de plus à gagner.
+          {campagne.record < ETOILES_MAX && ' Faites mieux pour gagner les étoiles qui manquent.'}
         </p>
       )}
       {gagne && !jeton && (

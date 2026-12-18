@@ -7,6 +7,7 @@ import {
   MONDES,
   NIVEAUX_CAMPAGNE,
   NIVEAUX_PAR_MONDE,
+  piecesNiveau,
   progressionCampagne,
   recompenseNiveau,
   totalEtoiles,
@@ -250,8 +251,8 @@ function Fiche({
   onJouer: () => void;
 }) {
   const adversaire = adversaireDuNiveau(niveau);
-  const recompense = recompenseNiveau(niveau);
-  const pack = recompense.pack ? articleParId(recompense.pack) : undefined;
+  const pack = recompenseNiveau(niveau, 1).pack;
+  const article = pack ? articleParId(pack) : undefined;
   return (
     <aside className={styles.fiche} aria-live="polite" data-boss={adversaire.boss || undefined}>
       <p className={styles.progression}>
@@ -295,10 +296,25 @@ function Fiche({
       </ul>
 
       <h4>Récompense</h4>
-      <p className={styles.recompense} data-fini={etat === 'fini' || undefined}>
-        {nombre(recompense.pieces)} pièces{pack ? ` + ${pack.nom}` : ''}
-        {etat === 'fini' && <small> · déjà reçue</small>}
-      </p>
+      <ul className={styles.paliers}>
+        {Array.from({ length: ETOILES_MAX }, (_, i) => {
+          const etoiles = i + 1;
+          return (
+            <li key={etoiles} data-recu={etoiles <= record || undefined}>
+              <span aria-label={`${etoiles} étoile${etoiles > 1 ? 's' : ''}`}>{'★'.repeat(etoiles)}</span>
+              {nombre(piecesNiveau(niveau, etoiles))} pièces
+            </li>
+          );
+        })}
+      </ul>
+      {article && (
+        <p className={styles.recompense} data-fini={etat === 'fini' || undefined}>
+          + {article.nom} à la première victoire{etat === 'fini' && <small> · déjà reçu</small>}
+        </p>
+      )}
+      <small className={styles.noteRecompense}>
+        Chaque étoile n’est payée qu’une fois : rejouer ne rapporte que les étoiles qui manquent.
+      </small>
 
       {etat === 'verrouille' ? (
         <p className={styles.verrou}>🔒 Réussissez le niveau {niveau - 1} pour débloquer celui-ci.</p>
