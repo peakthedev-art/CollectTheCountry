@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
+import type { RareteImposee } from './catalogue';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
 import styles from './OuverturePack.module.css';
@@ -14,7 +15,7 @@ type Props = {
   /** Nombre de cartes du pack (3, 5 ou 10), connu avant le tirage. */
   nombreCartes?: number;
   /** Pack acheté déjà muté (Rare, Epic…) : sa couleur dès le départ, sans animation de mutation. */
-  rarete?: RareteMutation | null;
+  rarete?: RareteImposee | null;
   /** Pack continent : son propre habillage. */
   continent?: boolean;
   /** Décoration du pack. */

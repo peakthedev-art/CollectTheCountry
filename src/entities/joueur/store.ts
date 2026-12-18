@@ -10,6 +10,7 @@ import {
   OUVERTURE,
   RECOMPENSE,
   RECYCLAGE,
+  SUCCES,
   VICTOIRE,
   cleCarte,
   type Forme,
@@ -44,7 +45,11 @@ export type DonneesJoueur = DonneesExportees & {
   deckActif: number;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
   albumVu: string | null;
+  /** Gestes sans trace signée, pour les succès « Nerd originel » ; non exportés. */
+  decouvertes: Decouvertes;
 };
+
+export type Decouvertes = { apropos: boolean; decor: boolean; themes: Theme[] };
 
 export const DONNEES_INITIALES: DonneesJoueur = {
   profil: { prenom: '', theme: 'sombre' },
@@ -56,16 +61,28 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   victoires: [],
   defaites: [],
   niveaux: [],
+  succes: [],
   skinPack: null,
   decks: [[], [], []],
   deckActif: 0,
   albumVu: null,
+  decouvertes: { apropos: false, decor: false, themes: [] },
 };
 
 /** Garde les événements bien formés d'une liste (l'authenticité, elle, est vérifiée par le serveur). */
 function lisibles<T>(forme: Forme<T>, v: unknown): Signe<T>[] {
   if (!Array.isArray(v)) return [];
   return v.map((e) => lireSigne(forme, e)).filter((e): e is Signe<T> => e !== null);
+}
+
+function lireDecouvertes(v: unknown): Decouvertes {
+  const d = (typeof v === 'object' && v !== null ? v : {}) as Partial<Record<keyof Decouvertes, unknown>>;
+  const themes = Array.isArray(d.themes) ? d.themes : [];
+  return {
+    apropos: d.apropos === true,
+    decor: d.decor === true,
+    themes: (['sombre', 'clair'] as const).filter((t) => themes.includes(t)),
+  };
 }
 
 function lireDecks(v: unknown): string[][] {
@@ -98,10 +115,12 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       victoires: lisibles(VICTOIRE, brut.victoires),
       defaites: lisibles(DEFAITE, brut.defaites),
       niveaux: lisibles(NIVEAU, brut.niveaux),
+      succes: lisibles(SUCCES, brut.succes),
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       decks: lireDecks(brut.decks),
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
+      decouvertes: lireDecouvertes(brut.decouvertes),
     };
   } catch {
     return DONNEES_INITIALES;
@@ -226,6 +245,28 @@ export function marquerAlbumVu(date: string | null): void {
   if (obtenirDonnees().albumVu !== date) modifier({ albumVu: date });
 }
 
+/** Note une découverte (page À propos lue, décoration des packs changée). */
+export function noterDecouverte(nom: 'apropos' | 'decor'): void {
+  const { decouvertes } = obtenirDonnees();
+  if (!decouvertes[nom]) modifier({ decouvertes: { ...decouvertes, [nom]: true } });
+}
+
+/** Note un thème affiché (les deux essayés : succès). */
+export function noterTheme(theme: Theme): void {
+  const { decouvertes } = obtenirDonnees();
+  if (!decouvertes.themes.includes(theme)) modifier({ decouvertes: { ...decouvertes, themes: [...decouvertes.themes, theme] } });
+}
+
+/** Curiosités envoyées au serveur pour les succès « Nerd originel ». */
+export function curiosites(d: DonneesJoueur = obtenirDonnees()): { prenom: boolean; apropos: boolean; themes: boolean; decor: boolean } {
+  return {
+    prenom: d.profil.prenom.trim() !== '',
+    apropos: d.decouvertes.apropos,
+    themes: d.decouvertes.themes.length === 2,
+    decor: d.decouvertes.decor,
+  };
+}
+
 // --- Import et effacement ---
 
 /** Remplace toutes les données (import) : tout ou rien ; les préférences de l'appareil repartent à zéro. */
@@ -241,6 +282,7 @@ export function remplacerDonnees(d: DonneesExportees): void {
     victoires: d.victoires,
     defaites: d.defaites,
     niveaux: d.niveaux,
+    succes: d.succes,
   });
 }
 

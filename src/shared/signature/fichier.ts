@@ -13,6 +13,7 @@ import {
   recopier,
   RECOMPENSE,
   RECYCLAGE,
+  SUCCES,
   VICTOIRE,
   type Forme,
   type Historique,
@@ -25,7 +26,7 @@ export const APPLICATION = 'collect-the-country';
 /**
  * Listes de l'historique, dans leur ordre d'écriture, et la version qui les a ajoutées :
  * 2 recyclages, 3 achats du Marché, 4 récompenses du jour, 5 victoires contre le bot,
- * 6 défaites (trophées), 7 campagne solo. Les versions précédentes restent lisibles.
+ * 6 défaites (trophées), 7 campagne solo, 8 succès. Les versions précédentes restent lisibles.
  */
 const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: number }[] = [
   { cle: 'recyclages', forme: RECYCLAGE as Forme<never>, depuis: 2 },
@@ -34,8 +35,9 @@ const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: num
   { cle: 'victoires', forme: VICTOIRE as Forme<never>, depuis: 5 },
   { cle: 'defaites', forme: DEFAITE as Forme<never>, depuis: 6 },
   { cle: 'niveaux', forme: NIVEAU as Forme<never>, depuis: 7 },
+  { cle: 'succes', forme: SUCCES as Forme<never>, depuis: 8 },
 ];
-export const VERSION_FICHIER = 7;
+export const VERSION_FICHIER = 8;
 
 export type ContenuFichier = Historique & {
   application: string;

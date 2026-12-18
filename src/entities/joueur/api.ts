@@ -14,11 +14,12 @@ import type {
   RecompenseSignee,
   RecyclageSigne,
   Signe,
+  SuccesSigne,
   VictoireSignee,
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
 import { noterHeureServeur } from './horloge';
-import { obtenirDonnees } from './store';
+import { curiosites, obtenirDonnees } from './store';
 
 export type JetonPartie = Signe<Partie>;
 export type JetonNiveau = Signe<Niveau>;
@@ -70,8 +71,8 @@ async function appeler<T>(corps: Record<string, unknown>): Promise<T> {
 
 /** L'historique signé du joueur, que le serveur relit pour décider. */
 function historique(): Historique {
-  const { recyclages, achats, recompenses, victoires, defaites, niveaux } = obtenirDonnees();
-  return { recyclages, achats, recompenses, victoires, defaites, niveaux };
+  const { recyclages, achats, recompenses, victoires, defaites, niveaux, succes } = obtenirDonnees();
+  return { recyclages, achats, recompenses, victoires, defaites, niveaux, succes };
 }
 
 export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
@@ -86,6 +87,12 @@ export function demanderOuverture(packs: EtatPacksSigne): Promise<PackOuvert<Ouv
 export function demanderExport(): Promise<{ fichier: string }> {
   const { profil, packs, ouvertures } = obtenirDonnees();
   return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique() });
+}
+
+/** Débloque un badge : le serveur recalcule l'objectif depuis toutes les ouvertures et l'historique. */
+export function demanderSucces(categorie: string, palier: number): Promise<PackOuvert & { succes: SuccesSigne }> {
+  const { ouvertures } = obtenirDonnees();
+  return appeler({ action: 'succes', categorie, palier, curiosites: curiosites(), ouvertures, ...historique() });
 }
 
 /** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */

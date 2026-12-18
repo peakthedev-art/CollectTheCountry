@@ -29,20 +29,21 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
   - `packs/` : accueil (packs gratuits), Marché, récompense du jour ;
   - `cartes/`, `album/` : la collection ;
   - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`), campagne solo (`campagne.ts`, carte des niveaux), fins de partie ;
+  - `succes/` : badges Bronze, Argent, Doré, Diamant par catégorie ;
   - `profil/` : statistiques, export / import ; `parametres/` : thème, decks, décor des packs ; `apropos/`.
 - `src/entities/` :
   - `pays/` : pays, raretés, cartes continent, probabilités du tirage ;
-  - `marche/` : catalogue, récompense du jour, trophées, barème de la campagne, ouverture animée des packs ;
+  - `marche/` : catalogue, récompense du jour, trophées, barème de la campagne, succès, ouverture animée des packs ;
   - `joueur/` : store localStorage `pays-collection`, appels à `api/jeu`, collection, decks.
 - `src/shared/` : ce qui est partagé avec `api/` (imports en `.js`) :
-  - `evenements.ts` : forme de chaque événement signé (ouvertures, recyclages, achats, récompenses, victoires, défaites, niveaux) ;
+  - `evenements.ts` : forme de chaque événement signé (ouvertures, recyclages, achats, récompenses, victoires, défaites, niveaux, succès) ;
   - `solde.ts` : pièces du joueur, calculées de la même façon par le site et le serveur ;
   - `packs.ts` : règles de la réserve (1 pack / 10 min, 5 au plus) ;
   - `signature/` : mise en forme canonique, empreintes, fichier d'export.
 - `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; aiguille chaque action vers `api/_lib/` :
   - `commun.ts` (refus, lecture et authentification des événements), `evenements.ts` (types signés et historique),
     `tirage.ts`, `hmac.ts`, `ouverture.ts` (packs tirés et reliés) ;
-  - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `export.ts`.
+  - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `export.ts`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
 ## Mise en production (Vercel)
@@ -66,3 +67,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Marché, récompense du jour, cartes continent
 - [x] Jeu contre le bot, trophées
 - [x] Campagne solo : 50 niveaux, étoiles
+- [x] Succès : 8 catégories de 4 badges

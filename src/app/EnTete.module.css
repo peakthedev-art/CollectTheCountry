@@ -237,10 +237,39 @@
 }
 
 
-/* Petit téléphone : le logo seul, pour laisser la place aux pièces, Profil et Paramètres. */
+/* Succès : coupe et nombre de badges prêts à débloquer. */
+.libelleSucces {
+  margin-left: 0.3rem;
+}
+
+.pastille {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Petit téléphone : le logo seul et la coupe sans texte, pour laisser la place aux pièces et aux boutons. */
 @media (max-width: 520px) {
   .nomMarque {
     display: none;
+  }
+
+  .libelleSucces {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .bouton {

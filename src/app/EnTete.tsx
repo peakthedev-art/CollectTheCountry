@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { soldePieces } from '@/entities/joueur/collection';
+import { badgesAReclamer } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { nombre } from '@/shared/format';
 import { Piece } from '@/shared/Piece';
@@ -19,7 +20,9 @@ const classeBouton = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${styles.bouton} ${styles.boutonActif}` : styles.bouton;
 
 export function EnTete() {
-  const pieces = soldePieces(useJoueur());
+  const joueur = useJoueur();
+  const pieces = soldePieces(joueur);
+  const aReclamer = badgesAReclamer(joueur);
 
   const onglets = (
     <ul>
@@ -63,6 +66,16 @@ export function EnTete() {
               </span>
               <span className="visuellement-cache"> pièces</span>
             </Link>
+            <NavLink to="/succes" className={classeBouton}>
+              <span aria-hidden="true">🏆</span>
+              <span className={styles.libelleSucces}>Succès</span>
+              {aReclamer > 0 && (
+                <span className={styles.pastille}>
+                  {aReclamer}
+                  <span className="visuellement-cache"> badge{aReclamer > 1 ? 's' : ''} à débloquer</span>
+                </span>
+              )}
+            </NavLink>
             <NavLink to="/profil" className={classeBouton}>
               Profil
             </NavLink>

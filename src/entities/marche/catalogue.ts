@@ -4,6 +4,9 @@
  */
 import type { RareteMutation } from '../pays/probabilites.js';
 
+/** Rareté imposée à toutes les cartes d'un pack : celles d'une mutation, ou Ultime (packs de succès). */
+export type RareteImposee = RareteMutation | 'ultime';
+
 export type ArticlePack = {
   type: 'pack';
   id: string;
@@ -12,7 +15,7 @@ export type ArticlePack = {
   prix: number;
   cartes: number;
   /** Rareté imposée (pack déjà muté, qui ne peut plus muter) ; null : pack normal qui peut muter. */
-  rarete: RareteMutation | null;
+  rarete: RareteImposee | null;
   /** Pack continent : une carte continent tirée au hasard (chaque continent à chance égale). */
   continent?: true;
 };
@@ -87,6 +90,22 @@ const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),
 ];
 
+/** Packs qui ne s'achètent pas : seulement offerts par les succès (prix 0, refusés au Marché). */
+const PACKS_SUCCES: readonly ArticlePack[] = [
+  { type: 'pack', id: 'mega-pack-epic', nom: 'Mega pack Epic', description: '10 cartes Epic', prix: 0, cartes: 10, rarete: 'epic' },
+  {
+    type: 'pack',
+    id: 'double-pack-mythique',
+    nom: '2 Packs Mythique',
+    description: '6 cartes Mythique',
+    prix: 0,
+    cartes: 6,
+    rarete: 'mythique',
+  },
+  { type: 'pack', id: 'pack-ultime', nom: 'Pack Ultra', description: '3 cartes Ultime', prix: 0, cartes: 3, rarete: 'ultime' },
+  { type: 'pack', id: 'super-pack-ultime', nom: 'Super pack Ultra', description: '5 cartes Ultime', prix: 0, cartes: 5, rarete: 'ultime' },
+];
+
 /** Skin par défaut, toujours possédé. */
 export const SKIN_DEFAUT = 'classique';
 
@@ -100,14 +119,14 @@ export const SKINS: readonly ArticleSkin[] = [
   { type: 'skin', id: 'galaxie', nom: 'Galaxie', description: 'Ciel étoilé et nébuleuse', prix: 10000 },
 ];
 
-const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...SKINS].map((a) => [a.id, a]));
+const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS].map((a) => [a.id, a]));
 
 export function articleParId(id: string): Article | undefined {
   return ARTICLES.get(id);
 }
 
 /** Nombre de cartes maximum d'une ouverture (Mega pack). */
-export const CARTES_MAX = Math.max(...PACKS_MARCHE.map((p) => p.cartes));
+export const CARTES_MAX = Math.max(...[...PACKS_MARCHE, ...PACKS_SUCCES].map((p) => p.cartes));
 
 /** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie (5 au plus). */
 export const PACK_VICTOIRE = 'super-pack';

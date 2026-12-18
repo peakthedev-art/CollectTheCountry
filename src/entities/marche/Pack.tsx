@@ -1,4 +1,4 @@
-import type { RareteMutation } from '../pays/probabilites';
+import type { RareteImposee } from './catalogue';
 import styles from './Pack.module.css';
 
 type Props = {
@@ -6,7 +6,7 @@ type Props = {
   dechire?: boolean;
   onAnimationFinie?: () => void;
   /** Pack muté : prend la couleur de cette rareté. */
-  mutation?: RareteMutation | null;
+  mutation?: RareteImposee | null;
   /** Joue la transformation (secousse, flash). */
   mute?: boolean;
   /** Décoration du pack (un pack muté garde la couleur de sa rareté). */

@@ -1,9 +1,16 @@
+import { useEffect } from 'react';
 import page from '@/shared/Page.module.css';
 import sources from '@/data/sources.json';
 import { TOTAL_PAYS } from '@/entities/pays';
+import { noterDecouverte } from '@/entities/joueur/store';
 import styles from './PageAPropos.module.css';
 
 export function PageAPropos() {
+  // Page lue : succès « Nerd originel ».
+  useEffect(() => {
+    noterDecouverte('apropos');
+  }, []);
+
   return (
     <>
       <h1 className={page.titre}>À propos</h1>

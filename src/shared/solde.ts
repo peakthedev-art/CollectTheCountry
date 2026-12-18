@@ -1,12 +1,13 @@
 /**
  * Pièces du joueur, partagé avec api/ (imports en .js) : gains − achats de l'historique signé.
  * Une carte n'est revendue qu'une fois, une partie n'a qu'une victoire et une victoire de niveau
- * ne rapporte que si elle bat le record d'étoiles : le site affiche exactement le solde que le serveur accepte.
+ * ne rapporte que si elle bat le record d'étoiles, un palier de succès ne paie qu'une fois :
+ * le site affiche exactement le solde que le serveur accepte.
  */
 import { cleCarte, parDate, type Historique } from './evenements.js';
 
 type Mouvement = { date: string; montant: number };
-type Gains = Pick<Historique, 'recyclages' | 'achats' | 'recompenses' | 'victoires' | 'niveaux'>;
+type Gains = Pick<Historique, 'recyclages' | 'achats' | 'recompenses' | 'victoires' | 'niveaux' | 'succes'>;
 
 /** Garde le plus ancien événement de chaque clé. */
 function premiers<T extends { date: string; id: string }>(liste: readonly T[], clef: (e: T) => string | number): T[] {
@@ -37,18 +38,23 @@ function mouvements(h: Gains): Mouvement[] {
     ...premiers(h.recompenses, (r) => r.id).map(gain),
     ...premiers(h.victoires, (v) => v.partie).map(gain),
     ...records(h.niveaux).map(gain),
+    ...premiers(h.succes, (s) => `${s.succes}-${s.palier}`).map(gain),
     ...premiers(h.achats, (a) => a.id).map((a) => ({ date: a.date, montant: -a.prix })),
   ];
 }
 
 export const solde = (h: Gains): number => mouvements(h).reduce((s, m) => s + m.montant, 0);
 
-/** Le solde ne passe jamais sous zéro en rejouant l'historique (à date égale, le gain d'abord). */
-export function soldeJamaisNegatif(h: Gains): boolean {
+/** Soldes successifs en rejouant l'historique dans l'ordre (à date égale, le gain d'abord). */
+function soldesSuccessifs(h: Gains): number[] {
   let total = 0;
-  for (const m of mouvements(h).sort((x, y) => x.date.localeCompare(y.date) || y.montant - x.montant)) {
-    total += m.montant;
-    if (total < 0) return false;
-  }
-  return true;
+  return mouvements(h)
+    .sort((x, y) => x.date.localeCompare(y.date) || y.montant - x.montant)
+    .map((m) => (total += m.montant));
 }
+
+/** Le solde ne passe jamais sous zéro en rejouant l'historique. */
+export const soldeJamaisNegatif = (h: Gains): boolean => soldesSuccessifs(h).every((s) => s >= 0);
+
+/** Plus haut solde jamais atteint. */
+export const soldeMaximum = (h: Gains): number => Math.max(0, ...soldesSuccessifs(h));

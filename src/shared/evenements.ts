@@ -16,6 +16,8 @@ export const RECYCLAGES_PAR_DEMANDE = 500;
 export type Achat = { id: string; date: string; article: string; prix: number; ouverture: string | null };
 /** Récompense du jour (minuit à Paris) : des pièces ou un pack (`ouverture`). */
 export type Recompense = { id: string; date: string; jour: string; lot: string; pieces: number; ouverture: string | null };
+/** Palier de succès débloqué (1 Bronze à 4 Diamant) : des pièces ou un pack (`ouverture`). */
+export type Succes = { id: string; date: string; succes: string; palier: number; pieces: number; ouverture: string | null };
 /** Début signé d'une partie contre le bot. */
 export type JetonPartie = { id: string; date: string };
 /** Début signé d'un niveau de campagne. */
@@ -52,6 +54,7 @@ export type RecompenseSignee = Signe<Recompense>;
 export type VictoireSignee = Signe<Victoire>;
 export type DefaiteSignee = Signe<Defaite>;
 export type NiveauSigne = Signe<Niveau>;
+export type SuccesSigne = Signe<Succes>;
 
 /** Tout ce que le joueur a gagné ou dépensé, hors packs ouverts. */
 export type Historique = {
@@ -61,6 +64,7 @@ export type Historique = {
   victoires: VictoireSignee[];
   defaites: DefaiteSignee[];
   niveaux: NiveauSigne[];
+  succes: SuccesSigne[];
 };
 
 // --- Forme ---
@@ -94,6 +98,7 @@ export const RECOMPENSE: Forme<Recompense> = {
   pieces: entier,
   ouverture: texteOuNull,
 };
+export const SUCCES: Forme<Succes> = { id: texte, date: instant, succes: texte, palier: entier, pieces: entier, ouverture: texteOuNull };
 export const JETON_PARTIE: Forme<JetonPartie> = { id: texte, date: instant };
 export const JETON_NIVEAU: Forme<JetonNiveau> = { id: texte, date: instant, niveau: entier };
 export const VICTOIRE: Forme<Victoire> = {

@@ -2,7 +2,7 @@
  * Fonction Vercel unique du jeu : seule à connaître CLE_SIGNATURE.
  * Le serveur fixe l'heure et tire les cartes : le navigateur ne décide jamais du contenu d'un pack
  * ni du moment où il est disponible. Sans mémoire, il relit à chaque demande l'historique signé
- * que le navigateur lui renvoie (recyclages, achats, récompenses, victoires, défaites, niveaux).
+ * que le navigateur lui renvoie (recyclages, achats, récompenses, victoires, défaites, niveaux, succès).
  *
  * GET                                   vérification de mise en production
  * POST { action, …données }             réponse : les données de l'action et `heure`,
@@ -20,6 +20,8 @@
  *                                       trophées perdus (un résultat par jeton)
  * niveau-debut niveau, niveaux          jeton d'un niveau de campagne (le précédent réussi)
  * niveau       partie, etoiles, niveaux victoire de campagne : récompense ou record d'étoiles
+ * succes       categorie, palier, curiosites, ouvertures, historique
+ *                                       badge de succès : objectif recalculé, pièces ou pack
  * exporter     profil, packs, ouvertures, historique
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
@@ -31,6 +33,7 @@ import { acheter } from './_lib/marche.js';
 import { reclamer } from './_lib/recompense.js';
 import { enregistrerDefaite, nouvellePartie, offrirVictoire } from './_lib/victoire.js';
 import { debuterNiveau, terminerNiveau } from './_lib/campagne.js';
+import { reclamerSucces } from './_lib/succes.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { APPLICATION } from '../src/shared/signature/fichier.js';
 
@@ -47,6 +50,7 @@ const ACTIONS: Record<string, (contexte: Contexte) => Promise<Reponse>> = {
   defaite: enregistrerDefaite,
   'niveau-debut': debuterNiveau,
   niveau: terminerNiveau,
+  succes: reclamerSucces,
   exporter,
   verifier: verifierFichier,
 };

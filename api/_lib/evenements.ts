@@ -3,6 +3,7 @@
  * (leur forme est partagée avec le site), et lecture de l'historique renvoyé par le navigateur.
  */
 import { etoilesValides, niveauValide } from '../../src/entities/marche/campagne.js';
+import { categorieParId, palierValide } from '../../src/entities/marche/succes.js';
 import * as F from '../../src/shared/evenements.js';
 import { lireListe, type Json, type Refus, type Sorte } from './commun.js';
 
@@ -37,6 +38,12 @@ export const NIVEAU: Sorte<F.Niveau> = {
   invalides: 'Niveaux invalides.',
   modifie: 'Un niveau a été modifié.',
 };
+export const SUCCES: Sorte<F.Succes> = {
+  type: 'succes',
+  forme: { ...F.SUCCES, succes: (v) => typeof v === 'string' && categorieParId(v) !== undefined, palier: palierValide },
+  invalides: 'Succès invalides.',
+  modifie: 'Un succès a été modifié.',
+};
 export const JETON_PARTIE: Sorte<F.JetonPartie> = {
   type: 'partie',
   forme: F.JETON_PARTIE,
@@ -64,6 +71,8 @@ export async function lireHistorique(cle: string, corps: Json): Promise<{ ok: tr
   if (!defaites.ok) return defaites;
   const niveaux = await lireListe(cle, NIVEAU, corps.niveaux);
   if (!niveaux.ok) return niveaux;
+  const succes = await lireListe(cle, SUCCES, corps.succes);
+  if (!succes.ok) return succes;
   return {
     ok: true,
     historique: {
@@ -73,6 +82,7 @@ export async function lireHistorique(cle: string, corps: Json): Promise<{ ok: tr
       victoires: victoires.liste,
       defaites: defaites.liste,
       niveaux: niveaux.liste,
+      succes: succes.liste,
     },
   };
 }

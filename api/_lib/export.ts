@@ -1,19 +1,17 @@
 /** Export et vérification des fichiers : le serveur rejoue tout l'historique avant de signer. */
 import { signer, verifier } from './hmac.js';
-import { incoherent, lireListe, refus, type Contexte, type Json, type Reponse } from './commun.js';
+import { incoherent, refus, type Contexte, type Json, type Reponse } from './commun.js';
 import { lireHistorique } from './evenements.js';
-import { OUVERTURE } from './ouverture.js';
+import { lireOuvertures } from './ouverture.js';
 import { controlerRecyclages } from './recyclage.js';
 import { controlerAchats } from './marche.js';
 import { controlerRecompenses } from './recompense.js';
 import { controlerParties } from './victoire.js';
 import { controlerNiveaux } from './campagne.js';
+import { controlerSucces } from './succes.js';
 import { soldeJamaisNegatif } from '../../src/shared/solde.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
-
-/** Plafond d'ouvertures d'un export (~3,7 Mo, tient dans une requête Vercel). */
-const OUVERTURES_MAX = 25_000;
 
 export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Reponse> {
   const profil = corps.profil as Json | null;
@@ -32,12 +30,10 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
   if (!etat || !etatValide(etat) || typeof packs?.sig !== 'string') return refus(400, 'forme', 'État des packs invalide.');
   if (!(await verifier(cle, 'packs', etat, packs.sig))) return refus(403, 'signature', 'État des packs modifié.');
 
-  if (Array.isArray(corps.ouvertures) && corps.ouvertures.length > OUVERTURES_MAX) return refus(400, 'forme', 'Historique trop long.');
-  const lues = await lireListe(cle, OUVERTURE, corps.ouvertures ?? []);
+  const lues = await lireOuvertures(cle, corps);
   if (!lues.ok) return lues;
   const ouvertures = lues.liste;
   const parId = new Map(ouvertures.map((o) => [o.id, o]));
-  if (parId.size !== ouvertures.length) return incoherent('Une ouverture apparaît deux fois.');
 
   const lu = await lireHistorique(cle, corps);
   if (!lu.ok) return lu;
@@ -49,6 +45,7 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     controlerRecompenses(h.recompenses, parId, reliees) ??
     controlerParties(h.victoires, h.defaites, parId, reliees) ??
     controlerNiveaux(h.niveaux, parId, reliees) ??
+    controlerSucces(ouvertures, h, parId, reliees) ??
     controlerRecyclages(h.recyclages, ouvertures);
   if (probleme) return probleme;
   if (!soldeJamaisNegatif(h)) return incoherent('Des achats dépassent les pièces gagnées.');

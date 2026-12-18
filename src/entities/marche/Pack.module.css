@@ -152,6 +152,13 @@
   --pack-halo: rgba(122, 92, 255, 0.85);
 }
 
+.pack[data-mutation='ultime'] {
+  --pack-fond: linear-gradient(160deg, #2a2a30, #050506 55%, #1c1c22);
+  --pack-lisere: #e8c770;
+  --pack-texte: #f7e7b4;
+  --pack-halo: rgba(232, 199, 112, 0.7);
+}
+
 .haut,
 .corps {
   position: absolute;

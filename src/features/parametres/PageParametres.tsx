@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Pack, SKIN_DEFAUT, SKINS } from '@/entities/marche';
 import { skinsPossedes } from '@/entities/joueur/collection';
-import { choisirSkinPack, modifierProfil, type Theme } from '@/entities/joueur/store';
+import { choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { EditeurDecks } from './EditeurDecks';
 import styles from './PageParametres.module.css';
@@ -71,7 +71,10 @@ export function PageParametres() {
                       value={s.id}
                       checked={actuel === s.id}
                       disabled={!possede}
-                      onChange={() => choisirSkinPack(s.id)}
+                      onChange={() => {
+                        choisirSkinPack(s.id);
+                        noterDecouverte('decor');
+                      }}
                     />
                     <span className={styles.visuel}>
                       <Pack skin={s.id} />

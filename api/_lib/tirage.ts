@@ -78,16 +78,16 @@ export type Tirage = { cartes: string[]; mutation: RareteMutation | null };
 
 /**
  * Pack normal : peut muter ; chaque carte selon les chances. Pack muté : toutes ses cartes de sa rareté.
- * `rarete` : pack déjà muté (acheté ou gagné), qui ne mute plus. `continent` : cartes continent.
+ * `rarete` : rareté imposée (pack acheté ou gagné), qui ne mute plus. `continent` : cartes continent.
  */
-export function tirerPack(n: number, options: { rarete?: RareteMutation | null; continent?: boolean } = {}): Tirage {
+export function tirerPack(n: number, options: { rarete?: Rarete | null; continent?: boolean } = {}): Tirage {
   const cartes = (tirer: () => string) => Array.from({ length: n }, tirer);
   if (options.continent) {
     return { cartes: cartes(() => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length)]!.id)), mutation: null };
   }
-  const rarete = options.rarete ?? tirerMutation();
-  if (rarete && (GROUPES.get(rarete)?.length ?? 0) > 0) {
-    return { cartes: cartes(() => paysDe(rarete, GROUPES)!), mutation: options.rarete ? null : rarete };
-  }
+  const deRarete = (r: Rarete) => cartes(() => paysDe(r, GROUPES)!);
+  if (options.rarete) return { cartes: deRarete(options.rarete), mutation: null };
+  const mutation = tirerMutation();
+  if (mutation) return { cartes: deRarete(mutation), mutation };
   return { cartes: cartes(() => tirerCarte()), mutation: null };
 }
