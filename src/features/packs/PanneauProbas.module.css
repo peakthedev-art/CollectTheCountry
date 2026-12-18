@@ -1,0 +1,82 @@
+.panneau {
+  margin-top: 0.75rem;
+  border: 1px dashed #d46a6a;
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.panneau summary {
+  padding: 0.5rem 0.9rem;
+  color: #e08a8a;
+  cursor: pointer;
+}
+
+.contenu {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.aide {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.contenu fieldset {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.contenu legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.champ {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.champ input {
+  min-height: 34px;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font: inherit;
+  text-align: right;
+}
+
+.champ input[aria-invalid='true'] {
+  border-color: #d46a6a;
+}
+
+.champ output {
+  text-align: right;
+  color: var(--texte-doux);
+}
+
+.alerte {
+  margin: 0;
+  color: #e08a8a;
+}
+
+.reinitialiser {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0.3rem 0.9rem;
+  border: 1px dashed #d46a6a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e08a8a;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
-import { paysParId, TOTAL_PAYS } from '@/entities/pays';
+import { paysParId, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { definirPacks, enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -11,10 +11,12 @@ import { DEBUG_ACTIF, demanderDebugRemplir, demanderOuverture, ErreurJeu } from 
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { OuverturePack, type CarteTiree } from './OuverturePack';
 import { Pack } from './Pack';
+import { PanneauProbas } from './PanneauProbas';
+import { probasDebug } from './probasDebug';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
-type Session = { numero: number; cartes: CarteTiree[] | null };
+type Session = { numero: number; cartes: CarteTiree[] | null; mutation: RareteMutation | null };
 
 function messageErreur(e: unknown): string {
   if (!(e instanceof ErreurJeu)) return 'Une erreur inattendue est survenue.';
@@ -52,10 +54,10 @@ export function PageHome() {
     if (!etat || (session && session.cartes === null)) return;
     setErreur(null);
     const numero = (session?.numero ?? 0) + 1;
-    setSession({ numero, cartes: null });
+    setSession({ numero, cartes: null, mutation: null });
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     try {
-      const r = await demanderOuverture(etat);
+      const r = await demanderOuverture(etat, DEBUG_ACTIF ? probasDebug() : undefined);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrerOuverture(r.ouverture, r.packs);
       const cartes = r.ouverture.cartes.map((id) => {
@@ -65,7 +67,7 @@ export function PageHome() {
         avant.add(id);
         return { pays, nouvelle };
       });
-      setSession({ numero, cartes });
+      setSession({ numero, cartes, mutation: r.mutation });
     } catch (e) {
       setSession(null);
       setErreur(messageErreur(e));
@@ -149,6 +151,7 @@ export function PageHome() {
                 Debug : remettre 5 packs
               </button>
             )}
+            {DEBUG_ACTIF && <PanneauProbas />}
           </>
         )}
 
@@ -192,6 +195,7 @@ export function PageHome() {
         <OuverturePack
           key={session.numero}
           cartes={session.cartes}
+          mutation={session.mutation}
           onFermer={() => setSession(null)}
           onSuivant={disponibles > 0 ? () => void ouvrir() : undefined}
         />

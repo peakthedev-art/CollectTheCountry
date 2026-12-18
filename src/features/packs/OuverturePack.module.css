@@ -38,6 +38,61 @@
   width: min(60vw, 240px);
 }
 
+/* En attendant le serveur, le pack respire doucement. */
+.pack[data-attente='true'] {
+  animation: respiration 1.2s ease-in-out infinite;
+}
+
+@keyframes respiration {
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* Bandeau de mutation, aux couleurs de la rareté. */
+.mutation {
+  width: fit-content;
+  margin: -0.25rem auto 0.75rem;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  animation: bandeau 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.mutation[data-rarete='rare'] {
+  background: var(--rarete-rare);
+}
+
+.mutation[data-rarete='epic'] {
+  background: var(--rarete-epic);
+}
+
+.mutation[data-rarete='legendaire'] {
+  background: var(--rarete-legendaire);
+  color: #2a1d00;
+}
+
+.mutation[data-rarete='mythique'] {
+  background: var(--rarete-mythique);
+}
+
+@keyframes bandeau {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack[data-attente='true'],
+  .mutation {
+    animation: none;
+  }
+}
+
 .attente {
   min-height: 1.5em;
   color: var(--texte-doux);

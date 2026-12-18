@@ -38,6 +38,10 @@ Un bouton « Debug : remettre 5 packs » apparaît sur l'accueil avec `npm run d
 reste caché et l'action est refusée, sauf si `DEBUG_PACKS=1` (serveur) et `VITE_DEBUG=1` (build)
 sont définis sur Vercel. Un historique rempli ainsi dépasse le rythme des packs : son export est refusé.
 
+Sous ce bouton, le panneau « Debug : probabilités » règle la chance de mutation (15 %), la rareté d'un
+pack muté (Rare 50, Epic 35, Légendaire 10, Mythique 5) et la rareté des cartes. Les valeurs vivent en
+mémoire : recharger la page rend les valeurs initiales (`src/entities/pays/probabilites.ts`).
+
 ## Mise en production (Vercel)
 
 1. Importer le dépôt dans Vercel (framework Vite, détecté via `vercel.json`).

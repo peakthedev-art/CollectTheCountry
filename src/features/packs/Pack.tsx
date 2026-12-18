@@ -1,11 +1,34 @@
+import type { RareteMutation } from '@/entities/pays';
 import styles from './Pack.module.css';
 
-/** Visuel d'un pack scellé ; `dechire` lance l'animation d'ouverture. */
-export function Pack({ dechire = false, onAnimationFinie }: { dechire?: boolean; onAnimationFinie?: () => void }) {
+type Props = {
+  /** Lance l'animation d'ouverture (déchirure). */
+  dechire?: boolean;
+  onAnimationFinie?: () => void;
+  /** Pack muté : prend la couleur de cette rareté. */
+  mutation?: RareteMutation | null;
+  /** Joue la transformation (secousse, flash). */
+  mute?: boolean;
+};
+
+/** Visuel d'un pack scellé. */
+export function Pack({ dechire = false, onAnimationFinie, mutation = null, mute = false }: Props) {
   return (
-    <div className={styles.pack} data-dechire={dechire} aria-hidden="true">
+    <div
+      className={styles.pack}
+      data-dechire={dechire}
+      data-mutation={mutation ?? undefined}
+      data-mute={mute}
+      aria-hidden="true"
+    >
+      <div className={styles.halo} />
       <div className={styles.haut} />
-      <div className={styles.corps} onAnimationEnd={onAnimationFinie}>
+      <div
+        className={styles.corps}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) onAnimationFinie?.();
+        }}
+      >
         <svg viewBox="0 0 64 64" className={styles.embleme}>
           <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" strokeWidth="3" />
           <path d="M12 32h40M32 12c-8 6-8 34 0 40M32 12c8 6 8 34 0 40" fill="none" stroke="currentColor" strokeWidth="2.5" />
@@ -13,6 +36,7 @@ export function Pack({ dechire = false, onAnimationFinie }: { dechire?: boolean;
         <span className={styles.titre}>Collect The Country</span>
         <span className={styles.contenu}>3 cartes</span>
       </div>
+      <div className={styles.flash} />
     </div>
   );
 }

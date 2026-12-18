@@ -1,6 +1,12 @@
 /** Tirage des cartes, côté serveur uniquement, avec le générateur aléatoire cryptographique. */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { RARETES, rareteDe, type Rarete } from '../../src/entities/pays/rarete.js';
+import {
+  PROBABILITES_INITIALES,
+  RARETES_MUTATION,
+  type Probabilites,
+  type RareteMutation,
+} from '../../src/entities/pays/probabilites.js';
 
 type PaysTirage = { id: string; pouvoir: number; defense: number };
 
@@ -23,29 +29,60 @@ export function grouperParRarete(pays: readonly PaysTirage[]): Map<Rarete, strin
 }
 
 const GROUPES = grouperParRarete(paysJson as PaysTirage[]);
-// Chances en pour mille : 560, 250, 120, 50, 20.
-const POIDS = RARETES.map((r) => ({ id: r.id, poids: Math.round(r.chance * 1000) }));
-const TOTAL_POIDS = POIDS.reduce((s, r) => s + r.poids, 0);
 
-export function tirerRarete(): Rarete {
-  let tirage = entierAleatoire(TOTAL_POIDS);
-  for (const r of POIDS) {
-    if (tirage < r.poids) return r.id;
-    tirage -= r.poids;
+/** Précision des poids : 4 décimales (les poids saisis en debug peuvent être décimaux). */
+const ECHELLE = 10_000;
+
+/** Tirage pondéré : une clé selon la proportion de son poids. */
+export function tirerPondere<K extends string>(poids: Record<K, number>, cles: readonly K[]): K {
+  const entiers = cles.map((c) => ({ c, p: Math.round((poids[c] ?? 0) * ECHELLE) }));
+  const total = entiers.reduce((s, e) => s + e.p, 0);
+  if (total <= 0) throw new RangeError('poids tous nuls');
+  let tirage = entierAleatoire(total);
+  for (const e of entiers) {
+    if (tirage < e.p) return e.c;
+    tirage -= e.p;
   }
-  return 'commun';
+  return cles[cles.length - 1]!;
+}
+
+const IDS_RARETES = RARETES.map((r) => r.id);
+
+export function tirerRarete(probas: Probabilites = PROBABILITES_INITIALES): Rarete {
+  return tirerPondere(probas.cartes, IDS_RARETES);
+}
+
+/** Pays au hasard dans une rareté (aucune rareté n'est vide avec les données actuelles). */
+function paysDe(rarete: Rarete, groupes: Map<Rarete, string[]>): string | null {
+  const ids = groupes.get(rarete);
+  return ids && ids.length > 0 ? ids[entierAleatoire(ids.length)]! : null;
 }
 
 /** Une carte : rareté selon les chances, puis pays au hasard dans cette rareté. Doublons possibles. */
-export function tirerCarte(groupes: Map<Rarete, string[]> = GROUPES): string {
+export function tirerCarte(groupes: Map<Rarete, string[]> = GROUPES, probas: Probabilites = PROBABILITES_INITIALES): string {
   for (;;) {
-    const ids = groupes.get(tirerRarete());
-    if (ids && ids.length > 0) return ids[entierAleatoire(ids.length)]!;
+    const id = paysDe(tirerRarete(probas), groupes);
+    if (id) return id;
   }
 }
 
-export function tirerPack(n: number): string[] {
-  return Array.from({ length: n }, () => tirerCarte());
+/** Mutation : `mutation` % de chances, puis la rareté du pack selon ses poids. */
+export function tirerMutation(probas: Probabilites = PROBABILITES_INITIALES): RareteMutation | null {
+  // Pour dix-mille : 15 % → 1 500 chances sur 10 000.
+  if (entierAleatoire(100 * 100) >= Math.round(probas.mutation * 100)) return null;
+  return tirerPondere(probas.mutations, RARETES_MUTATION);
+}
+
+/** Pack normal : chaque carte selon les chances. Pack muté : toutes les cartes de sa rareté. */
+export function tirerPack(
+  n: number,
+  probas: Probabilites = PROBABILITES_INITIALES,
+): { cartes: string[]; mutation: RareteMutation | null } {
+  const mutation = tirerMutation(probas);
+  if (mutation && (GROUPES.get(mutation)?.length ?? 0) > 0) {
+    return { cartes: Array.from({ length: n }, () => paysDe(mutation, GROUPES)!), mutation };
+  }
+  return { cartes: Array.from({ length: n }, () => tirerCarte(GROUPES, probas)), mutation: null };
 }
 
 export function identifiantAleatoire(): string {

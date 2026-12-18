@@ -1,3 +1,4 @@
+import type { Probabilites, RareteMutation } from '@/entities/pays';
 import type { EtatPacksSigne, OuvertureSignee, Profil, RecyclageSigne } from './store';
 import { noterHeureServeur } from './horloge';
 
@@ -41,8 +42,12 @@ export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
   return appeler({ action: 'nouveau' });
 }
 
-export function demanderOuverture(packs: EtatPacksSigne): Promise<{ ouverture: OuvertureSignee; packs: EtatPacksSigne }> {
-  return appeler({ action: 'ouvrir', packs });
+/** `probas` : probabilités personnalisées, acceptées seulement en débogage. */
+export function demanderOuverture(
+  packs: EtatPacksSigne,
+  probas?: Probabilites,
+): Promise<{ ouverture: OuvertureSignee; packs: EtatPacksSigne; mutation: RareteMutation | null }> {
+  return appeler({ action: 'ouvrir', packs, ...(probas ? { probas } : {}) });
 }
 
 export function demanderExport(donnees: {

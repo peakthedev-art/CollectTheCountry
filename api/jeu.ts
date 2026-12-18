@@ -13,6 +13,7 @@
  *                              rejoue l'historique, puis renvoie le fichier signé
  * POST { action: 'verifier', empreinte, signature }
  *                              vérifie un fichier importé (empreinte SHA-256 seulement)
+ * POST { action: 'ouvrir', packs, probas? }  probas : debug seulement (voir src/entities/pays/probabilites.ts)
  * POST { action: 'debug-remplir' }
  *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
  *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
@@ -21,6 +22,7 @@ import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { recycler } from './_lib/recyclage.js';
+import { PROBABILITES_INITIALES, lireProbabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -102,9 +104,20 @@ export async function traiter(
           prochain: actuelle.prochain === null ? null : new Date(actuelle.prochain).toISOString(),
         });
       }
-      const ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirerPack(CARTES_PAR_PACK) };
+      // Probabilités personnalisées : seulement en débogage, sinon refusées.
+      let probas = PROBABILITES_INITIALES;
+      if ((corps as Json).probas !== undefined) {
+        if (!options.debug) return erreur(403, 'debug', 'Probabilités personnalisées réservées au débogage.');
+        const lues = lireProbabilites((corps as Json).probas);
+        if (!lues) return erreur(400, 'probas', 'Probabilités invalides.');
+        probas = lues;
+      }
+      const tirage = tirerPack(CARTES_PAR_PACK, probas);
+      // La mutation sert seulement à l'affichage : les cartes signées suffisent à tout contrôler.
+      const ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
       return json(200, {
         ouverture: { ...ouverture, sig: await signer(cle, 'ouverture', ouverture) },
+        mutation: tirage.mutation,
         packs: await signerPacks(etatApresOuverture(etat, maintenant)),
         heure,
       });

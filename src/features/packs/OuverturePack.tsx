@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { CartePays, rareteDe, type Pays } from '@/entities/pays';
+import { CartePays, nomRarete, rareteDe, type Pays, type RareteMutation } from '@/entities/pays';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
 import styles from './OuverturePack.module.css';
@@ -10,14 +10,26 @@ export type CarteTiree = { pays: Pays; nouvelle: boolean };
 type Props = {
   /** null tant que le serveur n'a pas répondu. */
   cartes: CarteTiree[] | null;
+  /** Rareté du pack s'il a muté (connue avec les cartes). */
+  mutation: RareteMutation | null;
   onFermer: () => void;
   /** Absent s'il ne reste aucun pack. */
   onSuivant?: () => void;
 };
 
-/** Fenêtre d'ouverture : déchirure du pack, cartes face cachée, retournement une par une, récapitulatif. */
-export function OuverturePack({ cartes, onFermer, onSuivant }: Props) {
+const DUREE_MUTATION = 1300;
+/** Instant du flash, où le pack prend sa nouvelle couleur. */
+const INSTANT_COULEUR = 700;
+
+/**
+ * Fenêtre d'ouverture : attente du tirage, mutation éventuelle (le pack tremble, flash, nouvelle
+ * couleur), déchirure, cartes face cachée retournées une par une, récapitulatif.
+ * Un clic sur le pack passe l'étape en cours.
+ */
+export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
+  const [couleurMutee, setCouleurMutee] = useState(false);
+  const [mutationFinie, setMutationFinie] = useState(false);
   const [dechirureFinie, setDechirureFinie] = useState(false);
   const [retournees, setRetournees] = useState<boolean[]>([false, false, false]);
   const boutonsDos = useRef<(HTMLButtonElement | null)[]>([]);
@@ -30,7 +42,30 @@ export function OuverturePack({ cartes, onFermer, onSuivant }: Props) {
     };
   }, []);
 
-  const enCartes = dechirureFinie && cartes !== null;
+  const etape: 'attente' | 'mutation' | 'dechirure' | 'cartes' =
+    cartes === null ? 'attente' : mutation && !mutationFinie ? 'mutation' : dechirureFinie ? 'cartes' : 'dechirure';
+  const enCartes = etape === 'cartes' && cartes !== null;
+
+  // Mutation : la couleur change au flash, puis le pack se déchire.
+  useEffect(() => {
+    if (etape !== 'mutation') return;
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const couleur = window.setTimeout(() => setCouleurMutee(true), reduit ? 150 : INSTANT_COULEUR);
+    const fin = window.setTimeout(() => setMutationFinie(true), reduit ? 500 : DUREE_MUTATION);
+    return () => {
+      window.clearTimeout(couleur);
+      window.clearTimeout(fin);
+    };
+  }, [etape]);
+
+  function passerEtape() {
+    if (etape === 'mutation') {
+      setCouleurMutee(true);
+      setMutationFinie(true);
+    } else if (etape === 'dechirure') {
+      setDechirureFinie(true);
+    }
+  }
   const toutesRetournees = enCartes && retournees.every(Boolean);
 
   useEffect(() => {
@@ -57,17 +92,36 @@ export function OuverturePack({ cartes, onFermer, onSuivant }: Props) {
       }}
     >
       <h2 id="titre-ouverture" className={styles.titre}>
-        {!enCartes ? 'Ouverture du pack…' : toutesRetournees ? 'Votre pack' : 'Retournez vos cartes'}
+        {etape === 'attente' || (etape === 'dechirure' && !mutation)
+          ? 'Ouverture du pack…'
+          : !enCartes
+            ? couleurMutee
+              ? 'Pack muté !'
+              : 'Le pack réagit…'
+            : toutesRetournees
+              ? 'Votre pack'
+              : 'Retournez vos cartes'}
       </h2>
 
+      {mutation && couleurMutee && (
+        <p className={styles.mutation} data-rarete={mutation} role="status">
+          Pack {nomRarete(mutation)} : 3 cartes {nomRarete(mutation)}
+        </p>
+      )}
+
       {!enCartes && (
-        // Un clic passe l'animation ; les cartes ne s'affichent qu'une fois enregistrées.
-        <button type="button" className={styles.zonePack} onClick={() => setDechirureFinie(true)}>
-          <span className={styles.pack}>
-            <Pack dechire onAnimationFinie={() => setDechirureFinie(true)} />
+        // Un clic passe l'étape ; les cartes ne s'affichent qu'une fois enregistrées.
+        <button type="button" className={styles.zonePack} onClick={passerEtape}>
+          <span className={styles.pack} data-attente={etape === 'attente'}>
+            <Pack
+              dechire={etape === 'dechirure'}
+              onAnimationFinie={() => setDechirureFinie(true)}
+              mutation={couleurMutee ? mutation : null}
+              mute={etape === 'mutation'}
+            />
           </span>
           <span className={styles.attente} aria-live="polite">
-            {dechirureFinie ? 'Tirage en cours…' : <span className="visuellement-cache">Passer l’animation</span>}
+            {etape === 'attente' ? 'Tirage en cours…' : <span className="visuellement-cache">Passer l’animation</span>}
           </span>
         </button>
       )}
