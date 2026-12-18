@@ -32,7 +32,7 @@ export function grouperParRarete(pays: readonly PaysTirage[]): Map<Rarete, strin
 
 const GROUPES = grouperParRarete(paysJson as PaysTirage[]);
 
-/** Précision des poids : 4 décimales (les poids saisis en debug peuvent être décimaux). */
+/** Précision des poids : 4 décimales (les poids peuvent être décimaux). */
 const ECHELLE = 10_000;
 
 /** Tirage pondéré : une clé selon la proportion de son poids. */

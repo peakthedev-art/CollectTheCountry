@@ -18,7 +18,7 @@ import {
   tropheesVictoire,
   TROPHEES_PAR_CARTE_EN_VIE,
 } from '../../src/entities/marche/trophees.js';
-import type { Probabilites, RareteMutation } from '../../src/entities/pays/probabilites.js';
+import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { signer, verifier } from './hmac.js';
 import { identifiantAleatoire, tirerPack } from './tirage.js';
 
@@ -110,7 +110,6 @@ export async function offrirVictoire(
   corps: Record<string, unknown>,
   maintenant: number,
   heure: string,
-  probas: Probabilites | undefined,
 ): Promise<ResultatVictoire> {
   const jeton = lireJeton(corps.partie);
   if (!jeton || !(await verifier(cle, 'partie', { id: jeton.id, date: jeton.date }, jeton.sig))) {
@@ -134,7 +133,7 @@ export async function offrirVictoire(
 
   const article = articleParId(ARTICLE_VICTOIRE);
   if (article?.type !== 'pack') return { ok: false, statut: 500, code: 'interne', message: 'Pack inconnu.' };
-  const tirage = tirerPack(article.cartes, probas, { rarete: article.rarete, continent: false });
+  const tirage = tirerPack(article.cartes, undefined, { rarete: article.rarete, continent: false });
   const contenu = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
   const ouverture = { ...contenu, sig: await signer(cle, 'ouverture', contenu) };
   const victoire: Victoire = {

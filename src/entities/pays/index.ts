@@ -44,8 +44,6 @@ export { prixDe, pourcentageScores, TRANCHES_PRIX } from './prix';
 export {
   PROBABILITES_INITIALES,
   RARETES_MUTATION,
-  lireProbabilites,
-  pourcentages,
   type Probabilites,
   type RareteMutation,
 } from './probabilites';

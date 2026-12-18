@@ -7,7 +7,6 @@ type Traiter = (
   requete: Request,
   cle: string | undefined,
   horloge: () => number,
-  options: { debug?: boolean },
 ) => Promise<Response>;
 
 /** Sert api/jeu.ts sur /api/jeu pendant `npm run dev`, avec la clé du .env. */
@@ -18,8 +17,7 @@ function apiLocale(cle: string | undefined): Plugin {
       serveur.middlewares.use('/api/jeu', (req, res) => {
         void (async () => {
           const module = (await serveur.ssrLoadModule('/api/jeu.ts')) as { traiter: Traiter };
-          // Serveur local : l'action de débogage (remettre 5 packs) est autorisée.
-          const reponse = await module.traiter(await versRequete(req), cle, Date.now, { debug: true });
+          const reponse = await module.traiter(await versRequete(req), cle, Date.now);
           await envoyer(reponse, res);
         })().catch((e: unknown) => {
           // Requête abandonnée par le navigateur (page quittée) : rien à répondre.

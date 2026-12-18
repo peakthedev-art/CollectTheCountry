@@ -14,13 +14,12 @@ import {
   SKIN_DEFAUT,
   type ArticlePack,
 } from '@/entities/marche';
-import { DEBUG_ACTIF, demanderRecompense, ErreurJeu } from '@/entities/joueur/api';
+import { demanderRecompense, ErreurJeu } from '@/entities/joueur/api';
 import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrerRecompense, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import { probasDebug } from './probasDebug';
 import styles from './RecompenseDuJour.module.css';
 
 const DUREE_COFFRE = 900;
@@ -55,7 +54,7 @@ export function RecompenseDuJour() {
 
   const total = useMemo(() => LOTS_RECOMPENSE.reduce((s, l) => s + l.chance, 0), []);
 
-  async function ouvrir(forcer = false) {
+  async function ouvrir() {
     if (etat === 'secousse') return;
     setErreur(null);
     setEtat('secousse');
@@ -63,11 +62,7 @@ export function RecompenseDuJour() {
     const avant = paysPossedes(d.ouvertures);
     const debut = Date.now();
     try {
-      const r = await demanderRecompense({
-        recompenses: d.recompenses,
-        ...(DEBUG_ACTIF ? { probas: probasDebug() } : {}),
-        ...(forcer ? { forcer: true } : {}),
-      });
+      const r = await demanderRecompense({ recompenses: d.recompenses });
       // Le coffre tremble au moins un instant, même si le serveur répond vite.
       await new Promise((ok) => window.setTimeout(ok, Math.max(0, DUREE_COFFRE - (Date.now() - debut))));
       enregistrerRecompense(r.recompense, r.ouverture);
@@ -151,11 +146,6 @@ export function RecompenseDuJour() {
             ))}
           </ul>
         </details>
-        {DEBUG_ACTIF && duJour && (
-          <button type="button" className={styles.debug} onClick={() => void ouvrir(true)} disabled={etat === 'secousse'}>
-            Debug : rouvrir un coffre
-          </button>
-        )}
       </div>
 
       {ouverture && (

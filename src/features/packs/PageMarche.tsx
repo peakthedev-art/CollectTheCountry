@@ -16,12 +16,11 @@ import {
   type Article,
   type ArticlePack,
 } from '@/entities/marche';
-import { DEBUG_ACTIF, demanderAchat, ErreurJeu } from '@/entities/joueur/api';
+import { demanderAchat, ErreurJeu } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
 import { enregistrerAchat, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
-import { probasDebug } from './probasDebug';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
@@ -68,7 +67,6 @@ export function PageMarche() {
         achats: d.achats,
         recompenses: d.recompenses,
         victoires: d.victoires,
-        ...(DEBUG_ACTIF && article.type === 'pack' ? { probas: probasDebug() } : {}),
       });
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrerAchat(r.achat, r.ouverture);

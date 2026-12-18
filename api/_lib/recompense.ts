@@ -4,7 +4,7 @@
  */
 import { articleParId } from '../../src/entities/marche/catalogue.js';
 import { jourDe, lotParId, LOTS_RECOMPENSE } from '../../src/entities/marche/recompenses.js';
-import type { Probabilites, RareteMutation } from '../../src/entities/pays/probabilites.js';
+import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { signer, verifier } from './hmac.js';
 import { entierAleatoire, identifiantAleatoire, tirerPack } from './tirage.js';
 
@@ -84,19 +84,16 @@ export type ResultatRecompense =
     }
   | { ok: false; statut: number; code: string; message: string };
 
-/** `forcer` (débogage seulement) : ignore la limite d'une récompense par jour. */
 export async function reclamer(
   cle: string,
   corps: Record<string, unknown>,
   maintenant: number,
   heure: string,
-  probas: Probabilites | undefined,
-  forcer: boolean,
 ): Promise<ResultatRecompense> {
   const lues = await lireRecompenses(cle, corps.recompenses);
   if (!lues.ok) return { ok: false, statut: 403, code: 'signature', message: lues.message };
   const jour = jourDe(maintenant);
-  if (!forcer && lues.recompenses.some((r) => r.jour === jour)) {
+  if (lues.recompenses.some((r) => r.jour === jour)) {
     return { ok: false, statut: 409, code: 'deja', message: 'Récompense du jour déjà récupérée. Revenez demain !' };
   }
 
@@ -106,7 +103,7 @@ export async function reclamer(
   if (lot.type === 'pack') {
     const article = articleParId(lot.article);
     if (article?.type !== 'pack') return { ok: false, statut: 500, code: 'interne', message: 'Lot inconnu.' };
-    const tirage = tirerPack(article.cartes, probas, { rarete: article.rarete, continent: article.continent === true });
+    const tirage = tirerPack(article.cartes, undefined, { rarete: article.rarete, continent: article.continent === true });
     mutation = tirage.mutation;
     const contenu = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
     ouverture = { ...contenu, sig: await signer(cle, 'ouverture', contenu) };

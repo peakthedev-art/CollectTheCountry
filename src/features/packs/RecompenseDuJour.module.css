@@ -106,20 +106,6 @@
   border-bottom: 1px solid var(--bordure);
 }
 
-.debug {
-  display: block;
-  margin-top: 0.75rem;
-  min-height: 34px;
-  padding: 0.25rem 0.8rem;
-  border: 1px dashed #d46a6a;
-  border-radius: 6px;
-  background: transparent;
-  color: #e08a8a;
-  font-family: ui-monospace, monospace;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
 /* ---------- Coffre ---------- */
 .scene {
   position: relative;

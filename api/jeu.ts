@@ -13,19 +13,15 @@
  *                              rejoue l'historique, puis renvoie le fichier signé
  * POST { action: 'verifier', empreinte, signature }
  *                              vérifie un fichier importé (empreinte SHA-256 seulement)
- * POST { action: 'ouvrir', packs, probas? }  probas : debug seulement (voir src/entities/pays/probabilites.ts)
- * POST { action: 'acheter', article, recyclages, achats, probas? }
+ * POST { action: 'acheter', article, recyclages, achats, recompenses, victoires }
  *                              achat au Marché : solde vérifié, achat signé (+ ouverture du pack)
- * POST { action: 'recompense', recompenses, forcer? }
+ * POST { action: 'recompense', recompenses }
  *                              récompense du jour (une par jour, minuit à Paris) : pièces ou pack
  * POST { action: 'partie' }      jeton signé de début de partie contre le bot
  * POST { action: 'victoire', partie, survivantes, battues, victoires, defaites }
  *                              super pack, pièces et trophées pour une partie gagnée (un résultat par jeton)
  * POST { action: 'defaite', partie, perdues, adversesVivantes, victoires, defaites }
  *                              défaite signée : trophées perdus (un résultat par jeton)
- * POST { action: 'debug-remplir' }
- *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
- *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
  */
 import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
@@ -34,7 +30,6 @@ import { recycler } from './_lib/recyclage.js';
 import { acheter } from './_lib/marche.js';
 import { reclamer } from './_lib/recompense.js';
 import { enregistrerDefaite, nouveauJeton, offrirVictoire } from './_lib/victoire.js';
-import { PROBABILITES_INITIALES, lireProbabilites, type Probabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -58,14 +53,7 @@ function json(statut: number, corps: Json): Response {
 }
 
 /** Cœur de la fonction, testable sans Vercel : la clé et l'horloge sont injectées. */
-export type Options = { debug?: boolean };
-
-export async function traiter(
-  requete: Request,
-  cle: string | undefined,
-  horloge: () => number = Date.now,
-  options: Options = {},
-): Promise<Response> {
+export async function traiter(requete: Request, cle: string | undefined, horloge: () => number = Date.now): Promise<Response> {
   const maintenant = horloge();
   const heure = new Date(maintenant).toISOString();
   const erreur = (statut: number, code: string, message: string, extra: Json = {}) =>
@@ -116,9 +104,7 @@ export async function traiter(
           prochain: actuelle.prochain === null ? null : new Date(actuelle.prochain).toISOString(),
         });
       }
-      const probas = probabilitesDemandees(corps as Json, options);
-      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
-      const tirage = tirerPack(CARTES_PAR_PACK, probas);
+      const tirage = tirerPack(CARTES_PAR_PACK);
       // La mutation sert seulement à l'affichage : les cartes signées suffisent à tout contrôler.
       const ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
       return json(200, {
@@ -129,26 +115,14 @@ export async function traiter(
       });
     }
 
-    case 'debug-remplir': {
-      if (!options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
-      // Attention : un historique rempli ainsi dépasse le rythme et sera refusé à l'export.
-      return json(200, { packs: await signerPacks({ reserve: RESERVE_MAX, depuis: heure }), heure });
-    }
-
     case 'acheter': {
-      const probas = probabilitesDemandees(corps as Json, options);
-      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
-      const resultat = await acheter(cle, corps as Json, heure, probas);
+      const resultat = await acheter(cle, corps as Json, heure);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, { achat: resultat.achat, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
     }
 
     case 'recompense': {
-      const probas = probabilitesDemandees(corps as Json, options);
-      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
-      const forcer = (corps as Json).forcer === true;
-      if (forcer && !options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
-      const resultat = await reclamer(cle, corps as Json, maintenant, heure, probas, forcer);
+      const resultat = await reclamer(cle, corps as Json, maintenant, heure);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, {
         recompense: resultat.recompense,
@@ -163,9 +137,7 @@ export async function traiter(
     }
 
     case 'victoire': {
-      const probas = probabilitesDemandees(corps as Json, options);
-      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
-      const resultat = await offrirVictoire(cle, corps as Json, maintenant, heure, probas);
+      const resultat = await offrirVictoire(cle, corps as Json, maintenant, heure);
       if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
       return json(200, { victoire: resultat.victoire, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
     }
@@ -200,22 +172,10 @@ export async function traiter(
   }
 }
 
-/** Probabilités personnalisées : seulement en débogage, sinon refusées. */
-function probabilitesDemandees(
-  corps: Json,
-  options: Options,
-): Probabilites | { statut: number; code: string; message: string } {
-  if (corps.probas === undefined) return PROBABILITES_INITIALES;
-  if (!options.debug) return { statut: 403, code: 'debug', message: 'Probabilités personnalisées réservées au débogage.' };
-  return lireProbabilites(corps.probas) ?? { statut: 400, code: 'probas', message: 'Probabilités invalides.' };
-}
-
-const optionsProduction = (): Options => ({ debug: process.env.DEBUG_PACKS === '1' });
-
 export function GET(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, optionsProduction());
+  return traiter(requete, process.env.CLE_SIGNATURE, Date.now);
 }
 
 export function POST(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, optionsProduction());
+  return traiter(requete, process.env.CLE_SIGNATURE, Date.now);
 }

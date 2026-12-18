@@ -1,4 +1,4 @@
-import type { Probabilites, RareteMutation } from '@/entities/pays';
+import type { RareteMutation } from '@/entities/pays';
 import type {
   AchatSigne,
   EtatPacksSigne,
@@ -51,12 +51,10 @@ export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
   return appeler({ action: 'nouveau' });
 }
 
-/** `probas` : probabilités personnalisées, acceptées seulement en débogage. */
 export function demanderOuverture(
   packs: EtatPacksSigne,
-  probas?: Probabilites,
 ): Promise<{ ouverture: OuvertureSignee; packs: EtatPacksSigne; mutation: RareteMutation | null }> {
-  return appeler({ action: 'ouvrir', packs, ...(probas ? { probas } : {}) });
+  return appeler({ action: 'ouvrir', packs });
 }
 
 export function demanderExport(donnees: {
@@ -77,14 +75,6 @@ export function demanderVerification(empreinte: string, signature: string): Prom
   return appeler({ action: 'verifier', empreinte, signature });
 }
 
-/** Débogage : remet la réserve à 5 packs (refusé par le serveur hors mode débogage). */
-export function demanderDebugRemplir(): Promise<{ packs: EtatPacksSigne }> {
-  return appeler({ action: 'debug-remplir' });
-}
-
-/** Le bouton de débogage n'apparaît qu'en développement ou si VITE_DEBUG=1 au build. */
-export const DEBUG_ACTIF = import.meta.env.DEV || import.meta.env.VITE_DEBUG === '1';
-
 /** Revend un doublon ; `preuve` est un autre exemplaire du même pays, qui reste dans la collection. */
 export function demanderRecyclage(
   carte: { ouverture: OuvertureSignee; index: number },
@@ -100,16 +90,13 @@ export function demanderAchat(donnees: {
   achats: AchatSigne[];
   recompenses: RecompenseSignee[];
   victoires: VictoireSignee[];
-  probas?: Probabilites;
 }): Promise<{ achat: AchatSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'acheter', ...donnees });
 }
 
-/** Récompense du jour ; `forcer` (débogage) ignore la limite d'une par jour. */
+/** Récompense du jour (une par jour, minuit à Paris). */
 export function demanderRecompense(donnees: {
   recompenses: RecompenseSignee[];
-  probas?: Probabilites;
-  forcer?: boolean;
 }): Promise<{ recompense: RecompenseSignee; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
   return appeler({ action: 'recompense', ...donnees });
 }
@@ -130,7 +117,6 @@ export function demanderVictoire(donnees: {
   survivantes: number;
   /** Cartes adverses détruites (1 trophée chacune). */
   battues: number;
-  probas?: Probabilites;
 }): Promise<{ victoire: VictoireSignee; ouverture: OuvertureSignee; mutation: RareteMutation | null }> {
   return appeler({ action: 'victoire', ...donnees });
 }

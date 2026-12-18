@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { paysParId, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
-import { definirPacks, enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
+import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { nombrePaysPossedes, paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { DEBUG_ACTIF, demanderDebugRemplir, demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
+import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { OuverturePack, type CarteTiree } from '@/entities/marche/OuverturePack';
 import { Pack, SKIN_DEFAUT } from '@/entities/marche';
-import { PanneauProbas } from './PanneauProbas';
-import { probasDebug } from './probasDebug';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -58,7 +56,7 @@ export function PageHome() {
     setSession({ numero, cartes: null, mutation: null });
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     try {
-      const r = await demanderOuverture(etat, DEBUG_ACTIF ? probasDebug() : undefined);
+      const r = await demanderOuverture(etat);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrerOuverture(r.ouverture, r.packs);
       const cartes = r.ouverture.cartes.map((id) => {
@@ -71,15 +69,6 @@ export function PageHome() {
       setSession({ numero, cartes, mutation: r.mutation });
     } catch (e) {
       setSession(null);
-      setErreur(messageErreur(e));
-    }
-  }
-
-  async function remplirDebug() {
-    setErreur(null);
-    try {
-      definirPacks((await demanderDebugRemplir()).packs);
-    } catch (e) {
       setErreur(messageErreur(e));
     }
   }
@@ -147,12 +136,6 @@ export function PageHome() {
             >
               Ouvrir un pack
             </button>
-            {DEBUG_ACTIF && (
-              <button type="button" className={styles.debug} onClick={() => void remplirDebug()}>
-                Debug : remettre 5 packs
-              </button>
-            )}
-            {DEBUG_ACTIF && <PanneauProbas />}
           </>
         )}
 

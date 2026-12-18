@@ -4,7 +4,7 @@
  * (et l'ouverture du pack acheté, tirée aussitôt). L'export rejoue tout l'historique.
  */
 import { articleParId, type Article } from '../../src/entities/marche/catalogue.js';
-import type { Probabilites, RareteMutation } from '../../src/entities/pays/probabilites.js';
+import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { signer, verifier } from './hmac.js';
 import { identifiantAleatoire, tirerPack } from './tirage.js';
 import { lireRecompenses } from './recompense.js';
@@ -129,7 +129,6 @@ export async function acheter(
   cle: string,
   corps: Record<string, unknown>,
   heure: string,
-  probas?: Probabilites,
 ): Promise<ResultatAchat> {
   const article: Article | undefined = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
   if (!article || article.prix <= 0) return { ok: false, statut: 400, code: 'article', message: 'Article inconnu.' };
@@ -146,7 +145,7 @@ export async function acheter(
   let ouverture: { id: string; date: string; cartes: string[]; sig: string } | null = null;
   let mutation: RareteMutation | null = null;
   if (article.type === 'pack') {
-    const tirage = tirerPack(article.cartes, probas, { rarete: article.rarete, continent: article.continent === true });
+    const tirage = tirerPack(article.cartes, undefined, { rarete: article.rarete, continent: article.continent === true });
     mutation = tirage.mutation;
     const contenu = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
     ouverture = { ...contenu, sig: await signer(cle, 'ouverture', contenu) };
