@@ -1,0 +1,5 @@
+.piece {
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex: none;
+}

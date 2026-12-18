@@ -130,21 +130,6 @@
   color: var(--texte-doux);
 }
 
-.option {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  margin-top: 0.75rem;
-  cursor: pointer;
-}
-
-.option input {
-  width: 1.2rem;
-  height: 1.2rem;
-  accent-color: var(--accent);
-}
-
 /* Bouton de débogage, volontairement discret et distinct. */
 .debug {
   margin-top: 0.75rem;

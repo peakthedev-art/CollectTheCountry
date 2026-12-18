@@ -1,0 +1,25 @@
+/**
+ * Prix de revente (recyclage) d'une carte, en pièces. Partagé avec api/ : aucun import sans extension.
+ * Dans chaque rareté, le prix suit le pourcentage (pouvoir + défense) / 200 :
+ * le bas de la tranche donne le prix minimum, le haut le prix maximum.
+ */
+import { rareteDe, type Rarete } from './rarete.js';
+
+export const TRANCHES_PRIX: Record<Rarete, { min: number; max: number; pctMin: number; pctMax: number }> = {
+  commun: { min: 1, max: 50, pctMin: 0, pctMax: 20 },
+  rare: { min: 51, max: 100, pctMin: 21, pctMax: 40 },
+  epic: { min: 101, max: 200, pctMin: 41, pctMax: 60 },
+  legendaire: { min: 201, max: 400, pctMin: 61, pctMax: 80 },
+  mythique: { min: 401, max: 800, pctMin: 81, pctMax: 100 },
+};
+
+export function pourcentageScores(pouvoir: number, defense: number): number {
+  return Math.round(((pouvoir + defense) / 200) * 100);
+}
+
+/** Ex. : Commun à 19 % → 48 pièces ; Rare à 40 % → 100 ; Mythique à 100 % → 800. */
+export function prixDe(pouvoir: number, defense: number): number {
+  const t = TRANCHES_PRIX[rareteDe(pouvoir, defense)];
+  const pct = Math.min(t.pctMax, Math.max(t.pctMin, pourcentageScores(pouvoir, defense)));
+  return Math.round(t.min + ((pct - t.pctMin) / (t.pctMax - t.pctMin)) * (t.max - t.min));
+}

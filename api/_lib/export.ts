@@ -1,6 +1,7 @@
 /** Export et vérification des fichiers : le serveur rejoue tout l'historique avant de signer. */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { signer, verifier } from './hmac.js';
+import { verifierRecyclages } from './recyclage.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import {
   APPLICATION,
@@ -71,6 +72,9 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     return refus('rythme', 'La réserve de packs ne correspond pas à l’historique.');
   }
 
+  const recyclages = await verifierRecyclages(cle, d.recyclages, ouvertures);
+  if (!recyclages.ok) return refus('recyclage', recyclages.message);
+
   ouvertures.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const contenu: ContenuFichier = {
     application: APPLICATION,
@@ -79,6 +83,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     profil: { prenom: profil.prenom, theme: profil.theme },
     packs: { reserve: etat.reserve, depuis: etat.depuis, sig: packs.sig },
     ouvertures,
+    recyclages: recyclages.recyclages,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });
   return { ok: true, fichier: ecrireFichier(contenu, signature) };

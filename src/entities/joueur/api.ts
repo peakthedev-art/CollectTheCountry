@@ -1,4 +1,4 @@
-import type { EtatPacksSigne, OuvertureSignee, Profil } from './store';
+import type { EtatPacksSigne, OuvertureSignee, Profil, RecyclageSigne } from './store';
 import { noterHeureServeur } from './horloge';
 
 export class ErreurJeu extends Error {
@@ -49,6 +49,7 @@ export function demanderExport(donnees: {
   profil: Profil;
   packs: EtatPacksSigne;
   ouvertures: OuvertureSignee[];
+  recyclages: RecyclageSigne[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -65,3 +66,11 @@ export function demanderDebugRemplir(): Promise<{ packs: EtatPacksSigne }> {
 
 /** Le bouton de débogage n'apparaît qu'en développement ou si VITE_DEBUG=1 au build. */
 export const DEBUG_ACTIF = import.meta.env.DEV || import.meta.env.VITE_DEBUG === '1';
+
+/** Revend un doublon ; `preuve` est un autre exemplaire du même pays, qui reste dans la collection. */
+export function demanderRecyclage(
+  carte: { ouverture: OuvertureSignee; index: number },
+  preuve: { ouverture: OuvertureSignee; index: number },
+): Promise<{ recyclage: RecyclageSigne }> {
+  return appeler({ action: 'recycler', carte, preuve });
+}

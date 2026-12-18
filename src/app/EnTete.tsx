@@ -1,5 +1,9 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { soldePieces } from '@/entities/joueur/collection';
+import { useJoueur } from '@/entities/joueur/useJoueur';
+import { nombre } from '@/shared/format';
+import { Piece } from '@/shared/Piece';
 import styles from './EnTete.module.css';
 
 const LIENS = [
@@ -11,6 +15,7 @@ const LIENS = [
 
 export function EnTete() {
   const [ouvert, setOuvert] = useState(false);
+  const pieces = soldePieces(useJoueur().recyclages);
   const idMenu = useId();
 
   useEffect(() => {
@@ -30,6 +35,14 @@ export function EnTete() {
         <Link to="/" className={styles.marque} onClick={() => setOuvert(false)}>
           <img src="/favicon.svg" alt="" width={32} height={32} />
           <span>Collect The Country</span>
+        </Link>
+        <Link to="/cartes" className={styles.pieces} title="Pièces gagnées en recyclant des doublons">
+          {/* La clé relance la petite animation à chaque gain. */}
+          <span key={pieces} className={styles.solde}>
+            <Piece taille="1.15em" />
+            {nombre(pieces)}
+          </span>
+          <span className="visuellement-cache"> pièces</span>
         </Link>
         <button
           type="button"

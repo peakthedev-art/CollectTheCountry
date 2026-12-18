@@ -6,7 +6,9 @@
 import { empreinte } from './index.js';
 
 export const APPLICATION = 'collect-the-country';
-export const VERSION_FICHIER = 1;
+/** Version 2 : ajout des recyclages. Les fichiers de version 1 restent lisibles. */
+export const VERSION_FICHIER = 2;
+const VERSIONS_LUES = [1, 2];
 
 export type ContenuFichier = {
   application: string;
@@ -15,6 +17,8 @@ export type ContenuFichier = {
   profil: { prenom: string; theme: 'sombre' | 'clair' };
   packs: { reserve: number; depuis: string; sig: string };
   ouvertures: { id: string; date: string; cartes: string[]; sig: string }[];
+  /** Absent en version 1. */
+  recyclages?: { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number; sig: string }[];
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -26,6 +30,19 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
     profil: { prenom: c.profil.prenom, theme: c.profil.theme },
     packs: { reserve: c.packs.reserve, depuis: c.packs.depuis, sig: c.packs.sig },
     ouvertures: c.ouvertures.map((o) => ({ id: o.id, date: o.date, cartes: [...o.cartes], sig: o.sig })),
+    ...(c.version >= 2
+      ? {
+          recyclages: (c.recyclages ?? []).map((r) => ({
+            id: r.id,
+            date: r.date,
+            ouverture: r.ouverture,
+            index: r.index,
+            pays: r.pays,
+            pieces: r.pieces,
+            sig: r.sig,
+          })),
+        }
+      : {}),
     signature,
   };
   return JSON.stringify(fichier, null, 2) + '\n';
@@ -46,7 +63,8 @@ export function contenuValide(v: unknown): v is ContenuFichier {
   const packs = c.packs as Record<string, unknown> | null;
   return (
     c.application === APPLICATION &&
-    c.version === VERSION_FICHIER &&
+    VERSIONS_LUES.includes(c.version as number) &&
+    (c.version === 1 ? c.recyclages === undefined : recyclagesValides(c.recyclages)) &&
     estTexte(c.exporteLe) &&
     typeof profil === 'object' &&
     profil !== null &&
@@ -73,6 +91,26 @@ export function contenuValide(v: unknown): v is ContenuFichier {
   );
 }
 
+function recyclagesValides(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((r: unknown) => {
+      const x = r as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.ouverture) &&
+        Number.isInteger(x.index) &&
+        estTexte(x.pays) &&
+        Number.isInteger(x.pieces) &&
+        estTexte(x.sig)
+      );
+    })
+  );
+}
+
 export type LectureFichier =
   | { ok: true; contenu: ContenuFichier; signature: string; empreinte: string }
   | { ok: false; raison: string };
@@ -89,7 +127,9 @@ export async function lireFichier(texte: string): Promise<LectureFichier> {
   if (typeof objet !== 'object' || objet === null || objet.application !== APPLICATION) {
     return { ok: false, raison: 'Ce fichier n’est pas un export de Collect The Country.' };
   }
-  if (objet.version !== VERSION_FICHIER) return { ok: false, raison: 'Version de fichier non prise en charge.' };
+  if (!VERSIONS_LUES.includes(objet.version as number)) {
+    return { ok: false, raison: 'Version de fichier non prise en charge.' };
+  }
   const { signature, ...reste } = objet;
   if (!estTexte(signature) || !contenuValide(reste)) return { ok: false, raison: 'Fichier corrompu.' };
   if (ecrireFichier(reste, signature) !== texte) return { ok: false, raison: 'Fichier corrompu.' };

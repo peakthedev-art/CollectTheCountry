@@ -7,7 +7,9 @@
  * POST { action: 'nouveau' }   réserve pleine signée pour un nouveau joueur
  * POST { action: 'ouvrir', packs: { reserve, depuis, sig } }
  *                              ouvre un pack : ouverture signée + nouvel état signé
- * POST { action: 'exporter', profil, packs, ouvertures }
+ * POST { action: 'recycler', carte: { ouverture, index }, preuve: { ouverture, index } }
+ *                              revend un doublon : recyclage signé (prix selon la rareté)
+ * POST { action: 'exporter', profil, packs, ouvertures, recyclages }
  *                              rejoue l'historique, puis renvoie le fichier signé
  * POST { action: 'verifier', empreinte, signature }
  *                              vérifie un fichier importé (empreinte SHA-256 seulement)
@@ -18,6 +20,7 @@
 import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
 import { exporter, verifierFichier } from './_lib/export.js';
+import { recycler } from './_lib/recyclage.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -111,6 +114,12 @@ export async function traiter(
       if (!options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
       // Attention : un historique rempli ainsi dépasse le rythme et sera refusé à l'export.
       return json(200, { packs: await signerPacks({ reserve: RESERVE_MAX, depuis: heure }), heure });
+    }
+
+    case 'recycler': {
+      const resultat = await recycler(cle, corps as Json, heure);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { recyclage: resultat.recyclage, heure });
     }
 
     case 'exporter': {

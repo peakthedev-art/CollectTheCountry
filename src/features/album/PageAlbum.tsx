@@ -34,7 +34,7 @@ function calculerNouveaux(): { nouveaux: Set<string>; derniere: string | null } 
 }
 
 export function PageAlbum() {
-  const { ouvertures } = useJoueur();
+  const { ouvertures, recyclages } = useJoueur();
   const double = useMediaQuery('(min-width: 900px)');
   const vues = useMemo(() => construireVues(double), [double]);
   const [params] = useSearchParams();
@@ -50,6 +50,23 @@ export function PageAlbum() {
   const [agrandie, setAgrandie] = useState<Pays | null>(null);
   const [{ nouveaux, derniere }] = useState(calculerNouveaux);
   const toucher = useRef<{ x: number; y: number } | null>(null);
+  const minuteurCouverture = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => window.clearTimeout(minuteurCouverture.current);
+  }, []);
+
+  /** Ouvre le livre ; un minuteur termine l'ouverture si l'événement de fin d'animation n'arrive pas. */
+  function ouvrirLivre() {
+    if (livre !== 'ferme') {
+      window.clearTimeout(minuteurCouverture.current);
+      setLivre('ouvert');
+      return;
+    }
+    setLivre('ouverture');
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    minuteurCouverture.current = window.setTimeout(() => setLivre('ouvert'), reduit ? 400 : 1600);
+  }
 
   // Le reflet « Nouveau » dure jusqu'à la prochaine visite.
   useEffect(() => {
@@ -57,7 +74,7 @@ export function PageAlbum() {
   }, [derniere]);
 
   const possedes = useMemo(() => new Set(ouvertures.flatMap((o) => o.cartes)), [ouvertures]);
-  const infos = useMemo(() => possessions(ouvertures), [ouvertures]);
+  const infos = useMemo(() => possessions(ouvertures, recyclages), [ouvertures, recyclages]);
 
   const courant = Math.max(0, vues.findIndex((v) => v.some((p) => cleDePage(p) === ancre)));
 
@@ -218,8 +235,13 @@ export function PageAlbum() {
             <div
               className={styles.couverture}
               data-ouverture={livre === 'ouverture'}
-              onAnimationEnd={() => setLivre('ouvert')}
+              onAnimationEnd={(e) => {
+                if (e.target !== e.currentTarget) return;
+                window.clearTimeout(minuteurCouverture.current);
+                setLivre('ouvert');
+              }}
             >
+              <div className={styles.dos} aria-hidden="true" />
               <div className={styles.dorure}>
                 <svg viewBox="0 0 64 64" className={styles.emblemeCouverture} aria-hidden="true">
                   <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -230,7 +252,7 @@ export function PageAlbum() {
                 <button
                   type="button"
                   className={styles.ouvrirLivre}
-                  onClick={() => setLivre(livre === 'ferme' ? 'ouverture' : 'ouvert')}
+                  onClick={ouvrirLivre}
                 >
                   {livre === 'ferme' ? 'Ouvrir le livre' : 'Passer'}
                 </button>

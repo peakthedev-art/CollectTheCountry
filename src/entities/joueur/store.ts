@@ -6,29 +6,37 @@ export const CLE_STOCKAGE = 'pays-collection';
 
 export type Theme = 'sombre' | 'clair';
 
-export type Profil = {
-  prenom: string;
-  theme: Theme;
-  /** Préférence : retourner les 3 cartes d'un pack en même temps (non exportée). */
-  retournerTout: boolean;
-};
+export type Profil = { prenom: string; theme: Theme };
 
 export type EtatPacksSigne = { reserve: number; depuis: string; sig: string };
 
 export type OuvertureSignee = { id: string; date: string; cartes: string[]; sig: string };
 
+/** Revente d'un doublon : la carte `index` de l'ouverture `ouverture`, contre `pieces` pièces. */
+export type RecyclageSigne = {
+  id: string;
+  date: string;
+  ouverture: string;
+  index: number;
+  pays: string;
+  pieces: number;
+  sig: string;
+};
+
 export type DonneesJoueur = {
   profil: Profil;
   packs: EtatPacksSigne | null;
   ouvertures: OuvertureSignee[];
+  recyclages: RecyclageSigne[];
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
   albumVu: string | null;
 };
 
 export const DONNEES_INITIALES: DonneesJoueur = {
-  profil: { prenom: '', theme: 'sombre', retournerTout: false },
+  profil: { prenom: '', theme: 'sombre' },
   packs: null,
   ouvertures: [],
+  recyclages: [],
   albumVu: null,
 };
 
@@ -43,10 +51,10 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       profil: {
         prenom: typeof profil.prenom === 'string' ? profil.prenom.slice(0, 40) : '',
         theme: profil.theme === 'clair' ? 'clair' : 'sombre',
-        retournerTout: profil.retournerTout === true,
       },
       packs: packsLisibles(brut.packs) ? brut.packs : null,
       ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
+      recyclages: Array.isArray(brut.recyclages) ? brut.recyclages.filter(recyclageLisible) : [],
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
     };
   } catch {
@@ -70,6 +78,21 @@ function ouvertureLisible(v: unknown): v is OuvertureSignee {
     typeof o.sig === 'string' &&
     Array.isArray(o.cartes) &&
     o.cartes.every((c) => typeof c === 'string')
+  );
+}
+
+function recyclageLisible(v: unknown): v is RecyclageSigne {
+  const r = v as RecyclageSigne | null;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.id === 'string' &&
+    typeof r.date === 'string' &&
+    typeof r.ouverture === 'string' &&
+    Number.isInteger(r.index) &&
+    typeof r.pays === 'string' &&
+    Number.isInteger(r.pieces) &&
+    typeof r.sig === 'string'
   );
 }
 
@@ -120,6 +143,16 @@ export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPack
   ecrireDonnees({ ...actuelles, packs, ouvertures: [...actuelles.ouvertures, ouverture] });
 }
 
+/** Enregistre la revente signée d'un doublon (ignorée si cette carte est déjà recyclée). */
+export function enregistrerRecyclage(recyclage: RecyclageSigne): void {
+  const actuelles = obtenirDonnees();
+  const deja = actuelles.recyclages.some(
+    (r) => r.id === recyclage.id || (r.ouverture === recyclage.ouverture && r.index === recyclage.index),
+  );
+  if (deja) return;
+  ecrireDonnees({ ...actuelles, recyclages: [...actuelles.recyclages, recyclage] });
+}
+
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
 export function marquerAlbumVu(date: string | null): void {
   const actuelles = obtenirDonnees();
@@ -127,11 +160,8 @@ export function marquerAlbumVu(date: string | null): void {
 }
 
 /** Remplace toutes les données (import) : tout ou rien. */
-export function remplacerDonnees(
-  donnees: Omit<DonneesJoueur, 'albumVu' | 'profil'> & { profil: Pick<Profil, 'prenom' | 'theme'> },
-): void {
-  // Les préférences d'affichage de cet appareil sont gardées.
-  ecrireDonnees({ ...donnees, profil: { ...obtenirDonnees().profil, ...donnees.profil }, albumVu: null });
+export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu'>): void {
+  ecrireDonnees({ ...donnees, profil: { prenom: donnees.profil.prenom, theme: donnees.profil.theme }, albumVu: null });
 }
 
 /** Efface tout : le joueur repart comme un nouveau joueur. */

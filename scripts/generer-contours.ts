@@ -1,15 +1,20 @@
 /**
  * Génère les silhouettes grises des cases vides de l'album (public/contours/CODE.svg)
  * et les cartes stylisées des continents (public/continents/ID.svg).
- * Source : Natural Earth 1:50m via le paquet world-atlas (domaine public).
+ * Source : Natural Earth via le paquet world-atlas (domaine public) : 1:10m pour les
+ * silhouettes (Tuvalu n'existe pas en 1:50m), 1:50m pour les continents.
+ *
+ * Silhouette = bloc principal du pays : son plus grand territoire et les îles proches, de proche
+ * en proche (archipels compris). Les territoires lointains sont écartés (Guyane, Réunion pour la
+ * France ; Alaska, Hawaï pour les États-Unis ; Svalbard ; Canaries…), sinon le pays devient un point.
  *
  *   node scripts/generer-contours.ts
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { geoMercator, geoPath, geoCentroid, type GeoPermissibleObjects } from 'd3-geo';
+import { geoArea, geoCentroid, geoDistance, geoMercator, geoPath, type GeoPermissibleObjects } from 'd3-geo';
 import { feature } from 'topojson-client';
-import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import { CODES } from './reference-pays.ts';
 
@@ -19,10 +24,73 @@ const racine = new URL('../', import.meta.url);
 type PaysJson = { code: string; continent: string };
 type PaysSource = { cca3: string; ccn3: string; name: { common: string } };
 
-const topologie = require('world-atlas/countries-50m.json') as Topology<{ countries: GeometryCollection<{ name: string }> }>;
-const formes = feature(topologie, topologie.objects.countries) as FeatureCollection<Geometry, { name: string }>;
-const parNumero = new Map(formes.features.filter((f) => f.id !== undefined).map((f) => [String(f.id), f]));
-const parNom = new Map(formes.features.map((f) => [f.properties.name, f]));
+type Atlas = Topology<{ countries: GeometryCollection<{ name: string }> }>;
+type Index = { parNumero: Map<string, Feature<Geometry, { name: string }>>; parNom: Map<string, Feature<Geometry, { name: string }>> };
+
+function indexer(atlas: Atlas): Index {
+  const formes = feature(atlas, atlas.objects.countries) as FeatureCollection<Geometry, { name: string }>;
+  return {
+    // Premier arrivé gardé : 036 désigne aussi les îles Ashmore-et-Cartier, après l'Australie.
+    parNumero: formes.features.reduce((m, f) => {
+      if (f.id !== undefined && !m.has(String(f.id))) m.set(String(f.id), f);
+      return m;
+    }, new Map<string, Feature<Geometry, { name: string }>>()),
+    parNom: new Map(formes.features.map((f) => [f.properties.name, f])),
+  };
+}
+
+const fin = indexer(require('world-atlas/countries-10m.json') as Atlas);
+const moyen = indexer(require('world-atlas/countries-50m.json') as Atlas);
+
+/** Régions sans numéro ISO dans Natural Earth, rattachées au pays reconnu. */
+const RATTACHEMENTS: Record<string, string[]> = { SOM: ['Somaliland'], CYP: ['N. Cyprus'] };
+
+/** Distance maximale (en degrés) entre deux morceaux d'un même bloc. */
+const SAUT_MAX = 5;
+
+function polygonesDe(g: Geometry): Position[][][] {
+  if (g.type === 'Polygon') return [g.coordinates];
+  if (g.type === 'MultiPolygon') return g.coordinates;
+  if (g.type === 'GeometryCollection') return g.geometries.flatMap(polygonesDe);
+  return [];
+}
+
+/** Bloc principal : le plus grand polygone, puis les polygones proches, de proche en proche. */
+function blocPrincipal(polygones: Position[][][]): Geometry {
+  const morceaux = polygones.map((brut) => {
+    // Anneau mal orienté : d3 le lit comme « tout le globe sauf lui » ; on le retourne.
+    const inverse = geoArea({ type: 'Polygon', coordinates: brut }) > 2 * Math.PI;
+    const coordinates = inverse ? brut.map((anneau) => [...anneau].reverse()) : brut;
+    const g: Geometry = { type: 'Polygon', coordinates };
+    const aire = geoArea(g);
+    return { coordinates, aire, centre: geoCentroid(g) as [number, number], points: coordinates[0]! };
+  });
+  morceaux.sort((a, b) => b.aire - a.aire);
+  const gardes = morceaux.slice(0, 1);
+  const restants = morceaux.slice(1);
+  let ajout = true;
+  while (ajout) {
+    ajout = false;
+    for (let i = restants.length - 1; i >= 0; i--) {
+      const m = restants[i]!;
+      const proche = gardes.some((g) => {
+        // Distance du centre du morceau au point le plus proche d'un morceau gardé (échantillonné).
+        const pas = Math.max(1, Math.floor(g.points.length / 400));
+        for (let k = 0; k < g.points.length; k += pas) {
+          const p = g.points[k]! as [number, number];
+          if ((geoDistance(m.centre, p) * 180) / Math.PI <= SAUT_MAX) return true;
+        }
+        return false;
+      });
+      if (proche) {
+        gardes.push(m);
+        restants.splice(i, 1);
+        ajout = true;
+      }
+    }
+  }
+  return { type: 'MultiPolygon', coordinates: gardes.map((g) => g.coordinates) };
+}
 
 const pays = JSON.parse(await readFile(new URL('src/data/pays.json', racine), 'utf8')) as PaysJson[];
 const sources = require('world-countries') as PaysSource[];
@@ -95,19 +163,37 @@ await mkdir(new URL('public/contours/', racine), { recursive: true });
 const sansForme: string[] = [];
 const formesParContinent = new Map<string, Feature<Geometry>[]>();
 
+function trouver(index: Index, code: string): Feature<Geometry, { name: string }> | undefined {
+  const source = numeros.get(code);
+  return (source && index.parNom.get(source.name.common)) ?? (source && index.parNumero.get(source.ccn3));
+}
+
 for (const p of pays) {
-  const source = numeros.get(p.code);
-  const forme = (source && parNumero.get(source.ccn3)) ?? (source && parNom.get(source.name.common));
+  const forme = trouver(fin, p.code);
   if (!forme) {
     sansForme.push(p.code);
     continue;
   }
   const liste = formesParContinent.get(p.continent) ?? [];
-  liste.push(forme);
+  const formeContinent = trouver(moyen, p.code);
+  if (formeContinent) liste.push(formeContinent);
+  for (const nom of RATTACHEMENTS[p.code] ?? []) {
+    const r = moyen.parNom.get(nom);
+    if (r) liste.push(r);
+  }
   formesParContinent.set(p.continent, liste);
-  const projection = projectionPour(forme, [100, 100], 4);
-  let d = tracer(forme, projection, 0.3, 0.7);
-  if (!d) d = tracer(forme, projection, 0, 0.2); // pays fait d'îlots : on les garde tous
+
+  const polygones = [
+    ...polygonesDe(forme.geometry),
+    ...(RATTACHEMENTS[p.code] ?? []).flatMap((nom) => {
+      const r = fin.parNom.get(nom);
+      return r ? polygonesDe(r.geometry) : [];
+    }),
+  ];
+  const bloc: Feature<Geometry> = { type: 'Feature', properties: {}, geometry: blocPrincipal(polygones) };
+  const projection = projectionPour(bloc, [100, 100], 4);
+  let d = tracer(bloc, projection, 0.3, 0.6);
+  if (!d) d = tracer(bloc, projection, 0, 0.2); // pays fait d'îlots : on les garde tous
   await writeFile(
     new URL(`public/contours/${p.code}.svg`, racine),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${GRIS}" d="${d}"/></svg>\n`,

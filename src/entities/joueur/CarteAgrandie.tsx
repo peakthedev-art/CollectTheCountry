@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { CartePays, CONTINENTS, nomRarete, rareteDe, type Pays } from '@/entities/pays';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { CartePays, CONTINENTS, nomRarete, prixDe, rareteDe, type Pays } from '@/entities/pays';
+import { Piece } from '@/shared/Piece';
 import { pluriel } from '@/shared/format';
 import type { InfoPossession } from './collection';
 import styles from './CarteAgrandie.module.css';
@@ -10,12 +11,14 @@ type Props = {
   /** Exemplaire précis consulté (page Mes cartes). */
   exemplaire?: { rang: number; total: number; date: string };
   onFermer: () => void;
+  /** Action supplémentaire (ex. : recycler ce doublon). */
+  action?: ReactNode;
 };
 
 const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'long' });
 
 /** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons. */
-export function CarteAgrandie({ pays, info, exemplaire, onFermer }: Props) {
+export function CarteAgrandie({ pays, info, exemplaire, onFermer, action }: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -88,6 +91,12 @@ export function CarteAgrandie({ pays, info, exemplaire, onFermer }: Props) {
             <dd>{doublons === 0 ? 'Aucun' : pluriel(doublons, 'doublon')}</dd>
           </div>
           <div>
+            <dt>Prix de revente</dt>
+            <dd>
+              {prixDe(pays.pouvoir, pays.defense)} <Piece />
+            </dd>
+          </div>
+          <div>
             <dt>Numéro</dt>
             <dd>{pays.id}</dd>
           </div>
@@ -95,9 +104,12 @@ export function CarteAgrandie({ pays, info, exemplaire, onFermer }: Props) {
         {pays.estime && (
           <p className={styles.estime}>Un des scores de ce pays est estimé à la main, faute de donnée publiée.</p>
         )}
-        <button type="button" className={styles.fermer} onClick={onFermer} autoFocus>
-          Fermer
-        </button>
+        <div className={styles.actions}>
+          {action}
+          <button type="button" className={styles.fermer} onClick={onFermer} autoFocus>
+            Fermer
+          </button>
+        </div>
       </div>
     </dialog>
   );

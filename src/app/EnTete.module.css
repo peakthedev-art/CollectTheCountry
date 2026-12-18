@@ -18,6 +18,40 @@
   position: relative;
 }
 
+.pieces {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--fond-eleve);
+  color: var(--accent-fort);
+  font-weight: 700;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.solde {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  animation: gain 0.4s ease-out;
+}
+
+@keyframes gain {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solde {
+    animation: none;
+  }
+}
+
 .marque {
   display: flex;
   align-items: center;
@@ -144,6 +178,11 @@
   .nav ul {
     flex-direction: row;
     padding: 0;
+  }
+
+  .pieces {
+    order: 2;
+    margin-left: 0;
   }
 
   .lien {

@@ -11,7 +11,8 @@ import {
   remplacerDonnees,
   type Theme,
 } from '@/entities/joueur/store';
-import { cartesObtenues } from '@/entities/joueur/collection';
+import { cartesObtenues, soldePieces } from '@/entities/joueur/collection';
+import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -35,6 +36,8 @@ function messageExport(e: unknown): string {
       return 'Export refusé : l’historique de vos packs dépasse le rythme du jeu (1 pack toutes les 10 minutes, 5 en réserve).';
     case 'signature':
       return 'Export refusé : vos données ont été modifiées.';
+    case 'recyclage':
+      return `Export refusé : ${e.message}`;
     default:
       return `Export refusé : ${e.message}`;
   }
@@ -54,7 +57,7 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures } = useJoueur();
+  const { profil, ouvertures, recyclages } = useJoueur();
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -63,7 +66,7 @@ export function PageProfil() {
   const [aEffacer, setAEffacer] = useState(false);
 
   const stats = useMemo(() => {
-    const cartes = cartesObtenues(ouvertures);
+    const cartes = cartesObtenues(ouvertures, recyclages);
     const possedes = new Set(cartes.map((c) => c.paysId));
     const parRarete = RARETES.map((r) => {
       const pays = PAYS.filter((p) => rareteDe(p.pouvoir, p.defense) === r.id);
@@ -75,9 +78,11 @@ export function PageProfil() {
       doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
       premiere: cartes[0]?.date ?? null,
+      pieces: soldePieces(recyclages),
+      recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures]);
+  }, [ouvertures, recyclages]);
 
   async function exporter() {
     setOccupe(true);
@@ -86,7 +91,12 @@ export function PageProfil() {
       if (!obtenirDonnees().packs) await preparerNouveauJoueur();
       const d = obtenirDonnees();
       if (!d.packs) throw new Error('Réserve absente');
-      const { fichier } = await demanderExport({ profil: d.profil, packs: d.packs, ouvertures: d.ouvertures });
+      const { fichier } = await demanderExport({
+        profil: d.profil,
+        packs: d.packs,
+        ouvertures: d.ouvertures,
+        recyclages: d.recyclages,
+      });
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
       setMessage({ type: 'info', texte: 'Fichier exporté et signé.' });
@@ -111,7 +121,9 @@ export function PageProfil() {
         return;
       }
       const { valide } = await demanderVerification(lecture.empreinte, lecture.signature);
-      const cartesConnues = lecture.contenu.ouvertures.every((o) => o.cartes.every((c) => paysParId(c)));
+      const cartesConnues =
+        lecture.contenu.ouvertures.every((o) => o.cartes.every((c) => paysParId(c))) &&
+        (lecture.contenu.recyclages ?? []).every((r) => paysParId(r.pays));
       if (!valide || !cartesConnues) {
         setMessage({ type: 'erreur', texte: 'Fichier corrompu.' });
         return;
@@ -134,8 +146,14 @@ export function PageProfil() {
   function confirmerImport() {
     if (!aImporter) return;
     // Tout ou rien : les données actuelles sont remplacées d'un bloc.
-    remplacerDonnees({ profil: aImporter.profil, packs: aImporter.packs, ouvertures: aImporter.ouvertures });
-    const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0);
+    remplacerDonnees({
+      profil: aImporter.profil,
+      packs: aImporter.packs,
+      ouvertures: aImporter.ouvertures,
+      recyclages: aImporter.recyclages ?? [],
+    });
+    const cartes =
+      aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
     setAImporter(null);
     setMessage({ type: 'info', texte: `Données importées : ${pluriel(cartes, 'carte')}.` });
   }
@@ -198,6 +216,16 @@ export function PageProfil() {
           <div>
             <dt>Doublons</dt>
             <dd>{nombre(stats.doublons)}</dd>
+          </div>
+          <div>
+            <dt>Pièces</dt>
+            <dd>
+              {nombre(stats.pieces)} <Piece />
+            </dd>
+          </div>
+          <div>
+            <dt>Doublons recyclés</dt>
+            <dd>{nombre(stats.recyclees)}</dd>
           </div>
           <div>
             <dt>Packs ouverts</dt>
