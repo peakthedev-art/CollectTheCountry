@@ -8,7 +8,9 @@ import { PageHome } from '@/features/packs/PageHome';
 const chargeurs = {
   cartes: () => import('@/features/cartes/PageCartes').then((m) => ({ Component: m.PageCartes })),
   album: () => import('@/features/album/PageAlbum').then((m) => ({ Component: m.PageAlbum })),
+  marche: () => import('@/features/packs/PageMarche').then((m) => ({ Component: m.PageMarche })),
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
+  parametres: () => import('@/features/parametres/PageParametres').then((m) => ({ Component: m.PageParametres })),
   apropos: () => import('@/features/apropos/PageAPropos').then((m) => ({ Component: m.PageAPropos })),
 };
 
@@ -25,7 +27,9 @@ export const routeur = createBrowserRouter([
       { path: '/', element: <PageHome /> },
       { path: '/cartes', lazy: chargeurs.cartes },
       { path: '/album', lazy: chargeurs.album },
+      { path: '/marche', lazy: chargeurs.marche },
       { path: '/profil', lazy: chargeurs.profil },
+      { path: '/parametres', lazy: chargeurs.parametres },
       { path: '/a-propos', lazy: chargeurs.apropos },
       { path: '*', element: <PageIntrouvable /> },
     ],

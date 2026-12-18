@@ -2,6 +2,8 @@
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { signer, verifier } from './hmac.js';
 import { verifierRecyclages } from './recyclage.js';
+import { soldeJamaisNegatif, verifierAchats } from './marche.js';
+import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import {
   APPLICATION,
@@ -52,7 +54,8 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
       !ISO.test(o.date) ||
       typeof o.sig !== 'string' ||
       !Array.isArray(o.cartes) ||
-      o.cartes.length !== CARTES_PAR_PACK ||
+      o.cartes.length < 1 ||
+      o.cartes.length > CARTES_MAX ||
       !o.cartes.every((c) => typeof c === 'string' && IDS_PAYS.has(c))
     ) {
       return refus('forme', 'Historique invalide.', 400);
@@ -64,8 +67,14 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     ouvertures.push({ ...ouverture, sig: o.sig });
   }
 
+  // Packs achetés au Marché : reliés à leur achat signé, hors du rythme des packs gratuits.
+  const achats = await verifierAchats(cle, d.achats, ouvertures);
+  if (!achats.ok) return refus('achat', achats.message);
+  const gratuites = ouvertures.filter((o) => !achats.achetees.has(o.id));
+  if (gratuites.some((o) => o.cartes.length !== CARTES_PAR_PACK)) return refus('historique', 'Un pack gratuit n’a pas 3 cartes.');
+
   // Rythme : jamais plus de 5 packs d'avance + 1 pack par 10 minutes.
-  const final = rejouerHistorique(ouvertures.map((o) => o.date));
+  const final = rejouerHistorique(gratuites.map((o) => o.date));
   if (final === null) return refus('rythme', 'L’historique dépasse le rythme des packs.');
   // La réserve gardée ne peut pas être plus généreuse que celle de l'historique rejoué.
   if (final !== 'vide' && calculerReserve(etat, maintenant).reserve > calculerReserve(final, maintenant).reserve) {
@@ -74,6 +83,9 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
 
   const recyclages = await verifierRecyclages(cle, d.recyclages, ouvertures);
   if (!recyclages.ok) return refus('recyclage', recyclages.message);
+  if (!soldeJamaisNegatif(recyclages.recyclages, achats.achats)) {
+    return refus('achat', 'Des achats dépassent les pièces gagnées.');
+  }
 
   ouvertures.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const contenu: ContenuFichier = {
@@ -84,6 +96,7 @@ export async function exporter(cle: string, donnees: unknown, maintenant: number
     packs: { reserve: etat.reserve, depuis: etat.depuis, sig: packs.sig },
     ouvertures,
     recyclages: recyclages.recyclages,
+    achats: achats.achats,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });
   return { ok: true, fichier: ecrireFichier(contenu, signature) };

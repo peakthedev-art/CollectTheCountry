@@ -10,12 +10,15 @@ const LIENS = [
   { vers: '/', libelle: 'Accueil' },
   { vers: '/cartes', libelle: 'Mes cartes' },
   { vers: '/album', libelle: 'Album' },
+  { vers: '/marche', libelle: 'Marché' },
   { vers: '/profil', libelle: 'Profil' },
+  { vers: '/parametres', libelle: 'Paramètres' },
 ] as const;
 
 export function EnTete() {
   const [ouvert, setOuvert] = useState(false);
-  const pieces = soldePieces(useJoueur().recyclages);
+  const { recyclages, achats } = useJoueur();
+  const pieces = soldePieces(recyclages, achats);
   const idMenu = useId();
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export function EnTete() {
           <img src="/favicon.svg" alt="" width={32} height={32} />
           <span>Collect The Country</span>
         </Link>
-        <Link to="/cartes" className={styles.pieces} title="Pièces gagnées en recyclant des doublons">
+        <Link to="/marche" className={styles.pieces} title="Vos pièces : à dépenser au Marché">
           {/* La clé relance la petite animation à chaque gain. */}
           <span key={pieces} className={styles.solde}>
             <Piece taille="1.15em" />

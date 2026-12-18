@@ -73,11 +73,19 @@ export function tirerMutation(probas: Probabilites = PROBABILITES_INITIALES): Ra
   return tirerPondere(probas.mutations, RARETES_MUTATION);
 }
 
-/** Pack normal : chaque carte selon les chances. Pack muté : toutes les cartes de sa rareté. */
+/**
+ * Pack normal : peut muter ; chaque carte selon les chances. Pack muté : toutes ses cartes de sa rareté.
+ * `rarete` : pack déjà muté (acheté au Marché), qui ne mute plus.
+ */
 export function tirerPack(
   n: number,
   probas: Probabilites = PROBABILITES_INITIALES,
+  options: { rarete?: RareteMutation | null } = {},
 ): { cartes: string[]; mutation: RareteMutation | null } {
+  if (options.rarete) {
+    const rarete = options.rarete;
+    return { cartes: Array.from({ length: n }, () => paysDe(rarete, GROUPES)!), mutation: null };
+  }
   const mutation = tirerMutation(probas);
   if (mutation && (GROUPES.get(mutation)?.length ?? 0) > 0) {
     return { cartes: Array.from({ length: n }, () => paysDe(mutation, GROUPES)!), mutation };

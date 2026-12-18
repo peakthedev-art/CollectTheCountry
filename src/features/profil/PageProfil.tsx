@@ -9,7 +9,6 @@ import {
   modifierProfil,
   obtenirDonnees,
   remplacerDonnees,
-  type Theme,
 } from '@/entities/joueur/store';
 import { cartesObtenues, soldePieces } from '@/entities/joueur/collection';
 import { Piece } from '@/shared/Piece';
@@ -17,11 +16,6 @@ import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joue
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './PageProfil.module.css';
-
-const THEMES: { id: Theme; libelle: string }[] = [
-  { id: 'sombre', libelle: 'Sombre' },
-  { id: 'clair', libelle: 'Clair' },
-];
 
 const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
 
@@ -37,6 +31,8 @@ function messageExport(e: unknown): string {
     case 'signature':
       return 'Export refusé : vos données ont été modifiées.';
     case 'recyclage':
+    case 'achat':
+    case 'historique':
       return `Export refusé : ${e.message}`;
     default:
       return `Export refusé : ${e.message}`;
@@ -57,7 +53,7 @@ function telecharger(texte: string, nom: string) {
 }
 
 export function PageProfil() {
-  const { profil, ouvertures, recyclages } = useJoueur();
+  const { profil, ouvertures, recyclages, achats } = useJoueur();
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -78,11 +74,12 @@ export function PageProfil() {
       doublons: cartes.filter((c) => c.doublon).length,
       packs: ouvertures.length,
       premiere: cartes[0]?.date ?? null,
-      pieces: soldePieces(recyclages),
+      pieces: soldePieces(recyclages, achats),
+      achats: achats.length,
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [ouvertures, recyclages]);
+  }, [ouvertures, recyclages, achats]);
 
   async function exporter() {
     setOccupe(true);
@@ -96,6 +93,7 @@ export function PageProfil() {
         packs: d.packs,
         ouvertures: d.ouvertures,
         recyclages: d.recyclages,
+        achats: d.achats,
       });
       const jour = new Date().toISOString().slice(0, 10);
       telecharger(fichier, `collect-the-country-${jour}.json`);
@@ -151,6 +149,7 @@ export function PageProfil() {
       packs: aImporter.packs,
       ouvertures: aImporter.ouvertures,
       recyclages: aImporter.recyclages ?? [],
+      achats: aImporter.achats ?? [],
     });
     const cartes =
       aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - (aImporter.recyclages?.length ?? 0);
@@ -178,27 +177,6 @@ export function PageProfil() {
         />
       </section>
 
-      <section className={page.encart}>
-        <fieldset className={styles.groupe}>
-          <legend>
-            <h2>Thème</h2>
-          </legend>
-          <div className={styles.choix}>
-            {THEMES.map((t) => (
-              <label key={t.id} className={styles.option}>
-                <input
-                  type="radio"
-                  name="theme"
-                  value={t.id}
-                  checked={profil.theme === t.id}
-                  onChange={() => modifierProfil({ theme: t.id })}
-                />
-                {t.libelle}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </section>
 
       <section className={page.encart} aria-labelledby="titre-stats">
         <h2 id="titre-stats">Statistiques</h2>
@@ -226,6 +204,10 @@ export function PageProfil() {
           <div>
             <dt>Doublons recyclés</dt>
             <dd>{nombre(stats.recyclees)}</dd>
+          </div>
+          <div>
+            <dt>Achats au Marché</dt>
+            <dd>{nombre(stats.achats)}</dd>
           </div>
           <div>
             <dt>Packs ouverts</dt>

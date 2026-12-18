@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { CartePays, nomRarete, rareteDe, type Pays, type RareteMutation } from '@/entities/pays';
 import { pluriel } from '@/shared/format';
-import { Pack } from './Pack';
+import { Pack } from '@/entities/marche';
 import styles from './OuverturePack.module.css';
 
 export type CarteTiree = { pays: Pays; nouvelle: boolean };
@@ -12,6 +12,12 @@ type Props = {
   cartes: CarteTiree[] | null;
   /** Rareté du pack s'il a muté (connue avec les cartes). */
   mutation: RareteMutation | null;
+  /** Nombre de cartes du pack (3, 5 ou 10), connu avant le tirage. */
+  nombreCartes?: number;
+  /** Pack acheté déjà muté (Rare, Epic…) : sa couleur dès le départ, sans animation de mutation. */
+  rarete?: RareteMutation | null;
+  /** Décoration du pack. */
+  skin?: string;
   onFermer: () => void;
   /** Absent s'il ne reste aucun pack. */
   onSuivant?: () => void;
@@ -26,12 +32,20 @@ const INSTANT_COULEUR = 700;
  * couleur), déchirure, cartes face cachée retournées une par une, récapitulatif.
  * Un clic sur le pack passe l'étape en cours.
  */
-export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) {
+export function OuverturePack({
+  cartes,
+  mutation,
+  nombreCartes = 3,
+  rarete = null,
+  skin,
+  onFermer,
+  onSuivant,
+}: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const [couleurMutee, setCouleurMutee] = useState(false);
   const [mutationFinie, setMutationFinie] = useState(false);
   const [dechirureFinie, setDechirureFinie] = useState(false);
-  const [retournees, setRetournees] = useState<boolean[]>([false, false, false]);
+  const [retournees, setRetournees] = useState<boolean[]>([]);
   const boutonsDos = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
@@ -66,15 +80,16 @@ export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) 
       setDechirureFinie(true);
     }
   }
-  const toutesRetournees = enCartes && retournees.every(Boolean);
+  const toutesRetournees = enCartes && cartes.every((_, i) => retournees[i] === true);
 
   useEffect(() => {
     if (enCartes) boutonsDos.current[0]?.focus();
   }, [enCartes]);
 
   function retourner(i: number) {
-    setRetournees((r) => r.map((v, j) => v || j === i));
-    const suivante = retournees.findIndex((v, j) => !v && j !== i);
+    const total = cartes?.length ?? 0;
+    setRetournees((r) => Array.from({ length: total }, (_, j) => r[j] === true || j === i));
+    const suivante = Array.from({ length: total }, (_, j) => j).find((j) => j !== i && retournees[j] !== true) ?? -1;
     if (suivante >= 0) boutonsDos.current[suivante]?.focus();
   }
 
@@ -105,7 +120,7 @@ export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) 
 
       {mutation && couleurMutee && (
         <p className={styles.mutation} data-rarete={mutation} role="status">
-          Pack {nomRarete(mutation)} : 3 cartes {nomRarete(mutation)}
+          Pack {nomRarete(mutation)} : {nombreCartes} cartes {nomRarete(mutation)}
         </p>
       )}
 
@@ -116,8 +131,10 @@ export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) 
             <Pack
               dechire={etape === 'dechirure'}
               onAnimationFinie={() => setDechirureFinie(true)}
-              mutation={couleurMutee ? mutation : null}
+              mutation={couleurMutee ? mutation : rarete}
               mute={etape === 'mutation'}
+              skin={skin}
+              cartes={nombreCartes}
             />
           </span>
           <span className={styles.attente} aria-live="polite">
@@ -128,7 +145,7 @@ export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) 
 
       {enCartes && (
         <>
-          <ul className={styles.cartes}>
+          <ul className={styles.cartes} data-nombre={cartes.length}>
             {cartes.map((c, i) => {
               const retournee = retournees[i] ?? false;
               return (
@@ -174,7 +191,7 @@ export function OuverturePack({ cartes, mutation, onFermer, onSuivant }: Props) 
 
           <div className={styles.actions}>
             {!toutesRetournees ? (
-              <button type="button" className={styles.secondaire} onClick={() => setRetournees([true, true, true])}>
+              <button type="button" className={styles.secondaire} onClick={() => setRetournees((cartes ?? []).map(() => true))}>
                 Tout retourner
               </button>
             ) : (

@@ -1,5 +1,5 @@
 import type { Probabilites, RareteMutation } from '@/entities/pays';
-import type { EtatPacksSigne, OuvertureSignee, Profil, RecyclageSigne } from './store';
+import type { AchatSigne, EtatPacksSigne, OuvertureSignee, Profil, RecyclageSigne } from './store';
 import { noterHeureServeur } from './horloge';
 
 export class ErreurJeu extends Error {
@@ -55,6 +55,7 @@ export function demanderExport(donnees: {
   packs: EtatPacksSigne;
   ouvertures: OuvertureSignee[];
   recyclages: RecyclageSigne[];
+  achats: AchatSigne[];
 }): Promise<{ fichier: string }> {
   return appeler({ action: 'exporter', ...donnees });
 }
@@ -78,4 +79,14 @@ export function demanderRecyclage(
   preuve: { ouverture: OuvertureSignee; index: number },
 ): Promise<{ recyclage: RecyclageSigne }> {
   return appeler({ action: 'recycler', carte, preuve });
+}
+
+/** Achat au Marché : le serveur recalcule le solde à partir des événements signés envoyés. */
+export function demanderAchat(donnees: {
+  article: string;
+  recyclages: RecyclageSigne[];
+  achats: AchatSigne[];
+  probas?: Probabilites;
+}): Promise<{ achat: AchatSigne; ouverture: OuvertureSignee | null; mutation: RareteMutation | null }> {
+  return appeler({ action: 'acheter', ...donnees });
 }

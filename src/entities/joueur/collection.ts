@@ -1,4 +1,4 @@
-import type { OuvertureSignee, RecyclageSigne } from './store';
+import type { AchatSigne, OuvertureSignee, RecyclageSigne } from './store';
 
 export type CarteObtenue = {
   /** Identifiant unique de l'exemplaire : ouverture + position dans le pack. */
@@ -47,9 +47,14 @@ export function paysPossedes(ouvertures: readonly OuvertureSignee[]): Set<string
   return new Set(ouvertures.flatMap((o) => o.cartes));
 }
 
-/** Solde : somme des pièces de tous les recyclages signés. */
-export function soldePieces(recyclages: readonly RecyclageSigne[]): number {
-  return recyclages.reduce((total, r) => total + r.pieces, 0);
+/** Solde : pièces des recyclages signés moins le prix des achats. */
+export function soldePieces(recyclages: readonly RecyclageSigne[], achats: readonly AchatSigne[] = []): number {
+  return recyclages.reduce((total, r) => total + r.pieces, 0) - achats.reduce((total, a) => total + a.prix, 0);
+}
+
+/** Skins possédés : le skin par défaut et ceux achetés. */
+export function skinsPossedes(achats: readonly AchatSigne[], skinDefaut: string): Set<string> {
+  return new Set([skinDefaut, ...achats.filter((a) => a.ouverture === null).map((a) => a.article)]);
 }
 
 export type InfoPossession = { premiereDate: string; exemplaires: number };

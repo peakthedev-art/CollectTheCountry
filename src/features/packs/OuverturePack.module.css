@@ -110,7 +110,7 @@
   perspective: 1400px;
 }
 
-.emplacement:nth-child(3) {
+.cartes[data-nombre='3'] .emplacement:nth-child(3) {
   grid-column: 1 / -1;
   width: calc(50% - 0.5rem);
   justify-self: center;
@@ -123,9 +123,16 @@
     gap: 1.5rem;
   }
 
-  .emplacement:nth-child(3) {
+  .cartes[data-nombre='3'] .emplacement:nth-child(3) {
     grid-column: auto;
     width: auto;
+  }
+
+  /* Super pack (5) et Mega pack (10) : autant de cartes par ligne que possible. */
+  .cartes:not([data-nombre='3']) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    max-width: 940px;
+    gap: 1rem;
   }
 }
 

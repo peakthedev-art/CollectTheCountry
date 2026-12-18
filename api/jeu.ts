@@ -14,6 +14,8 @@
  * POST { action: 'verifier', empreinte, signature }
  *                              vérifie un fichier importé (empreinte SHA-256 seulement)
  * POST { action: 'ouvrir', packs, probas? }  probas : debug seulement (voir src/entities/pays/probabilites.ts)
+ * POST { action: 'acheter', article, recyclages, achats, probas? }
+ *                              achat au Marché : solde vérifié, achat signé (+ ouverture du pack)
  * POST { action: 'debug-remplir' }
  *                              débogage : réserve remise à 5 packs. Refusée sauf sur le serveur
  *                              local (npm run dev) ou si DEBUG_PACKS=1 est défini sur Vercel.
@@ -22,7 +24,8 @@ import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { recycler } from './_lib/recyclage.js';
-import { PROBABILITES_INITIALES, lireProbabilites } from '../src/entities/pays/probabilites.js';
+import { acheter } from './_lib/marche.js';
+import { PROBABILITES_INITIALES, lireProbabilites, type Probabilites } from '../src/entities/pays/probabilites.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -104,14 +107,8 @@ export async function traiter(
           prochain: actuelle.prochain === null ? null : new Date(actuelle.prochain).toISOString(),
         });
       }
-      // Probabilités personnalisées : seulement en débogage, sinon refusées.
-      let probas = PROBABILITES_INITIALES;
-      if ((corps as Json).probas !== undefined) {
-        if (!options.debug) return erreur(403, 'debug', 'Probabilités personnalisées réservées au débogage.');
-        const lues = lireProbabilites((corps as Json).probas);
-        if (!lues) return erreur(400, 'probas', 'Probabilités invalides.');
-        probas = lues;
-      }
+      const probas = probabilitesDemandees(corps as Json, options);
+      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
       const tirage = tirerPack(CARTES_PAR_PACK, probas);
       // La mutation sert seulement à l'affichage : les cartes signées suffisent à tout contrôler.
       const ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
@@ -127,6 +124,14 @@ export async function traiter(
       if (!options.debug) return erreur(403, 'debug', 'Action réservée au débogage.');
       // Attention : un historique rempli ainsi dépasse le rythme et sera refusé à l'export.
       return json(200, { packs: await signerPacks({ reserve: RESERVE_MAX, depuis: heure }), heure });
+    }
+
+    case 'acheter': {
+      const probas = probabilitesDemandees(corps as Json, options);
+      if (!('cartes' in probas)) return erreur(probas.statut, probas.code, probas.message);
+      const resultat = await acheter(cle, corps as Json, heure, probas);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { achat: resultat.achat, ouverture: resultat.ouverture, mutation: resultat.mutation, heure });
     }
 
     case 'recycler': {
@@ -151,6 +156,16 @@ export async function traiter(
     default:
       return erreur(400, 'action', 'Action inconnue.');
   }
+}
+
+/** Probabilités personnalisées : seulement en débogage, sinon refusées. */
+function probabilitesDemandees(
+  corps: Json,
+  options: Options,
+): Probabilites | { statut: number; code: string; message: string } {
+  if (corps.probas === undefined) return PROBABILITES_INITIALES;
+  if (!options.debug) return { statut: 403, code: 'debug', message: 'Probabilités personnalisées réservées au débogage.' };
+  return lireProbabilites(corps.probas) ?? { statut: 400, code: 'probas', message: 'Probabilités invalides.' };
 }
 
 const optionsProduction = (): Options => ({ debug: process.env.DEBUG_PACKS === '1' });

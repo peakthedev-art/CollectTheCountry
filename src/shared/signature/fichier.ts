@@ -6,9 +6,9 @@
 import { empreinte } from './index.js';
 
 export const APPLICATION = 'collect-the-country';
-/** Version 2 : ajout des recyclages. Les fichiers de version 1 restent lisibles. */
-export const VERSION_FICHIER = 2;
-const VERSIONS_LUES = [1, 2];
+/** Version 2 : recyclages ; version 3 : achats du Marché. Les versions précédentes restent lisibles. */
+export const VERSION_FICHIER = 3;
+const VERSIONS_LUES = [1, 2, 3];
 
 export type ContenuFichier = {
   application: string;
@@ -19,6 +19,8 @@ export type ContenuFichier = {
   ouvertures: { id: string; date: string; cartes: string[]; sig: string }[];
   /** Absent en version 1. */
   recyclages?: { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number; sig: string }[];
+  /** Absent avant la version 3. */
+  achats?: { id: string; date: string; article: string; prix: number; ouverture: string | null; sig: string }[];
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -40,6 +42,18 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
             pays: r.pays,
             pieces: r.pieces,
             sig: r.sig,
+          })),
+        }
+      : {}),
+    ...(c.version >= 3
+      ? {
+          achats: (c.achats ?? []).map((a) => ({
+            id: a.id,
+            date: a.date,
+            article: a.article,
+            prix: a.prix,
+            ouverture: a.ouverture,
+            sig: a.sig,
           })),
         }
       : {}),
@@ -65,6 +79,7 @@ export function contenuValide(v: unknown): v is ContenuFichier {
     c.application === APPLICATION &&
     VERSIONS_LUES.includes(c.version as number) &&
     (c.version === 1 ? c.recyclages === undefined : recyclagesValides(c.recyclages)) &&
+    ((c.version as number) < 3 ? c.achats === undefined : achatsValides(c.achats)) &&
     estTexte(c.exporteLe) &&
     typeof profil === 'object' &&
     profil !== null &&
@@ -105,6 +120,25 @@ function recyclagesValides(v: unknown): boolean {
         Number.isInteger(x.index) &&
         estTexte(x.pays) &&
         Number.isInteger(x.pieces) &&
+        estTexte(x.sig)
+      );
+    })
+  );
+}
+
+function achatsValides(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((a: unknown) => {
+      const x = a as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.article) &&
+        Number.isInteger(x.prix) &&
+        (x.ouverture === null || estTexte(x.ouverture)) &&
         estTexte(x.sig)
       );
     })

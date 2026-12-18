@@ -23,11 +23,24 @@ export type RecyclageSigne = {
   sig: string;
 };
 
+/** Achat au Marché ; `ouverture` : id de l'ouverture du pack acheté (null pour un skin). */
+export type AchatSigne = {
+  id: string;
+  date: string;
+  article: string;
+  prix: number;
+  ouverture: string | null;
+  sig: string;
+};
+
 export type DonneesJoueur = {
   profil: Profil;
   packs: EtatPacksSigne | null;
   ouvertures: OuvertureSignee[];
   recyclages: RecyclageSigne[];
+  achats: AchatSigne[];
+  /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
+  skinPack: string | null;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
   albumVu: string | null;
 };
@@ -37,6 +50,8 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   packs: null,
   ouvertures: [],
   recyclages: [],
+  achats: [],
+  skinPack: null,
   albumVu: null,
 };
 
@@ -55,6 +70,8 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       packs: packsLisibles(brut.packs) ? brut.packs : null,
       ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
       recyclages: Array.isArray(brut.recyclages) ? brut.recyclages.filter(recyclageLisible) : [],
+      achats: Array.isArray(brut.achats) ? brut.achats.filter(achatLisible) : [],
+      skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
     };
   } catch {
@@ -93,6 +110,20 @@ function recyclageLisible(v: unknown): v is RecyclageSigne {
     typeof r.pays === 'string' &&
     Number.isInteger(r.pieces) &&
     typeof r.sig === 'string'
+  );
+}
+
+function achatLisible(v: unknown): v is AchatSigne {
+  const a = v as AchatSigne | null;
+  return (
+    typeof a === 'object' &&
+    a !== null &&
+    typeof a.id === 'string' &&
+    typeof a.date === 'string' &&
+    typeof a.article === 'string' &&
+    Number.isInteger(a.prix) &&
+    (a.ouverture === null || typeof a.ouverture === 'string') &&
+    typeof a.sig === 'string'
   );
 }
 
@@ -153,6 +184,21 @@ export function enregistrerRecyclage(recyclage: RecyclageSigne): void {
   ecrireDonnees({ ...actuelles, recyclages: [...actuelles.recyclages, recyclage] });
 }
 
+/** Enregistre un achat et, pour un pack, son ouverture, en une seule écriture. */
+export function enregistrerAchat(achat: AchatSigne, ouverture: OuvertureSignee | null): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.achats.some((a) => a.id === achat.id)) return;
+  ecrireDonnees({
+    ...actuelles,
+    achats: [...actuelles.achats, achat],
+    ouvertures: ouverture ? [...actuelles.ouvertures, ouverture] : actuelles.ouvertures,
+  });
+}
+
+export function choisirSkinPack(skin: string): void {
+  ecrireDonnees({ ...obtenirDonnees(), skinPack: skin });
+}
+
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
 export function marquerAlbumVu(date: string | null): void {
   const actuelles = obtenirDonnees();
@@ -160,8 +206,13 @@ export function marquerAlbumVu(date: string | null): void {
 }
 
 /** Remplace toutes les données (import) : tout ou rien. */
-export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu'>): void {
-  ecrireDonnees({ ...donnees, profil: { prenom: donnees.profil.prenom, theme: donnees.profil.theme }, albumVu: null });
+export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu' | 'skinPack'>): void {
+  ecrireDonnees({
+    ...donnees,
+    profil: { prenom: donnees.profil.prenom, theme: donnees.profil.theme },
+    skinPack: null,
+    albumVu: null,
+  });
 }
 
 /** Efface tout : le joueur repart comme un nouveau joueur. */

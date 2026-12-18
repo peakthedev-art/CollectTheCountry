@@ -1,0 +1,103 @@
+.solde {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.solde strong {
+  color: var(--accent-fort);
+  font-variant-numeric: tabular-nums;
+}
+
+.alerte,
+.succes {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+.alerte {
+  border: 1px solid #d46a6a;
+  background: color-mix(in srgb, #d46a6a 12%, transparent);
+}
+
+.succes {
+  border: 1px solid #4caf7d;
+  background: color-mix(in srgb, #4caf7d 12%, transparent);
+}
+
+/* Téléphone : 2 articles par ligne ; plus large : autant que possible. */
+.grille {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 600px) {
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.visuel {
+  width: min(100%, 150px);
+  margin-bottom: 0.4rem;
+}
+
+.article h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.acheter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  min-height: 44px;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acheter:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.manque {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.possede {
+  margin: auto 0 0;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  color: var(--texte-doux);
+  font-weight: 600;
+}

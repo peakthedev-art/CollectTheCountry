@@ -1,0 +1,98 @@
+.groupe {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.groupe legend {
+  padding: 0;
+}
+
+.note {
+  margin: 0 0 1rem;
+  color: var(--texte-doux);
+}
+
+.choix {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent-fort);
+}
+
+.option input {
+  accent-color: var(--accent);
+}
+
+.skins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1rem;
+}
+
+.skin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  cursor: pointer;
+  text-align: center;
+}
+
+.skin:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.skin:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skin[data-verrouille='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Bouton radio caché visuellement : toute la vignette se clique. */
+.skin input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.visuel {
+  width: 90px;
+}
+
+.nom {
+  font-weight: 700;
+}
+
+.etat {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}

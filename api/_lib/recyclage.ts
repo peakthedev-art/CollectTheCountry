@@ -3,6 +3,7 @@ import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { prixDe } from '../../src/entities/pays/prix.js';
 import { signer, verifier } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
+import { CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 
 type PaysPrix = { id: string; pouvoir: number; defense: number };
 const PAYS = new Map((paysJson as PaysPrix[]).map((p) => [p.id, p]));
@@ -28,7 +29,8 @@ export async function lireOuvertureSignee(cle: string, v: unknown): Promise<(Ouv
     !ISO.test(o.date) ||
     typeof o.sig !== 'string' ||
     !Array.isArray(o.cartes) ||
-    o.cartes.length !== 3 ||
+    o.cartes.length < 1 ||
+    o.cartes.length > CARTES_MAX ||
     !o.cartes.every((c) => typeof c === 'string' && PAYS.has(c))
   ) {
     return null;
@@ -54,12 +56,13 @@ export async function recycler(cle: string, corps: Record<string, unknown>, heur
   }
   const index = carte.index;
   const indexPreuve = preuve.index;
-  if (![0, 1, 2].includes(index as number) || ![0, 1, 2].includes(indexPreuve as number)) {
-    return { ok: false, statut: 400, code: 'forme', message: 'Position de carte invalide.' };
-  }
   const o = await lireOuvertureSignee(cle, carte.ouverture);
   const p = await lireOuvertureSignee(cle, preuve.ouverture);
   if (!o || !p) return { ok: false, statut: 403, code: 'signature', message: 'Ouverture modifiée ou invalide.' };
+  const positionValide = (i: unknown, n: number) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
+  if (!positionValide(index, o.cartes.length) || !positionValide(indexPreuve, p.cartes.length)) {
+    return { ok: false, statut: 400, code: 'forme', message: 'Position de carte invalide.' };
+  }
 
   const pays = o.cartes[index as number]!;
   if (p.cartes[indexPreuve as number] !== pays || (o.id === p.id && index === indexPreuve)) {

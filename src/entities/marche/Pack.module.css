@@ -12,7 +12,103 @@
   --pack-halo: transparent;
 }
 
-/* Packs mutés : couleur de leur rareté. */
+/* ---------- Skins (décorations achetées au Marché) ---------- */
+.pack[data-skin='ocean'] {
+  --pack-fond: linear-gradient(160deg, #19a3b8, #0b4f6c 55%, #1ec8c8);
+  --pack-lisere: #dff8ff;
+  --pack-texte: #effcff;
+}
+
+.pack[data-skin='jungle'] {
+  --pack-fond:
+    radial-gradient(ellipse at 20% 80%, rgba(120, 200, 90, 0.35), transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(60, 150, 70, 0.4), transparent 45%),
+    linear-gradient(160deg, #1f5a2c, #0d2a15 60%, #2c6e35);
+  --pack-lisere: #b6e388;
+  --pack-texte: #e4f7cf;
+}
+
+.pack[data-skin='braise'] {
+  --pack-fond:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 170, 60, 0.6), transparent 55%),
+    linear-gradient(160deg, #b3261e, #4a0a07 60%, #c2410c);
+  --pack-lisere: #e8955a;
+  --pack-texte: #ffe3c4;
+}
+
+.pack[data-skin='carbone'] {
+  --pack-fond:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2cqw, transparent 2cqw 4cqw),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 2cqw, transparent 2cqw 4cqw),
+    linear-gradient(160deg, #2b2f36, #0c0d10 60%, #2b2f36);
+  --pack-lisere: #c9d1db;
+  --pack-texte: #e8edf3;
+}
+
+.pack[data-skin='aurore'] {
+  --pack-fond:
+    linear-gradient(200deg, rgba(80, 255, 180, 0.45), transparent 45%),
+    linear-gradient(160deg, rgba(150, 90, 255, 0.5), transparent 60%),
+    linear-gradient(180deg, #071a2e, #0b2e3f);
+  --pack-lisere: #9ff5d0;
+  --pack-texte: #e6fff4;
+}
+
+.pack[data-skin='galaxie'] {
+  --pack-fond:
+    radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 70% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 15% 85%, #fff, transparent),
+    radial-gradient(circle at 30% 40%, rgba(255, 110, 199, 0.45), transparent 45%),
+    radial-gradient(circle at 75% 70%, rgba(58, 130, 224, 0.5), transparent 50%),
+    linear-gradient(160deg, #1a1036, #050414);
+  --pack-lisere: #d9c8ff;
+  --pack-texte: #f3ecff;
+}
+
+/* Reflet animé des skins Aurore et Galaxie (transform seulement). */
+.reflet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6cqw;
+  pointer-events: none;
+}
+
+.reflet::before {
+  content: '';
+  position: absolute;
+  inset: -50% -100%;
+  opacity: 0;
+}
+
+.pack[data-skin='aurore']:not([data-mutation]) .reflet::before,
+.pack[data-skin='galaxie']:not([data-mutation]) .reflet::before {
+  opacity: 1;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%);
+  animation: reflet-skin 4s ease-in-out infinite;
+}
+
+.pack[data-skin='aurore']:not([data-mutation]) .reflet::before {
+  background: linear-gradient(100deg, transparent 35%, rgba(120, 255, 200, 0.3) 50%, transparent 65%);
+}
+
+@keyframes reflet-skin {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(30%);
+  }
+}
+
+.pack[data-dechire='true'] .reflet {
+  opacity: 0;
+}
+
+/* Packs mutés : couleur de leur rareté (prime sur le skin). */
 .pack[data-mutation='rare'] {
   --pack-fond: linear-gradient(160deg, #3d7fe0, #163a7a 60%, #2c63bd);
   --pack-lisere: #b9d6ff;
@@ -200,6 +296,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reflet::before {
+    animation: none !important;
+  }
+
   .pack[data-mute='true'],
   .pack[data-mutation] .halo {
     animation: none;

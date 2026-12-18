@@ -10,7 +10,7 @@ import { useEnLigne } from '@/shared/useEnLigne';
 import { DEBUG_ACTIF, demanderDebugRemplir, demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { OuverturePack, type CarteTiree } from './OuverturePack';
-import { Pack } from './Pack';
+import { Pack, SKIN_DEFAUT } from '@/entities/marche';
 import { PanneauProbas } from './PanneauProbas';
 import { probasDebug } from './probasDebug';
 import { useReserve } from './useReserve';
@@ -33,7 +33,8 @@ function messageErreur(e: unknown): string {
 }
 
 export function PageHome() {
-  const { profil, packs, ouvertures } = useJoueur();
+  const { profil, packs, ouvertures, skinPack } = useJoueur();
+  const skin = skinPack ?? SKIN_DEFAUT;
   const reserve = useReserve(packs);
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const [session, setSession] = useState<Session | null>(null);
@@ -125,7 +126,7 @@ export function PageHome() {
                       disabled={ouvertureEnCours || !enLigne}
                       aria-label="Ouvrir un pack"
                     >
-                      <Pack />
+                      <Pack skin={skin} />
                     </button>
                   ) : (
                     <span className={styles.packVide} aria-hidden="true" />
@@ -196,6 +197,7 @@ export function PageHome() {
           key={session.numero}
           cartes={session.cartes}
           mutation={session.mutation}
+          skin={skin}
           onFermer={() => setSession(null)}
           onSuivant={disponibles > 0 ? () => void ouvrir() : undefined}
         />
