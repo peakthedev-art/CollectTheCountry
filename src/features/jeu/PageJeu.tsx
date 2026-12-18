@@ -155,7 +155,7 @@ export function PageJeu() {
               <li>poser une carte : son coût ;</li>
               <li>attaquer avec un attaquant : {COUT_ATTAQUE} ⚡ ;</li>
               <li>soigner une carte du plateau (+50 % de sa défense) : {COUT_SOIN} ⚡ ;</li>
-              <li>faire revivre une carte détruite (elle revient en main) : {COUT_REVIVRE} ⚡.</li>
+              <li>faire revivre une carte détruite, une seule fois par carte (elle revient en main) : {COUT_REVIVRE} ⚡.</li>
             </ul>
           </li>
           <li>
@@ -163,13 +163,16 @@ export function PageJeu() {
             main passe.
           </li>
           <li>
-            <strong>Défenseurs</strong> (devant, {DEFENSEURS_MAX} au plus) : ils n’attaquent pas, mais ripostent de 25 %
-            de leur pouvoir s’ils survivent à une attaque. <strong>Attaquants</strong> (derrière, sans limite) : ils
-            visent le défenseur de leur choix ; sans défenseur, un attaquant adverse.
+            <strong>Défenseurs</strong> (devant, {DEFENSEURS_MAX} au plus) : ils n’attaquent pas, ils protègent.{' '}
+            <strong>Attaquants</strong> (derrière, sans limite) : ils visent le défenseur de leur choix ; sans défenseur,
+            un attaquant adverse.
           </li>
           <li>
             Une attaque inflige de 50 % à 100 % du pouvoir de la carte, retirés de la défense de la cible (au moins{' '}
             {DEFENSE_MIN}). À 0, la carte est détruite.
+          </li>
+          <li>
+            Mort subite à partir de la 11e manche : plus de soins, dégâts doublés.
           </li>
           <li>
             Victoire : détruire les {CARTES_PAR_DECK} cartes adverses, ou que l’adversaire, ayant perdu une carte,

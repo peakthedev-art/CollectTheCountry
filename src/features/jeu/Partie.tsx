@@ -9,7 +9,7 @@ import { demanderVictoire, ErreurJeu, type JetonPartie } from '@/entities/joueur
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrerVictoire, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { deckBot, prochaineAction } from './bot';
+import { decrireAction, deckBot, prochaineAction, type ActionBot } from './bot';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
@@ -21,6 +21,7 @@ import {
   creerPartie,
   DEFENSEURS_MAX,
   DUREE_TOUR,
+  estMortSubite,
   finirTour,
   peutAttaquer,
   peutPoser,
@@ -38,7 +39,29 @@ import {
 } from './moteur';
 import styles from './Partie.module.css';
 
-const DELAI_BOT = 850;
+/** Le bot « réfléchit » avant chaque action… */
+const PAUSE_REFLEXION = 1300;
+/** …puis montre ce qu'il va faire avant de le jouer. */
+const PAUSE_INTENTION = 1300;
+/** Au début de son tour, le bot attend la fin de l'annonce « À l'adversaire ». */
+const DELAI_BOT_DEBUT = 1700;
+
+type Anim = 'pose' | 'attaque-haut' | 'attaque-bas' | 'touche' | 'soin' | 'revit';
+
+function appliquer(p: EtatPartie, action: ActionBot): EtatPartie {
+  switch (action.type) {
+    case 'poser':
+      return poser(p, 'bot', action.uid, action.role);
+    case 'attaquer':
+      return attaquer(p, 'bot', action.attaquant, action.cible);
+    case 'soigner':
+      return soigner(p, 'bot', action.uid);
+    case 'revivre':
+      return revivre(p, 'bot', action.uid);
+    default:
+      return finirTour(p, action.message);
+  }
+}
 
 /** Action choisie avec les boutons, puis la ou les cartes concernées. */
 type Mode =
@@ -77,6 +100,15 @@ function Chrono({ onFin }: { onFin: () => void }) {
   );
 }
 
+/** Grande annonce du changement de tour, qui s'efface d'elle-même. */
+function Annonce({ texte, camp }: { texte: string; camp: Camp }) {
+  return (
+    <div className={styles.annonce} data-camp={camp} role="status">
+      <span>{texte}</span>
+    </div>
+  );
+}
+
 /** Une partie contre le bot : placement gratuit, tirage au sort, puis tours jusqu'à la victoire ou la défaite. */
 export function Partie({
   deck,
@@ -99,6 +131,7 @@ export function Partie({
   const [aPlacer, setAPlacer] = useState<string | null>(null);
   const enPlacement = partie.phase === 'placement';
   const enCours = partie.phase === 'jeu' && partie.vainqueur === null;
+  const mortSubite = estMortSubite(partie);
   const tourJoueur = partie.tour === 'joueur' && enCours;
   const vrai = partie.cotes.joueur;
   const bot = partie.cotes.bot;
@@ -119,30 +152,70 @@ export function Partie({
     setPartie((p) => (p.numeroTour === numero ? finirTour(p) : p));
   }
 
-  // Le bot joue un coup toutes les ~0,85 s, pour qu'on voie chaque action.
+  // Le bot réfléchit, annonce son action (cartes en surbrillance), puis la joue.
+  const [intention, setIntention] = useState<{ action: ActionBot; numero: number; texte: string } | null>(null);
+  const tourBot = partie.tour === 'bot' && enCours;
+  const intentionActive = tourBot && intention?.numero === numero ? intention : null;
   useEffect(() => {
-    if (partie.tour !== 'bot' || partie.vainqueur !== null || partie.phase !== 'jeu') return;
-    const minuteur = window.setTimeout(() => {
-      setPartie((p) => {
-        const action = prochaineAction(p);
-        switch (action.type) {
-          case 'poser':
-            return poser(p, 'bot', action.uid, action.role);
-          case 'attaquer':
-            return attaquer(p, 'bot', action.attaquant, action.cible);
-          case 'soigner':
-            return soigner(p, 'bot', action.uid);
-          case 'revivre':
-            return revivre(p, 'bot', action.uid);
-          default:
-            return finirTour(p);
-        }
-      });
-    }, DELAI_BOT);
+    if (!tourBot) return;
+    let minuteur: number;
+    if (!intentionActive) {
+      const debut = /^(Tour du bot|Mort subite|Tirage au sort)/.test(partie.journal[0] ?? '');
+      minuteur = window.setTimeout(
+        () => {
+          const action = prochaineAction(partie);
+          setIntention({ action, numero: partie.numeroTour, texte: decrireAction(partie, action) });
+        },
+        debut ? DELAI_BOT_DEBUT : PAUSE_REFLEXION,
+      );
+    } else {
+      minuteur = window.setTimeout(
+        () => {
+          setPartie((p) => (p.tour === 'bot' && p.numeroTour === intentionActive.numero ? appliquer(p, intentionActive.action) : p));
+          setIntention(null);
+        },
+        intentionActive.action.type === 'fin' ? PAUSE_INTENTION / 2 : PAUSE_INTENTION,
+      );
+    }
     return () => {
       window.clearTimeout(minuteur);
     };
-  }, [partie]);
+  }, [partie, tourBot, intentionActive]);
+
+  // Cartes mises en avant par l'intention du bot.
+  const intentionSource =
+    intentionActive?.action.type === 'attaquer'
+      ? intentionActive.action.attaquant
+      : intentionActive?.action.type === 'soigner'
+        ? intentionActive.action.uid
+        : null;
+  const intentionCible = intentionActive?.action.type === 'attaquer' ? intentionActive.action.cible : null;
+  const intentionCarte =
+    intentionActive?.action.type === 'poser' || intentionActive?.action.type === 'revivre'
+      ? [...bot.main, ...bot.cimetiere].find(
+          (c) => c.uid === (intentionActive.action as { uid: string }).uid,
+        )
+      : undefined;
+
+  /** Animation de la carte `uid` selon la dernière action (clé = id de l'action, pour la rejouer). */
+  function animDe(uid: string): { anim: Anim; id: number } | null {
+    const coup = partie.dernierCoup;
+    if (!coup) return null;
+    if (coup.source === uid) return { anim: coup.camp === 'joueur' ? 'attaque-haut' : 'attaque-bas', id: coup.id };
+    if (coup.cible !== uid) return null;
+    const anim: Anim =
+      coup.type === 'attaque' ? 'touche' : coup.type === 'soin' ? 'soin' : coup.type === 'pose' ? 'pose' : 'revit';
+    return { anim, id: coup.id };
+  }
+
+  /** Carte détruite par la dernière attaque, montrée le temps de son animation dans sa rangée. */
+  function fantome(camp: Camp, role: 'defenseur' | 'attaquant') {
+    const coup = partie.dernierCoup;
+    if (!coup || coup.type !== 'attaque' || !coup.detruite || coup.camp === camp || coup.zone !== role) return null;
+    const carte = partie.cotes[camp].cimetiere.find((c) => c.uid === coup.cible);
+    if (!carte) return null;
+    return <CarteCombat key={`fantome-${coup.id}`} carte={carte} anim="detruite" effet={{ id: coup.id, type: 'attaque', valeur: coup.valeur }} />;
+  }
 
   // Ce que chaque bouton d'action permet en ce moment.
   const possible = {
@@ -158,10 +231,8 @@ export function Partie({
 
   function effetSur(uid: string) {
     const coup = partie.dernierCoup;
-    if (!coup) return null;
-    if (coup.cible === uid) return { id: coup.id, type: coup.type, valeur: coup.valeur };
-    if (coup.riposte?.cible === uid) return { id: coup.id, type: 'attaque' as const, valeur: coup.riposte.valeur };
-    return null;
+    if (!coup || coup.cible !== uid || (coup.type !== 'attaque' && coup.type !== 'soin')) return null;
+    return { id: coup.id, type: coup.type, valeur: coup.valeur };
   }
 
   function jouer(suite: EtatPartie) {
@@ -195,10 +266,13 @@ export function Partie({
   function maCarte(c: CarteEnJeu, zone: 'main' | 'defenseur' | 'attaquant' | 'cimetiere') {
     const clic = clicMaCarte(c, zone);
     const choisie = c.uid === attaquantChoisi || c.uid === carteAPoser?.uid || (enPlacement && c.uid === aPlacer);
+    const a = zone === 'cimetiere' ? null : animDe(c.uid);
     return (
       <CarteCombat
-        key={c.uid}
+        key={a ? `${c.uid}-${a.id}` : c.uid}
         carte={c}
+        anim={a?.anim ?? (enPlacement && zone !== 'main' ? 'pose' : undefined)}
+        ciblable={c.uid === intentionCible}
         cout={zone === 'main'}
         detruite={zone === 'cimetiere'}
         effet={effetSur(c.uid)}
@@ -214,11 +288,15 @@ export function Partie({
     <div className={styles.rangee} data-role={role} data-camp={camp}>
       <span className={styles.etiquette}>{role === 'defenseur' ? 'Défense' : 'Attaque'}</span>
       <div className={styles.cartes}>
-        {cartes.map((c) =>
-          camp === 'bot' ? (
+        {cartes.map((c) => {
+          if (camp !== 'bot') return maCarte(c, role);
+          const a = animDe(c.uid);
+          return (
             <CarteCombat
-              key={c.uid}
+              key={a ? `${c.uid}-${a.id}` : c.uid}
               carte={c}
+              anim={a?.anim}
+              selectionnee={c.uid === intentionSource}
               ciblable={cibles.has(c.uid)}
               effet={effetSur(c.uid)}
               onClick={
@@ -228,14 +306,12 @@ export function Partie({
               }
               libelle={`Attaquer ${c.nom}`}
             />
-          ) : (
-            maCarte(c, role)
-          ),
+          );
+        })}
+        {fantome(camp, role)}
+        {role === 'defenseur' && cartes.length < DEFENSEURS_MAX && (
+          <span className={styles.emplacementVide} aria-hidden="true" />
         )}
-        {role === 'defenseur' &&
-          Array.from({ length: DEFENSEURS_MAX - cartes.length }, (_, i) => (
-            <span key={`vide-${i}`} className={styles.emplacementVide} aria-hidden="true" />
-          ))}
         {role === 'attaquant' && cartes.length === 0 && <span className={styles.emplacementVide} aria-hidden="true" />}
       </div>
     </div>
@@ -289,7 +365,26 @@ export function Partie({
     }
 
     if (!tourJoueur) {
-      return <p className={styles.consigne}>{enCours ? 'Le bot joue son tour…' : 'Partie terminée.'}</p>;
+      if (!enCours) return <p className={styles.consigne}>Partie terminée.</p>;
+      return (
+        <div className={styles.reflexion} aria-live="polite">
+          {intentionActive ? (
+            <>
+              {intentionCarte && <CarteCombat carte={intentionCarte} cout anim="pose" />}
+              <p className={styles.intention}>{intentionActive.texte}</p>
+            </>
+          ) : (
+            <p className={styles.consigne}>
+              Le bot réfléchit
+              <span className={styles.points} aria-hidden="true">
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+              </span>
+            </p>
+          )}
+        </div>
+      );
     }
 
     if (mode) {
@@ -345,7 +440,11 @@ export function Partie({
             className={styles.action}
             data-action="attaquer"
             disabled={!possible.attaquer}
-            onClick={() => setMode({ action: 'attaquer', attaquant: null })}
+            onClick={() => {
+              const prets = moi.attaquants.filter((c) => peutAttaquer(partie, 'joueur', c.uid));
+              setMode({ action: 'attaquer', attaquant: prets.length === 1 ? prets[0]!.uid : null });
+            }}
+            aria-label={`Attaquer, ${COUT_ATTAQUE} éclairs`}
           >
             Attaquer <small>{COUT_ATTAQUE} ⚡</small>
           </button>
@@ -364,8 +463,9 @@ export function Partie({
             data-action="soigner"
             disabled={!possible.soigner}
             onClick={() => setMode({ action: 'soigner' })}
+            aria-label={mortSubite ? 'Soigner : impossible pendant la mort subite' : `Soigner, ${COUT_SOIN} éclairs`}
           >
-            Soigner <small>{COUT_SOIN} ⚡</small>
+            Soigner <small>{mortSubite ? 'mort subite' : `${COUT_SOIN} ⚡`}</small>
           </button>
           <button
             type="button"
@@ -373,6 +473,7 @@ export function Partie({
             data-action="revivre"
             disabled={!possible.revivre}
             onClick={() => setMode({ action: 'revivre' })}
+            aria-label={`Faire revivre, ${COUT_REVIVRE} éclairs`}
           >
             Faire revivre <small>{COUT_REVIVRE} ⚡</small>
           </button>
@@ -385,7 +486,7 @@ export function Partie({
   }
 
   return (
-    <div className={styles.partie}>
+    <div className={styles.partie} data-tour={enCours ? partie.tour : undefined}>
       {/* ---------- Bot ---------- */}
       <div className={styles.bandeau} data-camp="bot" data-actif={partie.tour === 'bot' && enCours}>
         <span className={styles.qui}>Bot</span>
@@ -403,15 +504,24 @@ export function Partie({
       {rangee(bot.attaquants, 'bot', 'attaquant')}
       {rangee(bot.defenseurs, 'bot', 'defenseur')}
 
+      {enCours && <Annonce key={numero} texte={tourJoueur ? 'À vous !' : 'À l’adversaire'} camp={partie.tour} />}
+
       {/* ---------- Milieu : tour, minuteur et dernier coup ---------- */}
-      <div className={styles.milieu}>
+      <div className={styles.milieu} data-camp={enCours ? partie.tour : undefined}>
         <p className={styles.tour}>
           {enPlacement ? 'Placement' : !enCours ? 'Partie terminée' : tourJoueur ? 'Votre tour' : 'Tour du bot'}
           {enCours && <Chrono key={numero} onFin={tempsEcoule} />}
+          {mortSubite && enCours && <span className={styles.mortSubite}>Mort subite</span>}
+          {!mortSubite && enCours && (
+            <span className={styles.manche}>Manche {Math.ceil(numero / 2)}</span>
+          )}
         </p>
-        <p key={partie.journal.length + (partie.journal[0] ?? '')} className={styles.journal} aria-live="polite">
-          {partie.journal[0]}
-        </p>
+        <div className={styles.journaux}>
+          <p key={partie.journal.length + (partie.journal[0] ?? '')} className={styles.journal} aria-live="polite">
+            {partie.journal[0]}
+          </p>
+          {partie.journal[1] && <p className={styles.journalAvant}>{partie.journal[1]}</p>}
+        </div>
       </div>
 
       {/* ---------- Joueur ---------- */}

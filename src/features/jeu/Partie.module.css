@@ -265,6 +265,12 @@ button.carte:hover {
   animation: degats 1.1s ease-out forwards;
 }
 
+.note {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #c9a0ff;
+}
+
 .degats[data-type='soin'] {
   background: #2f9e5c;
 }
@@ -301,6 +307,24 @@ button.carte:hover {
   font-weight: 800;
 }
 
+.manche,
+.mortSubite {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--police-texte);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texte-doux);
+  background: var(--fond-creux);
+}
+
+.mortSubite {
+  background: #7a1f1f;
+  color: #fff;
+  font-weight: 800;
+}
+
 .chrono {
   margin-left: 0.6rem;
   padding: 0.05rem 0.5rem;
@@ -314,6 +338,20 @@ button.carte:hover {
 .chrono[data-urgent='true'] {
   background: #e05555;
   color: #fff;
+}
+
+.journaux {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.journalAvant {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--texte-doux);
+  opacity: 0.7;
 }
 
 .journal {
@@ -556,12 +594,364 @@ button.carte:hover {
   }
 }
 
+@keyframes fondu {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .carte[data-anim],
+  .carte[data-anim]::after,
+  .intention,
+  .points span {
+    animation-duration: 0.01s !important;
+  }
+
+  .carte[data-anim='detruite'] {
+    animation: none;
+    display: none;
+  }
+
   .carte[data-ciblable],
   .carte[data-choisissable],
   .degats,
   .journal,
   .fin {
     animation: none;
+  }
+}
+
+/* ---------- Changement de tour ---------- */
+.partie {
+  position: relative;
+}
+
+.partie[data-tour='bot'] .rangee[data-camp='joueur'],
+.partie[data-tour='bot'] .zones {
+  opacity: 0.75;
+}
+
+.milieu[data-camp='joueur'] .tour {
+  color: var(--accent-fort);
+}
+
+.milieu[data-camp='bot'] .tour {
+  color: #ff8a8a;
+}
+
+.annonce {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: annonceFond 1.4s ease-out forwards;
+}
+
+.annonce span {
+  padding: 0.6rem 2.2rem;
+  border-radius: var(--rayon);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-family: var(--police-titre);
+  font-size: clamp(2.2rem, 9vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: annonce 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+.annonce[data-camp='bot'] span {
+  background: #e05555;
+  color: #fff;
+}
+
+@keyframes annonceFond {
+  0%,
+  70% {
+    background: rgba(5, 9, 18, 0.45);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes annonce {
+  from {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1.08) rotate(-2deg);
+    opacity: 1;
+  }
+  30%,
+  72% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Réflexion du bot ---------- */
+.reflexion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 46px;
+}
+
+.reflexion .carte {
+  width: 78px;
+  min-height: 0;
+}
+
+.intention {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, #e05555 18%, transparent);
+  color: var(--texte);
+  font-family: var(--police-titre);
+  font-weight: 800;
+  animation: intention 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes intention {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+.points span {
+  animation: point 1.2s infinite;
+}
+
+.points span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.points span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes point {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Animations des cartes ---------- */
+/* Pose : la carte tombe sur le plateau et rebondit. */
+.carte[data-anim='pose'] {
+  animation: pose 0.55s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pose {
+  from {
+    transform: translateY(-40px) scale(1.35) rotate(-8deg);
+    opacity: 0;
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* Attaque : l'attaquant fonce vers l'adversaire, puis revient. */
+.carte[data-anim='attaque-haut'] {
+  z-index: 3;
+  animation: fonceHaut 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.carte[data-anim='attaque-bas'] {
+  z-index: 3;
+  animation: fonceBas 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+@keyframes fonceHaut {
+  25% {
+    transform: translateY(12px) scale(0.95);
+  }
+  50% {
+    transform: translateY(-90px) scale(1.15) rotate(-4deg);
+    box-shadow: 0 0 0 4px #ff6b6b, 0 18px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes fonceBas {
+  25% {
+    transform: translateY(-12px) scale(0.95);
+  }
+  50% {
+    transform: translateY(90px) scale(1.15) rotate(4deg);
+    box-shadow: 0 0 0 4px #ff6b6b, 0 18px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Impact : la cible tremble et flashe en rouge, au moment où l'attaquant la touche. */
+.carte[data-anim='touche'] {
+  animation: touche 0.5s ease-out 0.25s both;
+}
+
+@keyframes touche {
+  0% {
+    transform: none;
+    filter: none;
+  }
+  10% {
+    transform: translateX(-8px) rotate(-3deg);
+    filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(5);
+  }
+  30% {
+    transform: translateX(7px) rotate(2deg);
+  }
+  50% {
+    transform: translateX(-5px);
+    filter: brightness(1.2) sepia(0.5) hue-rotate(-50deg) saturate(3);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Soin : halo vert qui pulse, étincelles qui montent. */
+.carte[data-anim='soin'] {
+  animation: soin 0.9s ease-out;
+}
+
+.carte[data-anim='soin']::after {
+  content: '✚ ✚ ✚';
+  position: absolute;
+  inset: auto 0 20% 0;
+  text-align: center;
+  color: #5fe08f;
+  font-size: 0.9rem;
+  letter-spacing: 0.4rem;
+  pointer-events: none;
+  animation: etincelles 1s ease-out forwards;
+}
+
+@keyframes soin {
+  30% {
+    box-shadow: 0 0 0 5px #3ccf7a, 0 0 28px 8px rgba(60, 207, 122, 0.7);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes etincelles {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+
+/* Retour en main : la carte renaît dans un halo violet. */
+.carte[data-anim='revit'] {
+  animation: revit 0.9s ease-out;
+}
+
+@keyframes revit {
+  from {
+    transform: translateY(30px) scale(0.6);
+    opacity: 0;
+    filter: grayscale(1);
+    box-shadow: 0 0 0 0 #a066e0;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 30px 10px rgba(160, 102, 224, 0.8);
+  }
+  to {
+    filter: none;
+  }
+}
+
+/* Destruction : la carte tremble, rougit, puis se brise et disparaît (sa place se referme). */
+.carte[data-anim='detruite'] {
+  pointer-events: none;
+  animation: detruite 1.1s ease-in 0.25s both;
+}
+
+@keyframes detruite {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(-8px) rotate(-4deg);
+    filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(5);
+  }
+  30% {
+    transform: translateX(8px) rotate(4deg);
+  }
+  55% {
+    transform: scale(1.1) rotate(0);
+    opacity: 1;
+    filter: grayscale(1) brightness(1.4);
+  }
+  85% {
+    transform: scale(0.3) rotate(25deg) translateY(30px);
+    opacity: 0;
+    width: 96px;
+    padding: 0.35rem;
+    border-width: 2px;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+    width: 0;
+    padding: 0;
+    border-width: 0;
+    margin-left: -0.5rem;
+  }
+}
+
+/* La barre d'actions reste visible en bas de l'écran pendant la partie. */
+.actions {
+  position: sticky;
+  bottom: 0.5rem;
+  z-index: 5;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Téléphone : au-dessus de la barre d'onglets du bas. */
+@media (max-width: 899px) {
+  .actions {
+    bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annonce,
+  .annonce span {
+    animation-duration: 1.2s;
+    animation-name: fondu;
   }
 }

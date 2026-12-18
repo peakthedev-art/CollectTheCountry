@@ -14,12 +14,25 @@ type Props = {
   detruite?: boolean;
   /** Effet du dernier coup sur la carte (clé = id du coup, pour rejouer l'animation). */
   effet?: { id: number; type: 'attaque' | 'soin'; valeur: number } | null;
+  /** Animation jouée au montage (la clé du parent la relance). */
+  anim?: 'pose' | 'attaque-haut' | 'attaque-bas' | 'touche' | 'soin' | 'revit' | 'detruite';
   onClick?: () => void;
   libelle?: string;
 };
 
 /** Carte compacte du plateau : drapeau, nom, pouvoir, défense restante. */
-export function CarteCombat({ carte, cout, selectionnee, ciblable, choisissable, detruite, effet, onClick, libelle }: Props) {
+export function CarteCombat({
+  carte,
+  cout,
+  selectionnee,
+  ciblable,
+  choisissable,
+  detruite,
+  effet,
+  anim,
+  onClick,
+  libelle,
+}: Props) {
   const contenu = (
     <>
       {cout && <span className={styles.cout}>{carte.cout} ⚡</span>}
@@ -34,6 +47,7 @@ export function CarteCombat({ carte, cout, selectionnee, ciblable, choisissable,
         <span title="Pouvoir : dégâts de 1 à cette valeur">⚔ {carte.pouvoir}</span>
         <span title="Défense restante">🛡 {carte.defense}</span>
       </span>
+      {detruite && carte.revivee && <span className={styles.note}>Déjà revenue</span>}
       <span className={styles.vie} aria-hidden="true">
         <span style={{ '--vie': carte.defense / carte.defenseMax } as CSSProperties} />
       </span>
@@ -52,6 +66,7 @@ export function CarteCombat({ carte, cout, selectionnee, ciblable, choisissable,
     'data-ciblable': ciblable || undefined,
     'data-choisissable': choisissable || undefined,
     'data-detruite': detruite || undefined,
+    'data-anim': anim,
   };
   return onClick ? (
     <button type="button" {...attributs} onClick={onClick} aria-label={libelle ?? carte.nom}>

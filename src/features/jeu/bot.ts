@@ -1,7 +1,7 @@
 /**
  * Bot (prototype) : un coup à la fois, pour que le joueur voie chaque action.
  * Il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte qu'il peut
- * détruire à coup sûr, éviter une riposte mortelle et faire revivre sa meilleure carte.
+ * détruire à coup sûr et faire revivre sa meilleure carte.
  */
 import { PAYS, type Pays } from '@/entities/pays';
 import { bilanDeck } from '@/entities/joueur/deck';
@@ -17,7 +17,6 @@ import {
   peutPoser,
   peutRevivre,
   peutSoigner,
-  riposteDe,
   surPlateau,
   type CarteEnJeu,
   type Partie,
@@ -29,7 +28,7 @@ export type ActionBot =
   | { type: 'attaquer'; attaquant: string; cible: string }
   | { type: 'soigner'; uid: string }
   | { type: 'revivre'; uid: string }
-  | { type: 'fin' };
+  | { type: 'fin'; message?: string };
 
 const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
 const meilleure = <T,>(l: T[], note: (c: T) => number): T | undefined => [...l].sort((a, b) => note(b) - note(a))[0];
@@ -70,14 +69,14 @@ export function prochaineAction(partie: Partie): ActionBot {
     if (carte) return { type: 'poser', uid: carte.uid, role: 'defenseur' };
   }
 
-  // 5. Économiser pour une grosse carte posable d'ici deux tours, sauf destruction assurée.
+  // 5. Économiser pour une grosse carte (6 ⚡ et plus) posable d'ici deux tours, sauf destruction assurée.
   const prochainGain = gainDuTour(cote.tours + 1);
   const grosse = meilleure(
-    cote.main.filter((c) => c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
+    cote.main.filter((c) => c.cout >= 6 && c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
     valeur,
   );
 
-  // 6. Attaquer : de préférence une cible détruite à coup sûr, sans mourir de la riposte.
+  // 6. Attaquer : de préférence une cible détruite à coup sûr.
   const cibles = ciblesPossibles(partie, 'bot');
   const choix: { attaquant: CarteEnJeu; cible: CarteEnJeu; note: number }[] = [];
   for (const a of cote.attaquants) {
@@ -85,9 +84,7 @@ export function prochaineAction(partie: Partie): ActionBot {
       if (!peutAttaquer(partie, 'bot', a.uid, c.uid)) continue;
       const sur = degatsMin(a.pouvoir) >= c.defense;
       const moyen = (degatsMin(a.pouvoir) + a.pouvoir) / 2;
-      const estDefenseur = adverse.defenseurs.some((d) => d.uid === c.uid);
-      const riposteMortelle = estDefenseur && !sur && riposteDe(c.pouvoir) >= a.defense;
-      const note = (sur ? 1000 + valeur(c) : (moyen / c.defense) * 100) - (riposteMortelle ? 500 : 0);
+      const note = sur ? 1000 + valeur(c) : (moyen / c.defense) * 100;
       choix.push({ attaquant: a, cible: c, note });
     }
   }
@@ -95,11 +92,11 @@ export function prochaineAction(partie: Partie): ActionBot {
   if (coup && coup.note > 0 && (!grosse || coup.note >= 1000 || cote.eclairs - COUT_ATTAQUE >= grosse.cout)) {
     return { type: 'attaquer', attaquant: coup.attaquant.uid, cible: coup.cible.uid };
   }
-  if (grosse) return { type: 'fin' };
+  if (grosse) return { type: 'fin', message: `Le bot économise pour poser ${grosse.nom}…` };
 
   // 7. Faire revivre une bonne carte, poser le reste.
   if (cote.eclairs >= COUT_REVIVRE) {
-    const mort = meilleure(cote.cimetiere, valeur);
+    const mort = meilleure(cote.cimetiere.filter((c) => !c.revivee), valeur);
     if (mort && valeur(mort) >= 80) return { type: 'revivre', uid: mort.uid };
   }
   const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
@@ -119,4 +116,24 @@ export function deckBot(taille: number, alea: () => number = Math.random): Pays[
   }
   // Repli improbable : les 5 premiers communs.
   return PAYS.filter((p) => p.pouvoir + p.defense <= 40).slice(0, taille);
+}
+
+/** Phrase qui annonce l'action du bot avant qu'il la joue. */
+export function decrireAction(partie: Partie, action: ActionBot): string {
+  const cote = partie.cotes.bot;
+  const nom = (uid: string) =>
+    [...cote.main, ...surPlateau(cote), ...cote.cimetiere, ...surPlateau(partie.cotes.joueur)].find((c) => c.uid === uid)
+      ?.nom ?? 'une carte';
+  switch (action.type) {
+    case 'poser':
+      return `Le bot pose ${nom(action.uid)} en ${action.role === 'defenseur' ? 'défense' : 'attaque'}`;
+    case 'attaquer':
+      return `Le bot attaque ${nom(action.cible)} avec ${nom(action.attaquant)}`;
+    case 'soigner':
+      return `Le bot soigne ${nom(action.uid)}`;
+    case 'revivre':
+      return `Le bot fait revivre ${nom(action.uid)}`;
+    default:
+      return action.message ?? 'Le bot termine son tour';
+  }
 }
