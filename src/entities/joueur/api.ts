@@ -1,4 +1,4 @@
-import type { EtatPacksSigne, OuvertureSignee } from '@/entities/joueur/store';
+import type { EtatPacksSigne, OuvertureSignee, Profil } from './store';
 import { noterHeureServeur } from './horloge';
 
 export class ErreurJeu extends Error {
@@ -22,7 +22,7 @@ async function appeler<T>(corps: Record<string, unknown>): Promise<T> {
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
-    throw new ErreurJeu('Connexion impossible : ouvrir un pack demande le serveur.', 'reseau');
+    throw new ErreurJeu('Connexion impossible : cette action demande le serveur.', 'reseau');
   }
   let donnees: Record<string, unknown>;
   try {
@@ -43,4 +43,17 @@ export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
 
 export function demanderOuverture(packs: EtatPacksSigne): Promise<{ ouverture: OuvertureSignee; packs: EtatPacksSigne }> {
   return appeler({ action: 'ouvrir', packs });
+}
+
+export function demanderExport(donnees: {
+  profil: Profil;
+  packs: EtatPacksSigne;
+  ouvertures: OuvertureSignee[];
+}): Promise<{ fichier: string }> {
+  return appeler({ action: 'exporter', ...donnees });
+}
+
+/** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */
+export function demanderVerification(empreinte: string, signature: string): Promise<{ valide: boolean }> {
+  return appeler({ action: 'verifier', empreinte, signature });
 }

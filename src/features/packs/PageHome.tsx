@@ -6,8 +6,9 @@ import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
-import { demanderOuverture, ErreurJeu } from './api';
-import { preparerNouveauJoueur } from './nouveauJoueur';
+import { useEnLigne } from '@/shared/useEnLigne';
+import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
+import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { OuverturePack, type CarteTiree } from './OuverturePack';
 import { Pack } from './Pack';
 import { useReserve } from './useReserve';
@@ -36,6 +37,7 @@ export function PageHome() {
   const [session, setSession] = useState<Session | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [tentative, setTentative] = useState(0);
+  const enLigne = useEnLigne();
 
   // Nouveau joueur : le serveur fournit la réserve de départ, signée à son heure.
   useEffect(() => {
@@ -91,7 +93,13 @@ export function PageHome() {
           )}
         </div>
 
-        {!reserve && !erreur && <p className={styles.doux}>Préparation de votre réserve…</p>}
+        {!enLigne && (
+          <p className={styles.horsLigne} role="status">
+            Hors ligne : ouvrir un pack demande une connexion. L’album, vos cartes et votre profil restent consultables.
+          </p>
+        )}
+
+        {!reserve && !erreur && enLigne && <p className={styles.doux}>Préparation de votre réserve…</p>}
 
         {reserve && (
           <>
@@ -103,7 +111,7 @@ export function PageHome() {
                       type="button"
                       className={styles.packBouton}
                       onClick={() => void ouvrir()}
-                      disabled={ouvertureEnCours}
+                      disabled={ouvertureEnCours || !enLigne}
                       aria-label="Ouvrir un pack"
                     >
                       <Pack />
@@ -123,7 +131,7 @@ export function PageHome() {
               type="button"
               className={styles.ouvrir}
               onClick={() => void ouvrir()}
-              disabled={disponibles < 1 || ouvertureEnCours}
+              disabled={disponibles < 1 || ouvertureEnCours || !enLigne}
             >
               Ouvrir un pack
             </button>

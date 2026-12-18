@@ -28,6 +28,8 @@
   --sur-accent: #0c1424;
   --bordure: rgba(201, 163, 90, 0.28);
   --ombre: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --page: #2a3140;
+  --page-ombre: rgba(0, 0, 0, 0.35);
 }
 
 [data-theme='clair'] {
@@ -42,6 +44,8 @@
   --sur-accent: #fffaf0;
   --bordure: rgba(133, 96, 15, 0.3);
   --ombre: 0 8px 24px rgba(21, 33, 59, 0.15);
+  --page: #f8f0dc;
+  --page-ombre: rgba(21, 33, 59, 0.18);
 }
 
 *,

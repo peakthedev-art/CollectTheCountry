@@ -1,21 +1,32 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Mise } from './Mise';
 import { PageIntrouvable } from './PageIntrouvable';
+import { ErreurRoute } from './ErreurRoute';
 import { PageHome } from '@/features/packs/PageHome';
-import { PageCartes } from '@/features/cartes/PageCartes';
-import { PageAlbum } from '@/features/album/PageAlbum';
-import { PageProfil } from '@/features/profil/PageProfil';
-import { PageAPropos } from '@/features/apropos/PageAPropos';
+
+// Pages chargées à la demande : l'accueil s'affiche sans attendre l'album.
+const chargeurs = {
+  cartes: () => import('@/features/cartes/PageCartes').then((m) => ({ Component: m.PageCartes })),
+  album: () => import('@/features/album/PageAlbum').then((m) => ({ Component: m.PageAlbum })),
+  profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
+  apropos: () => import('@/features/apropos/PageAPropos').then((m) => ({ Component: m.PageAPropos })),
+};
+
+/** Charge les autres pages en arrière-plan, pour qu'elles restent consultables hors ligne. */
+export function prechargerPages(): void {
+  for (const charger of Object.values(chargeurs)) void charger().catch(() => undefined);
+}
 
 export const routeur = createBrowserRouter([
   {
     element: <Mise />,
+    errorElement: <ErreurRoute />,
     children: [
       { path: '/', element: <PageHome /> },
-      { path: '/cartes', element: <PageCartes /> },
-      { path: '/album', element: <PageAlbum /> },
-      { path: '/profil', element: <PageProfil /> },
-      { path: '/a-propos', element: <PageAPropos /> },
+      { path: '/cartes', lazy: chargeurs.cartes },
+      { path: '/album', lazy: chargeurs.album },
+      { path: '/profil', lazy: chargeurs.profil },
+      { path: '/a-propos', lazy: chargeurs.apropos },
       { path: '*', element: <PageIntrouvable /> },
     ],
   },

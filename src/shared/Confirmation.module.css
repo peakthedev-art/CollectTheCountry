@@ -1,0 +1,51 @@
+.dialogue {
+  width: min(100vw - 2rem, 480px);
+  padding: 1.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+  color: var(--texte);
+}
+
+.dialogue::backdrop {
+  background: rgba(5, 9, 18, 0.75);
+}
+
+.texte {
+  color: var(--texte-doux);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.annuler,
+.confirmer,
+.danger {
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.annuler {
+  border: 1px solid var(--bordure);
+  background: transparent;
+}
+
+.confirmer {
+  border: 0;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.danger {
+  border: 0;
+  background: #b83c3c;
+  color: #fff;
+}

@@ -56,3 +56,129 @@
   color: var(--texte-doux);
   margin: 0;
 }
+
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.stats div {
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--fond-creux);
+}
+
+.stats dt {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent-fort);
+}
+
+.sousTitre {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.raretes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+
+.raretes li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.75rem;
+  border-left: 4px solid var(--rarete-commun);
+  background: var(--fond-creux);
+  border-radius: 0 6px 6px 0;
+}
+
+.raretes li[data-rarete='rare'] {
+  border-left-color: var(--rarete-rare);
+}
+
+.raretes li[data-rarete='epic'] {
+  border-left-color: var(--rarete-epic);
+}
+
+.raretes li[data-rarete='legendaire'] {
+  border-left-color: var(--rarete-legendaire);
+}
+
+.raretes li[data-rarete='mythique'] {
+  border-image: var(--rarete-mythique) 1;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.principal,
+.secondaire,
+.danger {
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.principal {
+  border: 0;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.secondaire {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-fort);
+}
+
+.danger {
+  border: 1px solid #c95050;
+  background: transparent;
+  color: #e07a7a;
+}
+
+[data-theme='clair'] .danger {
+  color: #a02c2c;
+}
+
+.principal:disabled,
+.secondaire:disabled,
+.danger:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.info,
+.erreur {
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+.info {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.erreur {
+  border: 1px solid #d46a6a;
+  background: color-mix(in srgb, #d46a6a 12%, transparent);
+}

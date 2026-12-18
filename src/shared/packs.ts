@@ -50,3 +50,21 @@ export function etatValide(v: unknown): v is EtatPacks {
     new Date(e.depuis).toISOString() === e.depuis
   );
 }
+
+/**
+ * Rejoue un historique d'ouvertures (dates serveur) avec les règles de la réserve, en partant
+ * d'une réserve pleine à la première ouverture. Renvoie l'état final, ou null si le rythme a été
+ * dépassé à un moment (plus de 5 packs d'avance + 1 pack par 10 minutes).
+ */
+export function rejouerHistorique(dates: readonly string[]): EtatPacks | null | 'vide' {
+  const instants = dates.map((d) => Date.parse(d));
+  if (instants.some((t) => Number.isNaN(t))) return null;
+  instants.sort((a, b) => a - b);
+  let etat: EtatPacks | null = null;
+  for (const t of instants) {
+    etat ??= { reserve: RESERVE_MAX, depuis: new Date(t).toISOString() };
+    if (calculerReserve(etat, t).reserve < 1) return null;
+    etat = etatApresOuverture(etat, t);
+  }
+  return etat ?? 'vide';
+}

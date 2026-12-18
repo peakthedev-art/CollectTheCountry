@@ -19,6 +19,7 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 | `npm run test:e2e` | Playwright sur le Chrome installé, serveur dédié sur le port 8010 |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run donnees:calculer` | Recalcule `src/data/pays.json` et les drapeaux depuis `donnees-sources/` |
+| `node scripts/generer-contours.ts` | Régénère les silhouettes (`public/contours/`) et cartes de continents |
 | `npm run donnees:telecharger` | Retélécharge les séries de la Banque mondiale (rarement) |
 
 ## Organisation
@@ -45,7 +46,7 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Lot 0 : socle
 - [x] Lot 1 : pays
 - [x] Lot 2 : packs
-- [ ] Lot 3 : Mes cartes
-- [ ] Lot 4 : album
-- [ ] Lot 5 : profil (export / import)
-- [ ] Lot 6 : finitions
+- [x] Lot 3 : Mes cartes
+- [x] Lot 4 : album
+- [x] Lot 5 : profil (export / import)
+- [x] Lot 6 : finitions (code découpé par page, hors ligne via service worker)

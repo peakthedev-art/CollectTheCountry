@@ -121,3 +121,11 @@
   background: var(--accent);
   transform-origin: left;
 }
+
+.horsLigne {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: 1px dashed var(--bordure);
+  color: var(--texte-doux);
+}

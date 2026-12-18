@@ -7,9 +7,14 @@
  * POST { action: 'nouveau' }   réserve pleine signée pour un nouveau joueur
  * POST { action: 'ouvrir', packs: { reserve, depuis, sig } }
  *                              ouvre un pack : ouverture signée + nouvel état signé
+ * POST { action: 'exporter', profil, packs, ouvertures }
+ *                              rejoue l'historique, puis renvoie le fichier signé
+ * POST { action: 'verifier', empreinte, signature }
+ *                              vérifie un fichier importé (empreinte SHA-256 seulement)
  */
 import { signer, verifier } from './_lib/hmac.js';
 import { identifiantAleatoire, tirerPack } from './_lib/tirage.js';
+import { exporter, verifierFichier } from './_lib/export.js';
 import {
   CARTES_PAR_PACK,
   RESERVE_MAX,
@@ -21,7 +26,7 @@ import {
 
 export const APPLICATION = 'collect-the-country';
 export const VERSION = 1;
-const TAILLE_MAX_CORPS = 2 * 1024 * 1024;
+const TAILLE_MAX_CORPS = 4 * 1024 * 1024; // sous la limite de 4,5 Mo de Vercel
 
 type Json = Record<string, unknown>;
 
@@ -94,6 +99,19 @@ export async function traiter(
         packs: await signerPacks(etatApresOuverture(etat, maintenant)),
         heure,
       });
+    }
+
+    case 'exporter': {
+      const resultat = await exporter(cle, corps, maintenant);
+      if (!resultat.ok) return erreur(resultat.statut, resultat.code, resultat.message);
+      return json(200, { fichier: resultat.fichier, heure });
+    }
+
+    case 'verifier': {
+      const { empreinte, signature } = corps as Json;
+      const valide = await verifierFichier(cle, empreinte, signature);
+      if (valide === null) return erreur(400, 'forme', 'Empreinte ou signature invalide.');
+      return json(200, { valide, heure });
     }
 
     default:

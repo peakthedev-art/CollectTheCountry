@@ -1,0 +1,51 @@
+// Service worker : Album, Mes cartes et Profil restent consultables sans réseau.
+// /api/ n'est jamais mis en cache : ouvrir un pack, exporter et importer demandent le serveur.
+const VERSION = 'ctc-v1';
+const COQUILLE = ['/', '/index.html', '/theme-initial.js', '/favicon.svg'];
+
+self.addEventListener('install', (evenement) => {
+  evenement.waitUntil(
+    caches
+      .open(VERSION)
+      .then((cache) => cache.addAll(COQUILLE))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (evenement) => {
+  evenement.waitUntil(
+    caches
+      .keys()
+      .then((cles) => Promise.all(cles.filter((c) => c !== VERSION).map((c) => caches.delete(c))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+function mettreEnCache(requete, reponse) {
+  if (reponse.ok && reponse.type === 'basic') {
+    const copie = reponse.clone();
+    caches.open(VERSION).then((cache) => cache.put(requete, copie));
+  }
+  return reponse;
+}
+
+self.addEventListener('fetch', (evenement) => {
+  const requete = evenement.request;
+  const url = new URL(requete.url);
+  if (requete.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+
+  // Pages : réseau d'abord (pour avoir la dernière version), sinon la coquille en cache.
+  if (requete.mode === 'navigate') {
+    evenement.respondWith(
+      fetch(requete)
+        .then((reponse) => mettreEnCache('/index.html', reponse))
+        .catch(() => caches.match('/index.html')),
+    );
+    return;
+  }
+
+  // Fichiers versionnés (/assets/) et images : cache d'abord.
+  evenement.respondWith(
+    caches.match(requete).then((enCache) => enCache ?? fetch(requete).then((reponse) => mettreEnCache(requete, reponse))),
+  );
+});

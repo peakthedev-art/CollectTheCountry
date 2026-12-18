@@ -1,0 +1,97 @@
+/**
+ * Fichier d'export : écrit octet pour octet par une seule fonction, partagée avec api/.
+ * La signature couvre l'empreinte SHA-256 du fichier écrit avec une signature vide :
+ * changer un seul caractère, espaces compris, rend le fichier « corrompu ».
+ */
+import { empreinte } from './index.js';
+
+export const APPLICATION = 'collect-the-country';
+export const VERSION_FICHIER = 1;
+
+export type ContenuFichier = {
+  application: string;
+  version: number;
+  exporteLe: string;
+  profil: { prenom: string; theme: 'sombre' | 'clair' };
+  packs: { reserve: number; depuis: string; sig: string };
+  ouvertures: { id: string; date: string; cartes: string[]; sig: string }[];
+};
+
+/** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
+export function ecrireFichier(c: ContenuFichier, signature: string): string {
+  const fichier = {
+    application: c.application,
+    version: c.version,
+    exporteLe: c.exporteLe,
+    profil: { prenom: c.profil.prenom, theme: c.profil.theme },
+    packs: { reserve: c.packs.reserve, depuis: c.packs.depuis, sig: c.packs.sig },
+    ouvertures: c.ouvertures.map((o) => ({ id: o.id, date: o.date, cartes: [...o.cartes], sig: o.sig })),
+    signature,
+  };
+  return JSON.stringify(fichier, null, 2) + '\n';
+}
+
+/** Empreinte que le serveur signe : celle du fichier écrit avec une signature vide. */
+export function empreinteFichier(c: ContenuFichier): Promise<string> {
+  return empreinte(ecrireFichier(c, ''));
+}
+
+const estTexte = (v: unknown): v is string => typeof v === 'string';
+
+/** Contrôle de forme (pas d'authenticité : c'est la signature qui la garantit). */
+export function contenuValide(v: unknown): v is ContenuFichier {
+  if (typeof v !== 'object' || v === null) return false;
+  const c = v as Record<string, unknown>;
+  const profil = c.profil as Record<string, unknown> | null;
+  const packs = c.packs as Record<string, unknown> | null;
+  return (
+    c.application === APPLICATION &&
+    c.version === VERSION_FICHIER &&
+    estTexte(c.exporteLe) &&
+    typeof profil === 'object' &&
+    profil !== null &&
+    estTexte(profil.prenom) &&
+    (profil.theme === 'sombre' || profil.theme === 'clair') &&
+    typeof packs === 'object' &&
+    packs !== null &&
+    Number.isInteger(packs.reserve) &&
+    estTexte(packs.depuis) &&
+    estTexte(packs.sig) &&
+    Array.isArray(c.ouvertures) &&
+    c.ouvertures.every((o: unknown) => {
+      const x = o as Record<string, unknown> | null;
+      return (
+        typeof x === 'object' &&
+        x !== null &&
+        estTexte(x.id) &&
+        estTexte(x.date) &&
+        estTexte(x.sig) &&
+        Array.isArray(x.cartes) &&
+        x.cartes.every(estTexte)
+      );
+    })
+  );
+}
+
+export type LectureFichier =
+  | { ok: true; contenu: ContenuFichier; signature: string; empreinte: string }
+  | { ok: false; raison: string };
+
+/** Relit un fichier : il doit être exactement celui que ecrireFichier produirait. */
+export async function lireFichier(texte: string): Promise<LectureFichier> {
+  let brut: unknown;
+  try {
+    brut = JSON.parse(texte);
+  } catch {
+    return { ok: false, raison: 'Ce fichier n’est pas un export de Collect The Country.' };
+  }
+  const objet = brut as Record<string, unknown> | null;
+  if (typeof objet !== 'object' || objet === null || objet.application !== APPLICATION) {
+    return { ok: false, raison: 'Ce fichier n’est pas un export de Collect The Country.' };
+  }
+  if (objet.version !== VERSION_FICHIER) return { ok: false, raison: 'Version de fichier non prise en charge.' };
+  const { signature, ...reste } = objet;
+  if (!estTexte(signature) || !contenuValide(reste)) return { ok: false, raison: 'Fichier corrompu.' };
+  if (ecrireFichier(reste, signature) !== texte) return { ok: false, raison: 'Fichier corrompu.' };
+  return { ok: true, contenu: reste, signature, empreinte: await empreinteFichier(reste) };
+}

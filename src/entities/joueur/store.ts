@@ -16,12 +16,15 @@ export type DonneesJoueur = {
   profil: Profil;
   packs: EtatPacksSigne | null;
   ouvertures: OuvertureSignee[];
+  /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
+  albumVu: string | null;
 };
 
 export const DONNEES_INITIALES: DonneesJoueur = {
   profil: { prenom: '', theme: 'sombre' },
   packs: null,
   ouvertures: [],
+  albumVu: null,
 };
 
 /** Lecture tolérante : une donnée illisible retombe sur les valeurs par défaut. */
@@ -38,6 +41,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       },
       packs: packsLisibles(brut.packs) ? brut.packs : null,
       ouvertures: Array.isArray(brut.ouvertures) ? brut.ouvertures.filter(ouvertureLisible) : [],
+      albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
     };
   } catch {
     return DONNEES_INITIALES;
@@ -108,6 +112,24 @@ export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPack
   const actuelles = obtenirDonnees();
   if (actuelles.ouvertures.some((o) => o.id === ouverture.id)) return;
   ecrireDonnees({ ...actuelles, packs, ouvertures: [...actuelles.ouvertures, ouverture] });
+}
+
+/** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
+export function marquerAlbumVu(date: string | null): void {
+  const actuelles = obtenirDonnees();
+  if (actuelles.albumVu !== date) ecrireDonnees({ ...actuelles, albumVu: date });
+}
+
+/** Remplace toutes les données (import) : tout ou rien. */
+export function remplacerDonnees(donnees: Omit<DonneesJoueur, 'albumVu'>): void {
+  ecrireDonnees({ ...donnees, albumVu: null });
+}
+
+/** Efface tout : le joueur repart comme un nouveau joueur. */
+export function effacerDonnees(): void {
+  instantane = DONNEES_INITIALES;
+  stockage()?.removeItem(CLE_STOCKAGE);
+  notifier();
 }
 
 export function abonner(ecouteur: Ecouteur): () => void {
