@@ -18,6 +18,8 @@ export type ArticlePack = {
   rarete: RareteImposee | null;
   /** Pack continent : une carte continent tirée au hasard (chaque continent à chance égale). */
   continent?: true;
+  /** Anciens prix, encore acceptés pour les achats déjà faits. */
+  anciensPrix?: readonly number[];
 };
 
 type ArticleSkin = {
@@ -44,7 +46,7 @@ const PACKS_RARETE: readonly { rarete: RareteMutation; nom: string; prix: number
 export const PACKS_CLASSIQUES: readonly ArticlePack[] = [
   { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 400, cartes: 3, rarete: null },
   { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1500, cartes: 5, rarete: null },
-  { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 5000, cartes: 10, rarete: null },
+  { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 4000, cartes: 10, rarete: null, anciensPrix: [5000] },
 ];
 
 /** Packs déjà mutés, de 3 ou 5 cartes (super) : toutes les cartes de leur rareté, ne mutent pas. */
@@ -130,5 +132,7 @@ export const CARTES_MAX = Math.max(...[...PACKS_MARCHE, ...PACKS_SUCCES].map((p)
 
 /** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie (5 au plus). */
 export const PACK_VICTOIRE = 'super-pack';
-export const PIECES_PAR_SURVIVANTE = 200;
+export const PIECES_PAR_SURVIVANTE = 300;
+/** Pièces par survivante avant leur revalorisation : encore acceptées dans l'historique. */
+export const PIECES_PAR_SURVIVANTE_AVANT = 200;
 export const SURVIVANTES_MAX = 5;

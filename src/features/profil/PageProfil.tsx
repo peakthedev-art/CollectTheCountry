@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
 import { lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
-import { nombre, pluriel } from '@/shared/format';
+import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
 import { carteParId, PAYS, RARETES, rareteDe } from '@/entities/pays';
 import {
   effacerDonnees,
@@ -157,10 +157,15 @@ export function PageProfil() {
           className={styles.champ}
           type="text"
           autoComplete="given-name"
-          maxLength={40}
+          maxLength={PRENOM_MAX}
           value={profil.prenom}
           onChange={(e) => modifierProfil({ prenom: e.target.value })}
+          aria-describedby={`${idPrenom}-aide`}
         />
+        <p id={`${idPrenom}-aide`} className={styles.note}>
+          {profil.prenom.length} / {PRENOM_MAX} caractères
+          {profil.prenom.length >= PRENOM_MAX && ' : c’est le maximum.'}
+        </p>
       </section>
 
 

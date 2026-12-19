@@ -12,6 +12,7 @@ import { CONTINENTS } from '@/entities/pays';
 
 const nomContinent = (id: string) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 import { CARTES_PAR_DECK, choisirDeck, definirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
+import { sansAccents } from '@/shared/format';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './EditeurDecks.module.css';
 
@@ -41,9 +42,15 @@ export function EditeurDecks() {
             <li key={i} className={styles.deck} data-actif={deckActif === i}>
               <div className={styles.enteteDeck}>
                 <h3>Deck {i + 1}</h3>
-                <label className={styles.utiliser}>
-                  <input type="radio" name="deck-actif" checked={deckActif === i} onChange={() => choisirDeck(i)} />
-                  {deckActif === i ? 'Utilisé' : 'Utiliser'}
+                <label className={styles.utiliser} data-desactive={(!bilan.valide && deckActif !== i) || undefined}>
+                  <input
+                    type="radio"
+                    name="deck-actif"
+                    checked={deckActif === i}
+                    disabled={!bilan.valide && deckActif !== i}
+                    onChange={() => choisirDeck(i)}
+                  />
+                  {deckActif === i ? 'Utilisé' : bilan.valide ? 'Utiliser' : 'Incomplet'}
                 </label>
               </div>
               <ol className={styles.emplacements}>
@@ -117,10 +124,10 @@ function Choix({
 
   const deck = choisis.map((id) => possedes.find((p) => p.id === id)).filter((p): p is Pays => p !== undefined);
   const bilan = bilanDeck(deck);
-  const texte = recherche.trim().toLocaleLowerCase('fr');
+  const texte = sansAccents(recherche.trim());
   const visibles = possedes
     .filter((p) => filtre === 'tout' || rareteDe(p.pouvoir, p.defense) === filtre)
-    .filter((p) => !texte || p.nom.toLocaleLowerCase('fr').includes(texte))
+    .filter((p) => !texte || sansAccents(p.nom).includes(texte))
     .sort((a, b) => b.pouvoir + b.defense - (a.pouvoir + a.defense));
 
   function basculer(id: string) {
@@ -168,6 +175,10 @@ function Choix({
       </div>
       {possedes.length === 0 ? (
         <p className={styles.note}>Aucune carte pour l’instant : ouvrez des packs pour composer un deck.</p>
+      ) : visibles.length === 0 ? (
+        <p className={styles.note} role="status">
+          Aucun pays ne correspond{texte ? ` à « ${recherche.trim()} »` : ' à ce filtre'}.
+        </p>
       ) : (
         <ul className={styles.choix}>
           {visibles.map((p) => {

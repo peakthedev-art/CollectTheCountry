@@ -4,8 +4,8 @@ import styles from './Partie.module.css';
 
 type Props = {
   carte: CarteEnJeu;
-  /** Affiche le coût en éclairs (cartes en main). */
-  cout?: boolean;
+  /** Coût de pose affiché (cartes en main) ; plus bas que son coût normal s'il est réduit. */
+  cout?: number;
   selectionnee?: boolean;
   ciblable?: boolean;
   /** Carte à choisir pour l'action en cours. */
@@ -42,7 +42,11 @@ export function CarteCombat({
   };
   const contenu = (
     <>
-      {cout && <span className={styles.cout}>{carte.cout} ⚡</span>}
+      {cout !== undefined && (
+        <span className={styles.cout} data-reduit={cout < carte.cout || undefined}>
+          {cout} ⚡
+        </span>
+      )}
       <img src={`/drapeaux/${carte.code}.svg`} alt="" className={styles.drapeau} />
       {carte.bonus && (
         <span className={styles.bonus} title="Bonus de continent : +10 % de pouvoir">

@@ -5,7 +5,6 @@ import { Pack, SKIN_DEFAUT, SKINS } from '@/entities/marche';
 import { skinsPossedes } from '@/entities/joueur/collection';
 import { choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { EditeurDecks } from './EditeurDecks';
 import styles from './PageParametres.module.css';
 
 const THEMES: { id: Theme; libelle: string }[] = [
@@ -13,7 +12,7 @@ const THEMES: { id: Theme; libelle: string }[] = [
   { id: 'clair', libelle: 'Jour' },
 ];
 
-/** Paramètres : thème du site, decks de jeu et décoration des packs. */
+/** Paramètres : thème du site et décoration des packs (les decks se composent dans « Jouer »). */
 export function PageParametres() {
   const { profil, achats, skinPack } = useJoueur();
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
@@ -43,11 +42,6 @@ export function PageParametres() {
             ))}
           </div>
         </fieldset>
-      </section>
-
-      <section className={page.encart} aria-labelledby="titre-decks">
-        <h2 id="titre-decks">Decks de jeu</h2>
-        <EditeurDecks />
       </section>
 
       <section className={page.encart}>

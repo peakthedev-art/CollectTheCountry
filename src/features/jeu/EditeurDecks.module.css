@@ -49,6 +49,11 @@
   accent-color: var(--accent);
 }
 
+.utiliser[data-desactive] {
+  color: var(--texte-doux);
+  cursor: not-allowed;
+}
+
 .emplacements {
   list-style: none;
   margin: 0;

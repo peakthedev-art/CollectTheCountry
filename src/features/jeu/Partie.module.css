@@ -1,9 +1,38 @@
+/*
+ * Partie en plein écran, par-dessus l'en-tête : plateau, main et actions tiennent toujours dans la fenêtre.
+ * Bandeaux, milieu et actions gardent leur hauteur ; les 4 rangées et la main se partagent le reste,
+ * et chaque carte prend la hauteur de sa rangée (unités de conteneur), sans dépasser 5 cartes de large.
+ */
 .partie {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  max-width: 980px;
-  margin: 0 auto;
+  gap: 0.3rem;
+  height: 100dvh;
+  padding: 0.4rem max(0.5rem, calc((100vw - 980px) / 2)) calc(0.4rem + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: var(--fond);
+}
+
+.rangee,
+.zones {
+  --h-max: clamp(40px, calc(100cqh - 0.8rem), 118px);
+  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 3rem) / 5));
+  --h-carte: calc(var(--l-carte) / 0.82);
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+
+/* Main et cartes détruites côte à côte : jusqu'à 6 emplacements de large. */
+.zones {
+  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 4rem) / 6));
+}
+
+:global(html[data-en-partie]) {
+  overflow: hidden;
 }
 
 /* ---------- Bandeaux des deux camps ---------- */
@@ -11,8 +40,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.5rem 0.9rem;
+  gap: 0.3rem 1rem;
+  padding: 0.3rem 0.8rem;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-petit);
   background: var(--fond-eleve);
@@ -94,14 +123,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 118px;
+  gap: 0.4rem;
+  height: 100%;
   align-items: center;
 }
 
 .emplacementVide {
-  width: 96px;
-  height: 118px;
+  width: var(--l-carte);
+  height: var(--h-carte);
   border: 2px dashed var(--bordure);
   border-radius: 10px;
 }
@@ -111,15 +140,16 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  width: 96px;
-  min-height: 118px;
-  padding: 0.35rem;
+  gap: 0.2em;
+  width: var(--l-carte);
+  height: var(--h-carte);
+  padding: 0.25em;
   border: 2px solid var(--rarete-commun);
   border-radius: 10px;
   background: var(--fond-eleve);
   color: var(--texte);
   font: inherit;
+  font-size: calc(var(--h-carte) / 118 * 1rem);
   text-align: left;
   transition:
     transform var(--duree-rapide),
@@ -205,8 +235,14 @@ button.carte:hover {
   border-radius: 999px;
   background: var(--or);
   color: #2a1a00;
-  font-size: 0.72rem;
+  font-size: 0.72em;
   font-weight: 800;
+}
+
+/* Coût réduit (plateau vide, main trop chère) : en vert. */
+.cout[data-reduit] {
+  background: #3ecf8e;
+  color: #032015;
 }
 
 .bonus {
@@ -217,19 +253,20 @@ button.carte:hover {
   border-radius: 4px;
   background: var(--or);
   color: #2a1a00;
-  font-size: 0.6rem;
+  font-size: 0.6em;
   font-weight: 800;
 }
 
 .drapeau {
+  flex: none;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 42%;
   object-fit: cover;
   border-radius: 4px;
 }
 
 .nomCarte {
-  font-size: 0.72rem;
+  font-size: 0.72em;
   font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -238,7 +275,7 @@ button.carte:hover {
 .stats {
   display: flex;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: 0.72em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   margin-top: auto;
@@ -273,7 +310,7 @@ button.carte:hover {
 }
 
 .note {
-  font-size: 0.62rem;
+  font-size: 0.62em;
   font-weight: 700;
   color: #c9a0ff;
 }
@@ -378,28 +415,42 @@ button.carte:hover {
 /* ---------- Main, cimetière et actions ---------- */
 .zones {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
-  gap: 0.5rem 1.5rem;
+  align-items: stretch;
+  gap: 0.5rem 1rem;
 }
 
 .cimetiere {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.4rem 0.6rem;
+  min-width: 0;
+  gap: 0.2rem;
+  padding: 0.2rem 0.4rem;
   border: 1px dashed var(--bordure);
   border-radius: var(--rayon-petit);
 }
 
 .main {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 124px;
-  padding: 0.6rem 0.4rem 0.2rem;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem 0;
+}
+
+/* Les cartes détruites, plus petites, laissent la place au titre de leur encart. */
+.cimetiere .cartes {
+  --h-carte: clamp(30px, calc(100cqh - 1.8rem), 118px);
+  --l-carte: calc(var(--h-carte) * 0.82);
+  flex: 1;
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+
+.bandeau,
+.milieu {
+  flex: none;
 }
 
 .vide {
@@ -494,6 +545,18 @@ button.carte:hover {
 .finTour:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.quitterPartie {
+  margin-left: auto;
+  min-height: 34px;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: transparent;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .quitter {
@@ -591,28 +654,7 @@ button.carte:hover {
   color: var(--sur-accent);
 }
 
-@media (max-width: 599px) {
-  .rangee {
-    padding-top: 1.4rem;
-  }
 
-  .carte,
-  .emplacementVide {
-    width: 76px;
-  }
-
-  .carte {
-    min-height: 104px;
-  }
-
-  .emplacementVide {
-    height: 104px;
-  }
-
-  .cartes {
-    min-height: 104px;
-  }
-}
 
 @keyframes fondu {
   0%,
@@ -647,10 +689,6 @@ button.carte:hover {
 }
 
 /* ---------- Changement de tour ---------- */
-.partie {
-  position: relative;
-}
-
 .partie[data-tour='bot'] .rangee[data-camp='joueur'],
 .partie[data-tour='bot'] .zones {
   opacity: 0.75;
@@ -953,20 +991,16 @@ button.carte:hover {
   }
 }
 
-/* La barre d'actions reste visible en bas de l'écran pendant la partie. */
+/* La barre d'actions, en bas de l'écran pendant la partie (la carte annoncée du bot y a sa taille). */
 .actions {
-  position: sticky;
-  bottom: 0.5rem;
+  --h-carte: 72px;
+  --l-carte: 59px;
+  flex: none;
   z-index: 5;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Téléphone : au-dessus de la barre d'onglets du bas. */
-@media (max-width: 899px) {
-  .actions {
-    bottom: calc(4.6rem + env(safe-area-inset-bottom));
-  }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .annonce,

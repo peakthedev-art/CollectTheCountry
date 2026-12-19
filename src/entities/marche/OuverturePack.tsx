@@ -104,8 +104,9 @@ export function OuverturePack({
       className={styles.dialogue}
       aria-labelledby="titre-ouverture"
       onCancel={(e) => {
+        // Échap ne ferme qu'une fois toutes les cartes retournées : aucune carte gagnée sans être vue.
         e.preventDefault();
-        if (cartes !== null) onFermer();
+        if (cartes !== null && toutesRetournees) onFermer();
       }}
     >
       <h2 id="titre-ouverture" className={styles.titre}>

@@ -89,7 +89,7 @@ export function prochaineAction(
   const cote = partie.cotes.bot;
   // Bot maladroit : il s'arrête parfois trop tôt, ou joue n'importe quoi.
   if (strategie.paresse > 0 && surPlateau(cote).length > 0 && alea() < strategie.paresse) {
-    return { type: 'fin', message: 'Le bot hésite… et passe son tour.' };
+    return { type: 'fin', message: 'Le bot hésite… et s’arrête là pour ce tour.' };
   }
   if (strategie.hasard > 0 && alea() < strategie.hasard) return coupAuHasard(partie, alea);
 

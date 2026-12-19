@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
@@ -13,7 +13,8 @@ import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from 
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
-type Session = { numero: number; cartes: CarteTiree[] | null; mutation: RareteMutation | null };
+/** Pack en cours d'ouverture ; `ouverture` : son identifiant, une fois tiré. */
+type Session = { numero: number; ouverture: string | null; cartes: CarteTiree[] | null; mutation: RareteMutation | null };
 
 function messageErreur(e: unknown): string {
   if (!(e instanceof ErreurJeu)) return 'Une erreur inattendue est survenue.';
@@ -33,8 +34,14 @@ export function PageHome() {
   const { profil, packs, ouvertures, skinPack } = useJoueur();
   const skin = skinPack ?? SKIN_DEFAUT;
   const reserve = useReserve(packs);
-  const possedes = useMemo(() => nombrePaysPossedes(paysPossedes(ouvertures)), [ouvertures]);
   const [session, setSession] = useState<Session | null>(null);
+  const demandeEnCours = useRef(false);
+  // Le pack en cours d'ouverture ne compte qu'une fois refermé : pas de surprise gâchée.
+  const cachee = session?.ouverture ?? null;
+  const possedes = useMemo(
+    () => nombrePaysPossedes(paysPossedes(ouvertures.filter((o) => o.id !== cachee))),
+    [ouvertures, cachee],
+  );
   const [erreur, setErreur] = useState<string | null>(null);
   const [tentative, setTentative] = useState(0);
   const enLigne = useEnLigne();
@@ -49,19 +56,25 @@ export function PageHome() {
 
   async function ouvrir() {
     const etat = obtenirDonnees().packs;
-    if (!etat || (session && session.cartes === null)) return;
+    if (!etat || demandeEnCours.current) return;
+    demandeEnCours.current = true;
     setErreur(null);
     const numero = (session?.numero ?? 0) + 1;
-    setSession({ numero, cartes: null, mutation: null });
+    setSession({ numero, ouverture: null, cartes: null, mutation: null });
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     try {
       const r = await demanderOuverture(etat);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
-      enregistrerOuverture(r.ouverture, r.packs);
-      setSession({ numero, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
+      if (!enregistrerOuverture(r.ouverture, r.packs, etat)) {
+        setSession(null);
+        return;
+      }
+      setSession({ numero, ouverture: r.ouverture.id, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
     } catch (e) {
       setSession(null);
       setErreur(messageErreur(e));
+    } finally {
+      demandeEnCours.current = false;
     }
   }
 
@@ -116,9 +129,9 @@ export function PageHome() {
               ))}
             </ul>
             <p className={styles.minuteur}>
-              {reserve.prochain === null
+              {reserve.attente === null
                 ? 'Réserve pleine : ouvrez un pack pour relancer le minuteur.'
-                : `Prochain pack dans ${duree(reserve.prochain - reserve.maintenant)}`}
+                : `Prochain pack dans ${duree(reserve.attente)}`}
             </p>
             <button
               type="button"

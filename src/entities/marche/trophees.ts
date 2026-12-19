@@ -17,6 +17,13 @@ export function tropheesDefaite(miennesBattues: number, adversesEnVie: number): 
   return -(miennesBattues * TROPHEES_PAR_CARTE_BATTUE + adversesEnVie * TROPHEES_PAR_CARTE_EN_VIE);
 }
 
+/** Texte d'une perte de trophées : jamais plus que ceux qu'on a (le total ne descend pas sous 0). */
+export function textePerteTrophees(perte: number, actuels: number): string {
+  const reelle = Math.min(Math.abs(perte), Math.max(0, actuels));
+  if (reelle === 0) return 'Aucun trophée perdu (vous n’en aviez pas)';
+  return `−${reelle} trophée${reelle > 1 ? 's' : ''}`;
+}
+
 /** Total de trophées : les résultats dans l'ordre chronologique, jamais sous 0. */
 function totalTrophees(resultats: readonly { date: string; trophees: number }[]): number {
   return [...resultats]

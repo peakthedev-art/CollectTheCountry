@@ -34,7 +34,7 @@ export function PageAPropos() {
           </li>
           <li>
             Rareté : total des deux scores sur 200 — Commun jusqu’à 20 %, Rare jusqu’à 40 %, Epic jusqu’à 60 %,
-            Légendaire jusqu’à 80 %, Mythique au-delà.
+            Légendaire jusqu’à 80 %, Mythique jusqu’à 99 %, Ultime à 100 % (réservée aux États-Unis et à la Russie).
           </li>
         </ul>
       </section>

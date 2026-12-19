@@ -5,7 +5,7 @@
  * les recyclages et refuse un historique incohérent.
  */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
-import { prixDe } from '../../src/entities/pays/prix.js';
+import { MULTIPLICATEUR_RECYCLAGE, prixDe } from '../../src/entities/pays/prix.js';
 import { estCarteContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
@@ -97,7 +97,9 @@ export function controlerRecyclages(recyclages: readonly Signe<Recyclage>[], ouv
     const n = (recyclesParPays.get(r.pays) ?? 0) + 1;
     if (n >= (exemplaires.get(r.pays) ?? 0)) return incoherent('Le dernier exemplaire d’un pays a été recyclé.');
     recyclesParPays.set(r.pays, n);
-    if (r.pieces !== prixDeRevente(r.pays)) return incoherent('Prix de recyclage incorrect.');
+    // Prix actuel, ou celui d'avant le doublement du recyclage.
+    const prix = prixDeRevente(r.pays)!;
+    if (r.pieces !== prix && r.pieces * MULTIPLICATEUR_RECYCLAGE !== prix) return incoherent('Prix de recyclage incorrect.');
   }
   return null;
 }

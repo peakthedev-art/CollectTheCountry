@@ -308,7 +308,12 @@ function Fiche({
             <li key={etoiles} data-recu={etoiles <= record || undefined}>
               <span aria-label={`${etoiles} étoile${etoiles > 1 ? 's' : ''}`}>{'★'.repeat(etoiles)}</span>
               {nombre(piecesNiveau(niveau, etoiles))} pièces
-              {etoiles > 1 && <small>+{nombre(piecesNiveau(niveau, etoiles) - piecesNiveau(niveau, etoiles - 1))} si déjà {'★'.repeat(etoiles - 1)}</small>}
+              {etoiles > 1 && (
+                <small>
+                  (ou +{nombre(piecesNiveau(niveau, etoiles) - piecesNiveau(niveau, etoiles - 1))} si vous avez déjà{' '}
+                  {etoiles - 1} étoile{etoiles > 2 ? 's' : ''})
+                </small>
+              )}
             </li>
           );
         })}

@@ -4,7 +4,12 @@
  * (nombre annoncé par le navigateur) et des trophées, au plus tôt DUREE_MIN après le début.
  * Défaite : des trophées perdus. Le serveur ne peut pas vérifier le déroulé de la partie elle-même.
  */
-import { PACK_VICTOIRE, PIECES_PAR_SURVIVANTE, SURVIVANTES_MAX } from '../../src/entities/marche/catalogue.js';
+import {
+  PACK_VICTOIRE,
+  PIECES_PAR_SURVIVANTE,
+  PIECES_PAR_SURVIVANTE_AVANT,
+  SURVIVANTES_MAX,
+} from '../../src/entities/marche/catalogue.js';
 import {
   CARTES_MAX_PARTIE,
   tropheesDefaite,
@@ -108,15 +113,17 @@ export function controlerParties(
     if (parties.has(v.partie)) return incoherent('Deux packs pour une même partie.');
     parties.add(v.partie);
     if (dureeDe(v) < DUREE_MIN) return incoherent('Victoire trop rapide.');
-    const enVie = v.pieces / PIECES_PAR_SURVIVANTE;
-    if (!entierEntre(enVie, 1, SURVIVANTES_MAX)) return incoherent('Pièces de victoire incorrectes.');
-    // Trophées cohérents avec les cartes en vie (déduites des pièces) et 0 à 5 cartes battues.
-    if (
-      v.trophees !== undefined &&
-      (v.trophees < enVie * TROPHEES_PAR_CARTE_EN_VIE || v.trophees > tropheesVictoire(CARTES_MAX_PARTIE, enVie))
-    ) {
-      return incoherent('Trophées de victoire incorrects.');
-    }
+    // Cartes en vie déduites des pièces (barème actuel ou d'avant), trophées cohérents avec elles
+    // et 0 à 5 cartes battues.
+    const coherente = [PIECES_PAR_SURVIVANTE, PIECES_PAR_SURVIVANTE_AVANT].some((parCarte) => {
+      const enVie = v.pieces / parCarte;
+      return (
+        entierEntre(enVie, 1, SURVIVANTES_MAX) &&
+        (v.trophees === undefined ||
+          (v.trophees >= enVie * TROPHEES_PAR_CARTE_EN_VIE && v.trophees <= tropheesVictoire(CARTES_MAX_PARTIE, enVie)))
+      );
+    });
+    if (!coherente) return incoherent('Pièces ou trophées de victoire incorrects.');
     if (!relierPack(PACK_VICTOIRE, v.ouverture, v.date, ouvertures, reliees)) {
       return incoherent('Un pack de victoire ne correspond à aucune ouverture.');
     }

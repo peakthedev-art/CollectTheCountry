@@ -25,7 +25,7 @@ const PAR_CHARGEMENT = 50;
 const DUREE_ANIMATION_RECYCLAGE = 650;
 
 type Filtre = 'tout' | 'doublons' | Rarete | 'continent';
-type CleTri = 'date' | 'prix' | 'rarete';
+type CleTri = 'date' | 'prix' | 'rarete' | 'nom' | 'pouvoir' | 'defense' | 'continent';
 type Ordre = 'desc' | 'asc';
 
 const FILTRES: { id: Filtre; libelle: string }[] = [
@@ -39,7 +39,14 @@ const TRIS: { id: CleTri; libelle: string }[] = [
   { id: 'date', libelle: 'Date d’obtention' },
   { id: 'prix', libelle: 'Prix' },
   { id: 'rarete', libelle: 'Rareté' },
+  { id: 'nom', libelle: 'Nom' },
+  { id: 'pouvoir', libelle: 'Attaque (⚔)' },
+  { id: 'defense', libelle: 'Défense (🛡)' },
+  { id: 'continent', libelle: 'Continent' },
 ];
+
+/** Comparaison des noms sans tenir compte des accents ni de la casse (« Égypte » avec les E). */
+const parNom = new Intl.Collator('fr', { sensitivity: 'base' }).compare;
 
 /** Les cartes continent se rangent au-dessus de toutes les raretés. */
 const RANG_RARETE = new Map<Rarete | 'continent', number>([...RARETES.map((r, i) => [r.id, i] as const), ['continent', RARETES.length]]);
@@ -60,6 +67,15 @@ function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
         (RANG_RARETE.get(a.rarete) ?? 0) - (RANG_RARETE.get(b.rarete) ?? 0) ||
         pourcent(a.pays) - pourcent(b.pays) ||
         parDate(a, b);
+    // Nom et continent : de A à Z dans l'ordre croissant.
+    case 'nom':
+      return (a, b) => parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
+    case 'pouvoir':
+      return (a, b) => a.pays.pouvoir - b.pays.pouvoir || parDate(a, b);
+    case 'defense':
+      return (a, b) => a.pays.defense - b.pays.defense || parDate(a, b);
+    case 'continent':
+      return (a, b) => parNom(a.pays.continent, b.pays.continent) || parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
   }
 }
 
@@ -108,6 +124,8 @@ export function PageCartes() {
   /** Mode sélection : les doublons choisis (null : mode désactivé). */
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const [toutRecycler, setToutRecycler] = useState(false);
+  /** Doublon à recycler seul, après confirmation. */
+  const [unARecycler, setUnARecycler] = useState<Carte | null>(null);
   const enAttente = useRef(new Map<number, { recyclages: RecyclageSigne[]; minuteur: number }>());
 
   // Page quittée pendant une animation : les recyclages sont enregistrés quand même.
@@ -248,10 +266,14 @@ export function PageCartes() {
             </button>
           </div>
 
-          <p className={styles.compteur} aria-live="polite">
-            {nombre(visibles.length)} {visibles.length > 1 ? 'cartes affichées' : 'carte affichée'} sur{' '}
-            {nombre(filtrees.length)}
-          </p>
+          {filtrees.length > 0 && (
+            <p className={styles.compteur} aria-live="polite">
+              {filtre === 'tout'
+                ? pluriel(toutes.length, 'carte')
+                : `${pluriel(filtrees.length, 'carte')} sur ${nombre(toutes.length)}`}
+              {visibles.length < filtrees.length && ` · ${nombre(visibles.length)} affichées`}
+            </p>
+          )}
 
           {doublons.length > 0 && (
             <div className={styles.lot} role="group" aria-label="Recycler plusieurs doublons">
@@ -330,7 +352,7 @@ export function PageCartes() {
                       <button
                         type="button"
                         className={styles.recycler}
-                        onClick={() => void recycler([c])}
+                        onClick={() => setUnARecycler(c)}
                         disabled={enCours.has(c.cle) || gain !== undefined}
                       >
                         Recycler · {nombre(c.prix)} <Piece />
@@ -398,6 +420,26 @@ export function PageCartes() {
         </Confirmation>
       )}
 
+      {unARecycler && (
+        <Confirmation
+          titre={`Recycler ce doublon de ${unARecycler.pays.nom} ?`}
+          libelleConfirmer={`Recycler · ${nombre(unARecycler.prix)} pièces`}
+          onAnnuler={() => setUnARecycler(null)}
+          onConfirmer={() => {
+            setUnARecycler(null);
+            void recycler([unARecycler]);
+          }}
+        >
+          <p>
+            Vous gardez votre premier exemplaire et gagnez{' '}
+            <strong>
+              {nombre(unARecycler.prix)} <Piece />
+            </strong>
+            . Un recyclage ne peut pas être annulé.
+          </p>
+        </Confirmation>
+      )}
+
       {choisie && (
         <CarteAgrandie
           carte={choisie.pays}
@@ -410,9 +452,8 @@ export function PageCartes() {
                 type="button"
                 className={styles.recyclerGrand}
                 onClick={() => {
-                  const carte = choisie;
+                  setUnARecycler(choisie);
                   setChoisie(null);
-                  void recycler([carte]);
                 }}
               >
                 Recycler ce doublon · {nombre(choisie.prix)} <Piece />

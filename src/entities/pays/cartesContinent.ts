@@ -18,7 +18,7 @@ export type CarteContinent = {
 const PREFIXE = 'continent-';
 
 /** Prix de revente d'un doublon de carte continent. */
-export const PRIX_CARTE_CONTINENT = 1000;
+export const PRIX_CARTE_CONTINENT = 2000;
 
 export const idCarteContinent = (continent: Continent): string => `${PREFIXE}${continent}`;
 export const estCarteContinent = (id: string): boolean => id.startsWith(PREFIXE);

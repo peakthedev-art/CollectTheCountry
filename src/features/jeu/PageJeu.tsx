@@ -1,25 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { COUT_ECLAIRS, nomRarete, paysParId, rareteDe, type Pays } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { bilanDeck, BUDGET_DECK, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import {
-  BONUS_SECOND,
-  COUT_ATTAQUE,
-  COUT_REVIVRE,
-  COUT_SOIN,
-  DEFENSE_MIN,
-  DEFENSEURS_MAX,
-  DUREE_TOUR,
-  ECLAIRS_DEPART,
-  GAIN_MAX,
-} from './moteur';
+import { bilanDeck, BUDGET_DECK } from '@/entities/joueur/deck';
 import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import { adversaireDuNiveau } from './campagne';
+import { EditeurDecks } from './EditeurDecks';
+import { Regles } from './Regles';
 import { CarteCampagne } from './CarteCampagne';
 import { Partie } from './Partie';
 import styles from './PageJeu.module.css';
@@ -66,7 +57,10 @@ export function PageJeu() {
             onRejouer: () => void lancerNiveau(niveau.numero),
           }
         }
-        onQuitter={() => setEnPartie(null)}
+        onQuitter={() => {
+          setEnPartie(null);
+          window.scrollTo(0, 0);
+        }}
       />
     );
   }
@@ -209,7 +203,7 @@ export function PageJeu() {
           </button>
         ) : (
           <p className={styles.invalide} role="status">
-            Impossible de lancer une partie : {bilan.raison} <Link to="/parametres">Composer mes decks</Link>
+            Impossible de lancer une partie : {bilan.raison} <a href="#titre-mes-decks">Composer mes decks</a>
           </p>
         )}
         <p className={styles.budget}>
@@ -218,7 +212,7 @@ export function PageJeu() {
         </p>
         {valide && (
           <p className={styles.lienDecks}>
-            <Link to="/parametres">Modifier mes decks</Link>
+            <a href="#titre-mes-decks">Modifier mes decks</a>
           </p>
         )}
       </section>
@@ -230,56 +224,14 @@ export function PageJeu() {
         </section>
       )}
 
+      <section className={page.encart} aria-labelledby="titre-mes-decks">
+        <h2 id="titre-mes-decks">Mes decks</h2>
+        <EditeurDecks />
+      </section>
+
       <section className={page.encart} aria-labelledby="titre-regles">
         <h2 id="titre-regles">Règles</h2>
-        <ul className={styles.regles}>
-          <li>
-            Deck : {CARTES_PAR_DECK} pays pour {BUDGET_DECK} ⚡ au plus (Commun 1, Rare 2, Epic 4, Légendaire 6,
-            Mythique 9, Ultime 12). 3 pays d’un même continent : +10 % de pouvoir pour eux.
-          </li>
-          <li>
-            Placement gratuit : avant le premier tour, chacun pose un défenseur et un attaquant à {COUT_PLACEMENT_MAX} ⚡
-            ou moins. Puis le premier joueur est tiré au sort ; le second reçoit {BONUS_SECOND} ⚡ de plus.
-          </li>
-          <li>
-            Votre premier tour se joue avec {ECLAIRS_DEPART} ⚡. Ensuite : +1 ⚡ au 2e tour, +2 au 3e… jusqu’à +{GAIN_MAX}{' '}
-            par tour. Les éclairs non dépensés se gardent.
-          </li>
-          <li>
-            Pendant votre tour, enchaînez autant d’actions que vos éclairs le permettent :
-            <ul>
-              <li>poser une carte : son coût ;</li>
-              <li>attaquer avec un attaquant : {COUT_ATTAQUE} ⚡ ;</li>
-              <li>soigner une carte du plateau (+50 % de sa défense) : {COUT_SOIN} ⚡ ;</li>
-              <li>faire revivre une carte détruite, une seule fois par carte (elle revient en main) : {COUT_REVIVRE} ⚡.</li>
-            </ul>
-          </li>
-          <li>
-            Appuyez sur « OK » quand vous avez fini. Un tour dure {DUREE_TOUR / 1000} secondes au plus : ensuite, la
-            main passe.
-          </li>
-          <li>
-            <strong>Défenseurs</strong> (devant, {DEFENSEURS_MAX} au plus) : ils n’attaquent pas, ils protègent.{' '}
-            <strong>Attaquants</strong> (derrière, sans limite) : ils visent le défenseur de leur choix ; sans défenseur,
-            un attaquant adverse.
-          </li>
-          <li>
-            Une attaque inflige de 50 % à 100 % du pouvoir de la carte, retirés de la défense de la cible (au moins{' '}
-            {DEFENSE_MIN}). À 0, la carte est détruite.
-          </li>
-          <li>
-            Mort subite à partir de la 11e manche : plus de soins, dégâts doublés.
-          </li>
-          <li>
-            Victoire : détruire les {CARTES_PAR_DECK} cartes adverses, ou que l’adversaire, ayant perdu une carte,
-            n’ait plus rien sur le plateau sans pouvoir rien poser ni faire revivre au début de son tour.
-          </li>
-          <li>
-            Trophées : une victoire rapporte 1 trophée par carte adverse détruite et 2 par carte à vous encore en vie ;
-            une défaite (ou un abandon) en retire 1 par carte à vous détruite et 2 par carte adverse encore en vie.
-            Jamais moins de 0.
-          </li>
-        </ul>
+        <Regles />
       </section>
     </>
   );

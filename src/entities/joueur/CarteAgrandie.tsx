@@ -92,7 +92,8 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               <div>
                 <dt>Rareté</dt>
                 <dd>
-                  {nomRarete(rareteDe(paysCarte.pouvoir, paysCarte.defense))} ({pourcent} %)
+                  {nomRarete(rareteDe(paysCarte.pouvoir, paysCarte.defense))}
+                  <small> · score {pourcent} / 100 (pouvoir et défense réunis)</small>
                 </dd>
               </div>
             </>

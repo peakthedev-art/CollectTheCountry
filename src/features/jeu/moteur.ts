@@ -5,8 +5,8 @@
  * - Deck de 5 cartes (25 ⚡ au plus, voir entities/joueur/deck), toutes en main, et 5 éclairs.
  *   Avant le premier tour, chacun pose gratuitement un défenseur et un attaquant coûtant 4 ⚡ au plus ;
  *   puis le premier joueur est tiré au sort ; le second reçoit 3 éclairs de plus.
- * - Le premier tour de chaque camp se joue avec ces 5 éclairs ; ensuite, le n-ième tour rapporte n − 1 éclairs
- *   (+1, +2, +3, +4, puis +5 à chaque tour). Les éclairs non dépensés se gardent.
+ * - Le premier tour de chaque camp se joue avec ces 5 éclairs ; ensuite chaque tour en rapporte : +3, +3, +4,
+ *   puis +5 à chaque tour (jamais de tour sans rien à faire). Les éclairs non dépensés se gardent.
  * - Pendant son tour, on enchaîne autant d'actions que ses éclairs le permettent, puis on valide (« OK ») :
  *   poser une carte (Commun 1 … Ultime 12), attaquer (3), soigner une carte (3, la moitié de sa défense),
  *   faire revivre une carte détruite (6, une fois par carte : elle revient en main et se pose ensuite normalement).
@@ -15,6 +15,7 @@
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
  * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
  * - Mort subite à partir de la 11e manche : plus de soins, dégâts doublés (une partie finit toujours).
+ * - Plateau vide et aucune carte de la main abordable : la moins chère coûte les éclairs qui restent.
  * - Personne ne finit son tour plateau vide s'il peut poser : la carte la moins chère est posée d'office.
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
@@ -34,14 +35,15 @@ export const COUT_SOIN = 3;
 /** Part de la défense maximale rendue par un soin. */
 const PART_SOIN = 0.5;
 export const COUT_REVIVRE = 6;
-/** Gain maximal d'éclairs par tour (atteint au 6e tour). */
+/** Gain d'éclairs par tour : au moins de quoi attaquer, au plus 5 (atteint au 5e tour). */
+const GAIN_MIN = 3;
 export const GAIN_MAX = 5;
 export const DEFENSE_MIN = 10;
 /** Dégâts d'une attaque : de cette part du pouvoir jusqu'au pouvoir entier. */
 const PART_DEGATS_MIN = 0.5;
 
-/** Gain d'éclairs au début du `n`-ième tour d'un camp (le premier n'en rapporte pas). */
-export const gainDuTour = (n: number): number => Math.min(Math.max(0, n - 1), GAIN_MAX);
+/** Gain d'éclairs au début du `n`-ième tour d'un camp (le premier n'en rapporte pas) : +3, +3, +4, +5, +5… */
+export const gainDuTour = (n: number): number => (n <= 1 ? 0 : Math.min(Math.max(GAIN_MIN, n), GAIN_MAX));
 /** Dégâts minimum d'un attaquant. */
 export const degatsMin = (pouvoir: number): number => Math.max(1, Math.ceil(pouvoir * PART_DEGATS_MIN));
 
@@ -147,6 +149,16 @@ function noter(partie: Partie, ligne: string): void {
 
 export const surPlateau = (cote: Cote): CarteEnJeu[] => [...cote.defenseurs, ...cote.attaquants];
 
+/**
+ * Coût de pose d'une carte de la main. Plateau vide et aucune carte abordable : la moins chère coûte
+ * les éclairs qui restent (on n'est jamais bloqué avec des cartes en main).
+ */
+export function coutDePose(cote: Cote, carte: CarteEnJeu): number {
+  if (surPlateau(cote).length > 0 || cote.main.some((c) => c.cout <= cote.eclairs)) return carte.cout;
+  const moinsChere = [...cote.main].sort((a, b) => a.cout - b.cout)[0];
+  return moinsChere?.uid === carte.uid ? Math.min(carte.cout, cote.eclairs) : carte.cout;
+}
+
 /** Début du tour de `camp` : gain d'éclairs (sauf au premier tour), puis contrôle « ne peut plus rien poser ». */
 function debutTour(partie: Partie, camp: Camp): void {
   const cote = partie.cotes[camp];
@@ -162,7 +174,7 @@ function debutTour(partie: Partie, camp: Camp): void {
   const bloque =
     cote.cimetiere.length > 0 &&
     surPlateau(cote).length === 0 &&
-    !cote.main.some((c) => c.cout <= cote.eclairs) &&
+    cote.main.length === 0 &&
     (cote.eclairs < COUT_REVIVRE || cote.cimetiere.every((c) => c.revivee));
   if (bloque) {
     terminer(
@@ -262,7 +274,7 @@ export function peutPoser(partie: Partie, camp: Camp, uid: string, role: Role): 
   return (
     aSonTour(partie, camp) &&
     carte !== undefined &&
-    carte.cout <= cote.eclairs &&
+    coutDePose(cote, carte) <= cote.eclairs &&
     (role === 'attaquant' || cote.defenseurs.length < DEFENSEURS_MAX)
   );
 }
@@ -272,8 +284,9 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
   const suite = structuredClone(partie);
   const cote = suite.cotes[camp];
   const carte = cote.main.find((c) => c.uid === uid)!;
+  const cout = coutDePose(cote, carte);
   cote.main = cote.main.filter((c) => c.uid !== uid);
-  cote.eclairs -= carte.cout;
+  cote.eclairs -= cout;
   (role === 'defenseur' ? cote.defenseurs : cote.attaquants).push(carte);
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
@@ -281,10 +294,15 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
     source: null,
     cible: uid,
     zone: role,
-    valeur: carte.cout,
+    valeur: cout,
     detruite: false,
   });
-  noter(suite, `${sujet(camp)} pose${camp === 'joueur' ? 'z' : ''} ${carte.nom} en ${role} (−${carte.cout} ⚡)`);
+  noter(
+    suite,
+    `${sujet(camp)} pose${camp === 'joueur' ? 'z' : ''} ${carte.nom} en ${role === 'defenseur' ? 'défense' : 'attaque'} (−${cout} ⚡${
+      cout < carte.cout ? ', prix réduit' : ''
+    })`,
+  );
   return suite;
 }
 
@@ -410,7 +428,7 @@ export function revivre(partie: Partie, camp: Camp, uid: string): Partie {
 export function cartePoseeDOffice(partie: Partie): CarteEnJeu | null {
   const cote = partie.cotes[partie.tour];
   if (surPlateau(cote).length > 0) return null;
-  const abordables = cote.main.filter((c) => c.cout <= cote.eclairs).sort((a, b) => a.cout - b.cout);
+  const abordables = cote.main.filter((c) => coutDePose(cote, c) <= cote.eclairs).sort((a, b) => a.cout - b.cout);
   return abordables[0] ?? null;
 }
 

@@ -20,3 +20,11 @@ export function duree(ms: number): string {
   const secondes = total % 60;
   return minutes > 0 ? `${minutes} min ${String(secondes).padStart(2, '0')} s` : `${secondes} s`;
 }
+
+/** Texte comparable sans tenir compte des accents ni de la casse (« guinee » trouve « Guinée »). */
+export function sansAccents(texte: string): string {
+  return texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('fr');
+}
+
+/** Longueur maximale du prénom (profil, export). */
+export const PRENOM_MAX = 40;

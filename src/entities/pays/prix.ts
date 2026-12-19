@@ -18,10 +18,13 @@ export function pourcentageScores(pouvoir: number, defense: number): number {
   return Math.round(((pouvoir + defense) / 200) * 100);
 }
 
-/** Ex. : Commun à 19 % → 48 pièces ; Rare à 40 % → 100 ; Mythique à 99 % → 800 ; Ultime → 1 500. */
+/** Le recyclage paie le double du barème des tranches (avant décembre 2026 : le barème seul). */
+export const MULTIPLICATEUR_RECYCLAGE = 2;
+
+/** Ex. : Commun à 19 % → 96 pièces ; Rare à 40 % → 200 ; Mythique à 99 % → 1 600 ; Ultime → 3 000. */
 export function prixDe(pouvoir: number, defense: number): number {
   const t = TRANCHES_PRIX[rareteDe(pouvoir, defense)];
-  if (t.pctMax === t.pctMin) return t.max;
+  if (t.pctMax === t.pctMin) return t.max * MULTIPLICATEUR_RECYCLAGE;
   const pct = Math.min(t.pctMax, Math.max(t.pctMin, pourcentageScores(pouvoir, defense)));
-  return Math.round(t.min + ((pct - t.pctMin) / (t.pctMax - t.pctMin)) * (t.max - t.min));
+  return Math.round(t.min + ((pct - t.pctMin) / (t.pctMax - t.pctMin)) * (t.max - t.min)) * MULTIPLICATEUR_RECYCLAGE;
 }

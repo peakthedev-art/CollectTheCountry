@@ -1,0 +1,76 @@
+/* Bulle d'aide de la partie guidée : en haut de l'écran, au-dessus du plateau. */
+.bulle {
+  position: fixed;
+  top: 0.75rem;
+  left: 50%;
+  z-index: 30;
+  width: min(100vw - 1.5rem, 420px);
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+  animation: arrive 0.25s ease-out;
+}
+
+.bulle h2 {
+  margin: 0 0 0.3rem;
+  font-family: var(--police-titre);
+  font-size: 1.1rem;
+}
+
+.bulle p {
+  margin: 0;
+}
+
+.etape {
+  margin-bottom: 0.2rem !important;
+  color: var(--texte-doux);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.boutons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.compris,
+.passer {
+  min-height: 40px;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--rayon-petit);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compris {
+  border: 0;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.passer {
+  border: 1px solid var(--bordure);
+  background: transparent;
+  color: var(--texte-doux);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulle {
+    animation: none;
+  }
+}

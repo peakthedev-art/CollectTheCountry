@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBlocker } from 'react-router-dom';
 import type { Pays } from '@/entities/pays';
-import { tropheesDefaite } from '@/entities/marche';
+import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/marche';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
+import { envoyerDefaite } from '@/entities/joueur/defaites';
+import { noterGuide, noterPartieEnCours, obtenirDonnees } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import { Confirmation } from '@/shared/Confirmation';
 import { decrireAction, deckBot, jouerAction, prochaineAction, STRATEGIE_COMPLETE, type ActionBot } from './bot';
 import type { Adversaire } from './campagne';
 import { FinDePartie } from './FinDePartie';
 import { FinNiveau } from './FinNiveau';
-import { envoyerDefaite } from './resultats';
+import { Guide } from './Guide';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
@@ -18,6 +22,7 @@ import {
   COUT_ATTAQUE,
   COUT_REVIVRE,
   COUT_SOIN,
+  coutDePose,
   creerPartie,
   DEFENSEURS_MAX,
   DUREE_TOUR,
@@ -136,12 +141,48 @@ export function Partie({
   const [aPlacer, setAPlacer] = useState<string | null>(null);
   /** Confirmation avant d'abandonner (compte comme une défaite). */
   const [abandon, setAbandon] = useState(false);
+  // Première partie : bulles d'aide, et pas de minuteur tant que le guide n'est pas fini.
+  const { guideVu } = useJoueur();
+  const guide = !guideVu && !campagne;
+  const finie = partie.vainqueur !== null;
+  useEffect(() => {
+    if (guide && finie) noterGuide(true);
+  }, [guide, finie]);
   const enPlacement = partie.phase === 'placement';
   const enCours = partie.phase === 'jeu' && partie.vainqueur === null;
   const mortSubite = estMortSubite(partie);
   const tourJoueur = partie.tour === 'joueur' && enCours;
   const vrai = partie.cotes.joueur;
   const bot = partie.cotes.bot;
+
+  // Partie classée en cours : la quitter (lien, rechargement, onglet fermé) compte comme une défaite.
+  const classeeEnCours = jeton !== null && !campagne && partie.vainqueur === null;
+  const perdues = vrai.cimetiere.length;
+  const adversesVivantes = survivantes(bot);
+  useEffect(() => {
+    if (!jeton || campagne) return;
+    noterPartieEnCours(classeeEnCours ? { jeton, perdues, adversesVivantes } : null);
+  }, [jeton, campagne, classeeEnCours, perdues, adversesVivantes]);
+  useEffect(() => {
+    if (!classeeEnCours) return;
+    const prevenir = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', prevenir);
+    return () => {
+      window.removeEventListener('beforeunload', prevenir);
+    };
+  }, [classeeEnCours]);
+  const navigation = useBlocker(classeeEnCours);
+  // La partie s'affiche en plein écran : la page derrière ne défile pas.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.dataset.enPartie = '';
+    return () => {
+      delete document.documentElement.dataset.enPartie;
+    };
+  }, []);
+  function abandonner() {
+    if (jeton) void envoyerDefaite(jeton, perdues, adversesVivantes);
+  }
 
   // Pendant le placement, les cartes choisies apparaissent déjà à leur place.
   const moi = enPlacement
@@ -280,7 +321,7 @@ export function Partie({
         carte={c}
         anim={a?.anim ?? (enPlacement && zone !== 'main' ? 'pose' : undefined)}
         ciblable={c.uid === intentionCible}
-        cout={zone === 'main'}
+        cout={zone === 'main' ? coutDePose(vrai, c) : undefined}
         detruite={zone === 'cimetiere'}
         effet={effetSur(c.uid)}
         selectionnee={choisie}
@@ -378,7 +419,7 @@ export function Partie({
         <div className={styles.reflexion} aria-live="polite">
           {intentionActive ? (
             <>
-              {intentionCarte && <CarteCombat carte={intentionCarte} cout anim="pose" />}
+              {intentionCarte && <CarteCombat carte={intentionCarte} cout={coutDePose(bot, intentionCarte)} anim="pose" />}
               <p className={styles.intention}>{intentionActive.texte}</p>
             </>
           ) : (
@@ -420,14 +461,14 @@ export function Partie({
                   disabled={!peutPoser(partie, 'joueur', carteAPoser.uid, 'defenseur')}
                   onClick={() => jouer(poser(partie, 'joueur', carteAPoser.uid, 'defenseur'))}
                 >
-                  En défense · {carteAPoser.cout} ⚡
+                  En défense · {coutDePose(vrai, carteAPoser)} ⚡
                 </button>
                 <button
                   type="button"
                   className={styles.action}
                   onClick={() => jouer(poser(partie, 'joueur', carteAPoser.uid, 'attaquant'))}
                 >
-                  En attaque · {carteAPoser.cout} ⚡
+                  En attaque · {coutDePose(vrai, carteAPoser)} ⚡
                 </button>
               </>
             )}
@@ -524,7 +565,7 @@ export function Partie({
       <div className={styles.milieu} data-camp={enCours ? partie.tour : undefined}>
         <p className={styles.tour}>
           {enPlacement ? 'Placement' : !enCours ? 'Partie terminée' : tourJoueur ? 'Votre tour' : 'Tour du bot'}
-          {enCours && <Chrono key={numero} onFin={tempsEcoule} />}
+          {enCours && !guide && <Chrono key={numero} onFin={tempsEcoule} />}
           {mortSubite && enCours && <span className={styles.mortSubite}>Mort subite</span>}
           {!mortSubite && enCours && (
             <span className={styles.manche}>Manche {Math.ceil(numero / 2)}</span>
@@ -546,10 +587,13 @@ export function Partie({
         <span className={styles.qui}>Vous</span>
         <span className={styles.eclairs}>{moi.eclairs} ⚡</span>
         <span className={styles.compte}>Détruites {moi.cimetiere.length}</span>
-      </div>
-
-      <div className={styles.actions} aria-live="polite">
-        {barre()}
+        <button
+          type="button"
+          className={styles.quitterPartie}
+          onClick={() => (classeeEnCours ? setAbandon(true) : onQuitter())}
+        >
+          Quitter la partie
+        </button>
       </div>
 
       <div className={styles.zones}>
@@ -565,29 +609,44 @@ export function Partie({
         )}
       </div>
 
-      <button
-        type="button"
-        className={styles.quitter}
-        onClick={() => (partie.phase === 'jeu' && enCours && jeton && !campagne ? setAbandon(true) : onQuitter())}
-      >
-        Quitter la partie
-      </button>
+      <div className={styles.actions} aria-live="polite">
+        {barre()}
+      </div>
 
-      {abandon && jeton && (
+      {guide && <Guide partie={partie} />}
+
+      {(abandon || navigation.state === 'blocked') && (
         <Confirmation
-          titre="Abandonner la partie ?"
-          libelleConfirmer="Abandonner"
+          titre="Quitter la partie ?"
+          libelleConfirmer="Quitter et perdre"
           danger
-          onAnnuler={() => setAbandon(false)}
+          onAnnuler={() => {
+            setAbandon(false);
+            if (navigation.state === 'blocked') navigation.reset();
+          }}
           onConfirmer={() => {
-            void envoyerDefaite(jeton, vrai.cimetiere.length, survivantes(bot));
-            onQuitter();
+            // La défaite part en arrière-plan : on quitte tout de suite, quoi qu'il arrive à l'envoi.
+            setAbandon(false);
+            try {
+              abandonner();
+            } finally {
+              if (navigation.state === 'blocked') navigation.proceed();
+              else onQuitter();
+            }
           }}
         >
           <p>
-            Abandonner compte comme une défaite : vous perdez{' '}
-            <strong>🏆 {-tropheesDefaite(vrai.cimetiere.length, survivantes(bot))} trophées</strong>.
+            Si vous quittez maintenant, la partie est comptée comme une défaite :{' '}
+            <strong>
+              🏆{' '}
+              {textePerteTrophees(
+                tropheesDefaite(perdues, adversesVivantes),
+                tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites),
+              )}
+            </strong>
+            .
           </p>
+          <p>Recharger ou fermer la page compte aussi comme une défaite.</p>
         </Confirmation>
       )}
 

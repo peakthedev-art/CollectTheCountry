@@ -88,6 +88,7 @@ export function PageMarche() {
         <span className={styles.prix}>
           <Piece /> {nombre(article.prix)}
         </span>
+        {manque > 0 && <span className={styles.manque}>Il manque {nombre(manque)}</span>}
       </button>
     );
   }
@@ -202,16 +203,24 @@ export function PageMarche() {
           </div>
           <div className={styles.corpsContinent}>
             <h3>{PACK_CONTINENT.nom}</h3>
-            <ul className={styles.listeContinents}>
-              {CARTES_CONTINENT.map((c) => (
-                <li key={c.id}>
-                  <span>{c.nom}</span>
-                  <span className={styles.scores}>
-                    ATQ {c.pouvoir} · DEF {c.defense}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <table className={styles.listeContinents}>
+              <thead>
+                <tr>
+                  <th scope="col">Continent</th>
+                  <th scope="col">ATQ</th>
+                  <th scope="col">DEF</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CARTES_CONTINENT.map((c) => (
+                  <tr key={c.id}>
+                    <th scope="row">{c.nom}</th>
+                    <td className={styles.scores}>{c.pouvoir}</td>
+                    <td className={styles.scores}>{c.defense}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             {bouton(PACK_CONTINENT)}
           </div>
         </div>

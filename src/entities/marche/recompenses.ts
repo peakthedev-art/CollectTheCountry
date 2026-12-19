@@ -10,10 +10,10 @@ type LotRecompense =
 
 /** Chances en pour mille (total 1000). */
 export const LOTS_RECOMPENSE: readonly LotRecompense[] = [
-  { id: 'pieces-100', type: 'pieces', pieces: 100, chance: 300 },
-  { id: 'pieces-250', type: 'pieces', pieces: 250, chance: 200 },
-  { id: 'pieces-500', type: 'pieces', pieces: 500, chance: 100 },
-  { id: 'pieces-1000', type: 'pieces', pieces: 1000, chance: 40 },
+  { id: 'pieces-200', type: 'pieces', pieces: 200, chance: 300 },
+  { id: 'pieces-400', type: 'pieces', pieces: 400, chance: 200 },
+  { id: 'pieces-750', type: 'pieces', pieces: 750, chance: 100 },
+  { id: 'pieces-1500', type: 'pieces', pieces: 1500, chance: 40 },
   { id: 'pack', type: 'pack', article: 'pack-normal', chance: 150 },
   { id: 'super-pack', type: 'pack', article: 'super-pack', chance: 60 },
   { id: 'pack-rare', type: 'pack', article: 'pack-rare', chance: 80 },
@@ -23,8 +23,16 @@ export const LOTS_RECOMPENSE: readonly LotRecompense[] = [
   { id: 'pack-mythique', type: 'pack', article: 'pack-mythique', chance: 5 },
 ];
 
+/** Lots de pièces d'avant leur revalorisation : plus tirés, encore reconnus dans l'historique. */
+const LOTS_ANCIENS: readonly LotRecompense[] = [100, 250, 500, 1000].map((pieces) => ({
+  id: `pieces-${pieces}`,
+  type: 'pieces',
+  pieces,
+  chance: 0,
+}));
+
 export function lotParId(id: string): LotRecompense | undefined {
-  return LOTS_RECOMPENSE.find((l) => l.id === id);
+  return LOTS_RECOMPENSE.find((l) => l.id === id) ?? LOTS_ANCIENS.find((l) => l.id === id);
 }
 
 export function nomLot(lot: LotRecompense): string {

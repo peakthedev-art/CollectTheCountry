@@ -237,22 +237,36 @@
   color: #f0c48e;
 }
 
+/* Tableau des continents : une ligne par continent, attaque et défense en colonnes alignées. */
 .listeContinents {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.35rem 1.25rem;
+  width: 100%;
+  max-width: 460px;
+  border-collapse: collapse;
   font-size: 0.9rem;
 }
 
-.listeContinents li {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.3rem 0;
+.listeContinents th,
+.listeContinents td {
+  padding: 0.3rem 0.5rem;
   border-bottom: 1px solid rgba(212, 154, 90, 0.2);
+  text-align: left;
+}
+
+.listeContinents thead th {
+  color: #d49a5a;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.listeContinents tbody th {
+  font-weight: 600;
+}
+
+.listeContinents th:not(:first-child),
+.listeContinents td {
+  width: 4.5rem;
+  text-align: right;
 }
 
 .scores {
@@ -299,6 +313,18 @@
 .acheter:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 50%, #000);
+}
+
+.acheter {
+  flex-wrap: wrap;
+}
+
+/* Bouton grisé faute de pièces : ce qu'il manque, sous le prix. */
+.manque {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .acheter:disabled {

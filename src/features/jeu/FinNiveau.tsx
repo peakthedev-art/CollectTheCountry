@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react';
 import { articleParId, ETOILES_MAX, etoilesDe, recompenseNiveau } from '@/entities/marche';
 import { demanderNiveau } from '@/entities/joueur/api';
 import { enregistrer } from '@/entities/joueur/store';
-import { nombre } from '@/shared/format';
+import { nombre, pluriel } from '@/shared/format';
 import { FenetreFin } from './FenetreFin';
 import type { PartieCampagne } from './Partie';
 import { useRecompense } from './useRecompense';
 import styles from './Partie.module.css';
 
+/** Ce qu'il fallait pour mieux faire, selon les cartes détruites. */
+function conseilEtoiles(detruites: number): string {
+  if (detruites === 0) return 'Aucune carte détruite : score parfait !';
+  const objectif = detruites === 1 ? 'aucune carte détruite pour 3 ★' : 'une seule carte détruite au plus pour 2 ★';
+  return `${pluriel(detruites, 'carte détruite', 'cartes détruites')}. Il fallait ${objectif}.`;
+}
+
 /**
- * Fin d'un niveau de campagne : étoiles, récompense de la première victoire (ou nouveau record,
- * payé pour les étoiles nouvelles et enregistré de lui-même), puis niveau suivant ou carte.
+ * Fin d'un niveau de campagne : étoiles, puis la victoire est enregistrée d'elle-même si elle compte
+ * (première victoire ou nouveau record, payée pour les étoiles nouvelles) ; ensuite niveau suivant ou carte.
  */
 export function FinNiveau({
   gagne,
@@ -30,37 +36,19 @@ export function FinNiveau({
   const etoiles = etoilesDe(detruites);
   const recompense = recompenseNiveau(adversaire.niveau, etoiles, campagne.record);
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
-  const aRecompenser = gagne && !dejaFini && jeton !== null;
-  const nouveauRecord = gagne && dejaFini && jeton !== null && etoiles > campagne.record;
-  const reclamation = useRecompense();
-  const [record, setRecord] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
-
-  // Victoire rejouée avec plus d'étoiles : le record et ses pièces s'enregistrent sans clic.
-  useEffect(() => {
-    if (!nouveauRecord || !jeton) return;
-    let actif = true;
-    demanderNiveau(jeton, etoiles)
-      .then((r) => {
-        enregistrer('niveaux', r.niveau);
-        if (actif) setRecord('ok');
-      })
-      .catch(() => {
-        if (actif) setRecord('erreur');
-      });
-    return () => {
-      actif = false;
-    };
-  }, [nouveauRecord, jeton, etoiles]);
-
-  const recuperer = () =>
-    jeton &&
-    reclamation.recuperer(async () => {
-      const r = await demanderNiveau(jeton, etoiles);
-      enregistrer('niveaux', r.niveau, r.ouverture);
-      return r;
-    });
-  const libelleRecompense = `${nombre(recompense.pieces)} pièces${article ? ` et ${article.nom}` : ''}`;
-  const recue = !aRecompenser || reclamation.etat === 'recu';
+  const compte = gagne && jeton !== null && etoiles > campagne.record;
+  const reclamation = useRecompense(compte ? jeton.id : null, async () => {
+    const r = await demanderNiveau(jeton!, etoiles);
+    enregistrer('niveaux', r.niveau, r.ouverture);
+    return r;
+  });
+  const libelleRecompense = [
+    recompense.pieces > 0 ? `${nombre(recompense.pieces)} pièces` : null,
+    article ? article.nom : null,
+  ]
+    .filter(Boolean)
+    .join(' et ');
+  const enAttente = reclamation.etat === 'demande' || reclamation.etat === 'pret';
 
   return (
     <FenetreFin
@@ -84,42 +72,38 @@ export function FinNiveau({
               </span>
             ))}
           </p>
-          <p className={styles.detailEtoiles}>
-            {detruites === 0
-              ? 'Aucune carte détruite : score parfait !'
-              : `${detruites} carte${detruites > 1 ? 's' : ''} détruite${detruites > 1 ? 's' : ''} : ${
-                  detruites === 1 ? '0 détruite pour 3 étoiles' : '1 détruite au plus pour 2 étoiles'
-                }.`}
-          </p>
+          <p className={styles.detailEtoiles}>{conseilEtoiles(detruites)}</p>
         </>
       )}
       {raison && <p>{raison}</p>}
 
-      {aRecompenser && reclamation.etat !== 'recu' && (
+      {compte && (
         <div className={styles.cadeau}>
-          <p>
-            Récompense : <strong>{libelleRecompense}</strong>
-          </p>
-          <button
-            type="button"
-            className={styles.finBouton}
-            onClick={() => void recuperer()}
-            disabled={reclamation.etat === 'demande'}
-            autoFocus
-          >
-            {reclamation.etat === 'demande' ? 'Ouverture…' : 'Récupérer ma récompense'}
-          </button>
+          {dejaFini && <p>Nouveau record pour ce niveau !</p>}
+          {reclamation.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
+          {(reclamation.etat === 'pret' || reclamation.etat === 'ouvert' || reclamation.etat === 'recu') && libelleRecompense && (
+            <p>
+              Gagné : <strong>{libelleRecompense}</strong>
+            </p>
+          )}
+          {reclamation.etat === 'pret' && (
+            <button type="button" className={styles.finBouton} onClick={reclamation.ouvrirPack} autoFocus>
+              Ouvrir mon {article?.nom ?? 'pack'}
+            </button>
+          )}
+          {reclamation.etat === 'erreur' && (
+            <>
+              <p className={styles.erreur} role="alert">
+                {reclamation.erreur}
+              </p>
+              <button type="button" className={styles.finBouton} onClick={reclamation.reessayer} autoFocus>
+                Réessayer
+              </button>
+            </>
+          )}
         </div>
       )}
-      {aRecompenser && reclamation.etat === 'recu' && <p className={styles.cadeau}>{libelleRecompense} gagnés.</p>}
-      {nouveauRecord && (
-        <p className={styles.cadeau}>
-          Nouveau record pour ce niveau !{record === 'ok' && ` +${nombre(recompense.pieces)} pièces.`}
-          {record === 'envoi' && ' Enregistrement…'}
-          {record === 'erreur' && ' Connexion impossible : record non enregistré.'}
-        </p>
-      )}
-      {gagne && dejaFini && !nouveauRecord && (
+      {gagne && jeton && !compte && (
         <p className={styles.cadeau}>
           Pas mieux que votre record ({'★'.repeat(campagne.record)}) : rien de plus à gagner.
           {campagne.record < ETOILES_MAX && ' Faites mieux pour gagner les étoiles qui manquent.'}
@@ -128,14 +112,9 @@ export function FinNiveau({
       {gagne && !jeton && (
         <p className={styles.cadeau}>Partie lancée hors ligne : rejouez ce niveau en ligne pour l’enregistrer.</p>
       )}
-      {reclamation.erreur && (
-        <p className={styles.erreur} role="alert">
-          {reclamation.erreur}
-        </p>
-      )}
 
       <div className={styles.finActions}>
-        {gagne && recue && campagne.onSuivant && (
+        {gagne && !enAttente && campagne.onSuivant && (
           <button type="button" className={styles.finBouton} onClick={campagne.onSuivant} autoFocus>
             Niveau suivant
           </button>
@@ -145,7 +124,7 @@ export function FinNiveau({
             Réessayer
           </button>
         )}
-        <button type="button" className={styles.quitter} onClick={onQuitter} autoFocus={gagne && recue && !campagne.onSuivant}>
+        <button type="button" className={styles.quitter} onClick={onQuitter} autoFocus={gagne && !enAttente && !campagne.onSuivant}>
           Retour à la carte
         </button>
       </div>

@@ -49,7 +49,8 @@ export function controlerAchats(
     if (ids.has(a.id)) return incoherent('Un achat apparaît deux fois.');
     ids.add(a.id);
     const article = articleParId(a.article);
-    if (!article || article.prix !== a.prix) return incoherent('Achat inconnu ou prix incorrect.');
+    const prixConnu = article && (article.prix === a.prix || (article.type === 'pack' && article.anciensPrix?.includes(a.prix)));
+    if (!article || !prixConnu) return incoherent('Achat inconnu ou prix incorrect.');
     if (article.type === 'pack') {
       if (!relierPack(article.id, a.ouverture, a.date, ouvertures, reliees)) {
         return incoherent('Un pack acheté ne correspond à aucune ouverture.');

@@ -135,10 +135,37 @@
   }
 
   /* Super pack (5) et Mega pack (10) : autant de cartes par ligne que possible. */
-  .cartes:not([data-nombre='3'], [data-nombre='1']) {
+  .cartes:not([data-nombre='3'], [data-nombre='1'], [data-nombre='5']) {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     max-width: 940px;
     gap: 1rem;
+  }
+}
+
+/*
+ * Super pack (5 cartes) : jamais une carte seule sur sa ligne. 3 puis 2 centrées,
+ * et les 5 de front dès que l'écran est assez large.
+ */
+.cartes[data-nombre='5'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 520px;
+}
+
+.cartes[data-nombre='5'] .emplacement {
+  width: calc((100% - 1.2rem) / 3);
+}
+
+@media (min-width: 900px) {
+  .cartes[data-nombre='5'] {
+    gap: 1rem;
+    max-width: 940px;
+  }
+
+  .cartes[data-nombre='5'] .emplacement {
+    width: calc((100% - 4rem) / 5);
   }
 }
 

@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
-import { articleParId, PACK_VICTOIRE, PIECES_PAR_SURVIVANTE, tropheesDefaite, tropheesVictoire } from '@/entities/marche';
+import {
+  articleParId,
+  PACK_VICTOIRE,
+  PIECES_PAR_SURVIVANTE,
+  textePerteTrophees,
+  tropheesDefaite,
+  tropheesJoueur,
+  tropheesVictoire,
+} from '@/entities/marche';
 import { demanderVictoire, type JetonPartie } from '@/entities/joueur/api';
-import { enregistrer } from '@/entities/joueur/store';
+import { envoyerDefaite } from '@/entities/joueur/defaites';
+import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { FenetreFin } from './FenetreFin';
-import { envoyerDefaite } from './resultats';
 import { useRecompense } from './useRecompense';
 import styles from './Partie.module.css';
 
@@ -26,7 +34,7 @@ export function FinDePartie({
   raison: string | null;
   /** null : partie lancée hors ligne, sans récompense. */
   jeton: JetonPartie | null;
-  /** Cartes du joueur encore en vie : 200 pièces et 2 trophées chacune à la victoire. */
+  /** Cartes du joueur encore en vie : 300 pièces et 2 trophées chacune à la victoire. */
   survivantes: number;
   /** Cartes du bot détruites : 1 trophée chacune à la victoire. */
   battues: number;
@@ -38,8 +46,15 @@ export function FinDePartie({
 }) {
   const pieces = survivantes * PIECES_PAR_SURVIVANTE;
   const trophees = gagne ? tropheesVictoire(battues, survivantes) : tropheesDefaite(perdues, adversesVivantes);
-  const recompense = useRecompense();
+  const recompense = useRecompense(gagne && jeton ? jeton.id : null, async () => {
+    const r = await demanderVictoire(jeton!, { survivantes, battues });
+    enregistrer('victoires', r.victoire, r.ouverture);
+    return r;
+  });
   const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
+  // Trophées avant cette défaite : on ne peut pas en perdre plus.
+  const [tropheesAvant] = useState(() => tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites));
+  const enAttente = recompense.etat === 'demande' || recompense.etat === 'pret';
 
   useEffect(() => {
     if (gagne || !jeton) return;
@@ -51,14 +66,6 @@ export function FinDePartie({
       actif = false;
     };
   }, [gagne, jeton, perdues, adversesVivantes]);
-
-  const recuperer = (partie: JetonPartie) =>
-    recompense.recuperer(async () => {
-      const r = await demanderVictoire(partie, { survivantes, battues });
-      enregistrer('victoires', r.victoire, r.ouverture);
-      return r;
-    });
-  const aRecuperer = gagne && jeton && recompense.etat !== 'recu';
 
   return (
     <FenetreFin
@@ -74,42 +81,44 @@ export function FinDePartie({
       }}
     >
       {raison && <p>{raison}</p>}
-      {aRecuperer && (
+      {gagne && jeton && (
         <div className={styles.cadeau}>
           <p className={styles.tropheesGagnes}>🏆 +{trophees} trophées</p>
-          <p>
-            Récompense : <strong>Super pack</strong>, <strong>{nombre(pieces)} pièces</strong>
-          </p>
-          <button
-            type="button"
-            className={styles.finBouton}
-            onClick={() => void recuperer(jeton)}
-            disabled={recompense.etat === 'demande'}
-            autoFocus
-          >
-            {recompense.etat === 'demande' ? 'Ouverture…' : 'Récupérer ma récompense'}
-          </button>
+          {recompense.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
+          {recompense.etat !== 'demande' && recompense.etat !== 'erreur' && (
+            <p>
+              Gagné : <strong>Super pack</strong> et{' '}
+              <strong>
+                {nombre(pieces)} <Piece />
+              </strong>
+            </p>
+          )}
+          {recompense.etat === 'pret' && (
+            <button type="button" className={styles.finBouton} onClick={recompense.ouvrirPack} autoFocus>
+              Ouvrir mon Super pack
+            </button>
+          )}
+          {recompense.etat === 'erreur' && (
+            <>
+              <p className={styles.erreur} role="alert">
+                {recompense.erreur}
+              </p>
+              <button type="button" className={styles.finBouton} onClick={recompense.reessayer} autoFocus>
+                Réessayer
+              </button>
+            </>
+          )}
         </div>
-      )}
-      {gagne && recompense.etat === 'recu' && (
-        <p className={styles.cadeau}>
-          Super pack ajouté à votre collection, {nombre(pieces)} <Piece /> et 🏆 {trophees} trophées gagnés.
-        </p>
       )}
       {!gagne && jeton && (
         <p className={styles.perte}>
-          <strong>🏆 {trophees} trophées</strong>
+          <strong>🏆 {textePerteTrophees(trophees, tropheesAvant)}</strong>
           {defaite === 'envoi' && ' · enregistrement…'}
           {defaite === 'erreur' && ' · connexion impossible, non enregistrée'}
         </p>
       )}
       {gagne && !jeton && <p className={styles.cadeau}>Partie lancée hors ligne : pas de récompense pour cette victoire.</p>}
-      {recompense.erreur && (
-        <p className={styles.erreur} role="alert">
-          {recompense.erreur}
-        </p>
-      )}
-      <button type="button" className={aRecuperer ? styles.quitter : styles.finBouton} onClick={onQuitter} autoFocus={!aRecuperer}>
+      <button type="button" className={enAttente ? styles.quitter : styles.finBouton} onClick={onQuitter} autoFocus={!enAttente}>
         Retour au menu
       </button>
     </FenetreFin>

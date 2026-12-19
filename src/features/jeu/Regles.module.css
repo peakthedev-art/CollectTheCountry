@@ -1,0 +1,103 @@
+.regles {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fiche {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  min-height: 9rem;
+  padding: 1rem;
+  border-radius: var(--rayon-petit);
+  background: var(--fond-creux);
+}
+
+.fiche h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--police-titre);
+}
+
+.fiche p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.navigation > button {
+  min-height: 40px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.navigation > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.points {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.points button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bordure);
+  cursor: pointer;
+}
+
+.points button[aria-current] {
+  background: var(--accent);
+}
+
+.guide {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-fort);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.guideActif {
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent-fort);
+  font-weight: 600;
+}
+
+.guideActif .guide {
+  margin-left: 0.3rem;
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .navigation > button {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}

@@ -10,6 +10,7 @@ import { controlerParties } from './victoire.js';
 import { controlerNiveaux } from './campagne.js';
 import { controlerSucces } from './succes.js';
 import { soldeJamaisNegatif } from '../../src/shared/solde.js';
+import { PRENOM_MAX } from '../../src/shared/format.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
 
@@ -19,7 +20,7 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     typeof profil !== 'object' ||
     profil === null ||
     typeof profil.prenom !== 'string' ||
-    profil.prenom.length > 40 ||
+    profil.prenom.length > PRENOM_MAX ||
     (profil.theme !== 'sombre' && profil.theme !== 'clair')
   ) {
     return refus(400, 'forme', 'Profil invalide.');

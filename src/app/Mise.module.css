@@ -4,13 +4,6 @@
   padding: 1.5rem 1rem 3rem;
 }
 
-/* Téléphone : place pour la barre d'onglets du bas. */
-@media (max-width: 899px) {
-  .pied {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-  }
-}
-
 .contenu:focus {
   outline: none;
 }

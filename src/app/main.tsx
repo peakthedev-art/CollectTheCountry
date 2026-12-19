@@ -20,9 +20,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')
-      .catch((e: unknown) => {
-        console.warn('Service worker non enregistré', e);
-      })
+      // Sans service worker (navigateur qui le refuse, navigation privée), le jeu marche quand même,
+      // seulement sans le mode hors ligne : rien à signaler dans la console.
+      .catch(() => undefined)
       .finally(() => {
         const plusTard = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 2000));
         plusTard(() => {

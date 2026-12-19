@@ -5,6 +5,7 @@
 import {
   ACHAT,
   DEFAITE,
+  JETON_PARTIE,
   lireSigne,
   NIVEAU,
   OUVERTURE,
@@ -15,11 +16,13 @@ import {
   cleCarte,
   type Forme,
   type Historique,
+  type JetonPartie,
   type OuvertureSignee,
   type RecyclageSigne,
   type Signe,
 } from '@/shared/evenements';
 import { etatValide, type EtatPacksSigne } from '@/shared/packs';
+import { PRENOM_MAX } from '@/shared/format';
 
 const CLE_STOCKAGE = 'pays-collection';
 
@@ -47,7 +50,13 @@ export type DonneesJoueur = DonneesExportees & {
   albumVu: string | null;
   /** Gestes sans trace signée, pour les succès « Nerd originel » ; non exportés. */
   decouvertes: Decouvertes;
+  /** Partie contre le bot pas encore finie : comptée comme une défaite si on la quitte ; non exportée. */
+  partieEnCours: PartieEnCours | null;
+  /** Partie guidée déjà faite (ou passée) : plus de bulles d'aide ; non exportée. */
+  guideVu: boolean;
 };
+
+export type PartieEnCours = { jeton: Signe<JetonPartie>; perdues: number; adversesVivantes: number };
 
 export type Decouvertes = { apropos: boolean; decor: boolean; themes: Theme[] };
 
@@ -67,6 +76,8 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   deckActif: 0,
   albumVu: null,
   decouvertes: { apropos: false, decor: false, themes: [] },
+  partieEnCours: null,
+  guideVu: false,
 };
 
 /** Garde les événements bien formés d'une liste (l'authenticité, elle, est vérifiée par le serveur). */
@@ -83,6 +94,14 @@ function lireDecouvertes(v: unknown): Decouvertes {
     decor: d.decor === true,
     themes: (['sombre', 'clair'] as const).filter((t) => themes.includes(t)),
   };
+}
+
+function lirePartieEnCours(v: unknown): PartieEnCours | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const p = v as Record<string, unknown>;
+  const jeton = lireSigne(JETON_PARTIE, p.jeton);
+  const entier = (n: unknown) => (Number.isInteger(n) && (n as number) >= 0 ? (n as number) : 0);
+  return jeton ? { jeton, perdues: entier(p.perdues), adversesVivantes: entier(p.adversesVivantes) } : null;
 }
 
 function lireDecks(v: unknown): string[][] {
@@ -104,7 +123,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
     const deckActif = brut.deckActif;
     return {
       profil: {
-        prenom: typeof profil.prenom === 'string' ? profil.prenom.slice(0, 40) : '',
+        prenom: typeof profil.prenom === 'string' ? profil.prenom.slice(0, PRENOM_MAX) : '',
         theme: profil.theme === 'clair' ? 'clair' : 'sombre',
       },
       packs: etatValide(packs) && typeof packs.sig === 'string' ? packs : null,
@@ -121,6 +140,12 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
       decouvertes: lireDecouvertes(brut.decouvertes),
+      partieEnCours: lirePartieEnCours(brut.partieEnCours),
+      // Joueurs d'avant la partie guidée : déjà une partie jouée, pas de guide.
+      guideVu:
+        brut.guideVu === true ||
+        (brut.guideVu === undefined &&
+          [brut.victoires, brut.defaites].some((liste) => Array.isArray(liste) && liste.length > 0)),
     };
   } catch {
     return DONNEES_INITIALES;
@@ -184,10 +209,17 @@ export const definirPacks = (packs: EtatPacksSigne): void => modifier({ packs })
  * Enregistre une ouverture de pack gratuit et le nouvel état de la réserve en une seule écriture :
  * le pack n'est retiré que lorsque ses cartes signées sont enregistrées.
  */
-export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPacksSigne): void {
+/**
+ * Enregistre un pack gratuit et la nouvelle réserve. `base` : la réserve envoyée au serveur ; si elle a
+ * déjà servi à une autre ouverture (demandes simultanées), celle-ci est refusée (`false`) : une réserve
+ * ne paie qu'un pack. Le serveur, sans mémoire, ne peut pas le voir ; l'export le refuserait.
+ */
+export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPacksSigne, base: EtatPacksSigne): boolean {
   const actuelles = obtenirDonnees();
-  if (actuelles.ouvertures.some((o) => o.id === ouverture.id)) return;
+  if (actuelles.ouvertures.some((o) => o.id === ouverture.id)) return true;
+  if (actuelles.packs?.sig !== base.sig) return false;
   ecrireDonnees({ ...actuelles, packs, ouvertures: [...actuelles.ouvertures, ouverture] });
+  return true;
 }
 
 /**
@@ -245,6 +277,24 @@ export function marquerAlbumVu(date: string | null): void {
   if (obtenirDonnees().albumVu !== date) modifier({ albumVu: date });
 }
 
+/** Partie contre le bot en cours (null : aucune), avec ce qu'elle coûterait si elle était abandonnée maintenant. */
+export function noterPartieEnCours(partie: PartieEnCours | null): void {
+  const actuelle = obtenirDonnees().partieEnCours;
+  const identique =
+    actuelle === partie ||
+    (actuelle &&
+      partie &&
+      actuelle.jeton.id === partie.jeton.id &&
+      actuelle.perdues === partie.perdues &&
+      actuelle.adversesVivantes === partie.adversesVivantes);
+  if (!identique) modifier({ partieEnCours: partie });
+}
+
+/** Partie guidée faite ou passée (`false` : la rejouer au prochain lancement). */
+export function noterGuide(vu: boolean): void {
+  if (obtenirDonnees().guideVu !== vu) modifier({ guideVu: vu });
+}
+
 /** Note une découverte (page À propos lue, décoration des packs changée). */
 export function noterDecouverte(nom: 'apropos' | 'decor'): void {
   const { decouvertes } = obtenirDonnees();
@@ -283,6 +333,7 @@ export function remplacerDonnees(d: DonneesExportees): void {
     defaites: d.defaites,
     niveaux: d.niveaux,
     succes: d.succes,
+    guideVu: d.victoires.length + d.defaites.length > 0,
   });
 }
 

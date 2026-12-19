@@ -17,6 +17,8 @@ export type Reserve = {
   gagnes: number;
   /** Heure (ms) du prochain pack, ou null si la réserve est pleine (minuteur arrêté). */
   prochain: number | null;
+  /** Attente avant le prochain pack (ms), jamais plus de 10 min même si l'horloge locale retarde. */
+  attente: number | null;
 };
 
 /** réserve = min(5, packs gardés + minutes écoulées ÷ 10). */
@@ -25,7 +27,8 @@ export function calculerReserve(etat: EtatPacks, maintenant: number): Reserve {
   const ecoule = Math.max(0, maintenant - depuis);
   const gagnes = Math.floor(ecoule / INTERVALLE_MS);
   const reserve = Math.min(RESERVE_MAX, etat.reserve + gagnes);
-  return { reserve, gagnes, prochain: reserve >= RESERVE_MAX ? null : depuis + (gagnes + 1) * INTERVALLE_MS };
+  const prochain = reserve >= RESERVE_MAX ? null : depuis + (gagnes + 1) * INTERVALLE_MS;
+  return { reserve, gagnes, prochain, attente: prochain === null ? null : Math.min(INTERVALLE_MS, prochain - maintenant) };
 }
 
 /**
