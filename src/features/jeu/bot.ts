@@ -51,6 +51,21 @@ export type Strategie = {
   economise: boolean;
 };
 
+/** Partie d'entraînement (tuto) : un bot qui ne vise pas, ne soigne pas et finit souvent son tour trop tôt. */
+export const STRATEGIE_ENTRAINEMENT: Strategie = {
+  hasard: 0.5,
+  paresse: 0.6,
+  vise: false,
+  soigne: false,
+  revit: false,
+  economise: false,
+};
+
+/** Deck du bot d'entraînement : les 5 pays les plus faibles du jeu (des Communs à 1 ⚡). */
+export function deckEntrainement(): Pays[] {
+  return [...PAYS].sort((a, b) => a.pouvoir + a.defense - (b.pouvoir + b.defense)).slice(0, 5);
+}
+
 export const STRATEGIE_COMPLETE: Strategie = {
   hasard: 0,
   paresse: 0,

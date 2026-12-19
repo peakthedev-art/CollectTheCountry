@@ -1,6 +1,6 @@
 /**
  * Probabilités du tirage, utilisées par le serveur (api/) pour tirer les cartes.
- * Les valeurs sont des poids : seule leur proportion compte (50 / 25 / 15 / 7 / 2 / 1 = 50 %, 25 %…).
+ * Les valeurs sont des poids : seule leur proportion compte (50 / 28 / 15,5 / 5 / 1 / 0,5 = 50 %, 28 %…).
  */
 import { RARETES, type Rarete } from './rarete.js';
 
@@ -20,5 +20,6 @@ export type Probabilites = {
 export const PROBABILITES: Probabilites = {
   mutation: 15,
   mutations: { rare: 50, epic: 35, legendaire: 10, mythique: 5 },
-  cartes: Object.fromEntries(RARETES.map((r) => [r.id, Math.round(r.chance * 100)])) as Record<Rarete, number>,
+  // En pour cent, au dixième près (0,155 → 15,5) : les poids décimaux sont tirés au dix-millième.
+  cartes: Object.fromEntries(RARETES.map((r) => [r.id, Math.round(r.chance * 1000) / 10])) as Record<Rarete, number>,
 };

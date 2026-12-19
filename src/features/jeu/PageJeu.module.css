@@ -161,6 +161,15 @@
   padding-left: 1.2rem;
 }
 
+.entrainement {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-fort);
+  font-weight: 600;
+}
+
 .budget {
   margin: 0.75rem 0 0;
   color: var(--texte-doux);

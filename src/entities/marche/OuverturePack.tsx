@@ -26,6 +26,16 @@ type Props = {
 };
 
 const DUREE_MUTATION = 1300;
+
+/** Raretés qui ont leur grande révélation (retournement lent, lumière, flash), de la plus forte à la moins forte. */
+const REVELATIONS = ['ultime', 'mythique', 'legendaire'] as const;
+type Revelation = (typeof REVELATIONS)[number];
+
+/** La plus belle révélation parmi ces cartes (null : aucune carte Légendaire ou mieux). */
+function meilleureRevelation(cartes: readonly CarteTiree[]): Revelation | null {
+  const raretes = new Set<string>(cartes.map((c) => rareteCarte(c.pays)));
+  return REVELATIONS.find((r) => raretes.has(r)) ?? null;
+}
 /** Instant du flash, où le pack prend sa nouvelle couleur. */
 const INSTANT_COULEUR = 700;
 
@@ -49,6 +59,12 @@ export function OuverturePack({
   const [mutationFinie, setMutationFinie] = useState(false);
   const [dechirureFinie, setDechirureFinie] = useState(false);
   const [retournees, setRetournees] = useState<boolean[]>([]);
+  /** Flash plein écran au moment où une grande carte se révèle (la clé le rejoue à chaque carte). */
+  const [flash, setFlash] = useState<{ rarete: Revelation; id: number } | null>(null);
+  const noterFlash = (tirees: readonly CarteTiree[]) => {
+    const rarete = meilleureRevelation(tirees);
+    if (rarete) setFlash((f) => ({ rarete, id: (f?.id ?? 0) + 1 }));
+  };
   const boutonsDos = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
@@ -91,6 +107,8 @@ export function OuverturePack({
 
   function retourner(i: number) {
     const total = cartes?.length ?? 0;
+    const carte = cartes?.[i];
+    if (carte) noterFlash([carte]);
     setRetournees((r) => Array.from({ length: total }, (_, j) => r[j] === true || j === i));
     const suivante = Array.from({ length: total }, (_, j) => j).find((j) => j !== i && retournees[j] !== true) ?? -1;
     if (suivante >= 0) boutonsDos.current[suivante]?.focus();
@@ -147,6 +165,8 @@ export function OuverturePack({
         </button>
       )}
 
+      {flash && <span key={flash.id} className={styles.flash} data-rarete={flash.rarete} aria-hidden="true" />}
+
       {enCartes && (
         <>
           <ul className={styles.cartes} data-nombre={cartes.length}>
@@ -161,6 +181,9 @@ export function OuverturePack({
                   style={{ '--rang': i } as CSSProperties}
                 >
                   <span className={styles.eclat} aria-hidden="true" />
+                  <span className={styles.rayons} aria-hidden="true" />
+                  <span className={styles.onde} aria-hidden="true" />
+                  <span className={styles.etincelles} aria-hidden="true" />
                   <div className={styles.pivot}>
                     <button
                       type="button"
@@ -195,7 +218,14 @@ export function OuverturePack({
 
           <div className={styles.actions}>
             {!toutesRetournees ? (
-              <button type="button" className={styles.secondaire} onClick={() => setRetournees((cartes ?? []).map(() => true))}>
+              <button
+                type="button"
+                className={styles.secondaire}
+                onClick={() => {
+                  noterFlash((cartes ?? []).filter((_, i) => retournees[i] !== true));
+                  setRetournees((cartes ?? []).map(() => true));
+                }}
+              >
                 Tout retourner
               </button>
             ) : (

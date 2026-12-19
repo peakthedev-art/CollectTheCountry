@@ -6,13 +6,22 @@ import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { noterGuide, noterPartieEnCours, obtenirDonnees } from '@/entities/joueur/store';
-import { useJoueur } from '@/entities/joueur/useJoueur';
 import { Confirmation } from '@/shared/Confirmation';
-import { decrireAction, deckBot, jouerAction, prochaineAction, STRATEGIE_COMPLETE, type ActionBot } from './bot';
+import {
+  decrireAction,
+  deckBot,
+  deckEntrainement,
+  jouerAction,
+  prochaineAction,
+  STRATEGIE_COMPLETE,
+  STRATEGIE_ENTRAINEMENT,
+  type ActionBot,
+} from './bot';
 import type { Adversaire } from './campagne';
 import { FinDePartie } from './FinDePartie';
 import { FinNiveau } from './FinNiveau';
 import { Guide } from './Guide';
+import { FinEntrainement } from './FinEntrainement';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
@@ -54,7 +63,7 @@ const DELAI_BOT_DEBUT = 1700;
 type Anim = 'pose' | 'attaque-haut' | 'attaque-bas' | 'touche' | 'soin' | 'revit';
 
 /** Action choisie avec les boutons, puis la ou les cartes concernées. */
-type Mode =
+export type Mode =
   | { action: 'attaquer'; attaquant: string | null }
   | { action: 'poser'; carte: string | null }
   | { action: 'soigner' }
@@ -116,6 +125,7 @@ export function Partie({
   deck,
   jeton,
   campagne,
+  entrainement = false,
   onQuitter,
 }: {
   deck: readonly Pays[];
@@ -123,14 +133,16 @@ export function Partie({
   jeton: JetonPartie | null;
   /** Niveau de campagne (absent : partie classée contre le bot). */
   campagne?: PartieCampagne;
+  /** Partie d'entraînement guidée (tuto) : bot très faible, pas de minuteur, rien à gagner ni à perdre. */
+  entrainement?: boolean;
   onQuitter: () => void;
 }) {
   const [partie, setPartie] = useState<EtatPartie>(() =>
     campagne
       ? creerPartie(deck, campagne.adversaire.deck, campagne.adversaire.eclairs)
-      : creerPartie(deck, deckBot(deck.length)),
+      : creerPartie(deck, entrainement ? deckEntrainement() : deckBot(deck.length)),
   );
-  const strategie = campagne?.adversaire.strategie ?? STRATEGIE_COMPLETE;
+  const strategie = campagne?.adversaire.strategie ?? (entrainement ? STRATEGIE_ENTRAINEMENT : STRATEGIE_COMPLETE);
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
   const [placement, setPlacement] = useState<{ defenseur: string | null; attaquant: string | null }>({
@@ -141,13 +153,11 @@ export function Partie({
   const [aPlacer, setAPlacer] = useState<string | null>(null);
   /** Confirmation avant d'abandonner (compte comme une défaite). */
   const [abandon, setAbandon] = useState(false);
-  // Première partie : bulles d'aide, et pas de minuteur tant que le guide n'est pas fini.
-  const { guideVu } = useJoueur();
-  const guide = !guideVu && !campagne;
+  // Entraînement : bulles du guide, pas de minuteur ; fini (gagné ou perdu), le tuto est fait.
   const finie = partie.vainqueur !== null;
   useEffect(() => {
-    if (guide && finie) noterGuide(true);
-  }, [guide, finie]);
+    if (entrainement && finie) noterGuide(true);
+  }, [entrainement, finie]);
   const enPlacement = partie.phase === 'placement';
   const enCours = partie.phase === 'jeu' && partie.vainqueur === null;
   const mortSubite = estMortSubite(partie);
@@ -333,7 +343,7 @@ export function Partie({
   }
 
   const rangee = (cartes: CarteEnJeu[], camp: Camp, role: 'defenseur' | 'attaquant') => (
-    <div className={styles.rangee} data-role={role} data-camp={camp}>
+    <div className={styles.rangee} data-role={role} data-camp={camp} data-guide={`${role}-${camp}`}>
       <span className={styles.etiquette}>{role === 'defenseur' ? 'Défense' : 'Attaque'}</span>
       <div className={styles.cartes}>
         {cartes.map((c) => {
@@ -385,7 +395,7 @@ export function Partie({
                 ? `${carte.nom} : où la placer ?`
                 : `Placement gratuit : choisissez dans votre main un défenseur et un attaquant à ${COUT_PLACEMENT_MAX} ⚡ ou moins.`}
           </p>
-          <div className={styles.boutons}>
+          <div className={styles.boutons} data-guide="placement">
             {carte && (
               <>
                 <button type="button" className={styles.action} onClick={() => placer('defenseur')}>
@@ -399,10 +409,12 @@ export function Partie({
             <button
               type="button"
               className={styles.finTour}
+              data-guide="commencer"
               disabled={!pret}
               onClick={() => {
                 if (placement.defenseur && placement.attaquant) {
-                  jouer(commencer(partie, placement.defenseur, placement.attaquant));
+                  // Entraînement : le joueur commence toujours.
+                  jouer(commencer(partie, placement.defenseur, placement.attaquant, entrainement ? () => 0 : undefined));
                 }
               }}
             >
@@ -488,6 +500,7 @@ export function Partie({
             type="button"
             className={styles.action}
             data-action="attaquer"
+            data-guide="attaquer"
             disabled={!possible.attaquer}
             onClick={() => {
               const prets = moi.attaquants.filter((c) => peutAttaquer(partie, 'joueur', c.uid));
@@ -501,6 +514,7 @@ export function Partie({
             type="button"
             className={styles.action}
             data-action="poser"
+            data-guide="poser"
             disabled={!possible.poser}
             onClick={() => setMode({ action: 'poser', carte: null })}
           >
@@ -529,6 +543,7 @@ export function Partie({
           <button
             type="button"
             className={styles.finTour}
+            data-guide="fin-tour"
             onClick={() => jouer(finirTour(partie))}
             title={posee ? `Plateau vide : ${posee.nom} sera posée d’office en défense` : undefined}
           >
@@ -565,7 +580,7 @@ export function Partie({
       <div className={styles.milieu} data-camp={enCours ? partie.tour : undefined}>
         <p className={styles.tour}>
           {enPlacement ? 'Placement' : !enCours ? 'Partie terminée' : tourJoueur ? 'Votre tour' : 'Tour du bot'}
-          {enCours && !guide && <Chrono key={numero} onFin={tempsEcoule} />}
+          {enCours && !entrainement && <Chrono key={numero} onFin={tempsEcoule} />}
           {mortSubite && enCours && <span className={styles.mortSubite}>Mort subite</span>}
           {!mortSubite && enCours && (
             <span className={styles.manche}>Manche {Math.ceil(numero / 2)}</span>
@@ -585,7 +600,9 @@ export function Partie({
 
       <div className={styles.bandeau} data-camp="joueur" data-actif={tourJoueur}>
         <span className={styles.qui}>Vous</span>
-        <span className={styles.eclairs}>{moi.eclairs} ⚡</span>
+        <span className={styles.eclairs} data-guide="eclairs">
+          {moi.eclairs} ⚡
+        </span>
         <span className={styles.compte}>Détruites {moi.cimetiere.length}</span>
         <button
           type="button"
@@ -597,7 +614,7 @@ export function Partie({
       </div>
 
       <div className={styles.zones}>
-        <div className={styles.main} aria-label="Votre main">
+        <div className={styles.main} aria-label="Votre main" data-guide="main">
           {moi.main.map((c) => maCarte(c, 'main'))}
           {moi.main.length === 0 && <p className={styles.vide}>Aucune carte en main.</p>}
         </div>
@@ -613,7 +630,18 @@ export function Partie({
         {barre()}
       </div>
 
-      {guide && <Guide partie={partie} />}
+      {entrainement && (enCours || enPlacement) && (
+        <Guide
+          partie={partie}
+          placement={placement}
+          aPlacer={aPlacer}
+          mode={mode}
+          onPasser={() => {
+            noterGuide(true);
+            onQuitter();
+          }}
+        />
+      )}
 
       {(abandon || navigation.state === 'blocked') && (
         <Confirmation
@@ -659,7 +687,10 @@ export function Partie({
           onQuitter={onQuitter}
         />
       )}
-      {partie.vainqueur && !campagne && (
+      {partie.vainqueur && entrainement && (
+        <FinEntrainement gagne={partie.vainqueur === 'joueur'} raison={partie.raison} onQuitter={onQuitter} />
+      )}
+      {partie.vainqueur && !campagne && !entrainement && (
         <FinDePartie
           gagne={partie.vainqueur === 'joueur'}
           raison={partie.raison}

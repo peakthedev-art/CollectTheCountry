@@ -139,11 +139,11 @@ export function Regles() {
       </div>
       {guideVu ? (
         <button type="button" className={styles.guide} onClick={() => noterGuide(false)}>
-          Rejouer la partie guidée à la prochaine partie
+          Refaire l’entraînement guidé
         </button>
       ) : (
         <p className={styles.guideActif} role="status">
-          <span aria-hidden="true">✓</span> Votre prochaine partie contre le bot sera guidée.{' '}
+          <span aria-hidden="true">✓</span> Votre prochaine partie contre le bot sera l’entraînement guidé.{' '}
           <button type="button" className={styles.guide} onClick={() => noterGuide(true)}>
             Annuler
           </button>

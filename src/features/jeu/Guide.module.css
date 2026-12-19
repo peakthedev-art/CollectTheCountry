@@ -1,16 +1,57 @@
-/* Bulle d'aide de la partie guidée : en haut de l'écran, au-dessus du plateau. */
-.bulle {
+/* Tuto : voile sombre percé autour de l'élément à utiliser, flèche qui rebondit, bulle d'explication. */
+.guide {
   position: fixed;
-  top: 0.75rem;
-  left: 50%;
-  z-index: 30;
-  width: min(100vw - 1.5rem, 420px);
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Sans cible : voile léger sur tout l'écran. */
+.voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Le trou du voile : l'ombre immense assombrit tout le reste, la cible reste cliquable. */
+.spot {
+  position: absolute;
+  border: 3px solid var(--accent);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.58),
+    0 0 24px 4px color-mix(in srgb, var(--accent) 70%, transparent);
+  transition:
+    top 0.25s ease,
+    left 0.25s ease,
+    width 0.25s ease,
+    height 0.25s ease;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.fleche {
+  position: absolute;
+  color: var(--accent);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.fleche[data-sens='haut'] {
+  animation: rebond-haut 0.9s ease-in-out infinite;
+}
+
+.fleche[data-sens='bas'] {
+  transform: rotate(180deg);
+  animation: rebond-bas 0.9s ease-in-out infinite;
+}
+
+.bulle {
+  position: absolute;
   padding: 0.9rem 1rem;
   border: 2px solid var(--accent);
   border-radius: var(--rayon-petit);
   background: var(--fond-eleve);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  transform: translateX(-50%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
   animation: arrive 0.25s ease-out;
 }
 
@@ -62,15 +103,40 @@
   color: var(--texte-doux);
 }
 
+@keyframes pulse {
+  50% {
+    border-color: color-mix(in srgb, var(--accent) 55%, #fff);
+  }
+}
+
+/* La flèche avance vers sa cible. */
+@keyframes rebond-haut {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes rebond-bas {
+  50% {
+    translate: 0 8px;
+  }
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translate(-50%, -8px);
+    transform: translateY(-6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spot,
+  .fleche[data-sens],
   .bulle {
     animation: none;
+  }
+
+  .spot {
+    transition: none;
   }
 }

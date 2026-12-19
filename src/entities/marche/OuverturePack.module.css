@@ -271,15 +271,318 @@
   animation: eclat 0.9s ease-out;
 }
 
-.emplacement[data-retournee='true'][data-rarete='legendaire'] .eclat,
-.emplacement[data-retournee='true'][data-rarete='ultime'] .eclat,
-.emplacement[data-retournee='true'][data-rarete='mythique'] .eclat {
-  animation: eclat-fort 1.5s ease-out;
+/*
+ * ---------- Grandes révélations : Légendaire, Mythique, Ultime ----------
+ * La carte hésite (elle tremble et se soulève, son dos s'illumine), puis se retourne lentement ;
+ * au moment où sa face apparaît (70 % du retournement) : flash, rayons, onde de choc, étincelles,
+ * puis une aura qui reste. Chaque palier est plus long, plus fort et plus lumineux que le précédent.
+ */
+.emplacement[data-rarete='legendaire'] {
+  --duree: 2.2s;
+  --secousse: 3deg;
+  --hausse: -14px;
+  --grossit: 1.08;
+  --lumiere: #ffd36e;
 }
 
-.emplacement[data-retournee='true'][data-rarete='mythique'] .eclat {
-  background: conic-gradient(from 0deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b, #ffd36e, #ff6ec7);
-  mask-image: radial-gradient(closest-side, #000, transparent);
+.emplacement[data-rarete='mythique'] {
+  --duree: 3s;
+  --secousse: 5deg;
+  --hausse: -22px;
+  --grossit: 1.14;
+  --lumiere: #d49bff;
+}
+
+.emplacement[data-rarete='ultime'] {
+  --duree: 4s;
+  --secousse: 7deg;
+  --hausse: -30px;
+  --grossit: 1.2;
+  --lumiere: #ffffff;
+}
+
+.rayons,
+.onde,
+.etincelles {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ] {
+  --revele: calc(var(--duree) * 0.7);
+  z-index: 2;
+}
+
+/* Le retournement lent, avec son hésitation. */
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .pivot {
+  transition: none;
+  animation: grande-revelation var(--duree) cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+/* Le dos s'illumine pendant l'hésitation. */
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .dos {
+  animation: dos-lumineux calc(var(--duree) * 0.7) ease-in both;
+}
+
+/* Éclat, rayons, onde et étincelles partent au moment de la révélation. */
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .eclat {
+  background: radial-gradient(closest-side, var(--lumiere), transparent);
+  animation: eclat-fort 1.6s ease-out var(--revele) both;
+}
+
+.rayons {
+  inset: -70%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--lumiere) 0deg 5deg, transparent 5deg 18deg);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent);
+}
+
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .rayons {
+  animation: rayons calc(var(--duree) * 1.1) ease-out var(--revele) both;
+}
+
+.emplacement[data-rarete='mythique'] .rayons {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ff6ec7 0deg 6deg,
+    transparent 6deg 15deg,
+    #7a5cff 15deg 21deg,
+    transparent 21deg 30deg,
+    #3ad1e0 30deg 36deg,
+    transparent 36deg 45deg,
+    #b6f26b 45deg 51deg,
+    transparent 51deg 60deg
+  );
+}
+
+.emplacement[data-rarete='ultime'] .rayons {
+  background: repeating-conic-gradient(from 0deg, #fff 0deg 4deg, transparent 4deg 10deg, #000 10deg 14deg, transparent 14deg 20deg);
+}
+
+.onde {
+  inset: 10%;
+  border: 4px solid var(--lumiere);
+  border-radius: 50%;
+}
+
+.emplacement[data-rarete='mythique'][data-retournee='true'] .onde,
+.emplacement[data-rarete='ultime'][data-retournee='true'] .onde {
+  animation: onde 1.2s ease-out var(--revele) both;
+}
+
+.emplacement[data-rarete='ultime'][data-retournee='true'] .onde {
+  box-shadow:
+    0 0 0 6px #000,
+    0 0 40px 10px #fff;
+  animation:
+    onde 1.2s ease-out var(--revele) both,
+    onde 1.2s ease-out calc(var(--revele) + 0.35s) both;
+}
+
+/* Étincelles : des points de lumière qui jaillissent autour de la carte. */
+.etincelles {
+  inset: -25%;
+  background:
+    radial-gradient(circle at 10% 20%, var(--lumiere) 0 3px, transparent 4px),
+    radial-gradient(circle at 85% 15%, var(--lumiere) 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 70%, var(--lumiere) 0 3px, transparent 4px),
+    radial-gradient(circle at 15% 85%, var(--lumiere) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 2%, var(--lumiere) 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 98%, var(--lumiere) 0 2px, transparent 3px),
+    radial-gradient(circle at 2% 50%, var(--lumiere) 0 2px, transparent 3px),
+    radial-gradient(circle at 98% 42%, var(--lumiere) 0 3px, transparent 4px);
+}
+
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .etincelles {
+  animation: etincelles 1.4s ease-out var(--revele) both;
+}
+
+/* L'aura qui reste autour de la carte révélée. */
+:is(.emplacement[data-rarete='legendaire'], .emplacement[data-rarete='mythique'], .emplacement[data-rarete='ultime'])[
+    data-retournee='true'
+  ]
+  .face {
+  animation: aura 2.4s ease-in-out calc(var(--duree) + 0.2s) infinite;
+}
+
+.emplacement[data-rarete='mythique'][data-retournee='true'] .face {
+  animation-name: aura-irisee;
+}
+
+/* Flash plein écran au moment de la révélation. */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.flash[data-rarete='legendaire'] {
+  background: radial-gradient(circle, rgba(255, 211, 110, 0.55), transparent 70%);
+  animation: flash 1s ease-out calc(2.2s * 0.7) both;
+}
+
+.flash[data-rarete='mythique'] {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(122, 92, 255, 0.45) 40%, rgba(255, 110, 199, 0.25) 70%, transparent);
+  animation: flash 1.3s ease-out calc(3s * 0.7) both;
+}
+
+.flash[data-rarete='ultime'] {
+  background: #fff;
+  animation: flash-ultime 1.8s ease-out calc(4s * 0.7 - 0.4s) both;
+}
+
+@keyframes grande-revelation {
+  0% {
+    transform: translateY(0) scale(1) rotateZ(0deg) rotateY(0deg);
+  }
+  10% {
+    transform: translateY(calc(var(--hausse) * 0.3)) scale(1.01) rotateZ(calc(var(--secousse) * -1)) rotateY(0deg);
+  }
+  20% {
+    transform: translateY(calc(var(--hausse) * 0.45)) scale(1.02) rotateZ(var(--secousse)) rotateY(0deg);
+  }
+  30% {
+    transform: translateY(calc(var(--hausse) * 0.6)) scale(1.03) rotateZ(calc(var(--secousse) * -1.2)) rotateY(0deg);
+  }
+  40% {
+    transform: translateY(calc(var(--hausse) * 0.8)) scale(1.05) rotateZ(calc(var(--secousse) * 1.2)) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(var(--hausse)) scale(var(--grossit)) rotateZ(0deg) rotateY(0deg);
+  }
+  85% {
+    transform: translateY(calc(var(--hausse) * 0.6)) scale(var(--grossit)) rotateZ(0deg) rotateY(195deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateZ(0deg) rotateY(180deg);
+  }
+}
+
+@keyframes dos-lumineux {
+  to {
+    box-shadow:
+      inset 0 0 0 5px #0c1528,
+      inset 0 0 0 7px var(--lumiere),
+      0 0 30px 8px var(--lumiere);
+    color: var(--lumiere);
+  }
+}
+
+@keyframes rayons {
+  0% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.1) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes onde {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes etincelles {
+  0% {
+    transform: scale(0.5) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aura {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px var(--lumiere));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px var(--lumiere));
+  }
+}
+
+@keyframes aura-irisee {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px #ff6ec7);
+  }
+  33% {
+    filter: drop-shadow(0 0 18px #7a5cff);
+  }
+  66% {
+    filter: drop-shadow(0 0 18px #3ad1e0);
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Ultime : l'écran s'assombrit, puis éclate en blanc. */
+@keyframes flash-ultime {
+  0% {
+    opacity: 0;
+    background: #000;
+  }
+  22% {
+    opacity: 0.7;
+    background: #000;
+  }
+  30% {
+    opacity: 1;
+    background: #fff;
+  }
+  100% {
+    opacity: 0;
+    background: #fff;
+  }
 }
 
 @keyframes eclat {
@@ -395,7 +698,8 @@
     opacity: 0;
   }
 
-  .emplacement[data-retournee='true'] .eclat {
-    animation: none;
+  .emplacement[data-retournee='true'] :is(.eclat, .rayons, .onde, .etincelles, .pivot, .dos, .face),
+  .flash {
+    animation: none !important;
   }
 }

@@ -17,7 +17,7 @@ import styles from './PageJeu.module.css';
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites, niveaux } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
@@ -25,6 +25,8 @@ export function PageJeu() {
     numero: number;
     deck: Pays[];
     jeton: JetonPartie | null;
+    /** Partie d'entraînement guidée (premier combat). */
+    entrainement?: boolean;
     /** Niveau de campagne joué (absent : partie classée). */
     niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
@@ -47,6 +49,7 @@ export function PageJeu() {
         key={enPartie.numero}
         deck={enPartie.deck}
         jeton={enPartie.jeton}
+        entrainement={enPartie.entrainement}
         campagne={
           niveau && {
             adversaire: adversaireDuNiveau(niveau.numero),
@@ -91,6 +94,11 @@ export function PageJeu() {
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
   async function lancer() {
+    // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
+    if (!obtenirDonnees().guideVu) {
+      setEnPartie({ numero: Date.now(), deck, jeton: null, entrainement: true });
+      return;
+    }
     setLancement(true);
     let jeton: JetonPartie | null;
     try {
@@ -199,11 +207,16 @@ export function PageJeu() {
             disabled={lancement}
             onClick={() => void lancer()}
           >
-            {lancement ? 'Préparation…' : 'Lancer une partie'}
+            {lancement ? 'Préparation…' : guideVu ? 'Lancer une partie' : 'Lancer l’entraînement guidé'}
           </button>
         ) : (
           <p className={styles.invalide} role="status">
             Impossible de lancer une partie : {bilan.raison} <a href="#titre-mes-decks">Composer mes decks</a>
+          </p>
+        )}
+        {!campagne && valide && !guideVu && (
+          <p className={styles.entrainement}>
+            🎓 Premier combat : un entraînement pas à pas contre un bot très faible. Rien à gagner ni à perdre.
           </p>
         )}
         <p className={styles.budget}>

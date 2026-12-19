@@ -250,16 +250,17 @@
   }
 }
 
-@media (max-width: 899px) {
-  .outilsOrdinateur {
-    display: none;
-  }
-}
-
 .outilsOrdinateur {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+/* Téléphone : Succès, Profil et Paramètres sont dans le menu burger (règle après la précédente). */
+@media (max-width: 899px) {
+  .outilsOrdinateur {
+    display: none;
+  }
 }
 
 /* ---------- Outils : pièces, profil, paramètres ---------- */
