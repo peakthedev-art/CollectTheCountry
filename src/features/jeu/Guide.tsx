@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, gainDuTour, GAIN_MAX, type Partie } from './moteur';
 import type { Mode } from './Partie';
@@ -168,19 +168,33 @@ const ETAPES: readonly Etape[] = [
   },
 ];
 
-/** Position de l'élément ciblé à l'écran (suivie à chaque image : le plateau bouge avec les animations). */
-function useRectangle(cible: string | null): DOMRect | null {
-  const [rect, setRect] = useState<DOMRect | null>(null);
+type Mesures = { cible: DOMRect | null; hauteurBulle: number; fenetre: { largeur: number; hauteur: number } };
+
+const memeRect = (a: DOMRect | null, b: DOMRect | null) =>
+  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+
+/**
+ * Position de l'élément ciblé, hauteur réelle de la bulle et taille de la fenêtre, suivies à chaque image
+ * (le plateau bouge avec les animations, la bulle change de texte).
+ */
+function useMesures(cible: string | null, bulle: RefObject<HTMLDivElement | null>): Mesures {
+  const [mesures, setMesures] = useState<Mesures>({
+    cible: null,
+    hauteurBulle: 0,
+    fenetre: { largeur: window.innerWidth, hauteur: window.innerHeight },
+  });
   useEffect(() => {
     let image = 0;
     const suivre = () => {
       const el = cible ? document.querySelector(`[data-guide="${cible}"]`) : null;
       const r = el?.getBoundingClientRect() ?? null;
-      setRect((avant) =>
-        avant === r ||
-        (avant && r && avant.x === r.x && avant.y === r.y && avant.width === r.width && avant.height === r.height)
-          ? avant
-          : r,
+      const hauteurBulle = bulle.current?.offsetHeight ?? 0;
+      const largeur = window.innerWidth;
+      const hauteur = window.innerHeight;
+      setMesures((m) =>
+        memeRect(m.cible, r) && m.hauteurBulle === hauteurBulle && m.fenetre.largeur === largeur && m.fenetre.hauteur === hauteur
+          ? m
+          : { cible: r, hauteurBulle, fenetre: { largeur, hauteur } },
       );
       image = requestAnimationFrame(suivre);
     };
@@ -188,38 +202,45 @@ function useRectangle(cible: string | null): DOMRect | null {
     return () => {
       cancelAnimationFrame(image);
     };
-  }, [cible]);
-  return rect;
+  }, [cible, bulle]);
+  return mesures;
 }
 
 const MARGE = 8;
+/** Place laissée entre la cible et la bulle pour la flèche. */
+const ECART_FLECHE = 46;
 const LARGEUR_BULLE = 360;
 
 /** Tuto pas à pas : surbrillance de l'élément à utiliser, flèche, et bulle d'explication. */
 export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => void }) {
   const [index, setIndex] = useState(0);
+  const bulle = useRef<HTMLDivElement>(null);
   const etape = ETAPES[index];
   // Étape d'action faite : on passe à la suite (mise à jour pendant le rendu, sans effet).
   if (etape?.faite?.(contexte)) setIndex(index + 1);
   const visible = etape !== undefined && !etape.faite?.(contexte) && (etape.quand?.(contexte) ?? true);
   const cible = visible ? (etape.cible?.(contexte) ?? null) : null;
-  const rect = useRectangle(cible);
+  const { cible: rect, hauteurBulle, fenetre } = useMesures(cible, bulle);
   if (!visible) return null;
 
-  const hauteur = window.innerHeight;
-  const largeur = window.innerWidth;
+  const { largeur, hauteur } = fenetre;
   const zone = rect && cible ? rect : null;
-  // Bulle sous la cible s'il y a la place, sinon au-dessus ; sans cible, au centre.
-  const dessous = zone ? zone.bottom + 230 < hauteur || zone.top < hauteur / 2 : false;
   const largeurBulle = Math.min(LARGEUR_BULLE, largeur - 2 * MARGE);
   const gauche = zone
     ? Math.min(Math.max(MARGE, zone.left + zone.width / 2 - largeurBulle / 2), largeur - largeurBulle - MARGE)
     : (largeur - largeurBulle) / 2;
-  const positionBulle = zone
+  // La bulle va du côté de la cible où elle tient entière (sinon du côté le plus grand),
+  // et reste toujours dans la fenêtre, quitte à recouvrir un peu la cible.
+  const placeDessous = zone ? hauteur - zone.bottom - ECART_FLECHE - MARGE : 0;
+  const placeDessus = zone ? zone.top - ECART_FLECHE - MARGE : 0;
+  const dessous = zone ? hauteurBulle <= placeDessous || (hauteurBulle > placeDessus && placeDessous >= placeDessus) : false;
+  const hautVoulu = zone
     ? dessous
-      ? { top: Math.min(zone.bottom + 46, hauteur - 160), left: gauche }
-      : { bottom: Math.min(hauteur - zone.top + 46, hauteur - 160), left: gauche }
-    : { top: '30%', left: gauche };
+      ? zone.bottom + ECART_FLECHE
+      : zone.top - ECART_FLECHE - hauteurBulle
+    : (hauteur - hauteurBulle) / 2;
+  const haut = Math.max(MARGE, Math.min(hautVoulu, hauteur - hauteurBulle - MARGE));
+  const positionBulle = { top: haut, left: gauche };
   const derniere = index === ETAPES.length - 1;
 
   return (
@@ -257,8 +278,10 @@ export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => vo
 
       <div
         key={etape.id}
+        ref={bulle}
         className={styles.bulle}
-        style={{ ...positionBulle, width: largeurBulle }}
+        // Pas encore mesurée : invisible le temps d'une image, pour ne pas sauter.
+        style={{ ...positionBulle, width: largeurBulle, visibility: hauteurBulle > 0 ? 'visible' : 'hidden' }}
         role="dialog"
         aria-modal="false"
         aria-labelledby="titre-guide"

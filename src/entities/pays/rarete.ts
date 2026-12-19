@@ -11,9 +11,17 @@ export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPou
   { id: 'ultime', nom: 'Ultime', chance: 0.005, maxPourcent: 100 },
 ];
 
-/** (pouvoir + défense) / 200, arrondi au pourcent le plus proche (41 / 200 = 20,5 % → 21 % → Rare). */
+/** Scores (pouvoir, défense) : jusqu'à 200 pour un pays, 250 pour les Ultimes (États-Unis, Russie). */
+export const SCORE_MAX = 200;
+export const SCORE_MAX_ULTIME = 250;
+
+/** (pouvoir + défense) / 400, arrondi au pourcent (82 / 400 = 20,5 % → 21 %) ; plus de 100 % : Ultime. */
+export function pourcentageScores(pouvoir: number, defense: number): number {
+  return Math.round(((pouvoir + defense) / (2 * SCORE_MAX)) * 100);
+}
+
 export function rareteDe(pouvoir: number, defense: number): Rarete {
-  const pourcent = Math.round(((pouvoir + defense) / 200) * 100);
+  const pourcent = pourcentageScores(pouvoir, defense);
   const trouvee = RARETES.find((r) => pourcent <= r.maxPourcent);
   return trouvee ? trouvee.id : 'ultime';
 }

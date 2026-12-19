@@ -38,7 +38,8 @@ export const COUT_REVIVRE = 6;
 /** Gain d'éclairs par tour : au moins de quoi attaquer, au plus 5 (atteint au 5e tour). */
 const GAIN_MIN = 3;
 export const GAIN_MAX = 5;
-export const DEFENSE_MIN = 10;
+/** Défense minimale d'une carte en partie (scores sur 200). */
+export const DEFENSE_MIN = 20;
 /** Dégâts d'une attaque : de cette part du pouvoir jusqu'au pouvoir entier. */
 const PART_DEGATS_MIN = 0.5;
 

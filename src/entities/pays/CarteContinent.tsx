@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { CarteContinent } from './cartesContinent';
+import { SCORE_MAX } from './rarete';
 import styles from './CarteContinent.module.css';
 
 type Props = {
@@ -56,7 +57,8 @@ function Jauge({ sigle, titre, valeur }: { sigle: string; titre: string; valeur:
       </dt>
       <dd>
         <span className={styles.barre} aria-hidden="true">
-          <span style={{ '--valeur': valeur / 100 } as CSSProperties} />
+          {/* Jauge pleine à 200 (les Ultimes, au-delà, la remplissent). */}
+          <span style={{ '--valeur': Math.min(1, valeur / SCORE_MAX) } as CSSProperties} />
         </span>
         <span className={styles.valeur}>{valeur}</span>
       </dd>

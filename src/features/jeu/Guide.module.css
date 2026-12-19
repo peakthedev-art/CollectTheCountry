@@ -46,6 +46,8 @@
 
 .bulle {
   position: absolute;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   padding: 0.9rem 1rem;
   border: 2px solid var(--accent);
   border-radius: var(--rayon-petit);

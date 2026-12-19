@@ -1,5 +1,16 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { CarteJeu, CONTINENTS, estContinent, nomRarete, prixCarte, rareteDe, type Carte } from '@/entities/pays';
+import {
+  CarteJeu,
+  CONTINENTS,
+  estContinent,
+  nomRarete,
+  pourcentageScores,
+  prixCarte,
+  rareteDe,
+  SCORE_MAX,
+  SCORE_MAX_ULTIME,
+  type Carte,
+} from '@/entities/pays';
 import { Piece } from '@/shared/Piece';
 import { pluriel } from '@/shared/format';
 import type { InfoPossession } from './collection';
@@ -32,7 +43,9 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
   }, []);
 
   const doublons = Math.max(0, (info?.exemplaires ?? 1) - 1);
-  const pourcent = Math.round(((carte.pouvoir + carte.defense) / 200) * 100);
+  const pourcent = pourcentageScores(carte.pouvoir, carte.defense);
+  /** Échelle des scores : 250 pour les Ultimes, 200 pour les autres. */
+  const maximum = rareteDe(carte.pouvoir, carte.defense) === 'ultime' ? SCORE_MAX_ULTIME : SCORE_MAX;
 
   return (
     <dialog
@@ -64,11 +77,15 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               </div>
               <div>
                 <dt>Pouvoir moyen</dt>
-                <dd>{continent.pouvoir} / 100</dd>
+                <dd>
+                  {continent.pouvoir} / {SCORE_MAX}
+                </dd>
               </div>
               <div>
                 <dt>Défense moyenne</dt>
-                <dd>{continent.defense} / 100</dd>
+                <dd>
+                  {continent.defense} / {SCORE_MAX}
+                </dd>
               </div>
             </>
           ) : paysCarte ? (
@@ -83,17 +100,21 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               </div>
               <div>
                 <dt>Pouvoir (PIB)</dt>
-                <dd>{paysCarte.pouvoir} / 100</dd>
+                <dd>
+                  {paysCarte.pouvoir} / {maximum}
+                </dd>
               </div>
               <div>
                 <dt>Défense (armée)</dt>
-                <dd>{paysCarte.defense} / 100</dd>
+                <dd>
+                  {paysCarte.defense} / {maximum}
+                </dd>
               </div>
               <div>
                 <dt>Rareté</dt>
                 <dd>
                   {nomRarete(rareteDe(paysCarte.pouvoir, paysCarte.defense))}
-                  <small> · score {pourcent} / 100 (pouvoir et défense réunis)</small>
+                  {maximum === SCORE_MAX && <small> · score {pourcent} / 100 (pouvoir et défense réunis)</small>}
                 </dd>
               </div>
             </>

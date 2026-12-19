@@ -134,10 +134,16 @@ async function principal() {
   const scoreEffectifs = echelle(sourcesSeules(effectifs.valeurs));
 
   const problemes: string[] = [];
-  /** Rareté Ultime : ces pays sont fixés à 100 de pouvoir et 100 de défense (choix de jeu). */
-  const ULTIMES = new Set(['USA', 'RUS']);
+  /** Rareté Ultime : scores fixés à la main, au-delà des 200 des autres pays (choix de jeu). */
+  const ULTIMES: Record<string, { pouvoir: number; defense: number }> = {
+    USA: { pouvoir: 230, defense: 250 },
+    RUS: { pouvoir: 250, defense: 230 },
+  };
+  /** Les autres pays : score sur 100 (échelle logarithmique, estimations comprises), doublé pour aller jusqu'à 200. */
+  const DOUBLE = 2;
   const calcules = brutes.map((p) => {
-    if (ULTIMES.has(p.code)) return { ...p, pouvoir: 100, defense: 100, estime: false };
+    const ultime = ULTIMES[p.code];
+    if (ultime) return { ...p, ...ultime, estime: false };
     const e = p.estimation;
     let pouvoir = e?.pouvoir ?? (p.pib !== undefined ? scorePib(p.pib) : undefined);
     let defense = e?.defense;
@@ -149,8 +155,8 @@ async function principal() {
     }
     if (pouvoir === undefined) problemes.push(`${p.code} ${p.nom} : pouvoir sans donnée ni estimation`);
     if (defense === undefined) problemes.push(`${p.code} ${p.nom} : défense sans donnée ni estimation`);
-    pouvoir ??= 0;
-    defense ??= 0;
+    pouvoir = (pouvoir ?? 0) * DOUBLE;
+    defense = (defense ?? 0) * DOUBLE;
     const estime =
       e !== undefined &&
       (e.pouvoir !== undefined ||
@@ -222,8 +228,9 @@ async function principal() {
   // Résumé
   const parRarete = new Map<string, number>();
   for (const p of pays) {
-    const pct = Math.round(((p.pouvoir + p.defense) / 200) * 100);
-    const r = pct <= 20 ? 'Commun' : pct <= 40 ? 'Rare' : pct <= 60 ? 'Epic' : pct <= 80 ? 'Légendaire' : 'Mythique';
+    const pct = Math.round(((p.pouvoir + p.defense) / 400) * 100);
+    const r =
+      pct <= 20 ? 'Commun' : pct <= 40 ? 'Rare' : pct <= 60 ? 'Epic' : pct <= 80 ? 'Légendaire' : pct <= 99 ? 'Mythique' : 'Ultime';
     parRarete.set(r, (parRarete.get(r) ?? 0) + 1);
   }
   console.log(`${pays.length} pays écrits. Raretés :`, Object.fromEntries(parRarete));

@@ -6,6 +6,7 @@ import { nombre, pluriel } from '@/shared/format';
 import {
   CarteJeu,
   carteParId,
+  pourcentageScores,
   prixCarte,
   RARETES,
   rareteCarte,
@@ -53,7 +54,7 @@ const RANG_RARETE = new Map<Rarete | 'continent', number>([...RARETES.map((r, i)
 
 type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent'; prix: number };
 
-const pourcent = (c: CarteDuJeu) => Math.round(((c.pouvoir + c.defense) / 200) * 100);
+const pourcent = (c: CarteDuJeu) => pourcentageScores(c.pouvoir, c.defense);
 
 function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   const parDate = (a: Carte, b: Carte) => a.date.localeCompare(b.date) || a.cle.localeCompare(b.cle);

@@ -1,9 +1,10 @@
 import { CONTINENTS, type Pays } from './types';
+import { SCORE_MAX_ULTIME } from './rarete';
 
 const IDS_CONTINENTS = new Set<string>(CONTINENTS.map((c) => c.id));
 
 function score(v: unknown): v is number {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= SCORE_MAX_ULTIME;
 }
 
 /** Valide le fichier des pays au chargement : une erreur bloque tout plutôt qu'une carte fausse. */

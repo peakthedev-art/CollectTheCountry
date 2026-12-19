@@ -5,8 +5,8 @@
     "nom": "Afrique du Sud",
     "capitale": "Pretoria",
     "continent": "afrique",
-    "pouvoir": 67,
-    "defense": 53,
+    "pouvoir": 134,
+    "defense": 106,
     "estime": false
   },
   {
@@ -15,8 +15,8 @@
     "nom": "Algérie",
     "capitale": "Alger",
     "continent": "afrique",
-    "pouvoir": 64,
-    "defense": 70,
+    "pouvoir": 128,
+    "defense": 140,
     "estime": false
   },
   {
@@ -25,8 +25,8 @@
     "nom": "Angola",
     "capitale": "Luanda",
     "continent": "afrique",
-    "pouvoir": 57,
-    "defense": 49,
+    "pouvoir": 114,
+    "defense": 98,
     "estime": false
   },
   {
@@ -35,8 +35,8 @@
     "nom": "Bénin",
     "capitale": "Porto-Novo",
     "continent": "afrique",
-    "pouvoir": 46,
-    "defense": 30,
+    "pouvoir": 92,
+    "defense": 60,
     "estime": false
   },
   {
@@ -45,8 +45,8 @@
     "nom": "Botswana",
     "capitale": "Gaborone",
     "continent": "afrique",
-    "pouvoir": 43,
-    "defense": 36,
+    "pouvoir": 86,
+    "defense": 72,
     "estime": false
   },
   {
@@ -55,8 +55,8 @@
     "nom": "Burkina Faso",
     "capitale": "Ouagadougou",
     "continent": "afrique",
-    "pouvoir": 46,
-    "defense": 39,
+    "pouvoir": 92,
+    "defense": 78,
     "estime": false
   },
   {
@@ -65,8 +65,8 @@
     "nom": "Burundi",
     "capitale": "Gitega",
     "continent": "afrique",
-    "pouvoir": 30,
-    "defense": 33,
+    "pouvoir": 60,
+    "defense": 66,
     "estime": false
   },
   {
@@ -75,8 +75,8 @@
     "nom": "Cameroun",
     "capitale": "Yaoundé",
     "continent": "afrique",
-    "pouvoir": 52,
-    "defense": 40,
+    "pouvoir": 104,
+    "defense": 80,
     "estime": false
   },
   {
@@ -85,8 +85,8 @@
     "nom": "Cap-Vert",
     "capitale": "Praia",
     "continent": "afrique",
-    "pouvoir": 29,
-    "defense": 7,
+    "pouvoir": 58,
+    "defense": 14,
     "estime": false
   },
   {
@@ -95,8 +95,8 @@
     "nom": "Comores",
     "capitale": "Moroni",
     "continent": "afrique",
-    "pouvoir": 25,
-    "defense": 5,
+    "pouvoir": 50,
+    "defense": 10,
     "estime": true
   },
   {
@@ -105,8 +105,8 @@
     "nom": "Côte d’Ivoire",
     "capitale": "Yamoussoukro",
     "continent": "afrique",
-    "pouvoir": 56,
-    "defense": 41,
+    "pouvoir": 112,
+    "defense": 82,
     "estime": false
   },
   {
@@ -115,8 +115,8 @@
     "nom": "Djibouti",
     "capitale": "Djibouti",
     "continent": "afrique",
-    "pouvoir": 32,
-    "defense": 44,
+    "pouvoir": 64,
+    "defense": 88,
     "estime": false
   },
   {
@@ -125,8 +125,8 @@
     "nom": "Égypte",
     "capitale": "Le Caire",
     "continent": "afrique",
-    "pouvoir": 66,
-    "defense": 58,
+    "pouvoir": 132,
+    "defense": 116,
     "estime": false
   },
   {
@@ -135,8 +135,8 @@
     "nom": "Érythrée",
     "capitale": "Asmara",
     "continent": "afrique",
-    "pouvoir": 26,
-    "defense": 72,
+    "pouvoir": 52,
+    "defense": 144,
     "estime": false
   },
   {
@@ -145,8 +145,8 @@
     "nom": "Eswatini",
     "capitale": "Mbabane",
     "continent": "afrique",
-    "pouvoir": 33,
-    "defense": 17,
+    "pouvoir": 66,
+    "defense": 34,
     "estime": false
   },
   {
@@ -155,8 +155,8 @@
     "nom": "Éthiopie",
     "capitale": "Addis-Abeba",
     "continent": "afrique",
-    "pouvoir": 58,
-    "defense": 43,
+    "pouvoir": 116,
+    "defense": 86,
     "estime": false
   },
   {
@@ -165,8 +165,8 @@
     "nom": "Gabon",
     "capitale": "Libreville",
     "continent": "afrique",
-    "pouvoir": 45,
-    "defense": 32,
+    "pouvoir": 90,
+    "defense": 64,
     "estime": false
   },
   {
@@ -175,8 +175,8 @@
     "nom": "Gambie",
     "capitale": "Banjul",
     "continent": "afrique",
-    "pouvoir": 28,
-    "defense": 10,
+    "pouvoir": 56,
+    "defense": 20,
     "estime": false
   },
   {
@@ -185,8 +185,8 @@
     "nom": "Ghana",
     "capitale": "Accra",
     "continent": "afrique",
-    "pouvoir": 57,
-    "defense": 36,
+    "pouvoir": 114,
+    "defense": 72,
     "estime": false
   },
   {
@@ -195,8 +195,8 @@
     "nom": "Guinée",
     "capitale": "Conakry",
     "continent": "afrique",
-    "pouvoir": 49,
-    "defense": 36,
+    "pouvoir": 98,
+    "defense": 72,
     "estime": false
   },
   {
@@ -205,8 +205,8 @@
     "nom": "Guinée équatoriale",
     "capitale": "Malabo",
     "continent": "afrique",
-    "pouvoir": 40,
-    "defense": 19,
+    "pouvoir": 80,
+    "defense": 38,
     "estime": false
   },
   {
@@ -215,8 +215,8 @@
     "nom": "Guinée-Bissau",
     "capitale": "Bissau",
     "continent": "afrique",
-    "pouvoir": 28,
-    "defense": 12,
+    "pouvoir": 56,
+    "defense": 24,
     "estime": false
   },
   {
@@ -225,8 +225,8 @@
     "nom": "Kenya",
     "capitale": "Nairobi",
     "continent": "afrique",
-    "pouvoir": 58,
-    "defense": 44,
+    "pouvoir": 116,
+    "defense": 88,
     "estime": false
   },
   {
@@ -235,8 +235,8 @@
     "nom": "Lesotho",
     "capitale": "Maseru",
     "continent": "afrique",
-    "pouvoir": 28,
-    "defense": 14,
+    "pouvoir": 56,
+    "defense": 28,
     "estime": false
   },
   {
@@ -245,8 +245,8 @@
     "nom": "Liberia",
     "capitale": "Monrovia",
     "continent": "afrique",
-    "pouvoir": 33,
-    "defense": 15,
+    "pouvoir": 66,
+    "defense": 30,
     "estime": false
   },
   {
@@ -255,8 +255,8 @@
     "nom": "Libye",
     "capitale": "Tripoli",
     "continent": "afrique",
-    "pouvoir": 50,
-    "defense": 41,
+    "pouvoir": 100,
+    "defense": 82,
     "estime": false
   },
   {
@@ -265,8 +265,8 @@
     "nom": "Madagascar",
     "capitale": "Antananarivo",
     "continent": "afrique",
-    "pouvoir": 43,
-    "defense": 28,
+    "pouvoir": 86,
+    "defense": 56,
     "estime": false
   },
   {
@@ -275,8 +275,8 @@
     "nom": "Malawi",
     "capitale": "Lilongwe",
     "continent": "afrique",
-    "pouvoir": 41,
-    "defense": 29,
+    "pouvoir": 82,
+    "defense": 58,
     "estime": false
   },
   {
@@ -285,8 +285,8 @@
     "nom": "Mali",
     "capitale": "Bamako",
     "continent": "afrique",
-    "pouvoir": 47,
-    "defense": 43,
+    "pouvoir": 94,
+    "defense": 86,
     "estime": false
   },
   {
@@ -295,8 +295,8 @@
     "nom": "Maroc",
     "capitale": "Rabat",
     "continent": "afrique",
-    "pouvoir": 61,
-    "defense": 61,
+    "pouvoir": 122,
+    "defense": 122,
     "estime": false
   },
   {
@@ -305,8 +305,8 @@
     "nom": "Maurice",
     "capitale": "Port-Louis",
     "continent": "afrique",
-    "pouvoir": 43,
-    "defense": 12,
+    "pouvoir": 86,
+    "defense": 24,
     "estime": false
   },
   {
@@ -315,8 +315,8 @@
     "nom": "Mauritanie",
     "capitale": "Nouakchott",
     "continent": "afrique",
-    "pouvoir": 40,
-    "defense": 34,
+    "pouvoir": 80,
+    "defense": 68,
     "estime": false
   },
   {
@@ -325,8 +325,8 @@
     "nom": "Mozambique",
     "capitale": "Maputo",
     "continent": "afrique",
-    "pouvoir": 45,
-    "defense": 34,
+    "pouvoir": 90,
+    "defense": 68,
     "estime": false
   },
   {
@@ -335,8 +335,8 @@
     "nom": "Namibie",
     "capitale": "Windhoek",
     "continent": "afrique",
-    "pouvoir": 41,
-    "defense": 35,
+    "pouvoir": 82,
+    "defense": 70,
     "estime": false
   },
   {
@@ -345,8 +345,8 @@
     "nom": "Niger",
     "capitale": "Niamey",
     "continent": "afrique",
-    "pouvoir": 44,
-    "defense": 35,
+    "pouvoir": 88,
+    "defense": 70,
     "estime": false
   },
   {
@@ -355,8 +355,8 @@
     "nom": "Nigeria",
     "capitale": "Abuja",
     "continent": "afrique",
-    "pouvoir": 64,
-    "defense": 53,
+    "pouvoir": 128,
+    "defense": 106,
     "estime": false
   },
   {
@@ -365,8 +365,8 @@
     "nom": "Ouganda",
     "capitale": "Kampala",
     "continent": "afrique",
-    "pouvoir": 52,
-    "defense": 45,
+    "pouvoir": 104,
+    "defense": 90,
     "estime": false
   },
   {
@@ -375,8 +375,8 @@
     "nom": "République centrafricaine",
     "capitale": "Bangui",
     "continent": "afrique",
-    "pouvoir": 33,
-    "defense": 23,
+    "pouvoir": 66,
+    "defense": 46,
     "estime": false
   },
   {
@@ -385,8 +385,8 @@
     "nom": "République démocratique du Congo",
     "capitale": "Kinshasa",
     "continent": "afrique",
-    "pouvoir": 55,
-    "defense": 48,
+    "pouvoir": 110,
+    "defense": 96,
     "estime": false
   },
   {
@@ -395,8 +395,8 @@
     "nom": "République du Congo",
     "capitale": "Brazzaville",
     "continent": "afrique",
-    "pouvoir": 42,
-    "defense": 30,
+    "pouvoir": 84,
+    "defense": 60,
     "estime": false
   },
   {
@@ -405,8 +405,8 @@
     "nom": "Rwanda",
     "capitale": "Kigali",
     "continent": "afrique",
-    "pouvoir": 42,
-    "defense": 32,
+    "pouvoir": 84,
+    "defense": 64,
     "estime": false
   },
   {
@@ -415,8 +415,8 @@
     "nom": "Sao Tomé-et-Principe",
     "capitale": "Sao Tomé",
     "continent": "afrique",
-    "pouvoir": 20,
-    "defense": 2,
+    "pouvoir": 40,
+    "defense": 4,
     "estime": true
   },
   {
@@ -425,8 +425,8 @@
     "nom": "Sénégal",
     "capitale": "Dakar",
     "continent": "afrique",
-    "pouvoir": 49,
-    "defense": 38,
+    "pouvoir": 98,
+    "defense": 76,
     "estime": false
   },
   {
@@ -435,8 +435,8 @@
     "nom": "Seychelles",
     "capitale": "Victoria",
     "continent": "afrique",
-    "pouvoir": 27,
-    "defense": 7,
+    "pouvoir": 54,
+    "defense": 14,
     "estime": false
   },
   {
@@ -445,8 +445,8 @@
     "nom": "Sierra Leone",
     "capitale": "Freetown",
     "continent": "afrique",
-    "pouvoir": 36,
-    "defense": 17,
+    "pouvoir": 72,
+    "defense": 34,
     "estime": false
   },
   {
@@ -455,8 +455,8 @@
     "nom": "Somalie",
     "capitale": "Mogadiscio",
     "continent": "afrique",
-    "pouvoir": 40,
-    "defense": 30,
+    "pouvoir": 80,
+    "defense": 60,
     "estime": false
   },
   {
@@ -465,8 +465,8 @@
     "nom": "Soudan",
     "capitale": "Khartoum",
     "continent": "afrique",
-    "pouvoir": 52,
-    "defense": 41,
+    "pouvoir": 104,
+    "defense": 82,
     "estime": false
   },
   {
@@ -475,8 +475,8 @@
     "nom": "Soudan du Sud",
     "capitale": "Juba",
     "continent": "afrique",
-    "pouvoir": 40,
-    "defense": 34,
+    "pouvoir": 80,
+    "defense": 68,
     "estime": false
   },
   {
@@ -485,8 +485,8 @@
     "nom": "Tanzanie",
     "capitale": "Dodoma",
     "continent": "afrique",
-    "pouvoir": 56,
-    "defense": 42,
+    "pouvoir": 112,
+    "defense": 84,
     "estime": false
   },
   {
@@ -495,8 +495,8 @@
     "nom": "Tchad",
     "capitale": "N’Djaména",
     "continent": "afrique",
-    "pouvoir": 44,
-    "defense": 41,
+    "pouvoir": 88,
+    "defense": 82,
     "estime": false
   },
   {
@@ -505,8 +505,8 @@
     "nom": "Togo",
     "capitale": "Lomé",
     "continent": "afrique",
-    "pouvoir": 40,
-    "defense": 29,
+    "pouvoir": 80,
+    "defense": 58,
     "estime": false
   },
   {
@@ -515,8 +515,8 @@
     "nom": "Tunisie",
     "capitale": "Tunis",
     "continent": "afrique",
-    "pouvoir": 52,
-    "defense": 47,
+    "pouvoir": 104,
+    "defense": 94,
     "estime": false
   },
   {
@@ -525,8 +525,8 @@
     "nom": "Zambie",
     "capitale": "Lusaka",
     "continent": "afrique",
-    "pouvoir": 47,
-    "defense": 35,
+    "pouvoir": 94,
+    "defense": 70,
     "estime": false
   },
   {
@@ -535,8 +535,8 @@
     "nom": "Zimbabwe",
     "capitale": "Harare",
     "continent": "afrique",
-    "pouvoir": 50,
-    "defense": 33,
+    "pouvoir": 100,
+    "defense": 66,
     "estime": false
   },
   {
@@ -545,7 +545,7 @@
     "nom": "Antigua-et-Barbuda",
     "capitale": "Saint John’s",
     "continent": "amerique-nord",
-    "pouvoir": 27,
+    "pouvoir": 54,
     "defense": 0,
     "estime": false
   },
@@ -555,8 +555,8 @@
     "nom": "Bahamas",
     "capitale": "Nassau",
     "continent": "amerique-nord",
-    "pouvoir": 42,
-    "defense": 25,
+    "pouvoir": 84,
+    "defense": 50,
     "estime": false
   },
   {
@@ -565,8 +565,8 @@
     "nom": "Barbade",
     "capitale": "Bridgetown",
     "continent": "amerique-nord",
-    "pouvoir": 36,
-    "defense": 18,
+    "pouvoir": 72,
+    "defense": 36,
     "estime": false
   },
   {
@@ -575,8 +575,8 @@
     "nom": "Belize",
     "capitale": "Belmopan",
     "continent": "amerique-nord",
-    "pouvoir": 30,
-    "defense": 12,
+    "pouvoir": 60,
+    "defense": 24,
     "estime": false
   },
   {
@@ -585,8 +585,8 @@
     "nom": "Canada",
     "capitale": "Ottawa",
     "continent": "amerique-nord",
-    "pouvoir": 80,
-    "defense": 68,
+    "pouvoir": 160,
+    "defense": 136,
     "estime": false
   },
   {
@@ -595,8 +595,8 @@
     "nom": "Costa Rica",
     "capitale": "San José",
     "continent": "amerique-nord",
-    "pouvoir": 56,
-    "defense": 3,
+    "pouvoir": 112,
+    "defense": 6,
     "estime": true
   },
   {
@@ -605,8 +605,8 @@
     "nom": "Cuba",
     "capitale": "La Havane",
     "continent": "amerique-nord",
-    "pouvoir": 56,
-    "defense": 33,
+    "pouvoir": 112,
+    "defense": 66,
     "estime": false
   },
   {
@@ -615,8 +615,8 @@
     "nom": "Dominique",
     "capitale": "Roseau",
     "continent": "amerique-nord",
-    "pouvoir": 18,
-    "defense": 1,
+    "pouvoir": 36,
+    "defense": 2,
     "estime": true
   },
   {
@@ -625,8 +625,8 @@
     "nom": "États-Unis",
     "capitale": "Washington",
     "continent": "amerique-nord",
-    "pouvoir": 100,
-    "defense": 100,
+    "pouvoir": 230,
+    "defense": 250,
     "estime": false
   },
   {
@@ -635,8 +635,8 @@
     "nom": "Grenade",
     "capitale": "Saint-Georges",
     "continent": "amerique-nord",
-    "pouvoir": 23,
-    "defense": 1,
+    "pouvoir": 46,
+    "defense": 2,
     "estime": true
   },
   {
@@ -645,8 +645,8 @@
     "nom": "Guatemala",
     "capitale": "Guatemala",
     "continent": "amerique-nord",
-    "pouvoir": 58,
-    "defense": 41,
+    "pouvoir": 116,
+    "defense": 82,
     "estime": false
   },
   {
@@ -655,8 +655,8 @@
     "nom": "Haïti",
     "capitale": "Port-au-Prince",
     "continent": "amerique-nord",
-    "pouvoir": 47,
-    "defense": 12,
+    "pouvoir": 94,
+    "defense": 24,
     "estime": false
   },
   {
@@ -665,8 +665,8 @@
     "nom": "Honduras",
     "capitale": "Tegucigalpa",
     "continent": "amerique-nord",
-    "pouvoir": 49,
-    "defense": 38,
+    "pouvoir": 98,
+    "defense": 76,
     "estime": false
   },
   {
@@ -675,8 +675,8 @@
     "nom": "Jamaïque",
     "capitale": "Kingston",
     "continent": "amerique-nord",
-    "pouvoir": 44,
-    "defense": 30,
+    "pouvoir": 88,
+    "defense": 60,
     "estime": false
   },
   {
@@ -685,8 +685,8 @@
     "nom": "Mexique",
     "capitale": "Mexico",
     "continent": "amerique-nord",
-    "pouvoir": 78,
-    "defense": 67,
+    "pouvoir": 156,
+    "defense": 134,
     "estime": false
   },
   {
@@ -695,8 +695,8 @@
     "nom": "Nicaragua",
     "capitale": "Managua",
     "continent": "amerique-nord",
-    "pouvoir": 44,
-    "defense": 26,
+    "pouvoir": 88,
+    "defense": 52,
     "estime": false
   },
   {
@@ -705,8 +705,8 @@
     "nom": "Panama",
     "capitale": "Panama",
     "continent": "amerique-nord",
-    "pouvoir": 55,
-    "defense": 5,
+    "pouvoir": 110,
+    "defense": 10,
     "estime": true
   },
   {
@@ -715,8 +715,8 @@
     "nom": "République dominicaine",
     "capitale": "Saint-Domingue",
     "continent": "amerique-nord",
-    "pouvoir": 58,
-    "defense": 45,
+    "pouvoir": 116,
+    "defense": 90,
     "estime": false
   },
   {
@@ -725,8 +725,8 @@
     "nom": "Saint-Christophe-et-Niévès",
     "capitale": "Basseterre",
     "continent": "amerique-nord",
-    "pouvoir": 22,
-    "defense": 2,
+    "pouvoir": 44,
+    "defense": 4,
     "estime": true
   },
   {
@@ -735,8 +735,8 @@
     "nom": "Saint-Vincent-et-les-Grenadines",
     "capitale": "Kingstown",
     "continent": "amerique-nord",
-    "pouvoir": 22,
-    "defense": 1,
+    "pouvoir": 44,
+    "defense": 2,
     "estime": true
   },
   {
@@ -745,8 +745,8 @@
     "nom": "Sainte-Lucie",
     "capitale": "Castries",
     "continent": "amerique-nord",
-    "pouvoir": 28,
-    "defense": 1,
+    "pouvoir": 56,
+    "defense": 2,
     "estime": true
   },
   {
@@ -755,8 +755,8 @@
     "nom": "Salvador",
     "capitale": "San Salvador",
     "continent": "amerique-nord",
-    "pouvoir": 48,
-    "defense": 39,
+    "pouvoir": 96,
+    "defense": 78,
     "estime": false
   },
   {
@@ -765,8 +765,8 @@
     "nom": "Trinité-et-Tobago",
     "capitale": "Port-d’Espagne",
     "continent": "amerique-nord",
-    "pouvoir": 46,
-    "defense": 28,
+    "pouvoir": 92,
+    "defense": 56,
     "estime": false
   },
   {
@@ -775,8 +775,8 @@
     "nom": "Argentine",
     "capitale": "Buenos Aires",
     "continent": "amerique-sud",
-    "pouvoir": 71,
-    "defense": 55,
+    "pouvoir": 142,
+    "defense": 110,
     "estime": false
   },
   {
@@ -785,8 +785,8 @@
     "nom": "Bolivie",
     "capitale": "Sucre",
     "continent": "amerique-sud",
-    "pouvoir": 53,
-    "defense": 43,
+    "pouvoir": 106,
+    "defense": 86,
     "estime": false
   },
   {
@@ -795,8 +795,8 @@
     "nom": "Brésil",
     "capitale": "Brasília",
     "continent": "amerique-sud",
-    "pouvoir": 80,
-    "defense": 73,
+    "pouvoir": 160,
+    "defense": 146,
     "estime": false
   },
   {
@@ -805,8 +805,8 @@
     "nom": "Chili",
     "capitale": "Santiago",
     "continent": "amerique-sud",
-    "pouvoir": 66,
-    "defense": 57,
+    "pouvoir": 132,
+    "defense": 114,
     "estime": false
   },
   {
@@ -815,8 +815,8 @@
     "nom": "Colombie",
     "capitale": "Bogotá",
     "continent": "amerique-sud",
-    "pouvoir": 68,
-    "defense": 67,
+    "pouvoir": 136,
+    "defense": 134,
     "estime": false
   },
   {
@@ -825,8 +825,8 @@
     "nom": "Équateur",
     "capitale": "Quito",
     "continent": "amerique-sud",
-    "pouvoir": 58,
-    "defense": 50,
+    "pouvoir": 116,
+    "defense": 100,
     "estime": false
   },
   {
@@ -835,8 +835,8 @@
     "nom": "Guyana",
     "capitale": "Georgetown",
     "continent": "amerique-sud",
-    "pouvoir": 46,
-    "defense": 26,
+    "pouvoir": 92,
+    "defense": 52,
     "estime": false
   },
   {
@@ -845,8 +845,8 @@
     "nom": "Paraguay",
     "capitale": "Asunción",
     "continent": "amerique-sud",
-    "pouvoir": 50,
-    "defense": 37,
+    "pouvoir": 100,
+    "defense": 74,
     "estime": false
   },
   {
@@ -855,8 +855,8 @@
     "nom": "Pérou",
     "capitale": "Lima",
     "continent": "amerique-sud",
-    "pouvoir": 65,
-    "defense": 54,
+    "pouvoir": 130,
+    "defense": 108,
     "estime": false
   },
   {
@@ -865,8 +865,8 @@
     "nom": "Suriname",
     "capitale": "Paramaribo",
     "continent": "amerique-sud",
-    "pouvoir": 32,
-    "defense": 25,
+    "pouvoir": 64,
+    "defense": 50,
     "estime": false
   },
   {
@@ -875,8 +875,8 @@
     "nom": "Uruguay",
     "capitale": "Montevideo",
     "continent": "amerique-sud",
-    "pouvoir": 55,
-    "defense": 46,
+    "pouvoir": 110,
+    "defense": 92,
     "estime": false
   },
   {
@@ -885,8 +885,8 @@
     "nom": "Venezuela",
     "capitale": "Caracas",
     "continent": "amerique-sud",
-    "pouvoir": 56,
-    "defense": 55,
+    "pouvoir": 112,
+    "defense": 110,
     "estime": false
   },
   {
@@ -895,8 +895,8 @@
     "nom": "Afghanistan",
     "capitale": "Kaboul",
     "continent": "asie",
-    "pouvoir": 43,
-    "defense": 40,
+    "pouvoir": 86,
+    "defense": 80,
     "estime": false
   },
   {
@@ -905,8 +905,8 @@
     "nom": "Arabie saoudite",
     "capitale": "Riyad",
     "continent": "asie",
-    "pouvoir": 75,
-    "defense": 77,
+    "pouvoir": 150,
+    "defense": 154,
     "estime": false
   },
   {
@@ -915,8 +915,8 @@
     "nom": "Arménie",
     "capitale": "Erevan",
     "continent": "asie",
-    "pouvoir": 46,
-    "defense": 47,
+    "pouvoir": 92,
+    "defense": 94,
     "estime": false
   },
   {
@@ -925,8 +925,8 @@
     "nom": "Azerbaïdjan",
     "capitale": "Bakou",
     "continent": "asie",
-    "pouvoir": 54,
-    "defense": 55,
+    "pouvoir": 108,
+    "defense": 110,
     "estime": false
   },
   {
@@ -935,8 +935,8 @@
     "nom": "Bahreïn",
     "capitale": "Manama",
     "continent": "asie",
-    "pouvoir": 50,
-    "defense": 44,
+    "pouvoir": 100,
+    "defense": 88,
     "estime": false
   },
   {
@@ -945,8 +945,8 @@
     "nom": "Bangladesh",
     "capitale": "Dhaka",
     "continent": "asie",
-    "pouvoir": 68,
-    "defense": 57,
+    "pouvoir": 136,
+    "defense": 114,
     "estime": false
   },
   {
@@ -955,8 +955,8 @@
     "nom": "Bhoutan",
     "capitale": "Thimphou",
     "continent": "asie",
-    "pouvoir": 30,
-    "defense": 18,
+    "pouvoir": 60,
+    "defense": 36,
     "estime": true
   },
   {
@@ -965,8 +965,8 @@
     "nom": "Birmanie",
     "capitale": "Naypyidaw",
     "continent": "asie",
-    "pouvoir": 55,
-    "defense": 61,
+    "pouvoir": 110,
+    "defense": 122,
     "estime": false
   },
   {
@@ -975,8 +975,8 @@
     "nom": "Brunei",
     "capitale": "Bandar Seri Begawan",
     "continent": "asie",
-    "pouvoir": 41,
-    "defense": 35,
+    "pouvoir": 82,
+    "defense": 70,
     "estime": false
   },
   {
@@ -985,8 +985,8 @@
     "nom": "Cambodge",
     "capitale": "Phnom Penh",
     "continent": "asie",
-    "pouvoir": 51,
-    "defense": 46,
+    "pouvoir": 102,
+    "defense": 92,
     "estime": false
   },
   {
@@ -995,8 +995,8 @@
     "nom": "Chine",
     "capitale": "Pékin",
     "continent": "asie",
-    "pouvoir": 96,
-    "defense": 93,
+    "pouvoir": 192,
+    "defense": 186,
     "estime": false
   },
   {
@@ -1005,8 +1005,8 @@
     "nom": "Corée du Nord",
     "capitale": "Pyongyang",
     "continent": "asie",
-    "pouvoir": 47,
-    "defense": 57,
+    "pouvoir": 94,
+    "defense": 114,
     "estime": true
   },
   {
@@ -1015,8 +1015,8 @@
     "nom": "Corée du Sud",
     "capitale": "Séoul",
     "continent": "asie",
-    "pouvoir": 78,
-    "defense": 76,
+    "pouvoir": 156,
+    "defense": 152,
     "estime": false
   },
   {
@@ -1025,8 +1025,8 @@
     "nom": "Émirats arabes unis",
     "capitale": "Abou Dabi",
     "continent": "asie",
-    "pouvoir": 70,
-    "defense": 64,
+    "pouvoir": 140,
+    "defense": 128,
     "estime": false
   },
   {
@@ -1035,8 +1035,8 @@
     "nom": "Géorgie",
     "capitale": "Tbilisi",
     "continent": "asie",
-    "pouvoir": 49,
-    "defense": 39,
+    "pouvoir": 98,
+    "defense": 78,
     "estime": false
   },
   {
@@ -1045,8 +1045,8 @@
     "nom": "Inde",
     "capitale": "New Delhi",
     "continent": "asie",
-    "pouvoir": 84,
-    "defense": 85,
+    "pouvoir": 168,
+    "defense": 170,
     "estime": false
   },
   {
@@ -1055,8 +1055,8 @@
     "nom": "Indonésie",
     "capitale": "Jakarta",
     "continent": "asie",
-    "pouvoir": 76,
-    "defense": 69,
+    "pouvoir": 152,
+    "defense": 138,
     "estime": false
   },
   {
@@ -1065,8 +1065,8 @@
     "nom": "Irak",
     "capitale": "Bagdad",
     "continent": "asie",
-    "pouvoir": 62,
-    "defense": 63,
+    "pouvoir": 124,
+    "defense": 126,
     "estime": false
   },
   {
@@ -1075,8 +1075,8 @@
     "nom": "Iran",
     "capitale": "Téhéran",
     "continent": "asie",
-    "pouvoir": 67,
-    "defense": 64,
+    "pouvoir": 134,
+    "defense": 128,
     "estime": false
   },
   {
@@ -1085,8 +1085,8 @@
     "nom": "Israël",
     "capitale": "Jérusalem",
     "continent": "asie",
-    "pouvoir": 70,
-    "defense": 72,
+    "pouvoir": 140,
+    "defense": 144,
     "estime": false
   },
   {
@@ -1095,8 +1095,8 @@
     "nom": "Japon",
     "capitale": "Tokyo",
     "continent": "asie",
-    "pouvoir": 85,
-    "defense": 75,
+    "pouvoir": 170,
+    "defense": 150,
     "estime": false
   },
   {
@@ -1105,8 +1105,8 @@
     "nom": "Jordanie",
     "capitale": "Amman",
     "continent": "asie",
-    "pouvoir": 52,
-    "defense": 53,
+    "pouvoir": 104,
+    "defense": 106,
     "estime": false
   },
   {
@@ -1115,8 +1115,8 @@
     "nom": "Kazakhstan",
     "capitale": "Astana",
     "continent": "asie",
-    "pouvoir": 65,
-    "defense": 46,
+    "pouvoir": 130,
+    "defense": 92,
     "estime": false
   },
   {
@@ -1125,8 +1125,8 @@
     "nom": "Kirghizistan",
     "capitale": "Bichkek",
     "continent": "asie",
-    "pouvoir": 44,
-    "defense": 38,
+    "pouvoir": 88,
+    "defense": 76,
     "estime": false
   },
   {
@@ -1135,8 +1135,8 @@
     "nom": "Koweït",
     "capitale": "Koweït",
     "continent": "asie",
-    "pouvoir": 59,
-    "defense": 55,
+    "pouvoir": 118,
+    "defense": 110,
     "estime": false
   },
   {
@@ -1145,8 +1145,8 @@
     "nom": "Laos",
     "capitale": "Vientiane",
     "continent": "asie",
-    "pouvoir": 43,
-    "defense": 23,
+    "pouvoir": 86,
+    "defense": 46,
     "estime": false
   },
   {
@@ -1155,8 +1155,8 @@
     "nom": "Liban",
     "capitale": "Beyrouth",
     "continent": "asie",
-    "pouvoir": 48,
-    "defense": 44,
+    "pouvoir": 96,
+    "defense": 88,
     "estime": false
   },
   {
@@ -1165,8 +1165,8 @@
     "nom": "Malaisie",
     "capitale": "Kuala Lumpur",
     "continent": "asie",
-    "pouvoir": 68,
-    "defense": 57,
+    "pouvoir": 136,
+    "defense": 114,
     "estime": false
   },
   {
@@ -1175,8 +1175,8 @@
     "nom": "Maldives",
     "capitale": "Malé",
     "continent": "asie",
-    "pouvoir": 36,
-    "defense": 21,
+    "pouvoir": 72,
+    "defense": 42,
     "estime": true
   },
   {
@@ -1185,8 +1185,8 @@
     "nom": "Mongolie",
     "capitale": "Oulan-Bator",
     "continent": "asie",
-    "pouvoir": 45,
-    "defense": 31,
+    "pouvoir": 90,
+    "defense": 62,
     "estime": false
   },
   {
@@ -1195,8 +1195,8 @@
     "nom": "Népal",
     "capitale": "Katmandou",
     "continent": "asie",
-    "pouvoir": 50,
-    "defense": 41,
+    "pouvoir": 100,
+    "defense": 82,
     "estime": false
   },
   {
@@ -1205,8 +1205,8 @@
     "nom": "Oman",
     "capitale": "Mascate",
     "continent": "asie",
-    "pouvoir": 57,
-    "defense": 55,
+    "pouvoir": 114,
+    "defense": 110,
     "estime": false
   },
   {
@@ -1215,8 +1215,8 @@
     "nom": "Ouzbékistan",
     "capitale": "Tachkent",
     "continent": "asie",
-    "pouvoir": 60,
-    "defense": 47,
+    "pouvoir": 120,
+    "defense": 94,
     "estime": false
   },
   {
@@ -1225,8 +1225,8 @@
     "nom": "Pakistan",
     "capitale": "Islamabad",
     "continent": "asie",
-    "pouvoir": 67,
-    "defense": 68,
+    "pouvoir": 134,
+    "defense": 136,
     "estime": false
   },
   {
@@ -1235,8 +1235,8 @@
     "nom": "Palestine",
     "capitale": "Ramallah",
     "continent": "asie",
-    "pouvoir": 42,
-    "defense": 44,
+    "pouvoir": 84,
+    "defense": 88,
     "estime": true
   },
   {
@@ -1245,8 +1245,8 @@
     "nom": "Philippines",
     "capitale": "Manille",
     "continent": "asie",
-    "pouvoir": 68,
-    "defense": 59,
+    "pouvoir": 136,
+    "defense": 118,
     "estime": false
   },
   {
@@ -1255,8 +1255,8 @@
     "nom": "Qatar",
     "capitale": "Doha",
     "continent": "asie",
-    "pouvoir": 62,
-    "defense": 59,
+    "pouvoir": 124,
+    "defense": 118,
     "estime": false
   },
   {
@@ -1265,8 +1265,8 @@
     "nom": "Singapour",
     "capitale": "Singapour",
     "continent": "asie",
-    "pouvoir": 70,
-    "defense": 63,
+    "pouvoir": 140,
+    "defense": 126,
     "estime": false
   },
   {
@@ -1275,8 +1275,8 @@
     "nom": "Sri Lanka",
     "capitale": "Colombo",
     "continent": "asie",
-    "pouvoir": 57,
-    "defense": 52,
+    "pouvoir": 114,
+    "defense": 104,
     "estime": false
   },
   {
@@ -1285,8 +1285,8 @@
     "nom": "Syrie",
     "capitale": "Damas",
     "continent": "asie",
-    "pouvoir": 45,
-    "defense": 55,
+    "pouvoir": 90,
+    "defense": 110,
     "estime": false
   },
   {
@@ -1295,8 +1295,8 @@
     "nom": "Tadjikistan",
     "capitale": "Douchanbé",
     "continent": "asie",
-    "pouvoir": 43,
-    "defense": 32,
+    "pouvoir": 86,
+    "defense": 64,
     "estime": false
   },
   {
@@ -1305,8 +1305,8 @@
     "nom": "Taïwan",
     "capitale": "Taipei",
     "continent": "asie",
-    "pouvoir": 72,
-    "defense": 66,
+    "pouvoir": 144,
+    "defense": 132,
     "estime": true
   },
   {
@@ -1315,8 +1315,8 @@
     "nom": "Thaïlande",
     "capitale": "Bangkok",
     "continent": "asie",
-    "pouvoir": 69,
-    "defense": 62,
+    "pouvoir": 138,
+    "defense": 124,
     "estime": false
   },
   {
@@ -1325,8 +1325,8 @@
     "nom": "Timor oriental",
     "capitale": "Dili",
     "continent": "asie",
-    "pouvoir": 26,
-    "defense": 15,
+    "pouvoir": 52,
+    "defense": 30,
     "estime": false
   },
   {
@@ -1335,8 +1335,8 @@
     "nom": "Turkménistan",
     "capitale": "Achgabat",
     "continent": "asie",
-    "pouvoir": 51,
-    "defense": 59,
+    "pouvoir": 102,
+    "defense": 118,
     "estime": false
   },
   {
@@ -1345,8 +1345,8 @@
     "nom": "Turquie",
     "capitale": "Ankara",
     "continent": "asie",
-    "pouvoir": 77,
-    "defense": 73,
+    "pouvoir": 154,
+    "defense": 146,
     "estime": false
   },
   {
@@ -1355,8 +1355,8 @@
     "nom": "Viêt Nam",
     "capitale": "Hanoi",
     "continent": "asie",
-    "pouvoir": 69,
-    "defense": 66,
+    "pouvoir": 138,
+    "defense": 132,
     "estime": false
   },
   {
@@ -1365,8 +1365,8 @@
     "nom": "Yémen",
     "capitale": "Sanaa",
     "continent": "asie",
-    "pouvoir": 44,
-    "defense": 47,
+    "pouvoir": 88,
+    "defense": 94,
     "estime": false
   },
   {
@@ -1375,8 +1375,8 @@
     "nom": "Albanie",
     "capitale": "Tirana",
     "continent": "europe",
-    "pouvoir": 47,
-    "defense": 36,
+    "pouvoir": 94,
+    "defense": 72,
     "estime": false
   },
   {
@@ -1385,8 +1385,8 @@
     "nom": "Allemagne",
     "capitale": "Berlin",
     "continent": "europe",
-    "pouvoir": 86,
-    "defense": 78,
+    "pouvoir": 172,
+    "defense": 156,
     "estime": false
   },
   {
@@ -1395,8 +1395,8 @@
     "nom": "Andorre",
     "capitale": "Andorre-la-Vieille",
     "continent": "europe",
-    "pouvoir": 32,
-    "defense": 1,
+    "pouvoir": 64,
+    "defense": 2,
     "estime": true
   },
   {
@@ -1405,8 +1405,8 @@
     "nom": "Autriche",
     "capitale": "Vienne",
     "continent": "europe",
-    "pouvoir": 70,
-    "defense": 54,
+    "pouvoir": 140,
+    "defense": 108,
     "estime": false
   },
   {
@@ -1415,8 +1415,8 @@
     "nom": "Belgique",
     "capitale": "Bruxelles",
     "continent": "europe",
-    "pouvoir": 71,
-    "defense": 58,
+    "pouvoir": 142,
+    "defense": 116,
     "estime": false
   },
   {
@@ -1425,8 +1425,8 @@
     "nom": "Biélorussie",
     "capitale": "Minsk",
     "continent": "europe",
-    "pouvoir": 55,
-    "defense": 52,
+    "pouvoir": 110,
+    "defense": 104,
     "estime": false
   },
   {
@@ -1435,8 +1435,8 @@
     "nom": "Bosnie-Herzégovine",
     "capitale": "Sarajevo",
     "continent": "europe",
-    "pouvoir": 47,
-    "defense": 30,
+    "pouvoir": 94,
+    "defense": 60,
     "estime": false
   },
   {
@@ -1445,8 +1445,8 @@
     "nom": "Bulgarie",
     "capitale": "Sofia",
     "continent": "europe",
-    "pouvoir": 58,
-    "defense": 49,
+    "pouvoir": 116,
+    "defense": 98,
     "estime": false
   },
   {
@@ -1455,8 +1455,8 @@
     "nom": "Chypre",
     "capitale": "Nicosie",
     "continent": "europe",
-    "pouvoir": 49,
-    "defense": 37,
+    "pouvoir": 98,
+    "defense": 74,
     "estime": false
   },
   {
@@ -1465,8 +1465,8 @@
     "nom": "Croatie",
     "capitale": "Zagreb",
     "continent": "europe",
-    "pouvoir": 56,
-    "defense": 46,
+    "pouvoir": 112,
+    "defense": 92,
     "estime": false
   },
   {
@@ -1475,8 +1475,8 @@
     "nom": "Danemark",
     "capitale": "Copenhague",
     "continent": "europe",
-    "pouvoir": 68,
-    "defense": 57,
+    "pouvoir": 136,
+    "defense": 114,
     "estime": false
   },
   {
@@ -1485,8 +1485,8 @@
     "nom": "Espagne",
     "capitale": "Madrid",
     "continent": "europe",
-    "pouvoir": 79,
-    "defense": 71,
+    "pouvoir": 158,
+    "defense": 142,
     "estime": false
   },
   {
@@ -1495,8 +1495,8 @@
     "nom": "Estonie",
     "capitale": "Tallinn",
     "continent": "europe",
-    "pouvoir": 50,
-    "defense": 41,
+    "pouvoir": 100,
+    "defense": 82,
     "estime": false
   },
   {
@@ -1505,8 +1505,8 @@
     "nom": "Finlande",
     "capitale": "Helsinki",
     "continent": "europe",
-    "pouvoir": 65,
-    "defense": 55,
+    "pouvoir": 130,
+    "defense": 110,
     "estime": false
   },
   {
@@ -1515,8 +1515,8 @@
     "nom": "France",
     "capitale": "Paris",
     "continent": "europe",
-    "pouvoir": 83,
-    "defense": 76,
+    "pouvoir": 166,
+    "defense": 152,
     "estime": false
   },
   {
@@ -1525,8 +1525,8 @@
     "nom": "Grèce",
     "capitale": "Athènes",
     "continent": "europe",
-    "pouvoir": 64,
-    "defense": 61,
+    "pouvoir": 128,
+    "defense": 122,
     "estime": false
   },
   {
@@ -1535,8 +1535,8 @@
     "nom": "Hongrie",
     "capitale": "Budapest",
     "continent": "europe",
-    "pouvoir": 63,
-    "defense": 54,
+    "pouvoir": 126,
+    "defense": 108,
     "estime": false
   },
   {
@@ -1545,8 +1545,8 @@
     "nom": "Irlande",
     "capitale": "Dublin",
     "continent": "europe",
-    "pouvoir": 71,
-    "defense": 41,
+    "pouvoir": 142,
+    "defense": 82,
     "estime": false
   },
   {
@@ -1555,8 +1555,8 @@
     "nom": "Islande",
     "capitale": "Reykjavik",
     "continent": "europe",
-    "pouvoir": 49,
-    "defense": 3,
+    "pouvoir": 98,
+    "defense": 6,
     "estime": false
   },
   {
@@ -1565,8 +1565,8 @@
     "nom": "Italie",
     "capitale": "Rome",
     "continent": "europe",
-    "pouvoir": 81,
-    "defense": 74,
+    "pouvoir": 162,
+    "defense": 148,
     "estime": false
   },
   {
@@ -1575,8 +1575,8 @@
     "nom": "Kosovo",
     "capitale": "Pristina",
     "continent": "europe",
-    "pouvoir": 40,
-    "defense": 25,
+    "pouvoir": 80,
+    "defense": 50,
     "estime": false
   },
   {
@@ -1585,8 +1585,8 @@
     "nom": "Lettonie",
     "capitale": "Riga",
     "continent": "europe",
-    "pouvoir": 50,
-    "defense": 42,
+    "pouvoir": 100,
+    "defense": 84,
     "estime": false
   },
   {
@@ -1595,7 +1595,7 @@
     "nom": "Liechtenstein",
     "capitale": "Vaduz",
     "continent": "europe",
-    "pouvoir": 37,
+    "pouvoir": 74,
     "defense": 0,
     "estime": true
   },
@@ -1605,8 +1605,8 @@
     "nom": "Lituanie",
     "capitale": "Vilnius",
     "continent": "europe",
-    "pouvoir": 56,
-    "defense": 50,
+    "pouvoir": 112,
+    "defense": 100,
     "estime": false
   },
   {
@@ -1615,8 +1615,8 @@
     "nom": "Luxembourg",
     "capitale": "Luxembourg",
     "continent": "europe",
-    "pouvoir": 56,
-    "defense": 31,
+    "pouvoir": 112,
+    "defense": 62,
     "estime": false
   },
   {
@@ -1625,8 +1625,8 @@
     "nom": "Macédoine du Nord",
     "capitale": "Skopje",
     "continent": "europe",
-    "pouvoir": 44,
-    "defense": 34,
+    "pouvoir": 88,
+    "defense": 68,
     "estime": false
   },
   {
@@ -1635,8 +1635,8 @@
     "nom": "Malte",
     "capitale": "La Valette",
     "continent": "europe",
-    "pouvoir": 46,
-    "defense": 21,
+    "pouvoir": 92,
+    "defense": 42,
     "estime": false
   },
   {
@@ -1645,8 +1645,8 @@
     "nom": "Moldavie",
     "capitale": "Chisinau",
     "continent": "europe",
-    "pouvoir": 44,
-    "defense": 23,
+    "pouvoir": 88,
+    "defense": 46,
     "estime": false
   },
   {
@@ -1655,8 +1655,8 @@
     "nom": "Monaco",
     "capitale": "Monaco",
     "continent": "europe",
-    "pouvoir": 40,
-    "defense": 2,
+    "pouvoir": 80,
+    "defense": 4,
     "estime": true
   },
   {
@@ -1665,8 +1665,8 @@
     "nom": "Monténégro",
     "capitale": "Podgorica",
     "continent": "europe",
-    "pouvoir": 38,
-    "defense": 28,
+    "pouvoir": 76,
+    "defense": 56,
     "estime": false
   },
   {
@@ -1675,8 +1675,8 @@
     "nom": "Norvège",
     "capitale": "Oslo",
     "continent": "europe",
-    "pouvoir": 69,
-    "defense": 60,
+    "pouvoir": 138,
+    "defense": 120,
     "estime": false
   },
   {
@@ -1685,8 +1685,8 @@
     "nom": "Pays-Bas",
     "capitale": "Amsterdam",
     "continent": "europe",
-    "pouvoir": 76,
-    "defense": 64,
+    "pouvoir": 152,
+    "defense": 128,
     "estime": false
   },
   {
@@ -1695,8 +1695,8 @@
     "nom": "Pologne",
     "capitale": "Varsovie",
     "continent": "europe",
-    "pouvoir": 74,
-    "defense": 72,
+    "pouvoir": 148,
+    "defense": 144,
     "estime": false
   },
   {
@@ -1705,8 +1705,8 @@
     "nom": "Portugal",
     "capitale": "Lisbonne",
     "continent": "europe",
-    "pouvoir": 66,
-    "defense": 55,
+    "pouvoir": 132,
+    "defense": 110,
     "estime": false
   },
   {
@@ -1715,8 +1715,8 @@
     "nom": "Roumanie",
     "capitale": "Bucarest",
     "continent": "europe",
-    "pouvoir": 67,
-    "defense": 61,
+    "pouvoir": 134,
+    "defense": 122,
     "estime": false
   },
   {
@@ -1725,8 +1725,8 @@
     "nom": "Royaume-Uni",
     "capitale": "Londres",
     "continent": "europe",
-    "pouvoir": 84,
-    "defense": 76,
+    "pouvoir": 168,
+    "defense": 152,
     "estime": false
   },
   {
@@ -1735,8 +1735,8 @@
     "nom": "Russie",
     "capitale": "Moscou",
     "continent": "europe",
-    "pouvoir": 100,
-    "defense": 100,
+    "pouvoir": 250,
+    "defense": 230,
     "estime": false
   },
   {
@@ -1745,8 +1745,8 @@
     "nom": "Saint-Marin",
     "capitale": "Saint-Marin",
     "continent": "europe",
-    "pouvoir": 26,
-    "defense": 1,
+    "pouvoir": 52,
+    "defense": 2,
     "estime": true
   },
   {
@@ -1755,8 +1755,8 @@
     "nom": "Serbie",
     "capitale": "Belgrade",
     "continent": "europe",
-    "pouvoir": 56,
-    "defense": 49,
+    "pouvoir": 112,
+    "defense": 98,
     "estime": false
   },
   {
@@ -1765,8 +1765,8 @@
     "nom": "Slovaquie",
     "capitale": "Bratislava",
     "continent": "europe",
-    "pouvoir": 59,
-    "defense": 48,
+    "pouvoir": 118,
+    "defense": 96,
     "estime": false
   },
   {
@@ -1775,8 +1775,8 @@
     "nom": "Slovénie",
     "capitale": "Ljubljana",
     "continent": "europe",
-    "pouvoir": 54,
-    "defense": 39,
+    "pouvoir": 108,
+    "defense": 78,
     "estime": false
   },
   {
@@ -1785,8 +1785,8 @@
     "nom": "Suède",
     "capitale": "Stockholm",
     "continent": "europe",
-    "pouvoir": 71,
-    "defense": 58,
+    "pouvoir": 142,
+    "defense": 116,
     "estime": false
   },
   {
@@ -1795,8 +1795,8 @@
     "nom": "Suisse",
     "capitale": "Berne",
     "continent": "europe",
-    "pouvoir": 74,
-    "defense": 54,
+    "pouvoir": 148,
+    "defense": 108,
     "estime": false
   },
   {
@@ -1805,8 +1805,8 @@
     "nom": "Tchéquie",
     "capitale": "Prague",
     "continent": "europe",
-    "pouvoir": 66,
-    "defense": 54,
+    "pouvoir": 132,
+    "defense": 108,
     "estime": false
   },
   {
@@ -1815,8 +1815,8 @@
     "nom": "Ukraine",
     "capitale": "Kyiv",
     "continent": "europe",
-    "pouvoir": 62,
-    "defense": 77,
+    "pouvoir": 124,
+    "defense": 154,
     "estime": false
   },
   {
@@ -1825,8 +1825,8 @@
     "nom": "Vatican",
     "capitale": "Vatican",
     "continent": "europe",
-    "pouvoir": 11,
-    "defense": 2,
+    "pouvoir": 22,
+    "defense": 4,
     "estime": true
   },
   {
@@ -1835,8 +1835,8 @@
     "nom": "Australie",
     "capitale": "Canberra",
     "continent": "oceanie",
-    "pouvoir": 78,
-    "defense": 67,
+    "pouvoir": 156,
+    "defense": 134,
     "estime": false
   },
   {
@@ -1845,8 +1845,8 @@
     "nom": "Fidji",
     "capitale": "Suva",
     "continent": "oceanie",
-    "pouvoir": 34,
-    "defense": 20,
+    "pouvoir": 68,
+    "defense": 40,
     "estime": false
   },
   {
@@ -1855,7 +1855,7 @@
     "nom": "Îles Marshall",
     "capitale": "Majuro",
     "continent": "oceanie",
-    "pouvoir": 11,
+    "pouvoir": 22,
     "defense": 0,
     "estime": true
   },
@@ -1865,8 +1865,8 @@
     "nom": "Îles Salomon",
     "capitale": "Honiara",
     "continent": "oceanie",
-    "pouvoir": 25,
-    "defense": 1,
+    "pouvoir": 50,
+    "defense": 2,
     "estime": true
   },
   {
@@ -1875,7 +1875,7 @@
     "nom": "Kiribati",
     "capitale": "Tarawa-Sud",
     "continent": "oceanie",
-    "pouvoir": 13,
+    "pouvoir": 26,
     "defense": 0,
     "estime": true
   },
@@ -1885,7 +1885,7 @@
     "nom": "Micronésie",
     "capitale": "Palikir",
     "continent": "oceanie",
-    "pouvoir": 15,
+    "pouvoir": 30,
     "defense": 0,
     "estime": true
   },
@@ -1895,7 +1895,7 @@
     "nom": "Nauru",
     "capitale": "Yaren",
     "continent": "oceanie",
-    "pouvoir": 7,
+    "pouvoir": 14,
     "defense": 0,
     "estime": true
   },
@@ -1905,8 +1905,8 @@
     "nom": "Nouvelle-Zélande",
     "capitale": "Wellington",
     "continent": "oceanie",
-    "pouvoir": 63,
-    "defense": 46,
+    "pouvoir": 126,
+    "defense": 92,
     "estime": false
   },
   {
@@ -1915,7 +1915,7 @@
     "nom": "Palaos",
     "capitale": "Ngerulmud",
     "continent": "oceanie",
-    "pouvoir": 12,
+    "pouvoir": 24,
     "defense": 0,
     "estime": true
   },
@@ -1925,8 +1925,8 @@
     "nom": "Papouasie-Nouvelle-Guinée",
     "capitale": "Port Moresby",
     "continent": "oceanie",
-    "pouvoir": 47,
-    "defense": 22,
+    "pouvoir": 94,
+    "defense": 44,
     "estime": false
   },
   {
@@ -1935,7 +1935,7 @@
     "nom": "Samoa",
     "capitale": "Apia",
     "continent": "oceanie",
-    "pouvoir": 22,
+    "pouvoir": 44,
     "defense": 0,
     "estime": true
   },
@@ -1945,8 +1945,8 @@
     "nom": "Tonga",
     "capitale": "Nukuʻalofa",
     "continent": "oceanie",
-    "pouvoir": 18,
-    "defense": 4,
+    "pouvoir": 36,
+    "defense": 8,
     "estime": true
   },
   {
@@ -1965,8 +1965,8 @@
     "nom": "Vanuatu",
     "capitale": "Port Vila",
     "continent": "oceanie",
-    "pouvoir": 23,
-    "defense": 2,
+    "pouvoir": 46,
+    "defense": 4,
     "estime": true
   }
 ]

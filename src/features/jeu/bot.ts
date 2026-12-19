@@ -127,7 +127,7 @@ export function prochaineAction(
   // 3. Soigner une bonne carte que la prochaine attaque adverse peut détruire.
   const enDanger = meilleure(
     surPlateau(cote).filter(
-      (c) => menaceMax > 0 && c.defense <= menaceMax && c.defenseMax >= 30 && peutSoigner(partie, 'bot', c.uid),
+      (c) => menaceMax > 0 && c.defense <= menaceMax && c.defenseMax >= 60 && peutSoigner(partie, 'bot', c.uid),
     ),
     valeur,
   );
@@ -172,7 +172,7 @@ export function prochaineAction(
   // 7. Faire revivre une bonne carte, poser le reste.
   if (strategie.revit && cote.eclairs >= COUT_REVIVRE) {
     const mort = meilleure(cote.cimetiere.filter((c) => !c.revivee), valeur);
-    if (mort && valeur(mort) >= 80) return { type: 'revivre', uid: mort.uid };
+    if (mort && valeur(mort) >= 160) return { type: 'revivre', uid: mort.uid };
   }
   const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
   if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };

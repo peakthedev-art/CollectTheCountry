@@ -29,12 +29,16 @@ export function PageAPropos() {
             <strong>Défense (DEF)</strong> : 70 % les dépenses militaires, 30 % les effectifs des forces armées.
           </li>
           <li>
-            Échelle logarithmique : score = 100 × (ln valeur − ln minimum) ÷ (ln maximum − ln minimum), arrondi. Seul le
-            plus grand obtient 100.
+            Échelle logarithmique : score = 2 × arrondi(100 × (ln valeur − ln minimum) ÷ (ln maximum − ln minimum)), soit
+            de 0 à 200.
           </li>
           <li>
-            Rareté : total des deux scores sur 200 — Commun jusqu’à 20 %, Rare jusqu’à 40 %, Epic jusqu’à 60 %,
-            Légendaire jusqu’à 80 %, Mythique jusqu’à 99 %, Ultime à 100 % (réservée aux États-Unis et à la Russie).
+            Les deux cartes Ultimes sortent de l’échelle : États-Unis 230 de pouvoir et 250 de défense, Russie 250 de
+            pouvoir et 230 de défense.
+          </li>
+          <li>
+            Rareté : total des deux scores sur 400 — Commun jusqu’à 20 %, Rare jusqu’à 40 %, Epic jusqu’à 60 %,
+            Légendaire jusqu’à 80 %, Mythique jusqu’à 99 %, Ultime au-delà (réservée aux États-Unis et à la Russie).
           </li>
         </ul>
       </section>

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { RARETES, nomRarete, rareteDe } from './rarete';
+import { RARETES, nomRarete, rareteDe, SCORE_MAX } from './rarete';
 import type { Pays } from './types';
 import styles from './CartePays.module.css';
 
@@ -71,7 +71,8 @@ function Jauge({ sigle, titre, valeur }: { sigle: string; titre: string; valeur:
       </dt>
       <dd>
         <span className={styles.barre} aria-hidden="true">
-          <span style={{ '--valeur': valeur / 100 } as CSSProperties} />
+          {/* Jauge pleine à 200 (les Ultimes, au-delà, la remplissent). */}
+          <span style={{ '--valeur': Math.min(1, valeur / SCORE_MAX) } as CSSProperties} />
         </span>
         <span className={styles.valeur}>{valeur}</span>
       </dd>
