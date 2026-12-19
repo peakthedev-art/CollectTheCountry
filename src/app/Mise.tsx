@@ -23,6 +23,8 @@ export function Mise() {
       </main>
       <footer className={styles.pied}>
         <Link to="/a-propos">À propos, sources et licences</Link>
+        <span aria-hidden="true"> · </span>
+        <Link to="/probabilites">Probabilités</Link>
       </footer>
     </>
   );

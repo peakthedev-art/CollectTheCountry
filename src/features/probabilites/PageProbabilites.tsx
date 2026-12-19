@@ -1,0 +1,300 @@
+import { Fragment } from 'react';
+import page from '@/shared/Page.module.css';
+import {
+  CARTES_CONTINENT,
+  nomRarete,
+  PAYS,
+  PROBABILITES,
+  RARETES,
+  RARETES_MUTATION,
+  rareteDe,
+  type Rarete,
+} from '@/entities/pays';
+import {
+  articleParId,
+  LOTS_RECOMPENSE,
+  nomLot,
+  PACK_VICTOIRE,
+  PACKS_CLASSIQUES,
+  PACKS_NIVEAU,
+  type ArticlePack,
+} from '@/entities/marche';
+import styles from './PageProbabilites.module.css';
+
+// ---------- Calculs, tous tirés des réglages du jeu ----------
+
+const somme = (valeurs: readonly number[]) => valeurs.reduce((s, v) => s + v, 0);
+
+/** Chance (0 à 1) qu'une carte d'un pack non muté soit de cette rareté. */
+const totalCartes = somme(Object.values(PROBABILITES.cartes));
+const chanceCarte = (r: Rarete) => PROBABILITES.cartes[r] / totalCartes;
+
+/** Chance (0 à 1) qu'un pack qui peut muter mute, puis qu'il mute dans cette rareté. */
+const chanceMutation = PROBABILITES.mutation / 100;
+const totalMutations = somme(Object.values(PROBABILITES.mutations));
+const chanceMutationEn = (r: Rarete) =>
+  (RARETES_MUTATION as readonly Rarete[]).includes(r)
+    ? chanceMutation * (PROBABILITES.mutations[r as keyof typeof PROBABILITES.mutations] / totalMutations)
+    : 0;
+
+/** Nombre de pays de chaque rareté (un pays est tiré au hasard dans sa rareté). */
+const paysParRarete = new Map<Rarete, number>(RARETES.map((r) => [r.id, 0]));
+for (const p of PAYS) {
+  const r = rareteDe(p.pouvoir, p.defense);
+  paysParRarete.set(r, (paysParRarete.get(r) ?? 0) + 1);
+}
+
+/** Au moins une carte de rareté `r` dans un pack de `n` cartes qui peut muter. */
+const auMoinsUne = (r: Rarete, n: number) =>
+  chanceMutationEn(r) + (1 - chanceMutation) * (1 - (1 - chanceCarte(r)) ** n);
+
+/** Nombre moyen de cartes de rareté `r` dans un pack de `n` cartes qui peut muter. */
+const moyenne = (r: Rarete, n: number) => chanceMutationEn(r) * n + (1 - chanceMutation) * n * chanceCarte(r);
+
+const totalCoffre = somme(LOTS_RECOMPENSE.map((l) => l.chance));
+
+// ---------- Affichage ----------
+
+const FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+const FORMAT_PETIT = new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 2 });
+
+/** 0,0075 → « 0,75 % » ; les très petites chances gardent 2 chiffres significatifs. */
+function pourcent(p: number): string {
+  const v = p * 100;
+  if (v === 0) return '0 %';
+  return `${v < 0.1 ? FORMAT_PETIT.format(v) : FORMAT.format(v)} %`;
+}
+
+/** 0,0075 → « 1 sur 133 ». */
+function unSur(p: number): string {
+  if (p <= 0) return 'jamais';
+  if (p >= 1) return 'toujours';
+  return `1 sur ${new Intl.NumberFormat('fr-FR').format(Math.round(1 / p))}`;
+}
+
+const nomArticle = (id: string) => articleParId(id)?.nom ?? id;
+const peutMuter = (id: string) => {
+  const a = articleParId(id);
+  return a?.type === 'pack' && a.rarete === null && !a.continent;
+};
+
+/** Toutes les chances du jeu : tirage, mutation, packs, coffre du jour, récompenses et combat. */
+export function PageProbabilites() {
+  const packs: readonly ArticlePack[] = PACKS_CLASSIQUES;
+  return (
+    <>
+      <h1 className={page.titre}>Probabilités</h1>
+      <p className={page.intro}>
+        Toutes les chances du jeu, calculées à partir des réglages qu’utilise le serveur pour tirer les cartes. Le hasard
+        est tiré côté serveur avec un générateur cryptographique : personne ne peut le prévoir ni le rejouer.
+      </p>
+
+      <section className={page.encart} aria-labelledby="titre-mutation">
+        <h2 id="titre-mutation">1. Le pack mute-t-il ?</h2>
+        <p>
+          Un pack qui peut muter (Pack, Super pack, Mega pack, packs gratuits de l’accueil, Super pack de victoire) a{' '}
+          <strong>{pourcent(chanceMutation)}</strong> de chances de muter avant d’être ouvert. Un pack muté donne{' '}
+          <strong>uniquement des cartes de sa rareté</strong>. Un pack ne mute jamais en Commun ni en Ultime.
+        </p>
+        <div className={styles.tableau}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mutation en</th>
+                <th scope="col">Parmi les packs mutés</th>
+                <th scope="col">Sur tous les packs</th>
+                <th scope="col">Soit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RARETES_MUTATION.map((r) => (
+                <tr key={r} data-rarete={r}>
+                  <th scope="row">{nomRarete(r)}</th>
+                  <td>{pourcent(PROBABILITES.mutations[r] / totalMutations)}</td>
+                  <td>
+                    <strong>{pourcent(chanceMutationEn(r))}</strong>
+                  </td>
+                  <td>{unSur(chanceMutationEn(r))} packs</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Pas de mutation</th>
+                <td>—</td>
+                <td>{pourcent(1 - chanceMutation)}</td>
+                <td>{unSur(1 - chanceMutation)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-carte">
+        <h2 id="titre-carte">2. Chaque carte d’un pack non muté</h2>
+        <p>
+          Chaque carte est tirée seule : d’abord sa rareté, puis un pays au hasard parmi ceux de cette rareté (tous ont la
+          même chance). Les doublons sont possibles, y compris dans un même pack.
+        </p>
+        <div className={styles.tableau}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Rareté</th>
+                <th scope="col">Chance par carte</th>
+                <th scope="col">Pays dans la rareté</th>
+                <th scope="col">Un pays précis, par carte</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RARETES.map((r) => {
+                const n = paysParRarete.get(r.id) ?? 0;
+                return (
+                  <tr key={r.id} data-rarete={r.id}>
+                    <th scope="row">{r.nom}</th>
+                    <td>
+                      <strong>{pourcent(chanceCarte(r.id))}</strong>
+                    </td>
+                    <td>{n}</td>
+                    <td>{n > 0 ? `${pourcent(chanceCarte(r.id) / n)} (${unSur(chanceCarte(r.id) / n)})` : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-packs">
+        <h2 id="titre-packs">3. Ce qu’on trouve dans un pack</h2>
+        <p>
+          Mutation comprise : chance d’avoir <strong>au moins une</strong> carte de chaque rareté, et nombre moyen de
+          cartes de cette rareté par pack.
+        </p>
+        <div className={styles.tableau}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Rareté</th>
+                {packs.map((a) => (
+                  <th key={a.id} scope="col" colSpan={2}>
+                    {a.nom} ({a.cartes} cartes)
+                  </th>
+                ))}
+              </tr>
+              <tr>
+                <td />
+                {packs.map((a) => (
+                  <Fragment key={a.id}>
+                    <th scope="col" className={styles.sous}>
+                      Au moins 1
+                    </th>
+                    <th scope="col" className={styles.sous}>
+                      En moyenne
+                    </th>
+                  </Fragment>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {RARETES.map((r) => (
+                <tr key={r.id} data-rarete={r.id}>
+                  <th scope="row">{r.nom}</th>
+                  {packs.map((a) => (
+                    <Fragment key={a.id}>
+                      <td>{pourcent(auMoinsUne(r.id, a.cartes))}</td>
+                      <td>{FORMAT.format(moyenne(r.id, a.cartes))}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className={styles.liste}>
+          <li>
+            <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un
+            pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas.
+          </li>
+          <li>
+            <strong>Pack continent</strong> : une carte continent, chacun des {CARTES_CONTINENT.length} continents à{' '}
+            {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
+          </li>
+          <li>
+            <strong>Packs de succès</strong> (Mega pack Epic, Pack Ultra…) : rareté imposée, aucune mutation.
+          </li>
+        </ul>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-coffre">
+        <h2 id="titre-coffre">4. Le coffre du jour</h2>
+        <p>Un tirage par jour (à minuit, heure de Paris). Un pack gagné est ouvert aussitôt, selon ses propres chances.</p>
+        <div className={styles.tableau}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Lot</th>
+                <th scope="col">Chance</th>
+                <th scope="col">Soit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LOTS_RECOMPENSE.map((l) => (
+                <tr key={l.id}>
+                  <th scope="row">
+                    {nomLot(l)}
+                    {l.type === 'pack' && peutMuter(l.article) && <small className={styles.note}> · peut muter</small>}
+                  </th>
+                  <td>
+                    <strong>{pourcent(l.chance / totalCoffre)}</strong>
+                  </td>
+                  <td>{unSur(l.chance / totalCoffre)} jours</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-recompenses">
+        <h2 id="titre-recompenses">5. Récompenses de jeu</h2>
+        <ul className={styles.liste}>
+          <li>
+            <strong>Victoire contre le bot</strong> : un {nomArticle(PACK_VICTOIRE)} à chaque victoire, qui peut muter
+            (voir 1 et 3).
+          </li>
+          <li>
+            <strong>Campagne</strong>, à la première victoire de certains niveaux :{' '}
+            {Object.entries(PACKS_NIVEAU)
+              .map(([n, id]) => `niveau ${n} : ${nomArticle(id)}${peutMuter(id) ? ' (peut muter)' : ''}`)
+              .join(' ; ')}
+            .
+          </li>
+          <li>
+            <strong>Succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).
+          </li>
+        </ul>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-combat">
+        <h2 id="titre-combat">6. Le hasard en combat</h2>
+        {/* Réglages du moteur et de la campagne (features/jeu), à garder en accord avec eux. */}
+        <ul className={styles.liste}>
+          <li>
+            <strong>Premier joueur</strong> : tiré à pile ou face, 50 % chacun.
+          </li>
+          <li>
+            <strong>Dégâts d’une attaque</strong> : un nombre entier au hasard entre 50 % et 100 % du pouvoir de la carte,
+            chaque valeur avec la même chance (doublé en mort subite).
+          </li>
+          <li>
+            <strong>Deck du bot</strong> (contre le bot) : 5 pays au hasard parmi tous, qui respectent les règles de deck.
+          </li>
+          <li>
+            <strong>Bot de la campagne</strong> : au niveau 1, il joue un coup au hasard 55 % du temps et finit son tour
+            trop tôt 30 % du temps. Ces chances baissent à chaque niveau, jusqu’à 0 vers le niveau 30 (coups au hasard)
+            et le niveau 20 (fins de tour). Un boss joue comme un bot de 5 niveaux plus haut.
+          </li>
+        </ul>
+      </section>
+    </>
+  );
+}

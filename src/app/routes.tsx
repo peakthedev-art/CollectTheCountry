@@ -14,6 +14,8 @@ const chargeurs = {
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
   parametres: () => import('@/features/parametres/PageParametres').then((m) => ({ Component: m.PageParametres })),
   apropos: () => import('@/features/apropos/PageAPropos').then((m) => ({ Component: m.PageAPropos })),
+  probabilites: () =>
+    import('@/features/probabilites/PageProbabilites').then((m) => ({ Component: m.PageProbabilites })),
 };
 
 /** Charge les autres pages en arrière-plan, pour qu'elles restent consultables hors ligne. */
@@ -35,6 +37,7 @@ export const routeur = createBrowserRouter([
       { path: '/profil', lazy: chargeurs.profil },
       { path: '/parametres', lazy: chargeurs.parametres },
       { path: '/a-propos', lazy: chargeurs.apropos },
+      { path: '/probabilites', lazy: chargeurs.probabilites },
       { path: '*', element: <PageIntrouvable /> },
     ],
   },

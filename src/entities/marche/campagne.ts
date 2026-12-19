@@ -28,7 +28,7 @@ export const niveauValide = (n: unknown): n is number =>
   Number.isInteger(n) && (n as number) >= 1 && (n as number) <= NIVEAUX_CAMPAGNE;
 
 /** Pack offert en plus des pièces, tous les 5 niveaux, de plus en plus beau (les boss donnent les meilleurs). */
-const PACKS_NIVEAU: Readonly<Record<number, string>> = {
+export const PACKS_NIVEAU: Readonly<Record<number, string>> = {
   5: 'pack-normal',
   10: 'super-pack',
   15: 'super-pack',

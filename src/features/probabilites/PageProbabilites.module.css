@@ -1,0 +1,69 @@
+.tableau {
+  overflow-x: auto;
+  margin: 0.75rem 0 0;
+}
+
+.tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau th,
+.tableau td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--bordure);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tableau th:first-child {
+  text-align: left;
+}
+
+.tableau thead th {
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+}
+
+.tableau tbody th {
+  font-weight: 700;
+}
+
+/* Le nom de la rareté prend sa couleur. */
+.tableau tr[data-rarete] th[scope='row'] {
+  color: var(--couleur, var(--texte));
+}
+
+.tableau tr[data-rarete='rare'] {
+  --couleur: var(--rarete-rare);
+}
+
+.tableau tr[data-rarete='epic'] {
+  --couleur: var(--rarete-epic);
+}
+
+.tableau tr[data-rarete='legendaire'] {
+  --couleur: var(--rarete-legendaire);
+}
+
+.tableau tr[data-rarete='mythique'] {
+  --couleur: #c58cff;
+}
+
+.sous {
+  font-weight: 500;
+}
+
+.note {
+  color: var(--texte-doux);
+  font-weight: 500;
+}
+
+.liste {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+}

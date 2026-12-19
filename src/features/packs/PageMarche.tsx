@@ -132,7 +132,7 @@ export function PageMarche() {
           <h2 id="titre-classiques">Packs classiques</h2>
           <p>
             Chacun a {PROBABILITES.mutation} % de chances de muter : toutes ses cartes deviennent Rare, Epic,
-            Légendaire ou Mythique.
+            Légendaire ou Mythique. <Link to="/probabilites">Toutes les probabilités</Link>
           </p>
         </header>
         <ul className={styles.vitrine}>
