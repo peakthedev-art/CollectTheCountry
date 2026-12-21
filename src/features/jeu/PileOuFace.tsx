@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Embleme } from '@/shared/Logo';
+import { PieceGravee } from '@/shared/Piece';
 import { BONUS_SECOND, type Camp } from './moteur';
 import { CHUTE_PIECE } from './chutePiece';
 import styles from './PileOuFace.module.css';
@@ -32,12 +32,10 @@ export function PileOuFace({ premier, adversaire, onFin }: { premier: Camp; adve
       <div className={styles.lancer} aria-hidden="true">
         <div className={styles.piece} data-resultat={face ? 'face' : 'pile'}>
           <span className={styles.cote} data-cote="face">
-            <Embleme className={styles.embleme} />
-            Face
+            <PieceGravee cote="face" />
           </span>
           <span className={styles.cote} data-cote="pile">
-            <strong>1</strong>
-            Pile
+            <PieceGravee cote="pile" />
           </span>
         </div>
       </div>

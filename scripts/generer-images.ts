@@ -1,11 +1,20 @@
 /**
- * Fabrique les images du logo à partir de public/favicon.svg : icônes (PNG, ICO) et image de partage.
+ * Fabrique les images du logo à partir de src/shared/Logo.tsx : favicon.svg, icônes (PNG, ICO) et image de partage.
  * À relancer après un changement de logo : node scripts/generer-images.ts (demande Google Chrome).
  */
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createElement, type FunctionComponent } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 
-const logo = readFileSync('public/favicon.svg', 'utf8');
+// Vite sait lire le composant React ; le dessin n'existe ainsi qu'à un seul endroit.
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const { Logo } = (await vite.ssrLoadModule('/src/shared/Logo.tsx')) as { Logo: FunctionComponent };
+await vite.close();
+const logo = renderToStaticMarkup(createElement(Logo)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+writeFileSync('public/favicon.svg', `${logo}\n`);
+
 const police = readFileSync(
   'node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
 ).toString('base64');

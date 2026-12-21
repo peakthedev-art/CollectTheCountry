@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Icone } from '@/shared/Icone';
+import type { NomIcone } from '@/shared/nomsIcones';
 import { OuverturePack, SKIN_DEFAUT, type ArticlePack } from '@/entities/marche';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import type { PackTire } from './useRecompense';
@@ -10,14 +12,14 @@ import styles from './Partie.module.css';
  */
 export function FenetreFin({
   gagne,
-  emoji,
+  icone,
   titre,
   onQuitter,
   pack,
   children,
 }: {
   gagne: boolean;
-  emoji: string;
+  icone: NomIcone;
   titre: string;
   onQuitter: () => void;
   /** Pack à ouvrir par-dessus, une fois ses cartes reçues. */
@@ -47,8 +49,8 @@ export function FenetreFin({
           onQuitter();
         }}
       >
-        <p className={styles.finEmoji} aria-hidden="true">
-          {emoji}
+        <p className={styles.finIcone} aria-hidden="true">
+          <Icone nom={icone} taille="1em" />
         </p>
         <h2 id="titre-fin">{titre}</h2>
         {children}

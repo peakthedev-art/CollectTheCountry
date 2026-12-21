@@ -19,7 +19,8 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 | `npm run test:e2e` | Playwright sur le Chrome installé, serveur dédié sur le port 8010 |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run donnees:calculer` | Recalcule `src/data/pays.json` et les drapeaux depuis `donnees-sources/` |
-| `node scripts/generer-images.ts` | Régénère les icônes et l'image de partage depuis `public/favicon.svg` (demande Chrome) |
+| `node scripts/generer-images.ts` | Régénère les icônes et l'image de partage, et `public/favicon.svg`, depuis `src/shared/Logo.tsx` (demande Chrome) |
+| `node scripts/generer-terre.ts` | Régénère les terres des globes (`src/shared/terre.ts`) |
 | `node scripts/generer-contours.ts` | Régénère les silhouettes (`public/contours/`) et cartes de continents |
 | `npm run donnees:telecharger` | Retélécharge les séries de la Banque mondiale (rarement) |
 

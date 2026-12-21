@@ -53,7 +53,7 @@ export function FinNiveau({
   return (
     <FenetreFin
       gagne={gagne}
-      emoji={gagne ? (adversaire.boss ? '👑' : '⭐') : '💥'}
+      icone={gagne ? (adversaire.boss ? 'couronne' : 'etoile') : 'eclat'}
       titre={gagne ? `Niveau ${adversaire.niveau} réussi !` : `Niveau ${adversaire.niveau} perdu…`}
       onQuitter={onQuitter}
       pack={{

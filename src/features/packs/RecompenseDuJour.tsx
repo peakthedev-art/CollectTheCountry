@@ -23,6 +23,7 @@ import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { Coffre } from './Coffre';
 import styles from './RecompenseDuJour.module.css';
 
 const DUREE_COFFRE = 900;
@@ -154,25 +155,5 @@ export function RecompenseDuJour() {
         />
       )}
     </section>
-  );
-}
-
-/** Coffre en SVG : le couvercle pivote à l'ouverture, une lueur s'en échappe. */
-function Coffre({ etat }: { etat: 'repos' | 'secousse' | 'ouvert' }) {
-  return (
-    <div className={styles.coffre} data-etat={etat} aria-hidden="true">
-      <span className={styles.lueur} />
-      <svg viewBox="0 0 120 100" className={styles.svg}>
-        <g className={styles.couvercle}>
-          <path d="M14 44 Q14 14 60 14 Q106 14 106 44 Z" fill="#8a4b1f" />
-          <path d="M14 44 Q14 14 60 14 Q106 14 106 44" fill="none" stroke="#f2b72f" strokeWidth="5" />
-          <rect x="54" y="14" width="12" height="30" fill="#f2b72f" />
-        </g>
-        <rect x="14" y="44" width="92" height="46" rx="4" fill="#a65b26" />
-        <rect x="14" y="44" width="92" height="46" rx="4" fill="none" stroke="#f2b72f" strokeWidth="5" />
-        <rect x="54" y="44" width="12" height="46" fill="#f2b72f" />
-        <rect x="51" y="50" width="18" height="16" rx="3" fill="#5a2e10" stroke="#f2b72f" strokeWidth="2.5" />
-      </svg>
-    </div>
   );
 }

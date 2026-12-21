@@ -8,6 +8,7 @@ import { estCarteContinent } from '../pays/cartesContinent.js';
 import { estCarteObjet } from '../pays/objets.js';
 import { articleParId } from './catalogue.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
+import type { NomIcone } from '../../shared/nomsIcones.js';
 import { soldeMaximum } from '../../shared/solde.js';
 
 export const BADGES = [
@@ -44,7 +45,7 @@ type Gain = { pieces: number; pack: string | null };
 /** Ancienne version d'un palier (seuil et gain), encore acceptée pour les badges déjà débloqués. */
 type Version = { seuil: number; gain: Gain };
 type Palier = { mesure: keyof Mesures; seuil: number; objectif: string; gain: Gain; anciennes: readonly Version[] };
-export type CategorieSucces = { id: string; nom: string; emoji: string; paliers: readonly [Palier, Palier, Palier, Palier] };
+export type CategorieSucces = { id: string; nom: string; icone: NomIcone; paliers: readonly [Palier, Palier, Palier, Palier] };
 
 const pieces = (n: number): Gain => ({ pieces: n, pack: null });
 const pack = (id: string): Gain => ({ pieces: 0, pack: id });
@@ -75,7 +76,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'collectionneur',
     nom: 'Collectionneur',
-    emoji: '📖',
+    icone: 'livre',
     paliers: seuils(
       'album',
       (s) => `Compléter ${s} % de l’album`,
@@ -96,7 +97,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'curieux',
     nom: 'Petit curieux',
-    emoji: '🎁',
+    icone: 'cadeau',
     paliers: seuils(
       'packs',
       (s) => `Ouvrir ${n(s)} packs`,
@@ -117,7 +118,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'passionne',
     nom: 'Passionné',
-    emoji: '🃏',
+    icone: 'cartes',
     paliers: seuils(
       'cartes',
       (s) => `Collecter ${n(s)} cartes`,
@@ -138,7 +139,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'combattant',
     nom: 'Combattant',
-    emoji: '⚔️',
+    icone: 'epees',
     paliers: seuils(
       'victoires',
       (s) => `Gagner ${n(s)} parties contre le bot (hors campagne)`,
@@ -159,7 +160,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'solo',
     nom: 'Combattant solo',
-    emoji: '🗺️',
+    icone: 'monde',
     paliers: seuils(
       'niveaux',
       (s) => `Terminer ${n(s)} niveaux de la campagne solo`,
@@ -180,7 +181,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'banquier',
     nom: 'Banquier',
-    emoji: '🏦',
+    icone: 'banque',
     paliers: seuils(
       'solde',
       (s) => `Avoir ${n(s)} pièces d’un coup`,
@@ -201,7 +202,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'depensier',
     nom: 'Dépensier',
-    emoji: '🛍️',
+    icone: 'sac',
     paliers: seuils(
       'depense',
       (s) => `Dépenser ${n(s)} pièces au Marché`,
@@ -222,7 +223,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'nerd',
     nom: 'Nerd originel',
-    emoji: '🤓',
+    icone: 'lunettes',
     paliers: [
       {
         mesure: 'prenom',

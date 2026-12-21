@@ -26,6 +26,7 @@ import { FinEntrainement } from './FinEntrainement';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import { PileOuFace } from './PileOuFace';
 import { CHUTE_PIECE } from './chutePiece';
+import { Icone } from '@/shared/Icone';
 import { sonPileOuFace } from '@/shared/sons';
 import { IconeRole } from './IconeRole';
 import {
@@ -770,7 +771,7 @@ export function Partie({
       {/* ---------- Bot ---------- */}
       <div className={styles.bandeau} data-camp="bot" data-actif={partie.tour === 'bot' && enCours}>
         <span className={styles.qui}>{campagne ? campagne.adversaire.nom : 'Bot'}</span>
-        <span className={styles.eclairs}>{bot.eclairs} ⚡</span>
+        <span className={styles.eclairs}>{bot.eclairs} <Icone nom="eclair" /></span>
         <span className={styles.compte}>
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
           {bot.objets.length > 0 && ` · Objets ${bot.objets.length}`}
@@ -812,7 +813,7 @@ export function Partie({
       <div className={styles.bandeau} data-camp="joueur" data-actif={tourJoueur}>
         <span className={styles.qui}>Vous</span>
         <span className={styles.eclairs} data-guide="eclairs">
-          {moi.eclairs} ⚡
+          {moi.eclairs} <Icone nom="eclair" />
         </span>
         <span className={styles.compte}>
           Détruites {moi.cimetiere.length}
@@ -902,7 +903,7 @@ export function Partie({
           <p>
             Si vous quittez maintenant, la partie est comptée comme une défaite :{' '}
             <strong>
-              🏆{' '}
+              <Icone nom="trophee" />{' '}
               {textePerteTrophees(
                 tropheesDefaite(perdues, adversesVivantes),
                 tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites),

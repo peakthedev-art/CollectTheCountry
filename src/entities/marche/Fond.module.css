@@ -140,6 +140,30 @@
   fill: var(--fond);
 }
 
+.creux {
+  fill: none;
+  stroke: var(--fond);
+}
+
+.bande {
+  stroke: var(--fond);
+  stroke-width: 5;
+  opacity: 0.4;
+}
+
+.timbre {
+  fill: #f4efdf;
+}
+
+/* Dentelure : des points de la couleur du fond tout autour du timbre. */
+.dents {
+  fill: none;
+  stroke: var(--fond);
+  stroke-width: 7;
+  stroke-dasharray: 0.1 11.48;
+  stroke-linecap: round;
+}
+
 .drapeaux {
   opacity: 0.65;
 }
@@ -148,20 +172,14 @@
   fill: color-mix(in srgb, var(--motif) 14%, var(--fond));
 }
 
-/* Un méridien vu de face passe d'un bord à l'autre selon un cosinus : c'est la courbe ease-in-out-sine. */
-.meridien {
-  vector-effect: non-scaling-stroke;
-  transform: scaleX(calc(1 - 2 * var(--rang)));
-  animation: tourner 40s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  animation-delay: calc(var(--rang) * -40s);
+/* Un tour complet : la carte déroulée (4 rayons de 360) glisse de sa largeur. */
+.rotation {
+  animation: tourner 60s linear infinite;
 }
 
 @keyframes tourner {
-  from {
-    transform: scaleX(-1);
-  }
   to {
-    transform: scaleX(1);
+    transform: translateX(1440px);
   }
 }
 
@@ -196,7 +214,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .meridien,
+  .rotation,
   .scintille,
   .filante {
     animation: none;

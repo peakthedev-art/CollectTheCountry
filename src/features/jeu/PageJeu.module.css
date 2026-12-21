@@ -185,7 +185,9 @@
 
 .mode {
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.15rem 0.8rem;
   min-height: 64px;
   padding: 0.6rem 1rem;
   border: 2px solid var(--bordure);
@@ -199,7 +201,13 @@
   cursor: pointer;
 }
 
+/* L'illustration occupe les deux lignes, à gauche du titre et du détail. */
+.iconeMode {
+  grid-row: 1 / 3;
+}
+
 .mode small {
+  grid-column: 2;
   font-family: var(--police-texte);
   font-size: 0.8rem;
   font-weight: 500;
@@ -289,8 +297,8 @@
 
 .objets svg {
   margin-left: 0.7rem;
-  width: 38px;
-  height: 38px;
+  width: 54px;
+  height: 54px;
 }
 
 .objets span {

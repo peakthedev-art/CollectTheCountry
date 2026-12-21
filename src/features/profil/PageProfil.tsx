@@ -11,6 +11,7 @@ import {
   remplacerDonnees,
 } from '@/entities/joueur/store';
 import { cartesObtenues, soldePieces } from '@/entities/joueur/collection';
+import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
@@ -194,7 +195,7 @@ export function PageProfil() {
           </div>
           <div>
             <dt>Trophées</dt>
-            <dd>🏆 {nombre(stats.trophees)}</dd>
+            <dd><Icone nom="trophee" /> {nombre(stats.trophees)}</dd>
           </div>
           <div>
             <dt>Victoires contre le bot</dt>
@@ -213,7 +214,7 @@ export function PageProfil() {
           <div>
             <dt>Étoiles de campagne</dt>
             <dd>
-              ★ {nombre(stats.etoiles)} / {NIVEAUX_CAMPAGNE * ETOILES_MAX}
+              <Icone nom="etoile" /> {nombre(stats.etoiles)} / {NIVEAUX_CAMPAGNE * ETOILES_MAX}
             </dd>
           </div>
           <div>

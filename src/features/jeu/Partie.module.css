@@ -720,9 +720,10 @@ button.carte:hover {
   }
 }
 
-.finEmoji {
+.finIcone {
   margin: 0;
-  font-size: 3.5rem;
+  font-size: 5.5rem;
+  line-height: 1;
 }
 
 .fin h2 {
@@ -1205,13 +1206,13 @@ button.carte:hover {
 
 .objet svg {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
 }
 
 .objetBot svg {
-  width: 22px;
-  height: 22px;
+  width: 40px;
+  height: 40px;
 }
 
 .objet span {
@@ -1249,7 +1250,8 @@ button.carte:hover {
 }
 
 .objetMort svg {
-  width: 65%;
+  width: 80%;
+  filter: grayscale(1);
 }
 
 .objetMort::after {
@@ -1366,8 +1368,8 @@ button.carte:hover {
   }
 
   .objet svg {
-    width: 22px;
-    height: 22px;
+    width: 30px;
+    height: 30px;
   }
 
   .objet small {

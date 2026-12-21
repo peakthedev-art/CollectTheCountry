@@ -115,7 +115,7 @@
 
 .coffre {
   position: relative;
-  width: clamp(90px, 22vw, 130px);
+  width: clamp(130px, 30vw, 190px);
 }
 
 .svg {
@@ -125,10 +125,31 @@
   overflow: visible;
 }
 
-.couvercle {
+/* Le couvercle s'écrase sur sa charnière, puis sa doublure se redresse derrière le trésor. */
+.couvercle,
+.doublure,
+.tresor {
   transform-box: fill-box;
-  transform-origin: 10% 100%;
-  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: 50% 100%;
+}
+
+.couvercle {
+  transition:
+    transform 0.18s ease-in,
+    opacity 0.01s 0.17s;
+}
+
+.doublure {
+  transform: scaleY(0);
+  transition: transform 0.4s 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.tresor {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    transform 0.5s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.05s 0.17s;
 }
 
 .lueur {
@@ -179,7 +200,14 @@
 }
 
 .coffre[data-etat='ouvert'] .couvercle {
-  transform: rotate(-28deg) translateY(-6%);
+  opacity: 0;
+  transform: scaleY(0.1);
+}
+
+.coffre[data-etat='ouvert'] .doublure,
+.coffre[data-etat='ouvert'] .tresor {
+  opacity: 1;
+  transform: none;
 }
 
 .coffre[data-etat='ouvert'] .lueur {
@@ -244,6 +272,8 @@
   }
 
   .couvercle,
+  .doublure,
+  .tresor,
   .lueur {
     transition: none;
   }

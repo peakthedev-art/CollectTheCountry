@@ -11,6 +11,7 @@ import {
 import { demanderVictoire, type JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
+import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { FenetreFin } from './FenetreFin';
@@ -70,7 +71,7 @@ export function FinDePartie({
   return (
     <FenetreFin
       gagne={gagne}
-      emoji={gagne ? '🏆' : '💥'}
+      icone={gagne ? 'trophee' : 'eclat'}
       titre={gagne ? 'Victoire !' : 'Défaite…'}
       onQuitter={onQuitter}
       pack={{
@@ -83,7 +84,7 @@ export function FinDePartie({
       {raison && <p>{raison}</p>}
       {gagne && jeton && (
         <div className={styles.cadeau}>
-          <p className={styles.tropheesGagnes}>🏆 +{trophees} trophées</p>
+          <p className={styles.tropheesGagnes}><Icone nom="trophee" /> +{trophees} trophées</p>
           {recompense.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
           {recompense.etat !== 'demande' && recompense.etat !== 'erreur' && (
             <p>
@@ -112,7 +113,7 @@ export function FinDePartie({
       )}
       {!gagne && jeton && (
         <p className={styles.perte}>
-          <strong>🏆 {textePerteTrophees(trophees, tropheesAvant)}</strong>
+          <strong><Icone nom="trophee" /> {textePerteTrophees(trophees, tropheesAvant)}</strong>
           {defaite === 'envoi' && ' · enregistrement…'}
           {defaite === 'erreur' && ' · connexion impossible, non enregistrée'}
         </p>

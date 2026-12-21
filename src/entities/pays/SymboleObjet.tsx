@@ -1,90 +1,291 @@
 import type { ReactNode } from 'react';
+import { etoile } from '@/shared/etoile';
+import { Laurier } from '@/shared/ornements';
 import type { IdObjet } from './objets';
 
+const ENCRE = '#26302b';
+
+/** Une balle debout, posée en 0,0 : ogive de cuivre et douille de laiton. */
+function Balle({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M-8.5-30C-8.5-44-4-53 0-58 4-53 8.5-44 8.5-30z" fill="#d08350" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M1.5-55C5-50 7.2-42 7.2-31.3H2.5C3-40 3-48 1.5-55z" fill="#96502a" />
+      <path d="M-5.5-34c.3-6 1.5-10 3.2-13.5" fill="none" stroke="#f5c7a0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M-8.5-31h17l2 5V-5h-21v-21z" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M3-29.7h4.6l1.6 4V-6.3H3z" fill="#b07f22" />
+      <path d="M-6.5-24V-8" stroke="#fff0b8" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M-10-25h20" stroke="#8f6416" strokeWidth="1.3" />
+      <rect x="-12" y="-6" width="24" height="6" rx="1.8" fill="#c8922b" stroke={ENCRE} strokeWidth="2.6" />
+    </g>
+  );
+}
+
+/** Nuage de gaz, avec sa face à l'ombre. */
+const BOUFFEES = [
+  { x: 24, y: 34, r: 14 },
+  { x: 44, y: 21, r: 17 },
+  { x: 67, y: 27, r: 16 },
+  { x: 80, y: 43, r: 11 },
+  { x: 54, y: 41, r: 14 },
+];
+
 const DESSINS: Record<IdObjet, ReactNode> = {
-  // Bouclier
+  // Bouclier : écu écartelé, bord d'acier riveté, umbo d'or
   O1: (
     <>
-      <path d="M24 5 40 11v12c0 10-7 17-16 20C15 40 8 33 8 23V11Z" />
-      <path d="M24 16v14M17 23h14" />
+      <path d="M48 4c10 7 23 10 37 10v31c0 23-14 39-37 48C25 84 11 68 11 45V14C25 14 38 11 48 4z" fill="#c3cdd2" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M48 6c10 6.5 22 9.6 35.3 9.9V45c0 21.5-13 37-35.3 46z" fill="#87959d" />
+      <g stroke={ENCRE} strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M48 15C40 20 30 23 20 23.5V46h28z" fill="#3f7fae" />
+        <path d="M48 15c8 5 18 8 28 8.5V46H48z" fill="#f1e8cf" />
+        <path d="M20 46c0 17 10 29 28 36.5V46z" fill="#f1e8cf" />
+        <path d="M76 46c0 17-10 29-28 36.5V46z" fill="#2c628c" />
+      </g>
+      <path d={etoile(33, 34, 7)} fill="#f7d873" />
+      <path d={etoile(62, 59, 6.5)} fill="#f7d873" />
+      <path d="M57 26l7 5 8-5M57 33l7 5 8-5" fill="none" stroke="#c8452f" strokeWidth="3.2" />
+      <path d="M26 53l8 5 8-5M29 61l6 4 7-4" fill="none" stroke="#c8452f" strokeWidth="3.2" />
+      <circle cx="48" cy="46" r="12" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2.4" />
+      <path d="M56 38a11 11 0 0 1-15.5 15.5A13 13 0 0 0 56 38z" fill="#a8761a" />
+      <path d="M48 39.5v13M41.5 46h13" stroke={ENCRE} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M39.5 42a9.5 9.5 0 0 1 5-4.5" fill="none" stroke="#fff4c9" strokeWidth="2" strokeLinecap="round" />
+      <g fill="#5d6a71">
+        {[[48, 9.5], [31, 15.5], [65, 15.5], [15.5, 19], [80.5, 19], [15.5, 33], [80.5, 33], [15.7, 47], [80.3, 47], [19.5, 61], [76.5, 61], [29, 74.5], [67, 74.5], [48, 87.5]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" />
+        ))}
+      </g>
+      <path d="M13.7 42V16.7c10-.4 19-2.5 27-6.2" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
-  // Tank
+  // Tank : tourelle, canon à frein de bouche, chenilles et galets
   O2: (
     <>
-      <path d="M15 24v-6a3 3 0 0 1 3-3h9a4 4 0 0 1 4 4v5M31 18h13" />
-      <rect x="5" y="24" width="36" height="13" rx="6.5" />
-      <circle cx="13" cy="30.5" r="2.5" />
-      <circle cx="23" cy="30.5" r="2.5" />
-      <circle cx="33" cy="30.5" r="2.5" />
+      <path d="M8 85h82" stroke={ENCRE} strokeWidth="5" strokeLinecap="round" opacity=".25" />
+      <path d="M27 29V9" stroke={ENCRE} strokeWidth="2" />
+      <path d="M27 9l12 3.5-12 4z" fill="#c8452f" stroke={ENCRE} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M55 32h26v7H55z" fill="#6f8a55" stroke={ENCRE} strokeWidth="2.6" />
+      <path d="M57 36.5h24" stroke="#48613a" strokeWidth="3" />
+      <path d="M80 29h11v13H80z" fill="#5d7648" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M84 31v9M88 31v9" stroke={ENCRE} strokeWidth="1.5" />
+      <path d="M36 25h14v-4a3 3 0 0 0-3-3h-8a3 3 0 0 0-3 3z" fill="#8fa86f" stroke={ENCRE} strokeWidth="2.4" />
+      <path d="M18 46l5-17a5 5 0 0 1 5-4h24a7 7 0 0 1 6 4l7 17z" fill="#86a268" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M50 26.5h2a6 6 0 0 1 5 3l6.5 15H22l1-3.5h24c4 0 5-5 3-14.5z" fill="#5d7648" />
+      <path d="M25 30.5c.5-1.6 1.5-2.5 3-2.5h15" fill="none" stroke="#c7d8a9" strokeWidth="2" strokeLinecap="round" />
+      <path d={etoile(37, 36, 6)} fill="#fbf6e6" />
+      <path d="M6 58l8-12h64l12 12z" fill="#7b985e" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M22 48h13l-5 8H17zM56 48h12l6 8H61z" fill="#48613a" />
+      <circle cx="82" cy="53.5" r="2.6" fill="#f7d873" stroke={ENCRE} strokeWidth="1.4" />
+      <rect x="4" y="56" width="88" height="27" rx="13.5" fill="#3d4642" stroke={ENCRE} strokeWidth="3" />
+      <rect x="6.5" y="58.5" width="83" height="22" rx="11" fill="none" stroke="#8a958f" strokeWidth="3" strokeDasharray="4 3.2" />
+      {[18, 33, 48, 63, 78].map((x) => (
+        <g key={x} transform={`translate(${x} 69.5)`}>
+          <circle r="7.3" fill="#a9b8ad" stroke={ENCRE} strokeWidth="2.2" />
+          <path d="M5-4.5A6.7 6.7 0 0 1-4.5 5 8 8 0 0 0 5-4.5z" fill="#6b7a70" />
+          <circle r="2.4" fill={ENCRE} />
+        </g>
+      ))}
     </>
   ),
-  // Missile
+  // Missile en plein vol
   O3: (
-    <>
-      <path d="M41 7c-11 0-19 5-25 15l10 10C36 26 41 18 41 7Z" />
-      <circle cx="30" cy="18" r="3.5" />
-      <path d="M17 21 8 24l7 4M27 31l-3 9-4-7M12 36l-5 5" />
-    </>
+    <g transform="translate(4 4) scale(.92) rotate(45 48 48)">
+      <path d="M36 76c-6 9-2 17 2 24 2-5 3-7 5-9 1 6 3 11 5 15 2-4 4-9 5-15 2 2 3 4 5 9 4-7 8-15 2-24z" fill="#e2632f" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M41 77c-3 6-1 10 1 14l3-5 3 12 3-12 3 5c2-4 4-8 1-14z" fill="#f7d873" />
+      <path d="M34 50L17 68v15l17-9zM62 50l17 18v15l-17-9z" fill="#c8452f" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M62 53.5L77.3 69v11.5L62 72zM19 71v9l3-1.5v-10z" fill="#93301f" />
+      <path d="M48-8c10 9 15 21 15 36v44H33V28C33 13 38 1 48-8z" fill="#f4eddb" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M50-3.5C57.5 5 61.5 16 61.5 28v42.5h-9C55 50 55 20 50-3.5z" fill="#c9bc9b" />
+      <path d="M48-8c7 6.5 11.7 14 13.7 23H34.3C36.3 6 41-1.5 48-8z" fill="#c8452f" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M50-3.5c5 5 8 10.5 9.7 17h-6C53.5 7 52-.5 50-3.5z" fill="#93301f" />
+      <path d="M33 57h30v6H33z" fill="#c8452f" />
+      <path d="M53 57h8.5v6H53z" fill="#93301f" />
+      <circle cx="48" cy="33" r="9.5" fill="#c3cdd2" stroke={ENCRE} strokeWidth="2.4" />
+      <circle cx="48" cy="33" r="6" fill="#3f7fae" stroke={ENCRE} strokeWidth="1.6" />
+      <path d="M44.5 32a4 4 0 0 1 3-2.8" fill="none" stroke="#cfe6f3" strokeWidth="2" strokeLinecap="round" />
+      <path d="M37.5 27v24" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M46 50h4v26a2 2 0 0 1-4 0z" fill="#c8452f" stroke={ENCRE} strokeWidth="2" />
+      <path d="M37 72h22l3 7H34z" fill="#5d6a71" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <g fill={ENCRE}>
+        {[37, 43, 53, 59].map((x) => (
+          <circle key={x} cx={x} cy="67" r="1.1" />
+        ))}
+      </g>
+    </g>
   ),
-  // Rafales : trois balles
+  // Rafales : cinq balles dans leur bande de mitrailleuse, et l'éclair du tir
   O4: (
     <>
-      <path d="M8 36V20c0-5 3-8 4-10 1 2 4 5 4 10v16ZM20 30V14c0-5 3-8 4-10 1 2 4 5 4 10v16ZM32 36V20c0-5 3-8 4-10 1 2 4 5 4 10v16Z" />
-      <path d="M8 31h8M20 25h8M32 31h8M24 36v8M12 41v3M36 41v3" />
+      <path d="M48 1l3.5 9 8-5.5-2 9.5 10 .5-8.5 5 6 7-9.5-1.5L52 34l-4-7.5L44 34l-3.5-9-9.5 1.5 6-7-8.5-5 10-.5-2-9.5 8 5.5z" fill="#f7d873" stroke="#e2632f" strokeWidth="2" strokeLinejoin="round" />
+      <Balle x={14} y={88} />
+      <Balle x={82} y={88} />
+      <Balle x={31} y={90} />
+      <Balle x={65} y={90} />
+      <Balle x={48} y={93} />
+      <path d="M2 67q46 9 92 0v10q-46 9-92 0z" fill="#5d6a71" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M4 69.5q44 8.5 88 0" fill="none" stroke="#aebbc1" strokeWidth="1.8" />
+      <g fill="#c3cdd2" stroke={ENCRE} strokeWidth="1.5">
+        <circle cx="22.5" cy="75" r="2.6" />
+        <circle cx="39.5" cy="76.4" r="2.6" />
+        <circle cx="56.5" cy="76.4" r="2.6" />
+        <circle cx="73.5" cy="75" r="2.6" />
+      </g>
     </>
   ),
-  // ONU : globe entre deux rameaux
+  // ONU : casque bleu entre deux rameaux d'olivier
   O5: (
     <>
-      <circle cx="24" cy="20" r="11" />
-      <path d="M13 20h22M24 9c-6 6-6 16 0 22M24 9c6 6 6 16 0 22" />
-      <path d="M8 18c-3 11 4 21 16 24 12-3 19-13 16-24M9 28l-4-1M13 35l-5 1M39 28l4-1M35 35l5 1" />
+      <g transform="translate(48 47)">
+        <Laurier r={38} feuilles={11} taille={14} de={10} a={128} couleur="#8fb573" ombre="#4d7a48" />
+        <g fill="#5b4a7a" stroke={ENCRE} strokeWidth="1">
+          <circle cx="29" cy="31" r="2.6" />
+          <circle cx="-29" cy="31" r="2.6" />
+          <circle cx="42" cy="6" r="2.6" />
+          <circle cx="-42" cy="6" r="2.6" />
+        </g>
+      </g>
+      <path d="M28 54c1 12 8 20 20 20s19-8 20-20" fill="none" stroke={ENCRE} strokeWidth="6" />
+      <path d="M28 54c1 12 8 20 20 20s19-8 20-20" fill="none" stroke="#8a5a35" strokeWidth="2.8" />
+      <rect x="42" y="69" width="12" height="9" rx="3" fill="#b27c4d" stroke={ENCRE} strokeWidth="2.2" />
+      <path d="M20 50c0-20 11-33 28-33s28 13 28 33z" fill="#5da3d3" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M55 19.5C67 23 74.2 34 74.4 48.5H58C62 38 61 27 55 19.5z" fill="#34749f" />
+      <path d="M26 41c1.5-9 6-15 13-18" fill="none" stroke="#d3ecfa" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M13 51c0-4 4-5 8-5.5 18-2 36-2 54 0 4 .5 8 1.5 8 5.5s-4 6-8 5c-18-3.5-36-3.5-54 0-4 1-8-1-8-5z" fill="#4289b8" stroke={ENCRE} strokeWidth="2.8" strokeLinejoin="round" />
+      <path d="M18 49.5c20-3 40-3 60 0" fill="none" stroke="#a9d5ee" strokeWidth="1.7" strokeLinecap="round" />
+      <g fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        <ellipse cx="37.5" cy="36" rx="3.8" ry="4.7" />
+        <path d="M45.5 40.7v-9.4l6 9.4v-9.4M56 31.3v5.9c0 4.7 7 4.7 7 0v-5.9" />
+      </g>
+      <circle cx="25" cy="45" r="1.5" fill={ENCRE} />
+      <circle cx="71" cy="45" r="1.5" fill={ENCRE} />
     </>
   ),
   // Appel : mégaphone
   O6: (
     <>
-      <path d="M8 19v10h7l17 9V10l-17 9ZM15 29l3 12h5l-3-10" />
-      <path d="M37 18c3 3 3 9 0 12M41 13c6 6 6 16 0 22" />
+      <g fill="none" strokeLinecap="round">
+        <g stroke={ENCRE} strokeWidth="7">
+          <path d="M76 30c6 6 7 19 2 27M84 19c11 13 13 34 3 49" />
+        </g>
+        <path d="M76 30c6 6 7 19 2 27" stroke="#f7d873" strokeWidth="3.2" />
+        <path d="M84 19c11 13 13 34 3 49" stroke="#e9bd4a" strokeWidth="3.2" />
+      </g>
+      <path d="M25 58l8 28c1 3 4 4 7 3l4-1c3-1 4-3 3-6l-7-22z" fill="#5d6a71" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M35 62l7 24 2-.7c1.5-.6 2-1.7 1.5-3.3l-6.3-19z" fill="#3b464c" />
+      <path d="M31 67l7-2M33 73l7-2M35 79l7-2" stroke={ENCRE} strokeWidth="1.8" />
+      <path d="M22 34L62 9c5 14 7 50 2 66L23 62z" fill="#d6492f" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M23 51l42 7c-.3 6-1 11-2.2 15L24 60.5z" fill="#a03020" />
+      <path d="M36 25.3l11-6.9c2.5 13 3.5 35 1.5 51.2L38 66.3c2-13 1-29-2-41z" fill="#f7f2e3" stroke={ENCRE} strokeWidth="1.8" />
+      <path d="M39.3 54l10.4 1.8c-.2 4.5-.6 8.5-1.3 12.3l-9.4-3c.3-3.7.4-7.4.3-11.1z" fill="#cdbf9b" />
+      <path d="M26 37l8-5M52 21l7-4.3" stroke="#f5a48f" strokeWidth="3" strokeLinecap="round" />
+      <path d="M22 34l1 28-6 1.5C9 65 5 58 5 50s3-14 10-15z" fill="#c3cdd2" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M7 53l14.5-1 .4 8.7-5 1.3C11 63 7.5 59 7 53z" fill="#87959d" />
+      <ellipse cx="64" cy="42" rx="7.5" ry="34" transform="rotate(-2 64 42)" fill="#7c2317" stroke={ENCRE} strokeWidth="3" />
+      <ellipse cx="65" cy="42" rx="3.6" ry="25" transform="rotate(-2 65 42)" fill="#4a130c" />
+      <circle cx="66" cy="42" r="4.6" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2" />
     </>
   ),
-  // Libre échange : deux flèches croisées
+  // Libre échange : deux cartes de pays et les flèches de l'échange
   O7: (
     <>
-      <path d="M7 17h32M31 8l9 9-9 9" />
-      <path d="M41 32H9M17 23l-9 9 9 9" />
+      <g transform="rotate(-12 28 40)">
+        <rect x="10" y="16" width="36" height="50" rx="5" fill="#fbf6e6" stroke={ENCRE} strokeWidth="3" />
+        <rect x="14.5" y="20.5" width="27" height="19" rx="1.5" fill="#fff" />
+        <path d="M14.5 20.5h9v19h-9z" fill="#3f7fae" />
+        <path d="M32.5 20.5h9v19h-9z" fill="#c8452f" />
+        <rect x="14.5" y="20.5" width="27" height="19" rx="1.5" fill="none" stroke={ENCRE} strokeWidth="1.6" />
+        <path d="M15 46h20" stroke={ENCRE} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M15 53h26M15 58.5h17" stroke="#b9ab86" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <g transform="rotate(12 68 56)">
+        <rect x="50" y="30" width="36" height="50" rx="5" fill="#fbf6e6" stroke={ENCRE} strokeWidth="3" />
+        <rect x="54.5" y="34.5" width="27" height="19" rx="1.5" fill="#2f8a5f" />
+        <path d="M68 36l11 8-11 8-11-8z" fill="#f7d873" />
+        <circle cx="68" cy="44" r="4.5" fill="#3f7fae" />
+        <rect x="54.5" y="34.5" width="27" height="19" rx="1.5" fill="none" stroke={ENCRE} strokeWidth="1.6" />
+        <path d="M55 60h17" stroke={ENCRE} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M55 67h26M55 72.5h20" stroke="#b9ab86" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <g stroke={ENCRE} strokeWidth="2.8" strokeLinejoin="round">
+        <path d="M48 14C58 3 74 4 81 14l6-4 1 20-18-6 5-4C69 13 60 13 54 19z" fill="#e9bd4a" />
+        <path d="M48 82C38 93 22 92 15 82l-6 4-1-20 18 6-5 4c6 7 15 7 21 1z" fill="#e2632f" />
+      </g>
+      <path d="M53 14c7-6.5 17-6.5 24 1" fill="none" stroke="#fff0b8" strokeWidth="2" strokeLinecap="round" />
+      <path d="M43 82c-7 6.5-17 6.5-24-1" fill="none" stroke="#f9b894" strokeWidth="2" strokeLinecap="round" />
     </>
   ),
-  // Gaz hallucinogène : nuage et spirale
+  // Gaz hallucinogène : grenade fumigène et nuage à spirale
   O8: (
     <>
-      <path d="M14 38a9 9 0 0 1-2-17 12 12 0 0 1 23-4 10.500 10.500 0 0 1 0 21Z" />
-      <path d="M25 28a2 2 0 1 0-3-2 5 5 0 0 0 8 4 7 7 0 0 0-5-12 9 9 0 0 0-8 5" />
+      <g stroke={ENCRE} strokeWidth="6">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x} cy={b.y} r={b.r} />
+        ))}
+      </g>
+      <g fill="#7d579b">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x} cy={b.y} r={b.r} />
+        ))}
+      </g>
+      <g fill="#b48fd0">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x - b.r * 0.13} cy={b.y - b.r * 0.16} r={b.r * 0.82} />
+        ))}
+      </g>
+      <g fill="none" stroke="#e9d9f5" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M15 31a11 11 0 0 1 5-6.5M32 13a15 15 0 0 1 8-5.5M61 15.5a12 12 0 0 1 8-1" />
+      </g>
+      <path d="M52 30a3 3 0 1 0-4-3.5 7 7 0 0 0 11.5 6A10.5 10.5 0 0 0 51.5 15 14 14 0 0 0 38 27.5" fill="none" stroke="#4c2f66" strokeWidth="3.4" strokeLinecap="round" />
+      <path d={`${etoile(24, 35, 5)}${etoile(74, 32, 5.5)}`} fill="#f7d873" />
+      <path d="M44 56c0-7-3-9-1-15h12c2 6-1 8-1 15z" fill="#d9c3ea" />
+      <path d="M58 56l14-5 4 2-1 22" fill="none" stroke={ENCRE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M58 56l14-5 4 2-1 22" fill="none" stroke="#c3cdd2" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="33" cy="58" r="5.5" fill="none" stroke={ENCRE} strokeWidth="5" />
+      <circle cx="33" cy="58" r="5.5" fill="none" stroke="#e9bd4a" strokeWidth="2.2" />
+      <rect x="40" y="53" width="18" height="8" rx="2" fill="#87959d" stroke={ENCRE} strokeWidth="2.6" />
+      <rect x="32" y="60" width="34" height="33" rx="5" fill="#7b985e" stroke={ENCRE} strokeWidth="3" />
+      <path d="M55 61.5h6a3.5 3.5 0 0 1 3.5 3.5v23a3.5 3.5 0 0 1-3.5 3.5h-6z" fill="#48613a" />
+      <path d="M33.5 70h31v12h-31z" fill="#b48fd0" />
+      <path d="M55 70h9.5v12H55z" fill="#7d579b" />
+      <path d="M33.5 70h31M33.5 82h31" stroke={ENCRE} strokeWidth="1.6" />
+      <path d="M49.5 76.3a1.3 1.3 0 1 0-1.7-1.5 3 3 0 0 0 5 2.5 4.5 4.5 0 0 0-4-6.5" fill="none" stroke={ENCRE} strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M37 65v23" stroke="#c7d8a9" strokeWidth="2.4" strokeLinecap="round" />
     </>
   ),
-  // Troupes médicales : trousse à croix
+  // Troupes médicales : trousse, seringue, fiole et bandage
   O9: (
     <>
-      <rect x="6" y="15" width="36" height="25" rx="4" />
-      <path d="M17 15v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3M24 21v13M17.500 27.500h13" />
+      <g transform="translate(1 4) rotate(-24 26 24)" strokeLinejoin="round">
+        <path d="M26 2v9M20 2h12" stroke={ENCRE} strokeWidth="3.4" strokeLinecap="round" />
+        <rect x="20" y="10" width="12" height="28" rx="2" fill="#e4f1f6" stroke={ENCRE} strokeWidth="2.4" />
+        <path d="M21.3 21h9.4v16h-9.4z" fill="#e2735c" />
+        <path d="M21 16h5M21 21h5M21 26h5M21 31h5" stroke={ENCRE} strokeWidth="1.4" />
+      </g>
+      <path d="M62 13h12v7l4 5v18H58V25l4-5z" fill="#9fd0c0" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M70 20l5 6v16h-6z" fill="#5a9a87" />
+      <rect x="60" y="8" width="16" height="7" rx="2" fill="#8a5a35" stroke={ENCRE} strokeWidth="2.4" />
+      <path d="M35 35v-7a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v7" fill="none" stroke={ENCRE} strokeWidth="9" />
+      <path d="M35 35v-7a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v7" fill="none" stroke="#8a5a35" strokeWidth="4" />
+      <rect x="7" y="34" width="82" height="54" rx="8" fill="#d6492f" stroke={ENCRE} strokeWidth="3" />
+      <path d="M78 35.5h3a6.5 6.5 0 0 1 6.5 6.5v38a6.5 6.5 0 0 1-6.5 6.5H15c-3 0-5-1.5-6-4h61a8 8 0 0 0 8-8z" fill="#a03020" />
+      <path d="M12 47v-3a5 5 0 0 1 5-5h20" fill="none" stroke="#f5a48f" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M8.5 50H87.5" stroke={ENCRE} strokeWidth="2" />
+      <g fill="#e9bd4a" stroke={ENCRE} strokeWidth="2">
+        <rect x="17" y="45" width="10" height="11" rx="2" />
+        <rect x="69" y="45" width="10" height="11" rx="2" />
+      </g>
+      <circle cx="48" cy="61" r="19" fill="#fbf6e6" stroke={ENCRE} strokeWidth="2.6" />
+      <path d="M61 49a17.5 17.5 0 0 1-24.5 24.5A21 21 0 0 0 61 49z" fill="#d8caa6" />
+      <path d="M43.5 49h9v7.5H60v9h-7.5V73h-9v-7.5H36v-9h7.5z" fill="#2f8a5f" stroke={ENCRE} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M13 80h12M71 80h6" stroke="#7c2317" strokeWidth="2" strokeDasharray="3 2.5" />
     </>
   ),
 };
 
-/** Symbole d'une carte objet, au trait, de la couleur du texte. */
+/** Illustration d'une carte objet, en couleurs. */
 export function SymboleObjet({ id, className }: { id: IdObjet; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 48 48"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 96 96" className={className} aria-hidden="true">
       {DESSINS[id]}
     </svg>
   );

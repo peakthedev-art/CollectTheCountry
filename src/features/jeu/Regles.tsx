@@ -16,13 +16,15 @@ import {
   gainDuTour,
   GAIN_MAX,
 } from './moteur';
+import { Icone } from '@/shared/Icone';
+import { SymboleObjet } from '@/entities/pays/SymboleObjet';
 import styles from './Regles.module.css';
 
-type Fiche = { emoji: string; titre: string; texte: ReactNode };
+type Fiche = { icone: ReactNode; titre: string; texte: ReactNode };
 
 const FICHES: readonly Fiche[] = [
   {
-    emoji: '🃏',
+    icone: <Icone nom="cartes" taille="1em" />,
     titre: 'Votre deck',
     texte: (
       <>
@@ -32,7 +34,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '🎯',
+    icone: <Icone nom="cible" taille="1em" />,
     titre: 'Le placement',
     texte: (
       <>
@@ -43,7 +45,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '⚡',
+    icone: <Icone nom="eclair" taille="1em" />,
     titre: 'Les éclairs',
     texte: (
       <>
@@ -53,7 +55,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '🕹️',
+    icone: <Icone nom="epees" taille="1em" />,
     titre: 'Votre tour',
     texte: (
       <>
@@ -65,7 +67,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '🛡️',
+    icone: <SymboleObjet id="O1" />,
     titre: 'Défendre et attaquer',
     texte: (
       <>
@@ -76,7 +78,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '🧰',
+    icone: <SymboleObjet id="O9" />,
     titre: 'Les objets',
     texte: (
       <>
@@ -87,7 +89,7 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '📥',
+    icone: <Icone nom="pose" taille="1em" />,
     titre: 'Plateau vide',
     texte: (
       <>
@@ -97,12 +99,12 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
-    emoji: '💀',
+    icone: <Icone nom="crane" taille="1em" />,
     titre: 'La mort subite',
     texte: <>À partir de la 11e manche : plus de soins, et les dégâts des attaques sont doublés. Une partie finit toujours.</>,
   },
   {
-    emoji: '🏆',
+    icone: <Icone nom="trophee" taille="1em" />,
     titre: 'Victoire et trophées',
     texte: (
       <>
@@ -122,8 +124,8 @@ export function Regles() {
   return (
     <div className={styles.regles}>
       <div className={styles.fiche} aria-live="polite">
-        <span className={styles.emoji} aria-hidden="true">
-          {fiche.emoji}
+        <span className={styles.icone} aria-hidden="true">
+          {fiche.icone}
         </span>
         <div>
           <h3>

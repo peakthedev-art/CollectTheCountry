@@ -23,9 +23,15 @@
   color: var(--texte-doux);
 }
 
-.emoji {
-  font-size: 2.6rem;
+.icone {
+  font-size: 4rem;
   line-height: 1;
+}
+
+.icone svg {
+  display: block;
+  width: 1em;
+  height: 1em;
 }
 
 .navigation {

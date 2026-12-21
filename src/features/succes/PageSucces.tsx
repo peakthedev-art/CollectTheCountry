@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
+import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
@@ -98,7 +99,7 @@ export function PageSucces() {
         voir son défi et sa récompense.
       </p>
       <p className={styles.total}>
-        🏅 <strong>{obtenusTotal}</strong> / {CATEGORIES_SUCCES.length * PALIERS} badges
+        <Icone nom="medaille" /> <strong>{obtenusTotal}</strong> / {CATEGORIES_SUCCES.length * PALIERS} badges
       </p>
 
       <ul className={styles.categories}>
@@ -108,8 +109,8 @@ export function PageSucces() {
           return (
             <li key={c.id} className={styles.categorie} data-ouverte={palierChoisi !== null || undefined}>
               <div className={styles.entete}>
-                <span className={styles.emoji} aria-hidden="true">
-                  {c.emoji}
+                <span className={styles.icone} aria-hidden="true">
+                  <Icone nom={c.icone} taille="1em" />
                 </span>
                 <span className={styles.nom}>
                   <strong>{c.nom}</strong>
@@ -135,7 +136,7 @@ export function PageSucces() {
                       >
                         <span className={styles.badge} data-badge={b.id} data-etat={etat}>
                           <span className={styles.motif} aria-hidden="true">
-                            {c.emoji}
+                            <Icone nom={c.icone} taille="1em" />
                           </span>
                         </span>
                         <span className={styles.nomBadge}>{b.nom}</span>

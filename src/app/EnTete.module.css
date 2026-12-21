@@ -31,8 +31,8 @@
 
 .embleme {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   transition: transform 0.25s;
 }
 
@@ -121,8 +121,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border: 0;
   border-radius: var(--rayon-petit);
   background: transparent;

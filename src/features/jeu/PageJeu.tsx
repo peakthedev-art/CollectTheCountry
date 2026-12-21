@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { CARTES_OBJET, COUT_ECLAIRS, COUT_OBJET, nomRarete, OBJETS_PAR_PARTIE, paysParId, rareteDe, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
@@ -126,7 +127,7 @@ export function PageJeu() {
           className={styles.mode}
           onClick={() => setParams({}, { replace: true })}
         >
-          <span aria-hidden="true">⚔️</span> Contre le bot
+          <Icone nom="epees" taille="2.6rem" className={styles.iconeMode} /> Contre le bot
           <small>Trophées, Super pack à chaque victoire</small>
         </button>
         <button
@@ -136,7 +137,7 @@ export function PageJeu() {
           className={styles.mode}
           onClick={() => setParams({ mode: 'campagne' }, { replace: true })}
         >
-          <span aria-hidden="true">🗺️</span> Campagne solo
+          <Icone nom="monde" taille="2.6rem" className={styles.iconeMode} /> Campagne solo
           <small>
             {progressionCampagne(niveaux).finis.size} / {NIVEAUX_CAMPAGNE} niveaux
           </small>
@@ -156,7 +157,7 @@ export function PageJeu() {
             <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
           </p>
           <p className={styles.trophees}>
-            <span className={styles.tropheesTotal}>🏆 {trophees}</span> trophée{trophees > 1 ? 's' : ''}
+            <span className={styles.tropheesTotal}><Icone nom="trophee" /> {trophees}</span> trophée{trophees > 1 ? 's' : ''}
           </p>
         </>
       )}

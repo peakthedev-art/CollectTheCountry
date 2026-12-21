@@ -1,4 +1,5 @@
 import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
 import { IconeRole } from './IconeRole';
 import type { CarteEnJeu } from './moteur';
@@ -46,7 +47,7 @@ export function CarteCombat({
     <>
       {cout !== undefined && (
         <span className={styles.cout} data-reduit={cout < carte.cout || undefined}>
-          {cout} ⚡
+          {cout} <Icone nom="eclair" taille="1.1em" />
         </span>
       )}
       <img src={`/drapeaux/${carte.code}.svg`} alt="" className={styles.drapeau} />

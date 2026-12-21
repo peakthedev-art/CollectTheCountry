@@ -16,7 +16,7 @@ export function FinEntrainement({
   return (
     <FenetreFin
       gagne={gagne}
-      emoji={gagne ? '🎓' : '💪'}
+      icone={gagne ? 'medaille' : 'epees'}
       titre={gagne ? 'Entraînement réussi !' : 'Entraînement terminé'}
       onQuitter={onQuitter}
       pack={AUCUN_PACK}
