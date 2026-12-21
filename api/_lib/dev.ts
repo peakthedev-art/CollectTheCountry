@@ -1,18 +1,15 @@
 /**
- * Outils de développement : acceptés par le serveur local (`npm run dev`) et, en ligne, seulement avec
- * le code secret CODE_DEV (variable d'environnement Vercel ; absente ou trop courte : outils fermés).
+ * Outils de développement, ouverts à tous tant que OUTILS_DEV vaut true (src/shared/outilsDev.ts).
  *
- * Le navigateur joint `dev: { code, probas, coffre, forcer }` à n'importe quelle action :
- *   code    code d'accès, inutile en local
+ * Le navigateur joint `dev: { probas, coffre, forcer }` à n'importe quelle action :
  *   probas  chances du tirage, à la place de PROBABILITES
  *   coffre  poids de chaque lot de la récompense du jour
  *   forcer  ignore la limite d'une récompense par jour
- * Avec l'accès, l'export ne contrôle plus le rythme des packs ni des récompenses.
+ * Outils ouverts, l'export ne contrôle plus le rythme des packs ni des récompenses.
  */
 import { PROBABILITES, RARETES_MUTATION, type Probabilites } from '../../src/entities/pays/probabilites.js';
 import { RARETES } from '../../src/entities/pays/rarete.js';
 import { LOTS_RECOMPENSE } from '../../src/entities/marche/recompenses.js';
-import { signer } from './hmac.js';
 import { signerPacks } from './packs.js';
 import { refus, type Contexte, type Json, type Refus, type ReglagesDev, type Reponse } from './commun.js';
 import { RESERVE_MAX } from '../../src/shared/packs.js';
@@ -38,23 +35,11 @@ function lireProbas(v: unknown): Probabilites | null {
   return mutations && cartes ? { mutation: o.mutation, objet: o.objet, mutations, cartes } : null;
 }
 
-/** Code plus court : trop facile à deviner, les outils restent fermés. */
-const CODE_MIN = 12;
-
-export type AccesDev = { local?: boolean; code?: string };
-
-/** Accès accordé ? Les codes sont comparés par leur signature : la durée ne révèle rien du bon code. */
-async function autorise(cle: string, recu: unknown, acces: AccesDev): Promise<boolean> {
-  if (acces.local === true) return true;
-  if (typeof recu !== 'string' || !acces.code || acces.code.length < CODE_MIN) return false;
-  return (await signer(cle, 'dev', { code: recu })) === (await signer(cle, 'dev', { code: acces.code }));
-}
-
 /** Réglages joints à la demande (aucun : les règles normales), ou refus. */
-export async function lireDev(cle: string, corps: Json, acces: AccesDev): Promise<{ ok: true; dev: ReglagesDev } | Refus> {
-  if (corps.dev === undefined) return { ok: true, dev: { libre: false, probas: PROBABILITES, coffre: null, forcer: false } };
+export function lireDev(corps: Json, ouverts: boolean): { ok: true; dev: ReglagesDev } | Refus {
+  if (corps.dev === undefined) return { ok: true, dev: { libre: ouverts, probas: PROBABILITES, coffre: null, forcer: false } };
+  if (!ouverts) return refus(403, 'dev', 'Outils de développement fermés.');
   const recu = objet(corps.dev);
-  if (!(await autorise(cle, recu?.code, acces))) return refus(403, 'dev', 'Code refusé.');
   const probas = recu?.probas === undefined ? PROBABILITES : lireProbas(recu.probas);
   const coffre = recu?.coffre === undefined ? null : lirePoids(recu.coffre, LOTS_RECOMPENSE.map((l) => l.id));
   if (!recu || !probas || (recu.coffre !== undefined && !coffre)) {
@@ -63,13 +48,8 @@ export async function lireDev(cle: string, corps: Json, acces: AccesDev): Promis
   return { ok: true, dev: { libre: true, probas, coffre, forcer: recu.forcer === true } };
 }
 
-/** Réserve remise à 5 packs. Réservé à qui a l'accès. */
+/** Réserve remise à 5 packs. Refusée si les outils sont fermés. */
 export async function remplirReserve({ cle, heure, dev }: Contexte): Promise<Reponse> {
-  if (!dev.libre) return refus(403, 'dev', 'Code refusé.');
+  if (!dev.libre) return refus(403, 'dev', 'Outils de développement fermés.');
   return { ok: true, packs: await signerPacks(cle, { reserve: RESERVE_MAX, depuis: heure }) };
-}
-
-/** Vérifie le code d'accès (déjà contrôlé par lireDev, qui refuse un mauvais code). */
-export async function verifierAcces({ dev }: Contexte): Promise<Reponse> {
-  return dev.libre ? { ok: true } : refus(403, 'dev', 'Code refusé.');
 }

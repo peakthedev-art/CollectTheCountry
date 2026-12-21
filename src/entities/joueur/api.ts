@@ -18,7 +18,7 @@ import type {
   VictoireSignee,
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
-import { jointDev, retenirCodeDev } from './dev';
+import { jointDev } from './dev';
 import { noterHeureServeur } from './horloge';
 import { curiosites, obtenirDonnees } from './store';
 
@@ -46,7 +46,7 @@ export function messageErreur(e: unknown, horsLigne = 'Connexion impossible : r�
 type PackOuvert<O = OuvertureSignee | null> = { ouverture: O; mutation: RareteMutation | null };
 
 async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
-  // Panneau Dev : code et probabilités changées, joints à toutes les demandes (rien pour un joueur normal).
+  // Panneau Dev : probabilités changées, jointes à toutes les demandes.
   const dev = jointDev(demande.dev);
   const corps = dev ? { ...demande, dev } : demande;
   let reponse: Response;
@@ -68,8 +68,6 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
   }
   if (typeof donnees.heure === 'string') noterHeureServeur(donnees.heure);
   if (!reponse.ok) {
-    // Code Dev périmé (changé ou retiré sur le serveur) : oublié, pour que le jeu normal continue.
-    if (reponse.status === 403 && donnees.code === 'dev') retenirCodeDev(null);
     throw new ErreurJeu(String(donnees.erreur ?? 'Erreur du serveur.'), String(donnees.code ?? 'serveur'), donnees);
   }
   return donnees as T;
@@ -122,14 +120,9 @@ export function demanderAchat(article: string): Promise<PackOuvert & { achat: Ac
   return appeler({ action: 'acheter', article, ...historique() });
 }
 
-/** Panneau Dev : le serveur accepte-t-il ce code ? (Sinon, ErreurJeu.) */
-export function demanderAccesDev(code: string): Promise<unknown> {
-  return appeler({ action: 'dev-acces', dev: { code } });
-}
-
 /** Panneau Dev : réserve remise à 5 packs. */
 export function demanderPacksDev(): Promise<{ packs: EtatPacksSigne }> {
-  return appeler({ action: 'dev-packs', dev: {} });
+  return appeler({ action: 'dev-packs' });
 }
 
 /** Récompense du jour (une par jour, minuit à Paris) ; `forcer` (panneau Dev) ignore cette limite. */

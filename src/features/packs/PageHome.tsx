@@ -7,10 +7,12 @@ import { nombrePaysPossedes, paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
+import { OUTILS_DEV } from '@/shared/outilsDev';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
+import { PanneauDev } from './PanneauDev';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -163,6 +165,8 @@ export function PageHome() {
           </div>
         )}
       </section>
+
+      {OUTILS_DEV && <PanneauDev />}
 
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>
