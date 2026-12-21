@@ -517,8 +517,12 @@ export function Partie({
             data-guide="poser"
             disabled={!possible.poser}
             onClick={() => setMode({ action: 'poser', carte: null })}
+            aria-label="Poser une carte, à son coût en éclairs"
           >
-            Poser une carte <small>son coût</small>
+            <span>
+              Poser<span className={styles.long}> une carte</span>
+            </span>
+            <small>son coût</small>
           </button>
           <button
             type="button"
@@ -538,7 +542,11 @@ export function Partie({
             onClick={() => setMode({ action: 'revivre' })}
             aria-label={`Faire revivre, ${COUT_REVIVRE} éclairs`}
           >
-            Faire revivre <small>{COUT_REVIVRE} ⚡</small>
+            <span>
+              <span className={styles.long}>Faire r</span>
+              <span className={styles.court}>R</span>evivre
+            </span>
+            <small>{COUT_REVIVRE} ⚡</small>
           </button>
           <button
             type="button"
@@ -547,7 +555,8 @@ export function Partie({
             onClick={() => jouer(finirTour(partie))}
             title={posee ? `Plateau vide : ${posee.nom} sera posée d’office en défense` : undefined}
           >
-            OK, fin du tour
+            <span className={styles.long}>OK, fin du tour</span>
+            <span className={styles.court}>Fin du tour</span>
             {posee && <small> · {posee.nom} posée d’office</small>}
           </button>
         </div>
@@ -564,7 +573,7 @@ export function Partie({
         <span className={styles.compte}>
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
         </span>
-        {enPlacement && <span className={styles.compte}>prépare son placement…</span>}
+        {enPlacement && <span className={`${styles.compte} ${styles.long}`}>prépare son placement…</span>}
         <div className={styles.mainBot} aria-label={`${bot.main.length} cartes en main`}>
           {bot.main.map((c) => (
             <DosCarte key={c.uid} />
@@ -590,7 +599,7 @@ export function Partie({
           <p key={partie.journal.length + (partie.journal[0] ?? '')} className={styles.journal} aria-live="polite">
             {partie.journal[0]}
           </p>
-          {partie.journal[1] && <p className={styles.journalAvant}>{partie.journal[1]}</p>}
+          {partie.journal[1] && <p className={`${styles.journalAvant} ${styles.long}`}>{partie.journal[1]}</p>}
         </div>
       </div>
 
@@ -608,8 +617,12 @@ export function Partie({
           type="button"
           className={styles.quitterPartie}
           onClick={() => (classeeEnCours ? setAbandon(true) : onQuitter())}
+          aria-label="Quitter la partie"
         >
-          Quitter la partie
+          <span className={styles.long}>Quitter la partie</span>
+          <span className={styles.court} aria-hidden="true">
+            Quitter
+          </span>
         </button>
       </div>
 

@@ -146,7 +146,7 @@ const ETAPES: readonly Etape[] = [
   {
     id: 'fin',
     titre: 'Finir son tour',
-    texte: () => 'Quand vous avez fini, touchez « OK, fin du tour ». La main passe au bot.',
+    texte: () => 'Quand vous avez fini, touchez « Fin du tour ». La main passe au bot.',
     cible: () => 'fin-tour',
     quand: (c) => tourJoueur(c) && c.mode === null,
     faite: (c) => c.partie.tour === 'bot',

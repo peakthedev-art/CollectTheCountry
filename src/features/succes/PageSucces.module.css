@@ -18,10 +18,6 @@
   background: var(--fond-eleve);
 }
 
-.categorie[data-ouverte] {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--bordure));
-}
-
 .entete {
   display: flex;
   flex-wrap: wrap;
@@ -60,13 +56,6 @@
   padding: 0.25rem;
   border: 0;
   border-radius: var(--rayon-petit);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.emplacement:hover .badge {
-  transform: translateY(-3px) scale(1.04);
 }
 
 .nomBadge {
@@ -173,17 +162,11 @@
   opacity: 0.4;
 }
 
-.badge[data-etat='cache'] .motif {
-  font-family: var(--police-titre);
-  font-weight: 800;
-  color: #fff;
-}
-
-.emplacement:has(.badge[data-etat='pret']) {
+.emplacement[data-etat='pret'] {
   animation: pret 1.4s ease-in-out infinite;
 }
 
-.emplacement:has(.badge[data-etat='pret']) .nomBadge {
+.emplacement[data-etat='pret'] .nomBadge {
   color: var(--accent-fort);
 }
 
@@ -206,19 +189,61 @@
   }
 }
 
-/* Badge touché : entouré, et ses détails sous la ligne. */
-.emplacement[aria-pressed='true'] {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Les 4 badges de la catégorie, chacun avec son défi et sa récompense. */
+.paliers {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--bordure);
 }
 
 .details {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  margin: 1rem 0 0;
-  padding: 0.75rem 0 0;
-  border-top: 1px solid var(--bordure);
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0;
+}
+
+.details + .details {
+  border-top: 1px dashed var(--bordure);
+}
+
+.details[data-etat='obtenu'] .objectif small {
+  color: var(--accent-fort);
+  font-weight: 700;
+}
+
+.details[data-etat='cache'] .objectif,
+.details[data-etat='cache'] .recompense {
+  opacity: 0.65;
+}
+
+.details[data-etat='pret'] {
+  margin: 0.25rem -0.5rem;
+  padding: 0.65rem 0.5rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.recompense {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.recompense small {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+}
+
+.recompense strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--or);
 }
 
 .details[data-etat='cache'] .miniBadge {
@@ -250,7 +275,8 @@
 
 .objectif {
   display: grid;
-  flex: 1;
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .objectif small {
@@ -300,7 +326,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .emplacement:has(.badge[data-etat='pret']),
+  .emplacement[data-etat='pret'],
   .badge[data-badge='diamant'] .motif {
     animation: none;
   }

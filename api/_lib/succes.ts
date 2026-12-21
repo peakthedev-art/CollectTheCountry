@@ -11,6 +11,7 @@ import {
   mesurer,
   paliersObtenus,
   palierValide,
+  versionsPalier,
   type Curiosites,
 } from '../../src/entities/marche/succes.js';
 import { signer } from './hmac.js';
@@ -93,13 +94,17 @@ export function controlerSucces(
     // Ce succès et son pack n'existaient pas encore quand il a été réclamé.
     const sansSonPack = o.filter((x) => x.id !== s.ouverture);
     const sansLui = { ...avant, succes: avant.succes.filter((x) => x.id !== s.id) };
-    if (!atteint(categorie.paliers[s.palier - 1]!, mesurer(sansSonPack, sansLui, curieux, TOTAL_PAYS))) {
-      return incoherent('Un succès a été débloqué avant d’être atteint.');
-    }
-    const gain = gainSucces(categorie, s.palier);
-    if (s.pieces !== gain.pieces) return incoherent('Récompense de succès incorrecte.');
-    const packOk = gain.pack === null ? s.ouverture === null : relierPack(gain.pack, s.ouverture, s.date, parId, reliees);
-    if (!packOk) return incoherent('Un pack de succès ne correspond à aucune ouverture.');
+    const mesures = mesurer(sansSonPack, sansLui, curieux, TOTAL_PAYS);
+    const palier = categorie.paliers[s.palier - 1]!;
+    // Seuil et gain de la version du palier en vigueur au déblocage (actuelle ou ancienne).
+    const versions = versionsPalier(categorie, s.palier).filter((v) => v.gain.pieces === s.pieces);
+    if (versions.length === 0) return incoherent('Récompense de succès incorrecte.');
+    const valide = versions.find(
+      (v) =>
+        atteint({ ...palier, seuil: v.seuil }, mesures) &&
+        (v.gain.pack === null ? s.ouverture === null : relierPack(v.gain.pack, s.ouverture, s.date, parId, reliees)),
+    );
+    if (!valide) return incoherent('Un succès a été débloqué avant d’être atteint, ou son pack ne correspond à aucune ouverture.');
   }
   return null;
 }

@@ -219,7 +219,7 @@ export function PageProbabilites() {
             {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
           </li>
           <li>
-            <strong>Packs de succès</strong> (Mega pack Epic, Pack Ultra…) : rareté imposée, aucune mutation.
+            <strong>Packs de succès</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.
           </li>
         </ul>
       </section>

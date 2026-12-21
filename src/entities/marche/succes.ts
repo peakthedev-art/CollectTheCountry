@@ -40,111 +40,217 @@ export type Mesures = {
 };
 
 type Gain = { pieces: number; pack: string | null };
-type Palier = { mesure: keyof Mesures; seuil: number; objectif: string; gain: Gain };
+/** Ancienne version d'un palier (seuil et gain), encore acceptée pour les badges déjà débloqués. */
+type Version = { seuil: number; gain: Gain };
+type Palier = { mesure: keyof Mesures; seuil: number; objectif: string; gain: Gain; anciennes: readonly Version[] };
 export type CategorieSucces = { id: string; nom: string; emoji: string; paliers: readonly [Palier, Palier, Palier, Palier] };
 
 const pieces = (n: number): Gain => ({ pieces: n, pack: null });
 const pack = (id: string): Gain => ({ pieces: 0, pack: id });
 type Seuil = readonly [number, Gain];
+type Quatre<T> = readonly [T, T, T, T];
 
-/** Quatre paliers d'une même mesure, de seuils croissants. */
+/** Quatre paliers d'une même mesure, de seuils croissants ; `avant` : seuils et gains d'avant 2026-12-21. */
 function seuils(
   mesure: keyof Mesures,
   objectif: (seuil: number) => string,
-  [bronze, argent, dore, diamant]: readonly [Seuil, Seuil, Seuil, Seuil],
+  actuels: Quatre<Seuil>,
+  avant: Quatre<Seuil>,
 ): CategorieSucces['paliers'] {
-  const palier = ([seuil, gain]: Seuil): Palier => ({ mesure, seuil, objectif: objectif(seuil), gain });
-  return [palier(bronze), palier(argent), palier(dore), palier(diamant)];
+  const palier = (i: 0 | 1 | 2 | 3): Palier => {
+    const [seuil, gain] = actuels[i];
+    const [ancienSeuil, ancienGain] = avant[i];
+    return { mesure, seuil, objectif: objectif(seuil), gain, anciennes: [{ seuil: ancienSeuil, gain: ancienGain }] };
+  };
+  return [palier(0), palier(1), palier(2), palier(3)];
 }
 const n = (x: number) => x.toLocaleString('fr-FR');
 
+/**
+ * Récompenses toutes différentes, à la mesure du temps qu'il faut pour les obtenir
+ * (un pack de 3 cartes vaut 400 pièces, un Pack Mythique 15 000). Aucun pack Ultime.
+ */
 export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
     id: 'collectionneur',
     nom: 'Collectionneur',
     emoji: '📖',
-    paliers: seuils('album', (s) => `Compléter ${s} % de l’album`, [
-      [25, pack('super-pack-epic')],
-      [50, pack('mega-pack-epic')],
-      [75, pack('super-pack-legendaire')],
-      [100, pack('pack-mythique')],
-    ]),
+    paliers: seuils(
+      'album',
+      (s) => `Compléter ${s} % de l’album`,
+      [
+        [25, pack('pack-rare')],
+        [50, pack('super-pack-epic')],
+        [75, pack('pack-legendaire')],
+        [100, pieces(20_000)],
+      ],
+      [
+        [25, pack('super-pack-epic')],
+        [50, pack('mega-pack-epic')],
+        [75, pack('super-pack-legendaire')],
+        [100, pack('pack-mythique')],
+      ],
+    ),
   },
   {
     id: 'curieux',
     nom: 'Petit curieux',
     emoji: '🎁',
-    paliers: seuils('packs', (s) => `Ouvrir ${n(s)} packs`, [
-      [250, pieces(1000)],
-      [500, pack('pack-mythique')],
-      [1500, pieces(3000)],
-      [3500, pieces(5000)],
-    ]),
+    paliers: seuils(
+      'packs',
+      (s) => `Ouvrir ${n(s)} packs`,
+      [
+        [250, pieces(2_000)],
+        [500, pack('pack-continent')],
+        [1500, pieces(12_000)],
+        [3500, pack('double-pack-mythique')],
+      ],
+      [
+        [250, pieces(1000)],
+        [500, pack('pack-mythique')],
+        [1500, pieces(3000)],
+        [3500, pieces(5000)],
+      ],
+    ),
   },
   {
     id: 'passionne',
     nom: 'Passionné',
     emoji: '🃏',
-    paliers: seuils('cartes', (s) => `Collecter ${n(s)} cartes`, [
-      [500, pieces(1000)],
-      [1500, pack('pack-mythique')],
-      [3000, pieces(5000)],
-      [5000, pack('double-pack-mythique')],
-    ]),
+    paliers: seuils(
+      'cartes',
+      (s) => `Collecter ${n(s)} cartes`,
+      [
+        [500, pack('pack-epic')],
+        [1500, pieces(4_500)],
+        [3000, pack('super-pack-legendaire')],
+        [5000, pieces(17_500)],
+      ],
+      [
+        [500, pieces(1000)],
+        [1500, pack('pack-mythique')],
+        [3000, pieces(5000)],
+        [5000, pack('double-pack-mythique')],
+      ],
+    ),
   },
   {
     id: 'combattant',
     nom: 'Combattant',
     emoji: '⚔️',
-    paliers: seuils('victoires', (s) => `Gagner ${n(s)} parties contre le bot (hors campagne)`, [
-      [25, pieces(1000)],
-      [75, pack('pack-mythique')],
-      [150, pieces(5000)],
-      [300, pieces(7500)],
-    ]),
+    paliers: seuils(
+      'victoires',
+      (s) => `Gagner ${n(s)} parties contre le bot (hors campagne)`,
+      [
+        [25, pieces(3_000)],
+        [75, pack('mega-pack-epic')],
+        [150, pieces(9_000)],
+        [300, pack('super-pack-mythique')],
+      ],
+      [
+        [25, pieces(1000)],
+        [75, pack('pack-mythique')],
+        [150, pieces(5000)],
+        [300, pieces(7500)],
+      ],
+    ),
   },
   {
     id: 'solo',
     nom: 'Combattant solo',
     emoji: '🗺️',
-    paliers: seuils('niveaux', (s) => `Terminer ${n(s)} niveaux de la campagne solo`, [
-      [10, pack('super-pack-epic')],
-      [20, pack('pack-mythique')],
-      [35, pieces(5000)],
-      [50, pieces(7500)],
-    ]),
+    paliers: seuils(
+      'niveaux',
+      (s) => `Terminer ${n(s)} niveaux de la campagne solo`,
+      [
+        [10, pack('super-pack')],
+        [20, pieces(4_000)],
+        [35, pack('mega-pack')],
+        [50, pack('pack-mythique')],
+      ],
+      [
+        [10, pack('super-pack-epic')],
+        [20, pack('pack-mythique')],
+        [35, pieces(5000)],
+        [50, pieces(7500)],
+      ],
+    ),
   },
   {
     id: 'banquier',
     nom: 'Banquier',
     emoji: '🏦',
-    paliers: seuils('solde', (s) => `Avoir ${n(s)} pièces d’un coup`, [
-      [10_000, pack('super-pack-epic')],
-      [25_000, pack('pack-mythique')],
-      [50_000, pack('pack-ultime')],
-      [100_000, pack('super-pack-ultime')],
-    ]),
+    paliers: seuils(
+      'solde',
+      (s) => `Avoir ${n(s)} pièces d’un coup`,
+      [
+        [10_000, pieces(1_500)],
+        [25_000, pack('super-pack-rare')],
+        [50_000, pieces(6_000)],
+        [100_000, pieces(15_000)],
+      ],
+      [
+        [10_000, pack('super-pack-epic')],
+        [25_000, pack('pack-mythique')],
+        [50_000, pack('pack-ultime')],
+        [100_000, pack('super-pack-ultime')],
+      ],
+    ),
   },
   {
     id: 'depensier',
     nom: 'Dépensier',
     emoji: '🛍️',
-    paliers: seuils('depense', (s) => `Dépenser ${n(s)} pièces au Marché`, [
-      [5_000, pack('super-pack-epic')],
-      [10_000, pack('pack-mythique')],
-      [20_000, pack('pack-ultime')],
-      [50_000, pack('super-pack-ultime')],
-    ]),
+    paliers: seuils(
+      'depense',
+      (s) => `Dépenser ${n(s)} pièces au Marché`,
+      [
+        [50_000, pieces(2_500)],
+        [100_000, pieces(5_000)],
+        [200_000, pieces(10_000)],
+        [500_000, pieces(25_000)],
+      ],
+      [
+        [5_000, pack('super-pack-epic')],
+        [10_000, pack('pack-mythique')],
+        [20_000, pack('pack-ultime')],
+        [50_000, pack('super-pack-ultime')],
+      ],
+    ),
   },
   {
     id: 'nerd',
     nom: 'Nerd originel',
     emoji: '🤓',
     paliers: [
-      { mesure: 'prenom', seuil: 1, objectif: 'Renseigner son prénom dans le profil', gain: pack('super-pack') },
-      { mesure: 'apropos', seuil: 1, objectif: 'Lire la page À propos (sources et licences)', gain: pack('mega-pack') },
-      { mesure: 'themes', seuil: 1, objectif: 'Essayer le thème sombre et le thème clair', gain: pack('super-pack') },
-      { mesure: 'decor', seuil: 1, objectif: 'Changer la décoration des packs', gain: pack('mega-pack-epic') },
+      {
+        mesure: 'prenom',
+        seuil: 1,
+        objectif: 'Renseigner son prénom dans le profil',
+        gain: pieces(100),
+        anciennes: [{ seuil: 1, gain: pack('super-pack') }],
+      },
+      {
+        mesure: 'apropos',
+        seuil: 1,
+        objectif: 'Lire la page À propos (sources et licences)',
+        gain: pieces(150),
+        anciennes: [{ seuil: 1, gain: pack('mega-pack') }],
+      },
+      {
+        mesure: 'themes',
+        seuil: 1,
+        objectif: 'Essayer le thème sombre et le thème clair',
+        gain: pieces(250),
+        anciennes: [{ seuil: 1, gain: pack('super-pack') }],
+      },
+      {
+        mesure: 'decor',
+        seuil: 1,
+        objectif: 'Changer la décoration des packs',
+        gain: pack('pack-normal'),
+        anciennes: [{ seuil: 1, gain: pack('mega-pack-epic') }],
+      },
     ],
   },
 ];
@@ -182,3 +288,9 @@ export const atteint = (palier: Palier, mesures: Mesures): boolean => mesures[pa
 
 /** Ce que rapporte le palier `palier` (1 à 4) d'une catégorie. */
 export const gainSucces = (categorie: CategorieSucces, palier: number): Gain => categorie.paliers[palier - 1]!.gain;
+
+/** Versions d'un palier acceptées dans un historique : l'actuelle, puis les anciennes. */
+export const versionsPalier = (categorie: CategorieSucces, palier: number): readonly Version[] => {
+  const p = categorie.paliers[palier - 1]!;
+  return [{ seuil: p.seuil, gain: p.gain }, ...p.anciennes];
+};

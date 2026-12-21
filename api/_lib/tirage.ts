@@ -69,7 +69,7 @@ export function tirerCarte(groupes: Map<Rarete, string[]> = GROUPES): string {
 
 /** Mutation : `mutation` % de chances, puis la rareté du pack selon ses poids. */
 function tirerMutation(): RareteMutation | null {
-  // Pour dix-mille : 15 % → 1 500 chances sur 10 000.
+  // Pour dix-mille : 10 % → 1 000 chances sur 10 000.
   if (entierAleatoire(100 * 100) >= Math.round(PROBABILITES.mutation * 100)) return null;
   return tirerSelon(RARETES_MUTATION, (r) => PROBABILITES.mutations[r]);
 }

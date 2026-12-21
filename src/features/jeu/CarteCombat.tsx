@@ -55,8 +55,18 @@ export function CarteCombat({
       )}
       <span className={styles.nomCarte}>{carte.nom}</span>
       <span className={styles.stats}>
-        <span title="Pouvoir : dégâts de 1 à cette valeur">⚔ {carte.pouvoir}</span>
-        <span title="Défense restante">🛡 {carte.defense}</span>
+        <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
+          <span className={styles.icone} aria-hidden="true">
+            ⚔{' '}
+          </span>
+          {carte.pouvoir}
+        </span>
+        <span className={styles.defense} title="Défense restante">
+          <span className={styles.icone} aria-hidden="true">
+            🛡{' '}
+          </span>
+          {carte.defense}
+        </span>
       </span>
       {detruite && carte.revivee && <span className={styles.note}>Déjà revenue</span>}
       <span className={styles.vie} aria-hidden="true">

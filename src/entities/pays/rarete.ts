@@ -3,12 +3,12 @@
 export type Rarete = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique' | 'ultime';
 
 export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPourcent: number }[] = [
-  { id: 'commun', nom: 'Commun', chance: 0.5, maxPourcent: 20 },
-  { id: 'rare', nom: 'Rare', chance: 0.28, maxPourcent: 40 },
-  { id: 'epic', nom: 'Epic', chance: 0.155, maxPourcent: 60 },
-  { id: 'legendaire', nom: 'Légendaire', chance: 0.05, maxPourcent: 80 },
-  { id: 'mythique', nom: 'Mythique', chance: 0.01, maxPourcent: 99 },
-  { id: 'ultime', nom: 'Ultime', chance: 0.005, maxPourcent: 100 },
+  { id: 'commun', nom: 'Commun', chance: 0.593, maxPourcent: 20 },
+  { id: 'rare', nom: 'Rare', chance: 0.25, maxPourcent: 40 },
+  { id: 'epic', nom: 'Epic', chance: 0.12, maxPourcent: 60 },
+  { id: 'legendaire', nom: 'Légendaire', chance: 0.03, maxPourcent: 80 },
+  { id: 'mythique', nom: 'Mythique', chance: 0.005, maxPourcent: 99 },
+  { id: 'ultime', nom: 'Ultime', chance: 0.002, maxPourcent: 100 },
 ];
 
 /** Scores (pouvoir, défense) : jusqu'à 200 pour un pays, 250 pour les Ultimes (États-Unis, Russie). */

@@ -18,12 +18,12 @@
 
 .rangee,
 .zones {
-  --h-max: clamp(40px, calc(100cqh - 0.8rem), 118px);
+  --h-max: clamp(36px, calc(100cqh - 0.8rem), 118px);
   --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 3rem) / 5));
   --h-carte: calc(var(--l-carte) / 0.82);
   flex: 1 1 0;
   min-height: 0;
-  container-type: size;
+  container: plateau / size;
 }
 
 /* Main et cartes détruites côte à côte : jusqu'à 6 emplacements de large. */
@@ -149,8 +149,10 @@
   background: var(--fond-eleve);
   color: var(--texte);
   font: inherit;
-  font-size: calc(var(--h-carte) / 118 * 1rem);
+  font-size: max(10px, calc(var(--h-carte) / 118 * 1rem));
   text-align: left;
+  /* Le contenu s'adapte à la largeur de la carte (voir « Petites cartes »). */
+  container: carte / inline-size;
   transition:
     transform var(--duree-rapide),
     outline-color var(--duree-rapide);
@@ -266,6 +268,10 @@ button.carte:hover {
 }
 
 .nomCarte {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 0.72em;
   font-weight: 700;
   line-height: 1.1;
@@ -275,10 +281,76 @@ button.carte:hover {
 .stats {
   display: flex;
   justify-content: space-between;
+  gap: 0.2em;
   font-size: 0.72em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   margin-top: auto;
+}
+
+.pouvoir {
+  color: #ff9a8a;
+}
+
+.defense {
+  color: #8cc8ff;
+}
+
+:global(html[data-theme='clair']) .pouvoir {
+  color: #b8322a;
+}
+
+:global(html[data-theme='clair']) .defense {
+  color: #1f63a8;
+}
+
+.carte[data-rarete='ultime'] .pouvoir {
+  color: #ff9a8a;
+}
+
+.carte[data-rarete='ultime'] .defense {
+  color: #8cc8ff;
+}
+
+/*
+ * Petites cartes (téléphone) : textes à taille fixe et lisible, nom sur une ligne, chiffres sans icônes
+ * (couleur rouge = pouvoir, bleue = défense), coût dans le coin de la carte. Toutes petites : sans nom.
+ */
+@container carte (max-width: 84px) {
+  .nomCarte {
+    -webkit-line-clamp: 1;
+    font-size: 10px;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  .stats {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .icone {
+    display: none;
+  }
+
+  .note {
+    font-size: 9px;
+  }
+}
+
+@container carte (max-width: 50px) {
+  .nomCarte {
+    display: none;
+  }
+
+  .stats {
+    flex-direction: column;
+    gap: 0;
+    font-size: 10px;
+  }
 }
 
 .vie {
@@ -1053,5 +1125,238 @@ button.carte:hover {
 @media (prefers-reduced-motion: reduce) {
   .etoilesFin span[data-gagnee] {
     animation: none;
+  }
+}
+
+/* Libellés longs (ordinateur) et courts (téléphone). */
+.court {
+  display: none;
+}
+
+/*
+ * ---------- Téléphone ----------
+ * Tout tient sur une ligne : bandeaux, milieu (dernier coup seulement) ; les actions passent en une rangée
+ * de 4 boutons + « Fin du tour ». Les étiquettes des rangées passent à la verticale sur le bord gauche,
+ * pour laisser toute la largeur aux 5 cartes.
+ */
+@media (max-width: 640px) {
+  .partie {
+    gap: 0.25rem;
+    padding: 0.3rem 0.35rem calc(0.3rem + env(safe-area-inset-bottom));
+  }
+
+  .long {
+    display: none;
+  }
+
+  .court {
+    display: inline;
+  }
+
+  .bandeau {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-height: 32px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .qui {
+    overflow: hidden;
+    max-width: 9rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .eclairs {
+    flex: none;
+    padding: 0 0.45rem;
+    font-size: 0.85rem;
+  }
+
+  .compte {
+    overflow: hidden;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .mainBot {
+    gap: 2px;
+  }
+
+  .dos {
+    width: 14px;
+    border-radius: 2px;
+  }
+
+  .dos svg {
+    display: none;
+  }
+
+  .quitterPartie {
+    flex: none;
+    min-height: 28px;
+    padding: 0 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .rangee {
+    padding: 0.2rem 0.3rem 0.2rem 1.35rem;
+  }
+
+  .rangee,
+  .zones {
+    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 1.8rem) / 5));
+  }
+
+  .zones {
+    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 2.6rem) / 6));
+    gap: 0.4rem;
+  }
+
+  .rangee > .etiquette {
+    top: 0;
+    bottom: 0;
+    left: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .cartes {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .carte {
+    padding: 3px;
+    gap: 2px;
+    border-radius: 7px;
+  }
+
+  .drapeau {
+    height: 36%;
+    border-radius: 3px;
+  }
+
+  .vie {
+    height: 3px;
+  }
+
+  /* Coût dans le coin du drapeau : il ne déborde plus sur les cartes voisines. */
+  .cout {
+    top: 2px;
+    right: 2px;
+    padding: 0 0.3em;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .bonus {
+    top: 2px;
+    left: 2px;
+    font-size: 9px;
+  }
+
+  .milieu {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+    padding: 0.2rem 0.1rem;
+  }
+
+  .tour {
+    flex: none;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .chrono,
+  .manche,
+  .mortSubite {
+    margin-left: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .journaux {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .journal {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .main {
+    gap: 0.35rem;
+    padding: 0.2rem 0 0;
+  }
+
+  .cimetiere {
+    padding: 0.15rem 0.3rem;
+  }
+
+  .actions {
+    gap: 0.35rem;
+    padding: 0.4rem;
+  }
+
+  .consigne {
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+
+  .boutons {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .action,
+  .annuler {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.2rem 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+
+  .action small {
+    font-size: 0.7rem;
+  }
+
+  .finTour {
+    flex: 1 1 100%;
+    min-height: 40px;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .finTour small {
+    font-size: 0.7rem;
+  }
+
+  .reflexion {
+    min-height: 40px;
+  }
+
+  .actions .carte,
+  .reflexion .carte {
+    --h-carte: 60px;
+    --l-carte: 49px;
+    width: var(--l-carte);
+  }
+
+  .intention {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.9rem;
   }
 }
