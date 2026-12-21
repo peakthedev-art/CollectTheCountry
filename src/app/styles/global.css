@@ -2,17 +2,17 @@
 :root {
   --police-titre: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
   --police-texte: 'Inter Variable', system-ui, sans-serif;
-  --rayon: 16px;
-  --rayon-petit: 10px;
+  --rayon: 10px;
+  --rayon-petit: 7px;
   --largeur-max: 1200px;
   --duree-rapide: 150ms;
   --hauteur-onglets: 0px;
 
-  --rarete-commun: #b8bec7;
-  --rarete-rare: #4f8fe8;
-  --rarete-epic: #a066e0;
-  --rarete-legendaire: #d6a93c;
-  --rarete-mythique: linear-gradient(135deg, #ff6ec7, #7a5cff, #3ad1e0, #b6f26b);
+  --rarete-commun: #a9aca2;
+  --rarete-rare: #3f7fae;
+  --rarete-epic: #93508a;
+  --rarete-legendaire: #d09a2c;
+  --rarete-mythique: linear-gradient(135deg, #d2503c, #e0a53a, #4a9488, #3b6f94);
   --rarete-ultime: #0b0b0d;
 
   /* Or des pièces, indépendant du thème. */
@@ -23,47 +23,41 @@
   --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Nuit : encre bleu profond, accent turquoise « lagon ». */
+/* Nuit : tapis de carte vert sapin, papier crème, accent jaune des vieilles cartes d'école. */
 :root,
 [data-theme='sombre'] {
   color-scheme: dark;
-  --fond: #0a0f1c;
-  --fond-eleve: #121a2e;
-  --fond-creux: #070b15;
-  --fond-survol: #1a2440;
-  --texte: #eef2fb;
-  --texte-doux: #97a3bd;
-  --accent: #2fd4b5;
-  --accent-fort: #5ce8cd;
-  --sur-accent: #04201a;
-  --bordure: rgba(148, 170, 220, 0.14);
-  --ombre: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --page: #2a3140;
+  --fond: #18211c;
+  --fond-eleve: #222d27;
+  --fond-creux: #121915;
+  --fond-survol: #2c3932;
+  --texte: #f1eee3;
+  --texte-doux: #aab3a6;
+  --accent: #e9bd4a;
+  --accent-fort: #f3d47f;
+  --sur-accent: #2a2008;
+  --bordure: rgba(233, 228, 208, 0.16);
+  --ombre: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --page: #2f3a33;
   --page-ombre: rgba(0, 0, 0, 0.35);
-  --lueur-1: rgba(47, 212, 181, 0.12);
-  --lueur-2: rgba(91, 108, 255, 0.14);
-  --quadrillage: rgba(148, 170, 220, 0.06);
 }
 
-/* Jour : blanc bleuté, accent turquoise foncé (contraste AA). */
+/* Jour : papier gris-vert, encre presque noire, accent vert bouteille (contraste AA). */
 [data-theme='clair'] {
   color-scheme: light;
-  --fond: #eef3f9;
-  --fond-eleve: #ffffff;
-  --fond-creux: #e2e9f3;
-  --fond-survol: #e8eef7;
-  --texte: #0e1730;
-  --texte-doux: #4d5a74;
-  --accent: #0b8a76;
-  --accent-fort: #076b5b;
+  --fond: #e6e9e0;
+  --fond-eleve: #fafaf5;
+  --fond-creux: #dadfd3;
+  --fond-survol: #eef0e8;
+  --texte: #1f2722;
+  --texte-doux: #525d54;
+  --accent: #23694a;
+  --accent-fort: #194f37;
   --sur-accent: #ffffff;
-  --bordure: rgba(14, 23, 48, 0.1);
-  --ombre: 0 10px 30px rgba(14, 23, 48, 0.08);
-  --page: #f8f0dc;
-  --page-ombre: rgba(21, 33, 59, 0.18);
-  --lueur-1: rgba(11, 138, 118, 0.1);
-  --lueur-2: rgba(91, 108, 255, 0.08);
-  --quadrillage: rgba(14, 23, 48, 0.05);
+  --bordure: rgba(31, 39, 34, 0.18);
+  --ombre: 0 2px 6px rgba(31, 39, 34, 0.12);
+  --page: #f3ecd8;
+  --page-ombre: rgba(50, 44, 28, 0.2);
 }
 
 *,
@@ -80,14 +74,6 @@ body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--fond);
-  /* Deux lueurs et un quadrillage de méridiens, fixes derrière le contenu. */
-  background-image:
-    radial-gradient(60rem 30rem at 85% -10%, var(--lueur-2), transparent 70%),
-    radial-gradient(50rem 30rem at 0% 0%, var(--lueur-1), transparent 70%),
-    linear-gradient(var(--quadrillage) 1px, transparent 1px),
-    linear-gradient(90deg, var(--quadrillage) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
-  background-attachment: fixed;
   color: var(--texte);
   font-family: var(--police-texte);
   font-size: 1rem;

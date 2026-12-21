@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import {
   CarteJeu,
   CONTINENTS,
+  COUT_OBJET,
   estContinent,
   estObjet,
   nomRarete,
@@ -102,7 +103,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               </div>
               <div>
                 <dt>Coût en combat</dt>
-                <dd>{objet.cout} ⚡, une fois par partie</dd>
+                <dd>{COUT_OBJET} ⚡, une fois par partie</dd>
               </div>
             </>
           ) : paysCarte ? (

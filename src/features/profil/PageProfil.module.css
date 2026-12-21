@@ -148,6 +148,6 @@
 }
 
 .erreur {
-  border: 1px solid #d46a6a;
-  background: color-mix(in srgb, #d46a6a 12%, transparent);
+  border: 1px solid #c25a45;
+  background: color-mix(in srgb, #c25a45 12%, transparent);
 }

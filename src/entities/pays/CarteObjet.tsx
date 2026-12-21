@@ -1,4 +1,4 @@
-import type { CarteObjet } from './objets';
+import { COUT_OBJET, type CarteObjet } from './objets';
 import { SymboleObjet } from './SymboleObjet';
 import styles from './CarteObjet.module.css';
 
@@ -9,7 +9,7 @@ type Props = {
   onSelection?: () => void;
 };
 
-/** Carte objet : gris clair, un grand symbole, son effet, son coût en éclairs et son numéro (O1 à O9). */
+/** Carte objet : gris clair, un grand symbole, son effet, son coût et son numéro (O1 à O9). */
 export function CarteObjetVue({ carte, badge, className, onSelection }: Props) {
   return (
     <article
@@ -25,7 +25,7 @@ export function CarteObjetVue({ carte, badge, className, onSelection }: Props) {
         <h3 className={styles.nom}>{carte.nom}</h3>
         <p className={styles.effet}>{carte.description}</p>
         <p className={styles.pied}>
-          <span>Objet · {carte.cout} ⚡</span>
+          <span>Objet · {COUT_OBJET} ⚡</span>
           <span>{carte.id}</span>
         </p>
       </div>

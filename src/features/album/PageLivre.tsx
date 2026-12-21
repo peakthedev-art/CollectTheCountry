@@ -1,4 +1,4 @@
-import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CHANCE_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, type Carte, type Continent } from '@/entities/pays';
+import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { CarteDuContinent } from './CarteDuContinent';
 import { Case, CaseObjet } from './Case';
@@ -118,13 +118,9 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
         <section className={`${styles.page} ${styles.intro}`} aria-label="Objets">
           <h2 className={styles.titreContinent}>Objets</h2>
           <p className={styles.texteObjets}>
-            Des coups spéciaux pour vos combats. Emportez-en {OBJETS_PAR_PARTIE} par partie ; chacun sert une fois, et vous
-            ne perdez jamais la carte.
+            Des coups spéciaux pour vos combats. Emportez-en {OBJETS_PAR_PARTIE} au plus par combat ; chacun sert une fois.
           </p>
           <Progression obtenus={objetsObtenus} total={CARTES_OBJET.length} libelle="Progression : objets" unite="objets" />
-          <p className={styles.numeros}>
-            Cartes {CARTES_OBJET[0]?.id} à {CARTES_OBJET.at(-1)?.id} · {CHANCE_OBJET} % de chances par carte de pack
-          </p>
         </section>
       );
 

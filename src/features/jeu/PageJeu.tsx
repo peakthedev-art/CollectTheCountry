@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { CARTES_OBJET, COUT_ECLAIRS, nomRarete, OBJETS_PAR_PARTIE, paysParId, rareteDe, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, COUT_ECLAIRS, COUT_OBJET, nomRarete, OBJETS_PAR_PARTIE, paysParId, rareteDe, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
@@ -209,11 +209,11 @@ export function PageJeu() {
           Objets <small>{objets.length} / {OBJETS_PAR_PARTIE}</small>
         </h3>
         {objetsPossedes.length === 0 ? (
-          <p className={styles.aideObjets}>Aucun objet pour l’instant : il s’en cache dans les packs.</p>
+          <p className={styles.aideObjets}>Facultatif. Vous n’avez pas encore d’objet : il s’en cache dans les packs.</p>
         ) : (
           <>
             <p className={styles.aideObjets}>
-              Choisissez-en {OBJETS_PAR_PARTIE} au plus. Chacun sert une fois par partie, et vous gardez la carte.
+              Emportez-en 0, 1 ou {OBJETS_PAR_PARTIE}, en plus de vos {CARTES_PAR_DECK} cartes. Chacun coûte {COUT_OBJET} ⚡ et sert une fois par combat.
             </p>
             <ul className={styles.objets}>
               {objetsPossedes.map((o) => (
@@ -221,9 +221,7 @@ export function PageJeu() {
                   <button type="button" aria-pressed={objets.includes(o.id)} onClick={() => basculerObjet(o.id)}>
                     <SymboleObjet id={o.id} />
                     <span>
-                      <strong>
-                        {o.nom} · {o.cout} ⚡
-                      </strong>
+                      <strong>{o.nom}</strong>
                       <small>{o.description}</small>
                     </span>
                   </button>

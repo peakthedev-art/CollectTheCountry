@@ -44,21 +44,21 @@
 }
 
 .monde[data-monde='3'] {
-  --sol: #b4486a;
-  --sol-fonce: #5e1f38;
-  --route: #ffe1ec;
+  --sol: #a8503f;
+  --sol-fonce: #60291f;
+  --route: #f6e0d4;
 }
 
 .monde[data-monde='4'] {
-  --sol: #2a86a8;
-  --sol-fonce: #134a63;
-  --route: #e6fbff;
+  --sol: #3b7a8c;
+  --sol-fonce: #1f4a57;
+  --route: #e6f0ee;
 }
 
 .monde[data-monde='5'] {
-  --sol: #5a5f9e;
-  --sol-fonce: #24264f;
-  --route: #e7e8ff;
+  --sol: #6d7466;
+  --sol-fonce: #363c33;
+  --route: #eceadb;
 }
 
 .monde + .monde {
@@ -480,7 +480,7 @@
 }
 
 .deck li[data-rarete='mythique'] {
-  border-left-color: #b48cff;
+  border-left-color: #b97bae;
 }
 
 .deck li[data-rarete='ultime'] {

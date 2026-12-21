@@ -5,7 +5,7 @@
   position: relative;
   aspect-ratio: 5 / 7;
   width: 100%;
-  border-radius: 6% / 4.3%;
+  border-radius: 4.4% / 3.1%;
   overflow: hidden;
   isolation: isolate;
   background: linear-gradient(150deg, #f0c48e, #8a5a2b 35%, #e7b07a 55%, #6e4520 80%, #d49a5a);
@@ -21,11 +21,11 @@
   flex-direction: column;
   gap: 1.5cqw;
   padding: 5cqw;
-  border-radius: 4cqw;
+  border-radius: 2.8cqw;
   background:
-    radial-gradient(circle at 50% 30%, rgba(80, 170, 220, 0.35), transparent 60%),
+    radial-gradient(circle at 50% 30%, rgba(110, 160, 165, 0.35), transparent 60%),
     repeating-radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.04) 0 1.2cqw, transparent 1.2cqw 4cqw),
-    linear-gradient(170deg, #0d3550, #071a2b);
+    linear-gradient(170deg, #24505c, #1b3e48);
   box-shadow: inset 0 0 0 0.6cqw rgba(212, 154, 90, 0.7);
 }
 
@@ -57,7 +57,7 @@
   aspect-ratio: 4 / 3;
   display: grid;
   place-items: center;
-  border-radius: 3cqw;
+  border-radius: 2cqw;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%);
 }
 
@@ -89,7 +89,7 @@
   margin: 0;
   text-align: center;
   font-size: 5.5cqw;
-  color: #a9c4dc;
+  color: #b9cfce;
 }
 
 .jauges {

@@ -52,7 +52,7 @@
 }
 
 .bandeau[data-camp='bot'][data-actif='true'] {
-  border-color: #e08a8a;
+  border-color: #e09480;
 }
 
 .qui {
@@ -88,7 +88,7 @@
   aspect-ratio: 5 / 7;
   border-radius: 4px;
   border: 1px solid var(--bordure);
-  background: linear-gradient(135deg, #1d2a4a, #0f1a33);
+  background: linear-gradient(135deg, #24483a, #1d3a2f);
   color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
@@ -179,7 +179,7 @@ button.carte:hover {
 }
 
 .carte[data-rarete='mythique'] {
-  border-color: #b48cff;
+  border-color: #b97bae;
 }
 
 .carte[data-rarete='ultime'] {
@@ -205,13 +205,13 @@ button.carte:hover {
   position: absolute;
   inset: -6px;
   border: 3px dashed var(--accent);
-  border-radius: 14px;
+  border-radius: var(--rayon);
   pointer-events: none;
   animation: vise 0.9s ease-in-out infinite;
 }
 
 .carte[data-ciblable]::before {
-  border-color: #e05555;
+  border-color: #c94a35;
 }
 
 @keyframes vise {
@@ -243,7 +243,7 @@ button.carte:hover {
 
 /* Coût réduit (plateau vide, main trop chère) : en vert. */
 .cout[data-reduit] {
-  background: #3ecf8e;
+  background: #6fae6a;
   color: #032015;
 }
 
@@ -290,11 +290,11 @@ button.carte:hover {
 }
 
 .pouvoir {
-  color: #ff9a8a;
+  color: #eb9c88;
 }
 
 .defense {
-  color: #8cc8ff;
+  color: #8dbbd6;
 }
 
 :global(html[data-theme='clair']) .pouvoir {
@@ -306,11 +306,11 @@ button.carte:hover {
 }
 
 .carte[data-rarete='ultime'] .pouvoir {
-  color: #ff9a8a;
+  color: #eb9c88;
 }
 
 .carte[data-rarete='ultime'] .defense {
-  color: #8cc8ff;
+  color: #8dbbd6;
 }
 
 /*
@@ -364,7 +364,7 @@ button.carte:hover {
   display: block;
   height: 100%;
   width: calc(var(--vie) * 100%);
-  background: #4cc77a;
+  background: #5f9f5a;
   transition: width 0.4s ease-out;
 }
 
@@ -374,7 +374,7 @@ button.carte:hover {
   left: 50%;
   padding: 0.1rem 0.5rem;
   border-radius: 6px;
-  background: #e05555;
+  background: #c94a35;
   color: #fff;
   font-weight: 800;
   pointer-events: none;
@@ -384,11 +384,11 @@ button.carte:hover {
 .note {
   font-size: 0.62em;
   font-weight: 700;
-  color: #c9a0ff;
+  color: #d3a0ca;
 }
 
 .degats[data-type='soin'] {
-  background: #2f9e5c;
+  background: #4b8a4b;
 }
 
 @keyframes degats {
@@ -452,7 +452,7 @@ button.carte:hover {
 }
 
 .chrono[data-urgent='true'] {
-  background: #e05555;
+  background: #c94a35;
   color: #fff;
 }
 
@@ -584,18 +584,28 @@ button.carte:hover {
 }
 
 .action[data-action='attaquer'] {
-  border-color: #e05555;
-  background: color-mix(in srgb, #e05555 14%, transparent);
+  border-color: #c94a35;
+  background: color-mix(in srgb, #c94a35 14%, transparent);
 }
 
 .action[data-action='soigner'] {
-  border-color: #2f9e5c;
-  background: color-mix(in srgb, #2f9e5c 14%, transparent);
+  border-color: #4b8a4b;
+  background: color-mix(in srgb, #4b8a4b 14%, transparent);
 }
 
 .action[data-action='revivre'] {
-  border-color: #a066e0;
-  background: color-mix(in srgb, #a066e0 14%, transparent);
+  border-color: #93508a;
+  background: color-mix(in srgb, #93508a 14%, transparent);
+}
+
+.action[data-action='deplacer'] {
+  border-color: var(--rarete-rare);
+  background: color-mix(in srgb, var(--rarete-rare) 14%, transparent);
+}
+
+.action[data-action='objet'] {
+  border-color: #b9b9b2;
+  background: color-mix(in srgb, #b9b9b2 14%, transparent);
 }
 
 .action:disabled {
@@ -653,11 +663,11 @@ button.carte:hover {
 }
 
 .fin[data-gagne='false'] {
-  border-color: #e05555;
+  border-color: #c94a35;
 }
 
 .fin::backdrop {
-  background: rgba(5, 9, 18, 0.8);
+  background: rgba(14, 19, 16, 0.8);
 }
 
 @keyframes finApparait {
@@ -691,7 +701,7 @@ button.carte:hover {
   margin: 0;
   padding: 0.6rem 0.9rem;
   border-radius: var(--rayon-petit);
-  background: color-mix(in srgb, #e05555 14%, transparent);
+  background: color-mix(in srgb, #c94a35 14%, transparent);
 }
 
 .cadeau {
@@ -711,7 +721,7 @@ button.carte:hover {
 }
 
 .erreur {
-  color: #e08a8a !important;
+  color: #e09480 !important;
 }
 
 .fin .quitter {
@@ -771,7 +781,7 @@ button.carte:hover {
 }
 
 .milieu[data-camp='bot'] .tour {
-  color: #ff8a8a;
+  color: #eb9480;
 }
 
 .annonce {
@@ -798,14 +808,14 @@ button.carte:hover {
 }
 
 .annonce[data-camp='bot'] span {
-  background: #e05555;
+  background: #c94a35;
   color: #fff;
 }
 
 @keyframes annonceFond {
   0%,
   70% {
-    background: rgba(5, 9, 18, 0.45);
+    background: rgba(14, 19, 16, 0.45);
   }
   to {
     background: transparent;
@@ -850,7 +860,7 @@ button.carte:hover {
   margin: 0;
   padding: 0.4rem 0.9rem;
   border-radius: var(--rayon-petit);
-  background: color-mix(in srgb, #e05555 18%, transparent);
+  background: color-mix(in srgb, #c94a35 18%, transparent);
   color: var(--texte);
   font-family: var(--police-titre);
   font-weight: 800;
@@ -921,7 +931,7 @@ button.carte:hover {
   }
   50% {
     transform: translateY(-90px) scale(1.15) rotate(-4deg);
-    box-shadow: 0 0 0 4px #ff6b6b, 0 18px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 4px #d9583f, 0 18px 30px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -931,7 +941,7 @@ button.carte:hover {
   }
   50% {
     transform: translateY(90px) scale(1.15) rotate(4deg);
-    box-shadow: 0 0 0 4px #ff6b6b, 0 18px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 4px #d9583f, 0 18px 30px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -975,7 +985,7 @@ button.carte:hover {
   position: absolute;
   inset: auto 0 20% 0;
   text-align: center;
-  color: #5fe08f;
+  color: #8fc487;
   font-size: 0.9rem;
   letter-spacing: 0.4rem;
   pointer-events: none;
@@ -984,7 +994,7 @@ button.carte:hover {
 
 @keyframes soin {
   30% {
-    box-shadow: 0 0 0 5px #3ccf7a, 0 0 28px 8px rgba(60, 207, 122, 0.7);
+    box-shadow: 0 0 0 5px #5f9f5a, 0 0 28px 8px rgba(95, 159, 90, 0.7);
     transform: scale(1.06);
   }
 }
@@ -1013,11 +1023,11 @@ button.carte:hover {
     transform: translateY(30px) scale(0.6);
     opacity: 0;
     filter: grayscale(1);
-    box-shadow: 0 0 0 0 #a066e0;
+    box-shadow: 0 0 0 0 #93508a;
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 30px 10px rgba(160, 102, 224, 0.8);
+    box-shadow: 0 0 30px 10px rgba(147, 80, 138, 0.8);
   }
   to {
     filter: none;
@@ -1129,18 +1139,12 @@ button.carte:hover {
 }
 
 /* ---------- Objets ---------- */
-.objets {
-  display: flex;
-  flex: none;
-  gap: 0.4rem;
-}
-
 .objet {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 34px;
-  padding: 0.15rem 0.6rem;
+  min-height: 46px;
+  padding: 0.3rem 0.9rem;
   border: 2px solid transparent;
   border-radius: 8px;
   background: linear-gradient(170deg, #eceff3, #d3d8df);
@@ -1157,17 +1161,29 @@ button.carte:hover {
   height: 22px;
 }
 
-.objet:not([data-pret]) {
-  opacity: 0.55;
+/* Objet utilisé : mort dans la défausse, on ne peut plus le toucher. */
+.objetMort {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--l-carte);
+  height: var(--h-carte);
+  border-radius: 6px;
+  background: #b9b9b2;
+  color: #3a3d38;
+  opacity: 0.5;
 }
 
-.objet[aria-pressed='true'] {
-  border-color: var(--accent);
-  opacity: 1;
+.objetMort svg {
+  width: 65%;
 }
 
-.objet:disabled {
-  cursor: default;
+.objetMort::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent 48%, #8f2f25 48% 52%, transparent 52%);
 }
 
 .objetBot {
@@ -1266,14 +1282,14 @@ button.carte:hover {
     min-width: 0;
   }
 
-  .objets {
-    gap: 0.3rem;
-  }
-
   .objet {
-    min-height: 32px;
-    padding: 0.1rem 0.35rem;
-    font-size: 0.75rem;
+    flex: 1 1 30%;
+    justify-content: center;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0.2rem 0.35rem;
+    font-size: 0.8rem;
+    white-space: normal;
   }
 
   .effetObjet {
@@ -1409,8 +1425,17 @@ button.carte:hover {
     line-height: 1.15;
   }
 
+  .action {
+    flex: 1 1 30%;
+    flex-direction: row;
+    gap: 0.3rem;
+    min-height: 38px;
+    font-size: 0.8rem;
+  }
+
   .action small {
     font-size: 0.7rem;
+    white-space: nowrap;
   }
 
   .finTour {

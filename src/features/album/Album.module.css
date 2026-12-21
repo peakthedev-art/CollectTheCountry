@@ -111,7 +111,7 @@
   display: flex;
   perspective: 2400px;
   border-radius: 6px;
-  box-shadow: 0 0 0 6px #14203a, 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 6px #4a1f1e, 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 .cote {
@@ -238,7 +238,7 @@
   z-index: 3;
   transform-origin: left center;
   transform-style: preserve-3d;
-  color: #e0bd76;
+  color: #f0dcae;
 }
 
 .livre[data-double='true'] .couverture {
@@ -262,8 +262,8 @@
   border-radius: 4px 10px 10px 4px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
-    linear-gradient(160deg, #1c2c50, #0b1428 70%);
-  background-color: #12203d;
+    linear-gradient(160deg, #6f2b29, #5c2221 70%);
+  background-color: #672726;
   box-shadow:
     inset 10px 0 12px -6px rgba(0, 0, 0, 0.6),
     0 16px 40px rgba(0, 0, 0, 0.5);
@@ -274,7 +274,7 @@
   position: absolute;
   inset: 0;
   border-radius: 10px 4px 4px 10px;
-  background: linear-gradient(90deg, #0e1a33, #16264a);
+  background: linear-gradient(90deg, #5c2221, #6f2b29);
   box-shadow: inset -10px 0 14px -6px rgba(0, 0, 0, 0.6);
   transform: rotateY(180deg);
 }
@@ -343,9 +343,9 @@
   position: absolute;
   inset: 5%;
   z-index: 1;
-  border: 2px solid #c9a35a;
+  border: 2px solid #e2c98f;
   border-radius: 6px;
-  box-shadow: inset 0 0 0 6px #12203d, inset 0 0 0 7px rgba(201, 163, 90, 0.6);
+  box-shadow: inset 0 0 0 6px #672726, inset 0 0 0 7px rgba(226, 201, 143, 0.6);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -382,8 +382,8 @@
   padding: 0.7rem 1.6rem;
   border: 0;
   border-radius: var(--rayon-petit);
-  background: #c9a35a;
-  color: #0c1424;
+  background: #e2c98f;
+  color: #3a1514;
   font-weight: 700;
   cursor: pointer;
 }
@@ -453,9 +453,9 @@
 
 /* Pays de la carte du continent : gris tant qu'on n'a pas sa carte, colorié ensuite. */
 .paysCarte {
-  fill: #7d8594;
+  fill: #838a80;
   fill-opacity: 0.55;
-  stroke: #c9a35a;
+  stroke: #e2c98f;
   stroke-width: 0.6;
   stroke-linejoin: round;
   transition: fill 0.4s, fill-opacity 0.4s;
@@ -471,7 +471,7 @@
   aspect-ratio: 5 / 7;
   display: grid;
   place-items: center;
-  border-radius: 6% / 4.3%;
+  border-radius: 4.4% / 3.1%;
 }
 
 .caseContinent[data-obtenue='false'] {
@@ -588,7 +588,7 @@
   display: grid;
   place-items: center;
   border: 2px dashed var(--bordure);
-  border-radius: 6% / 4.3%;
+  border-radius: 4.4% / 3.1%;
 }
 
 .contour {
@@ -598,7 +598,7 @@
 
 .symboleVide {
   width: 50%;
-  color: #7d8594;
+  color: #838a80;
   opacity: 0.55;
 }
 
@@ -606,7 +606,7 @@
   width: 30%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 3px dotted #7d8594;
+  border: 3px dotted #838a80;
   opacity: 0.6;
 }
 
@@ -623,7 +623,7 @@
 /* Reflet animé « Nouveau ». */
 .case[data-nouveau='true'] {
   overflow: hidden;
-  border-radius: 6% / 4.3%;
+  border-radius: 4.4% / 3.1%;
 }
 
 .case[data-nouveau='true']::after {

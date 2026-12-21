@@ -3,7 +3,7 @@
  * À pleine force, il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte
  * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne l'affaiblit (Strategie).
  */
-import { CARTES_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, COUT_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
 import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
 import { bilanDeck } from '@/entities/joueur/deck';
 import {
@@ -11,14 +11,17 @@ import {
   CARTES_A_CHOISIR,
   ciblesPossibles,
   COUT_ATTAQUE,
+  COUT_DEPLACEMENT,
   COUT_REVIVRE,
   COUT_SOIN,
   DEFENSEURS_MAX,
   degatsMin,
+  deplacer,
   finirTour,
   gainDuTour,
   obstacleObjet,
   peutAttaquer,
+  peutDeplacer,
   peutPoser,
   peutRevivre,
   peutSoigner,
@@ -38,6 +41,7 @@ export type ActionBot =
   | { type: 'attaquer'; attaquant: string; cible: string }
   | { type: 'soigner'; uid: string }
   | { type: 'revivre'; uid: string }
+  | { type: 'deplacer'; uid: string }
   | { type: 'objet'; objet: IdObjet; cibles: CiblesObjet }
   | { type: 'fin'; message?: string };
 
@@ -107,7 +111,7 @@ function objetUtile(partie: Partie): ActionBot | null {
       case 'O2': {
         // Seulement s'il reste de quoi attaquer dans la foulée.
         const c = meilleure(cote.attaquants, (x) => x.defense);
-        return c && cote.eclairs >= objetParId(objet)!.cout + COUT_ATTAQUE ? { carte: c.uid } : null;
+        return c && cote.eclairs >= COUT_OBJET + COUT_ATTAQUE ? { carte: c.uid } : null;
       }
       case 'O3': {
         const c = meilleure(surPlateau(adverse).filter((x) => x.defense <= DEGATS_MISSILE), valeur);
@@ -191,6 +195,9 @@ export function prochaineAction(
   if (cote.attaquants.length === 0) {
     const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
     if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
+    // Rien à poser : un défenseur passe à l'attaque, s'il reste de quoi frapper.
+    const defenseur = meilleure(cote.defenseurs, (c) => c.pouvoir);
+    if (strategie.vise && defenseur && cote.eclairs >= COUT_DEPLACEMENT + COUT_ATTAQUE) return { type: 'deplacer', uid: defenseur.uid };
   }
 
   // Un objet, s'il change vraiment la partie.
@@ -213,6 +220,9 @@ export function prochaineAction(
       (c) => c.defenseMax,
     );
     if (carte) return { type: 'poser', uid: carte.uid, role: 'defenseur' };
+    // Aucun défenseur : l'attaquant le plus solide recule (il en reste toujours un pour attaquer).
+    const solide = meilleure(cote.attaquants.filter((c) => peutDeplacer(partie, 'bot', c.uid)), (c) => c.defense - c.pouvoir);
+    if (strategie.vise && solide && cote.defenseurs.length === 0 && cote.attaquants.length >= 2) return { type: 'deplacer', uid: solide.uid };
   }
 
   // 5. Économiser pour une grosse carte (6 ⚡ et plus) posable d'ici deux tours, sauf destruction assurée.
@@ -277,6 +287,8 @@ export function jouerAction(partie: Partie, action: ActionBot): Partie {
       return soigner(partie, 'bot', action.uid);
     case 'revivre':
       return revivre(partie, 'bot', action.uid);
+    case 'deplacer':
+      return deplacer(partie, 'bot', action.uid);
     case 'objet':
       return utiliserObjet(partie, 'bot', action.objet, action.cibles);
     default:
@@ -299,6 +311,8 @@ export function decrireAction(partie: Partie, action: ActionBot): string {
       return `Le bot soigne ${nom(action.uid)}`;
     case 'revivre':
       return `Le bot fait revivre ${nom(action.uid)}`;
+    case 'deplacer':
+      return `Le bot passe ${nom(action.uid)} en ${cote.defenseurs.some((c) => c.uid === action.uid) ? 'attaque' : 'défense'}`;
     case 'objet': {
       const { carte, autre } = action.cibles;
       const cartes = [carte, autre].filter((c) => c !== undefined).map(nom).join(' et ');

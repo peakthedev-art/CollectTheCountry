@@ -58,7 +58,7 @@ export {
   PRIX_CARTE_CONTINENT,
   type CarteContinent,
 } from './cartesContinent';
-export { CARTES_OBJET, CHANCE_OBJET, estCarteObjet, OBJETS_PAR_PARTIE, objetParId, type CarteObjet, type IdObjet } from './objets';
+export { CARTES_OBJET, CHANCE_OBJET, COUT_OBJET, estCarteObjet, OBJETS_PAR_PARTIE, objetParId, type CarteObjet, type IdObjet } from './objets';
 export { SymboleObjet } from './SymboleObjet';
 export { CarteJeu } from './CarteJeu';
 export { CarteContinentVue } from './CarteContinent';

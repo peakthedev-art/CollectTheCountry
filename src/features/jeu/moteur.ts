@@ -9,20 +9,21 @@
  *   puis +5 à chaque tour (jamais de tour sans rien à faire). Les éclairs non dépensés se gardent.
  * - Pendant son tour, on enchaîne autant d'actions que ses éclairs le permettent, puis on valide (« OK ») :
  *   poser une carte (Commun 1 … Ultime 12), attaquer (3), soigner une carte (3, la moitié de sa défense),
+ *   déplacer une carte de la défense à l'attaque ou l'inverse (1), utiliser un objet (2),
  *   faire revivre une carte détruite (6, une fois par carte : elle revient en main et se pose ensuite normalement).
  * - Devant : 2 défenseurs au plus en même temps, qui n'attaquent pas. Derrière : autant d'attaquants qu'on veut.
  * - Une attaque inflige de 50 % à 100 % du pouvoir de l'attaquant, retirés de la défense de la cible :
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
  * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
  * - Objets (entities/pays/objets) : chaque camp en a jusqu'à 2, utilisables une fois chacun pendant son tour,
- *   contre des éclairs. Les bonus d'un objet se perdent quand la carte est détruite.
+ *   pour 2 éclairs. Utilisé, un objet reste mort dans la défausse : rien ne peut le récupérer. Les bonus d'un objet se perdent quand la carte est détruite.
  * - Mort subite à partir de la 11e manche : plus de soins, dégâts des attaques doublés (une partie finit toujours).
  * - Plateau vide et aucune carte de la main abordable : la moins chère coûte les éclairs qui restent.
  * - Personne ne finit son tour plateau vide s'il peut poser : la carte la moins chère est posée d'office.
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
-import { COUT_ECLAIRS, objetParId, rareteDe, type IdObjet, type Pays, type Rarete } from '@/entities/pays';
+import { COUT_ECLAIRS, COUT_OBJET, objetParId, rareteDe, type IdObjet, type Pays, type Rarete } from '@/entities/pays';
 import { BONUS_BOUCLIER, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
 import { BONUS_CONTINENT, continentsBonus, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 
@@ -38,6 +39,7 @@ export const COUT_SOIN = 3;
 /** Part de la défense maximale rendue par un soin. */
 const PART_SOIN = 0.5;
 export const COUT_REVIVRE = 6;
+export const COUT_DEPLACEMENT = 1;
 /** Gain d'éclairs par tour : au moins de quoi attaquer, au plus 5 (atteint au 5e tour). */
 const GAIN_MIN = 3;
 export const GAIN_MAX = 5;
@@ -88,6 +90,8 @@ type Cote = {
   tours: number;
   /** Objets pas encore utilisés. */
   objets: IdObjet[];
+  /** Objets utilisés, morts dans la défausse jusqu'à la fin de la partie. */
+  objetsMorts: IdObjet[];
 };
 
 /** Effet d'un objet sur une carte, pour l'animer (`camp` et `zone` : où elle était, si elle est détruite). */
@@ -105,7 +109,7 @@ export type EffetObjet = {
 type Coup = {
   id: number;
   camp: Camp;
-  type: 'pose' | 'attaque' | 'soin' | 'revivre' | 'objet';
+  type: 'pose' | 'attaque' | 'soin' | 'revivre' | 'deplacement' | 'objet';
   /** Carte qui agit (attaquant), null sinon. */
   source: string | null;
   cible: string;
@@ -238,6 +242,7 @@ export function creerPartie(
     cimetiere: [],
     tours: 0,
     objets: [...objets[camp]],
+    objetsMorts: [],
     };
   };
   return {
@@ -437,6 +442,38 @@ export function soigner(partie: Partie, camp: Camp, uid: string): Partie {
   return suite;
 }
 
+/** Une carte posée peut changer de rangée ; pour passer en défense, il y faut une place libre. */
+export function peutDeplacer(partie: Partie, camp: Camp, uid: string): boolean {
+  const cote = partie.cotes[camp];
+  if (!aSonTour(partie, camp) || cote.eclairs < COUT_DEPLACEMENT) return false;
+  if (cote.defenseurs.some((c) => c.uid === uid)) return true;
+  return cote.attaquants.some((c) => c.uid === uid) && cote.defenseurs.length < DEFENSEURS_MAX;
+}
+
+/** Passe une carte posée de la défense à l'attaque, ou l'inverse. */
+export function deplacer(partie: Partie, camp: Camp, uid: string): Partie {
+  if (!peutDeplacer(partie, camp, uid)) return partie;
+  const suite = structuredClone(partie);
+  const cote = suite.cotes[camp];
+  const carte = surPlateau(cote).find((c) => c.uid === uid)!;
+  const vers: Role = cote.defenseurs.includes(carte) ? 'attaquant' : 'defenseur';
+  cote.defenseurs = cote.defenseurs.filter((c) => c !== carte);
+  cote.attaquants = cote.attaquants.filter((c) => c !== carte);
+  (vers === 'defenseur' ? cote.defenseurs : cote.attaquants).push(carte);
+  cote.eclairs -= COUT_DEPLACEMENT;
+  suite.dernierCoup = nouveauCoup(partie, {
+    camp,
+    type: 'deplacement',
+    source: null,
+    cible: uid,
+    zone: vers,
+    valeur: COUT_DEPLACEMENT,
+    detruite: false,
+  });
+  noter(suite, `${carte.nom} passe en ${vers === 'defenseur' ? 'défense' : 'attaque'} (−${COUT_DEPLACEMENT} ⚡)`);
+  return suite;
+}
+
 export function peutRevivre(partie: Partie, camp: Camp, uid: string): boolean {
   const cote = partie.cotes[camp];
   return (
@@ -505,7 +542,7 @@ export function obstacleObjet(partie: Partie, camp: Camp, objet: IdObjet): strin
   const adverse = partie.cotes[adversaire(camp)];
   if (!aSonTour(partie, camp)) return 'Attendez votre tour.';
   if (!cote.objets.includes(objet)) return 'Objet déjà utilisé.';
-  if (cote.eclairs < objetParId(objet)!.cout) return 'Pas assez d’éclairs.';
+  if (cote.eclairs < COUT_OBJET) return 'Pas assez d’éclairs.';
   switch (objet) {
     case 'O4': {
       const survit = (x: Cote) => x.main.length > 0 || surPlateau(x).some((c) => c.defense > DEGATS_RAFALES);
@@ -549,7 +586,7 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
   const campAdverse = adversaire(camp);
   const cote = suite.cotes[camp];
   const adverse = suite.cotes[campAdverse];
-  const { nom, cout } = objetParId(objet)!;
+  const { nom } = objetParId(objet)!;
   const effets: EffetObjet[] = [];
   const trouver = (uid: string | undefined) =>
     [...surPlateau(cote), ...surPlateau(adverse), ...cote.cimetiere].find((c) => c.uid === uid)!;
@@ -563,8 +600,9 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     else carte.defense -= degats;
   };
 
-  cote.eclairs -= cout;
+  cote.eclairs -= COUT_OBJET;
   cote.objets = cote.objets.filter((o) => o !== objet);
+  cote.objetsMorts.push(objet);
   let detail = '';
 
   switch (objet) {
@@ -652,11 +690,11 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     source: null,
     cible: '',
     zone: 'main',
-    valeur: cout,
+    valeur: COUT_OBJET,
     detruite: false,
     effets,
   });
-  noter(suite, `${nom} : ${detail} (−${cout} ⚡)`);
+  noter(suite, `${nom} : ${detail} (−${COUT_OBJET} ⚡)`);
   verifierDestruction(suite);
   return suite;
 }

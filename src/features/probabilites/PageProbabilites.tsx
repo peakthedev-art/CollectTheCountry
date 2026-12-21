@@ -217,6 +217,10 @@ export function PageProbabilites() {
         </div>
         <ul className={styles.liste}>
           <li>
+            <strong>Cartes objets</strong> ({CARTES_OBJET[0]?.id} à {CARTES_OBJET.at(-1)?.id}) : {pourcent(chanceObjet)} de
+            chances par carte d’un pack non muté.
+          </li>
+          <li>
             <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un
             pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas et ne contiennent pas d’objet.
           </li>

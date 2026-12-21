@@ -108,7 +108,7 @@
 
 .emplacements li[data-rarete='mythique'],
 .vignette[data-rarete='mythique'] {
-  border-color: #b48cff;
+  border-color: #b97bae;
 }
 
 .emplacements li[data-rarete='ultime'],
@@ -165,7 +165,7 @@
 }
 
 .dialogue::backdrop {
-  background: rgba(5, 9, 18, 0.8);
+  background: rgba(14, 19, 16, 0.8);
 }
 
 .enteteChoix {

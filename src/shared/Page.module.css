@@ -14,12 +14,10 @@
   font-size: 1.05rem;
 }
 
-/* Encart : panneau net, bord fin, reflet en haut. */
+/* Encart : panneau net, bord fin. */
 .encart {
   position: relative;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--texte) 3%, transparent), transparent 40%),
-    var(--fond-eleve);
+  background: var(--fond-eleve);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   padding: 1.25rem;

@@ -49,13 +49,13 @@
 }
 
 .alerte {
-  border: 1px solid #d46a6a;
-  background: color-mix(in srgb, #d46a6a 12%, transparent);
+  border: 1px solid #c25a45;
+  background: color-mix(in srgb, #c25a45 12%, transparent);
 }
 
 .succes {
-  border: 1px solid #4caf7d;
-  background: color-mix(in srgb, #4caf7d 12%, transparent);
+  border: 1px solid #5f9f5a;
+  background: color-mix(in srgb, #5f9f5a 12%, transparent);
 }
 
 /* ---------- Rayons ---------- */
@@ -126,7 +126,7 @@
 }
 
 .article[data-rarete='mythique'] {
-  --teinte: #9b6bff;
+  --teinte: #93508a;
 }
 
 /* Scène : le pack posé sur un fond légèrement teinté. */
@@ -194,7 +194,7 @@
   overflow: hidden;
   border: 1px solid rgba(212, 154, 90, 0.5);
   border-radius: var(--rayon);
-  background: linear-gradient(170deg, #0d3550, #071a2b);
+  background: linear-gradient(170deg, #24505c, #1b3e48);
   color: #f2f7ff;
   box-shadow: var(--ombre);
 }
@@ -270,7 +270,7 @@
 }
 
 .scores {
-  color: #a9c4dc;
+  color: #b9cfce;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

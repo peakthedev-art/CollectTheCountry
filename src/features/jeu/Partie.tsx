@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { objetParId, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
+import { COUT_OBJET, objetParId, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
 import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/marche';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
@@ -32,16 +32,19 @@ import {
   ciblesPossibles,
   commencer,
   COUT_ATTAQUE,
+  COUT_DEPLACEMENT,
   COUT_REVIVRE,
   COUT_SOIN,
   coutDePose,
   creerPartie,
+  deplacer,
   DEFENSEURS_MAX,
   DUREE_TOUR,
   estMortSubite,
   finirTour,
   obstacleObjet,
   peutAttaquer,
+  peutDeplacer,
   peutPoser,
   peutRevivre,
   peutSoigner,
@@ -73,8 +76,9 @@ export type Mode =
   | { action: 'poser'; carte: string | null }
   | { action: 'soigner' }
   | { action: 'revivre' }
-  /** `premiere` : première carte désignée (objets à deux cartes, ou carte à poser). */
-  | { action: 'objet'; objet: IdObjet; premiere: string | null }
+  | { action: 'deplacer' }
+  /** `objet` null : à choisir parmi les siens. `premiere` : première carte désignée (objets à deux cartes, ou carte à poser). */
+  | { action: 'objet'; objet: IdObjet | null; premiere: string | null }
   | null;
 
 /** Première carte à désigner, selon l'objet. */
@@ -265,7 +269,7 @@ export function Partie({
   const intentionSource =
     intentionActive?.action.type === 'attaquer'
       ? intentionActive.action.attaquant
-      : intentionActive?.action.type === 'soigner'
+      : intentionActive?.action.type === 'soigner' || intentionActive?.action.type === 'deplacer'
         ? intentionActive.action.uid
         : null;
   const cartesObjetBot =
@@ -290,7 +294,7 @@ export function Partie({
     if (coup.source === uid) return { anim: coup.camp === 'joueur' ? 'attaque-haut' : 'attaque-bas', id: coup.id };
     if (coup.cible !== uid) return null;
     const anim: Anim =
-      coup.type === 'attaque' ? 'touche' : coup.type === 'soin' ? 'soin' : coup.type === 'pose' ? 'pose' : 'revit';
+      coup.type === 'attaque' ? 'touche' : coup.type === 'soin' ? 'soin' : coup.type === 'pose' || coup.type === 'deplacement' ? 'pose' : 'revit';
     return { anim, id: coup.id };
   }
 
@@ -317,6 +321,8 @@ export function Partie({
   const possible = {
     attaquer: moi.attaquants.some((c) => peutAttaquer(partie, 'joueur', c.uid)),
     poser: moi.main.some((c) => peutPoser(partie, 'joueur', c.uid, 'attaquant')),
+    deplacer: surPlateau(moi).some((c) => peutDeplacer(partie, 'joueur', c.uid)),
+    objet: moi.objets.length > 0 && moi.eclairs >= COUT_OBJET,
     soigner: surPlateau(moi).some((c) => peutSoigner(partie, 'joueur', c.uid)),
     revivre: moi.cimetiere.some((c) => peutRevivre(partie, 'joueur', c.uid)),
   };
@@ -326,7 +332,7 @@ export function Partie({
   const cibles = attaquantChoisi ? new Set(ciblesPossibles(partie, 'joueur').map((c) => c.uid)) : new Set<string>();
 
   // Objet en cours d'utilisation : cartes qu'on peut désigner maintenant.
-  const modeObjet = mode?.action === 'objet' && tourJoueur ? mode : null;
+  const modeObjet = mode?.action === 'objet' && mode.objet && tourJoueur ? { ...mode, objet: mode.objet } : null;
   const obstacle = modeObjet ? obstacleObjet(partie, 'joueur', modeObjet.objet) : null;
   /** Encore une carte à désigner ? (Après la carte des Troupes médicales, il reste à choisir la rangée.) */
   const choixRestant =
@@ -372,6 +378,9 @@ export function Partie({
     }
     if (mode.action === 'poser' && zone === 'main' && peutPoser(partie, 'joueur', c.uid, 'attaquant')) {
       return () => setMode({ action: 'poser', carte: c.uid });
+    }
+    if (mode.action === 'deplacer' && (zone === 'defenseur' || zone === 'attaquant') && peutDeplacer(partie, 'joueur', c.uid)) {
+      return () => jouer(deplacer(partie, 'joueur', c.uid));
     }
     if (mode.action === 'soigner' && (zone === 'defenseur' || zone === 'attaquant') && peutSoigner(partie, 'joueur', c.uid)) {
       return () => jouer(soigner(partie, 'joueur', c.uid));
@@ -514,6 +523,24 @@ export function Partie({
       );
     }
 
+    if (mode?.action === 'objet' && mode.objet === null) {
+      return (
+        <>
+          <p className={styles.consigne}>Quel objet utiliser ?</p>
+          <div className={styles.boutons}>
+            {moi.objets.map((id) => (
+              <button key={id} type="button" className={styles.objet} onClick={() => setMode({ action: 'objet', objet: id, premiere: null })}>
+                <SymboleObjet id={id} /> {objetParId(id)!.nom}
+              </button>
+            ))}
+            <button type="button" className={styles.annuler} onClick={() => setMode(null)}>
+              Annuler
+            </button>
+          </div>
+        </>
+      );
+    }
+
     if (modeObjet) {
       const { objet, premiere } = modeObjet;
       const infos = objetParId(objet)!;
@@ -557,7 +584,7 @@ export function Partie({
                 disabled={obstacle !== null}
                 onClick={() => jouer(utiliserObjet(partie, 'joueur', objet))}
               >
-                Utiliser · {infos.cout} ⚡
+                Utiliser · {COUT_OBJET} ⚡
               </button>
             )}
             <button type="button" className={styles.annuler} onClick={() => setMode(null)}>
@@ -580,6 +607,8 @@ export function Partie({
               : 'Choisissez la carte de votre main à poser.'
             : mode.action === 'soigner'
               ? 'Choisissez la carte à soigner.'
+              : mode.action === 'deplacer'
+              ? 'Choisissez la carte à changer de rangée.'
               : 'Choisissez la carte détruite à faire revivre.';
       return (
         <>
@@ -614,7 +643,7 @@ export function Partie({
 
     return (
       <>
-        <p className={styles.consigne}>Que voulez-vous faire ?</p>
+        <p className={`${styles.consigne} ${styles.long}`}>Que voulez-vous faire ?</p>
         <div className={styles.boutons}>
           <button
             type="button"
@@ -667,6 +696,35 @@ export function Partie({
               <span className={styles.court}>R</span>evivre
             </span>
             <small>{COUT_REVIVRE} ⚡</small>
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            data-action="deplacer"
+            disabled={!possible.deplacer}
+            onClick={() => setMode({ action: 'deplacer' })}
+            aria-label={`Changer une carte de rangée, ${COUT_DEPLACEMENT} éclair`}
+            title="Passer une carte de la défense à l’attaque, ou l’inverse"
+          >
+            <span>
+              <span className={styles.long}>Changer de rangée</span>
+              <span className={styles.court}>Déplacer</span>
+            </span>
+            <small>{COUT_DEPLACEMENT} ⚡</small>
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            data-action="objet"
+            disabled={!possible.objet}
+            onClick={() => setMode({ action: 'objet', objet: moi.objets.length === 1 ? moi.objets[0]! : null, premiere: null })}
+            aria-label={`Utiliser un objet, ${COUT_OBJET} éclairs`}
+          >
+            <span>
+              <span className={styles.long}>Utiliser un objet</span>
+              <span className={styles.court}>Objet</span>
+            </span>
+            <small>{moi.objets.length === 0 ? 'aucun' : `${COUT_OBJET} ⚡`}</small>
           </button>
           <button
             type="button"
@@ -733,31 +791,10 @@ export function Partie({
         <span className={styles.eclairs} data-guide="eclairs">
           {moi.eclairs} ⚡
         </span>
-        <span className={styles.compte}>Détruites {moi.cimetiere.length}</span>
-        {!enPlacement && moi.objets.length > 0 && (
-          <span className={styles.objets} role="group" aria-label="Vos objets">
-            {moi.objets.map((id) => {
-              const o = objetParId(id)!;
-              const actif = modeObjet?.objet === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={styles.objet}
-                  aria-pressed={actif}
-                  aria-label={`${o.nom}, ${o.cout} éclairs`}
-                  title={`${o.nom} : ${o.description}`}
-                  data-pret={obstacleObjet(partie, 'joueur', id) === null || undefined}
-                  disabled={!tourJoueur}
-                  onClick={() => setMode(actif ? null : { action: 'objet', objet: id, premiere: null })}
-                >
-                  <SymboleObjet id={id} />
-                  <span className={styles.long}>{o.nom}</span> {o.cout} ⚡
-                </button>
-              );
-            })}
-          </span>
-        )}
+        <span className={styles.compte}>
+          Détruites {moi.cimetiere.length}
+          {moi.objets.length > 0 && ` · Objets ${moi.objets.length}`}
+        </span>
         <button
           type="button"
           className={styles.quitterPartie}
@@ -776,10 +813,17 @@ export function Partie({
           {moi.main.map((c) => maCarte(c, 'main'))}
           {moi.main.length === 0 && <p className={styles.vide}>Aucune carte en main.</p>}
         </div>
-        {moi.cimetiere.length > 0 && (
-          <div className={styles.cimetiere} aria-label="Vos cartes détruites">
-            <span className={styles.etiquette}>Détruites</span>
-            <div className={styles.cartes}>{moi.cimetiere.map((c) => maCarte(c, 'cimetiere'))}</div>
+        {moi.cimetiere.length + moi.objetsMorts.length > 0 && (
+          <div className={styles.cimetiere} aria-label="Votre défausse">
+            <span className={styles.etiquette}>Défausse</span>
+            <div className={styles.cartes}>
+              {moi.cimetiere.map((c) => maCarte(c, 'cimetiere'))}
+              {moi.objetsMorts.map((id) => (
+                <span key={id} className={styles.objetMort} role="img" aria-label={`${objetParId(id)!.nom}, objet utilisé`} title={`${objetParId(id)!.nom} : utilisé, perdu pour ce combat`}>
+                  <SymboleObjet id={id} />
+                </span>
+              ))}
+            </div>
           </div>
         )}
       </div>

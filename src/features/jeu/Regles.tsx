@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { CARTES_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
+import { COUT_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK, noterGuide } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import {
   BONUS_SECOND,
   COUT_ATTAQUE,
+  COUT_DEPLACEMENT,
   COUT_REVIVRE,
   COUT_SOIN,
   DEFENSE_MIN,
@@ -57,7 +58,8 @@ const FICHES: readonly Fiche[] = [
     texte: (
       <>
         Enchaînez autant d’actions que vos éclairs le permettent : poser une carte (son coût), attaquer ({COUT_ATTAQUE} ⚡),
-        soigner (+50 % de défense, {COUT_SOIN} ⚡), faire revivre une carte détruite une fois ({COUT_REVIVRE} ⚡). Puis
+        soigner (+50 % de défense, {COUT_SOIN} ⚡), faire revivre une carte détruite une fois ({COUT_REVIVRE} ⚡), changer
+        une carte de rangée ({COUT_DEPLACEMENT} ⚡), utiliser un objet ({COUT_OBJET} ⚡). Puis
         « OK ». Un tour dure {DUREE_TOUR / 1000} secondes au plus.
       </>
     ),
@@ -67,7 +69,7 @@ const FICHES: readonly Fiche[] = [
     titre: 'Défendre et attaquer',
     texte: (
       <>
-        Les défenseurs ({DEFENSEURS_MAX} au plus) protègent et n’attaquent pas. Les attaquants visent le défenseur de leur
+        Les défenseurs ({DEFENSEURS_MAX} au plus, même en changeant de rangée) protègent et n’attaquent pas. Les attaquants visent le défenseur de leur
         choix, ou un attaquant s’il n’y a plus de défenseur. Une attaque retire 50 à 100 % du pouvoir à la défense de la
         cible (au moins {DEFENSE_MIN}) ; à 0, la carte est détruite.
       </>
@@ -79,8 +81,8 @@ const FICHES: readonly Fiche[] = [
     texte: (
       <>
         Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; le bot en reçoit autant, sauf aux premiers niveaux de la
-        campagne. Chacune sert une fois par partie, pendant votre tour, contre des éclairs :{' '}
-        {CARTES_OBJET.map((o) => `${o.nom} ${o.cout} ⚡`).join(', ')}. Une carte détruite perd ses bonus d’objets.
+        campagne. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
+        sortir. Une carte détruite perd ses bonus d’objets.
       </>
     ),
   },
