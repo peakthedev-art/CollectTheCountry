@@ -359,14 +359,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Déjà acheté : cadre marqué ; sélectionné : cadre plein à la couleur d'accent. */
+.article[data-etat='possede'] {
+  border: 2px solid var(--texte-doux);
+}
+
+.article[data-etat='actif'] {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--fond-eleve));
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 .possede {
-  margin: auto 0 0;
-  padding: 0.55rem;
-  border: 1px dashed var(--bordure);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 700;
+}
+
+.achete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.actif,
+.utiliser {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
   border-radius: var(--rayon-petit);
-  text-align: center;
-  color: var(--texte-doux);
-  font-weight: 600;
+  font: inherit;
+  font-weight: 700;
+}
+
+.actif {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.utiliser {
+  border: 1px solid var(--texte-doux);
+  background: transparent;
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.utiliser:hover {
+  background: var(--fond-survol);
 }
 
 @media (prefers-reduced-motion: reduce) {

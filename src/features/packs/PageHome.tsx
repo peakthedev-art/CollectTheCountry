@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
+import { CARTES_CONTINENT, CARTES_OBJET, TOTAL_CARTES, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
-import { nombrePaysPossedes, paysPossedes } from '@/entities/joueur/collection';
+import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
@@ -42,7 +42,7 @@ export function PageHome() {
   // Le pack en cours d'ouverture ne compte qu'une fois refermé : pas de surprise gâchée.
   const cachee = session?.ouverture ?? null;
   const possedes = useMemo(
-    () => nombrePaysPossedes(paysPossedes(ouvertures.filter((o) => o.id !== cachee))),
+    () => paysPossedes(ouvertures.filter((o) => o.id !== cachee)).size,
     [ouvertures, cachee],
   );
   const [erreur, setErreur] = useState<string | null>(null);
@@ -89,7 +89,8 @@ export function PageHome() {
       <h1 className={page.titre}>{profil.prenom ? `Bonjour ${profil.prenom} !` : 'Collect The Country'}</h1>
       <p className={page.intro}>
         Un pack de 3 cartes toutes les 10 minutes, {RESERVE_MAX} packs en réserve au plus. Collectionnez les{' '}
-        {nombre(TOTAL_PAYS)} pays du monde.
+        {nombre(TOTAL_CARTES)} cartes de l’album : {TOTAL_PAYS} pays, {CARTES_CONTINENT.length} continents et{' '}
+        {CARTES_OBJET.length} objets.
       </p>
 
       <section className={page.encart} aria-labelledby="titre-reserve">
@@ -171,17 +172,17 @@ export function PageHome() {
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>
         <p className={styles.progression}>
-          <strong>{nombre(possedes)}</strong> / {nombre(TOTAL_PAYS)} pays
+          <strong>{nombre(possedes)}</strong> / {nombre(TOTAL_CARTES)} cartes
         </p>
         <div
           className={styles.barre}
           role="progressbar"
           aria-label="Progression de la collection"
           aria-valuemin={0}
-          aria-valuemax={TOTAL_PAYS}
+          aria-valuemax={TOTAL_CARTES}
           aria-valuenow={possedes}
         >
-          <span style={{ transform: `scaleX(${possedes / TOTAL_PAYS})` }} />
+          <span style={{ transform: `scaleX(${possedes / TOTAL_CARTES})` }} />
         </div>
       </section>
 

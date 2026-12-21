@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
+import { Coche } from '@/shared/Marques';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { sonPieces } from '@/shared/sons';
@@ -25,7 +26,7 @@ import {
 import { Fond } from '@/entities/marche/Fond';
 import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
-import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
+import { choisirFondSite, choisirSkinPack, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
@@ -43,7 +44,7 @@ type Ouverture = {
  */
 export function PageMarche() {
   const joueur = useJoueur();
-  const { achats, skinPack } = joueur;
+  const { achats, skinPack, fondSite } = joueur;
   const solde = soldePieces(joueur);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const fondsPossedes = useMemo(() => skinsPossedes(achats, FOND_DEFAUT), [achats]);
@@ -96,6 +97,29 @@ export function PageMarche() {
         </span>
         {manque > 0 && <span className={styles.manque}>Il manque {nombre(manque)}</span>}
       </button>
+    );
+  }
+
+  function utiliserSkin(id: string) {
+    choisirSkinPack(id);
+    noterDecouverte('decor');
+  }
+
+  /** Article déjà acheté : pastille « Acheté », et de quoi l'utiliser sans passer par les paramètres. */
+  function etatPossede(actif: boolean, onUtiliser: () => void) {
+    return (
+      <div className={styles.possede}>
+        <span className={styles.achete}>
+          <Coche /> Acheté
+        </span>
+        {actif ? (
+          <span className={styles.actif}>Sélectionné</span>
+        ) : (
+          <button type="button" className={styles.utiliser} onClick={onUtiliser}>
+            Utiliser
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -242,7 +266,7 @@ export function PageMarche() {
         </header>
         <ul className={`${styles.vitrine} ${styles.vitrineSkins}`}>
           {SKINS.filter((s) => s.prix > 0).map((s) => (
-            <li key={s.id} className={styles.article}>
+            <li key={s.id} className={styles.article} data-etat={!possedes.has(s.id) ? undefined : skin === s.id ? 'actif' : 'possede'}>
               <div className={styles.scene}>
                 <div className={styles.visuel}>
                   <Pack skin={s.id} />
@@ -253,7 +277,7 @@ export function PageMarche() {
                 <p className={styles.etiquettes}>
                   <span>{s.description}</span>
                 </p>
-                {possedes.has(s.id) ? <p className={styles.possede}>Possédée</p> : bouton(s)}
+                {possedes.has(s.id) ? etatPossede(skin === s.id, () => utiliserSkin(s.id)) : bouton(s)}
               </div>
             </li>
           ))}
@@ -270,14 +294,14 @@ export function PageMarche() {
         </header>
         <ul className={styles.vitrine}>
           {FONDS.filter((f) => f.prix > 0).map((f) => (
-            <li key={f.id} className={styles.article}>
+            <li key={f.id} className={styles.article} data-etat={!fondsPossedes.has(f.id) ? undefined : fondSite === f.id ? 'actif' : 'possede'}>
               <div className={styles.apercuFond}>
                 <Fond id={f.id} apercu />
               </div>
               <div className={styles.corps}>
                 <h3>{f.nom}</h3>
                 <p className={styles.descriptionFond}>{f.description}</p>
-                {fondsPossedes.has(f.id) ? <p className={styles.possede}>Possédé</p> : bouton(f)}
+                {fondsPossedes.has(f.id) ? etatPossede(fondSite === f.id, () => choisirFondSite(f.id)) : bouton(f)}
               </div>
             </li>
           ))}

@@ -3,7 +3,7 @@ import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
 import { lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
 import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
-import { carteParId, PAYS, RARETES, rareteDe } from '@/entities/pays';
+import { carteParId, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
 import {
   effacerDonnees,
   modifierProfil,
@@ -63,13 +63,20 @@ export function PageProfil() {
   const stats = useMemo(() => {
     const cartes = cartesObtenues(ouvertures, recyclages);
     const possedes = new Set(cartes.map((c) => c.paysId));
-    const parRarete = RARETES.map((r) => {
-      const pays = PAYS.filter((p) => rareteDe(p.pouvoir, p.defense) === r.id);
-      return { ...r, total: pays.length, obtenus: pays.filter((p) => possedes.has(p.id)).length };
+    const compter = (id: string, nom: string, cartes: readonly { id: string }[]) => ({
+      id,
+      nom,
+      total: cartes.length,
+      obtenus: cartes.filter((c) => possedes.has(c.id)).length,
     });
+    const parRarete = [
+      ...RARETES.map((r) => compter(r.id, r.nom, PAYS.filter((p) => rareteDe(p.pouvoir, p.defense) === r.id))),
+      compter('continent', 'Continent', CARTES_CONTINENT),
+      compter('objet', 'Objet', CARTES_OBJET),
+    ];
     return {
       cartes: cartes.length,
-      pays: PAYS.filter((p) => possedes.has(p.id)).length,
+      differentes: possedes.size,
       packs: ouvertures.length,
       pieces: soldePieces(joueur),
       victoires: victoires.length,
@@ -174,13 +181,13 @@ export function PageProfil() {
         <h2 id="titre-stats">Statistiques</h2>
         <dl className={styles.stats}>
           <div>
-            <dt>Pays obtenus</dt>
+            <dt>Cartes de l’album</dt>
             <dd>
-              {nombre(stats.pays)} / {nombre(PAYS.length)}
+              {nombre(stats.differentes)} / {nombre(TOTAL_CARTES)}
             </dd>
           </div>
           <div>
-            <dt>Cartes</dt>
+            <dt>Cartes, doublons compris</dt>
             <dd>{nombre(stats.cartes)}</dd>
           </div>
           <div>
@@ -222,7 +229,7 @@ export function PageProfil() {
             <dd>{nombre(stats.packs)}</dd>
           </div>
         </dl>
-        <h3 className={styles.sousTitre}>Par rareté</h3>
+        <h3 className={styles.sousTitre}>Par type de carte</h3>
         <ul className={styles.raretes}>
           {stats.parRarete.map((r) => (
             <li key={r.id} data-rarete={r.id}>

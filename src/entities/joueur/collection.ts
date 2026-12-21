@@ -1,5 +1,3 @@
-import { estCarteContinent } from '../pays/cartesContinent';
-import { estCarteObjet } from '../pays/objets';
 import { cleCarte, parDate, type AchatSigne, type Historique, type OuvertureSignee, type RecyclageSigne } from '@/shared/evenements';
 import { solde } from '@/shared/solde';
 
@@ -46,13 +44,6 @@ export function cartesObtenues(
 /** Cartes présentes dans l'album (au moins un exemplaire) : pays, continents et objets. */
 export function paysPossedes(ouvertures: readonly OuvertureSignee[]): Set<string> {
   return new Set(ouvertures.flatMap((o) => o.cartes));
-}
-
-/** Nombre de pays différents possédés (sans les cartes continent ni les objets). */
-export function nombrePaysPossedes(possedes: ReadonlySet<string>): number {
-  let n = 0;
-  for (const id of possedes) if (!estCarteContinent(id) && !estCarteObjet(id)) n++;
-  return n;
 }
 
 /** Pièces du joueur, calculées comme le serveur les calcule. */

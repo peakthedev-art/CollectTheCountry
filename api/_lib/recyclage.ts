@@ -5,7 +5,7 @@
  * les recyclages et refuse un historique incohérent.
  */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
-import { MULTIPLICATEUR_RECYCLAGE, prixDe } from '../../src/entities/pays/prix.js';
+import { prixDe } from '../../src/entities/pays/prix.js';
 import { estCarteContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, PRIX_CARTE_OBJET } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
@@ -79,7 +79,8 @@ export async function recycler({ cle, corps, heure }: Contexte): Promise<Reponse
 
 /**
  * Contrôle à l'export : carte existante et déjà ouverte, jamais deux fois la même carte,
- * jamais le dernier exemplaire d'un pays, prix exact.
+ * jamais le dernier exemplaire d'un pays. Le prix n'est pas recalculé : il est dans le recyclage signé, et le
+ * barème change avec les raretés (une vente passée garde son prix).
  */
 export function controlerRecyclages(recyclages: readonly Signe<Recyclage>[], ouvertures: readonly Ouverture[]): Refus | null {
   const parId = new Map(ouvertures.map((o) => [o.id, o]));
@@ -99,9 +100,6 @@ export function controlerRecyclages(recyclages: readonly Signe<Recyclage>[], ouv
     const n = (recyclesParPays.get(r.pays) ?? 0) + 1;
     if (n >= (exemplaires.get(r.pays) ?? 0)) return incoherent('Le dernier exemplaire d’un pays a été recyclé.');
     recyclesParPays.set(r.pays, n);
-    // Prix actuel, ou celui d'avant le doublement du recyclage.
-    const prix = prixDeRevente(r.pays)!;
-    if (r.pieces !== prix && r.pieces * MULTIPLICATEUR_RECYCLAGE !== prix) return incoherent('Prix de recyclage incorrect.');
   }
   return null;
 }

@@ -10,6 +10,7 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { nomRarete, rareteDe } from '../src/entities/pays/rarete.ts';
 import { CAPITALE_RETENUE, CAPITALES, CODES, NOMS } from './reference-pays.ts';
 
 const racine = new URL('../', import.meta.url);
@@ -137,7 +138,9 @@ async function principal() {
   /** Rareté Ultime : scores fixés à la main, au-delà des 200 des autres pays (choix de jeu). */
   const ULTIMES: Record<string, { pouvoir: number; defense: number }> = {
     USA: { pouvoir: 230, defense: 250 },
+    CHN: { pouvoir: 230, defense: 250 },
     RUS: { pouvoir: 250, defense: 230 },
+    IND: { pouvoir: 250, defense: 230 },
   };
   /** Les autres pays : score sur 100 (échelle logarithmique, estimations comprises), doublé pour aller jusqu'à 200. */
   const DOUBLE = 2;
@@ -228,9 +231,7 @@ async function principal() {
   // Résumé
   const parRarete = new Map<string, number>();
   for (const p of pays) {
-    const pct = Math.round(((p.pouvoir + p.defense) / 400) * 100);
-    const r =
-      pct <= 20 ? 'Commun' : pct <= 40 ? 'Rare' : pct <= 60 ? 'Epic' : pct <= 80 ? 'Légendaire' : pct <= 99 ? 'Mythique' : 'Ultime';
+    const r = nomRarete(rareteDe(p.pouvoir, p.defense));
     parRarete.set(r, (parRarete.get(r) ?? 0) + 1);
   }
   console.log(`${pays.length} pays écrits. Raretés :`, Object.fromEntries(parRarete));

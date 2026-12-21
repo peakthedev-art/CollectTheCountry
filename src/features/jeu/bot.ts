@@ -5,7 +5,7 @@
  */
 import { CARTES_OBJET, COUT_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
 import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
-import { bilanDeck } from '@/entities/joueur/deck';
+import { bilanDeck, coutPays } from '@/entities/joueur/deck';
 import {
   attaquer,
   CARTES_A_CHOISIR,
@@ -75,6 +75,9 @@ export const STRATEGIE_ENTRAINEMENT: Strategie = {
 export function deckEntrainement(): Pays[] {
   return [...PAYS].sort((a, b) => a.pouvoir + a.defense - (b.pouvoir + b.defense)).slice(0, 5);
 }
+
+/** Objets prêtés au joueur pour l'entraînement : un pour ses cartes, un contre celles du bot. */
+export const OBJETS_ENTRAINEMENT: readonly IdObjet[] = ['O1', 'O3'];
 
 export const STRATEGIE_COMPLETE: Strategie = {
   hasard: 0,
@@ -272,7 +275,7 @@ export function deckBot(taille: number, alea: () => number = Math.random): Pays[
     if (bilanDeck(deck).valide) return deck;
   }
   // Repli improbable : les 5 premiers communs.
-  return PAYS.filter((p) => p.pouvoir + p.defense <= 40).slice(0, taille);
+  return PAYS.filter((p) => coutPays(p) === 1).slice(0, taille);
 }
 
 /** Joue l'action choisie par le bot. */

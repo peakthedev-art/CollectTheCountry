@@ -9,6 +9,7 @@ import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonne
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK } from '@/entities/joueur/deck';
 import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import { OBJETS_ENTRAINEMENT } from './bot';
 import { adversaireDuNiveau } from './campagne';
 import { EditeurDecks } from './EditeurDecks';
 import { Regles } from './Regles';
@@ -102,7 +103,7 @@ export function PageJeu() {
   async function lancer() {
     // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
     if (!obtenirDonnees().guideVu) {
-      setEnPartie({ numero: Date.now(), deck, objets: [], jeton: null, entrainement: true });
+      setEnPartie({ numero: Date.now(), deck, objets: [...OBJETS_ENTRAINEMENT], jeton: null, entrainement: true });
       return;
     }
     setLancement(true);

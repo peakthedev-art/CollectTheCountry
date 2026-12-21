@@ -90,6 +90,14 @@
   border-image: var(--rarete-mythique) 1;
 }
 
+.raretes li[data-rarete='continent'] {
+  border-left-color: #d49a5a;
+}
+
+.raretes li[data-rarete='objet'] {
+  border-left-color: #8f98a3;
+}
+
 .boutons {
   display: flex;
   flex-wrap: wrap;

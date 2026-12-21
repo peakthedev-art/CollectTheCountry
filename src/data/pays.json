@@ -995,8 +995,8 @@
     "nom": "Chine",
     "capitale": "Pékin",
     "continent": "asie",
-    "pouvoir": 192,
-    "defense": 186,
+    "pouvoir": 230,
+    "defense": 250,
     "estime": false
   },
   {
@@ -1045,8 +1045,8 @@
     "nom": "Inde",
     "capitale": "New Delhi",
     "continent": "asie",
-    "pouvoir": 168,
-    "defense": 170,
+    "pouvoir": 250,
+    "defense": 230,
     "estime": false
   },
   {

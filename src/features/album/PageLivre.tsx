@@ -1,4 +1,4 @@
-import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, type Carte, type Continent } from '@/entities/pays';
+import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, TOTAL_CARTES, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { CarteDuContinent } from './CarteDuContinent';
 import { Case, CaseObjet } from './Case';
@@ -17,7 +17,10 @@ type Props = {
 
 const nomContinent = (id: Continent) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 
-function Progression({ obtenus, total, libelle, unite = 'pays' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
+/** Cartes à réunir pour un continent : ses pays et sa carte continent. */
+const cartesDuContinent = (id: Continent) => [...PAYS, ...CARTES_CONTINENT].filter((c) => c.continent === id);
+
+function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
   return (
     <div className={styles.progression}>
       <p>
@@ -48,18 +51,18 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
       return (
         <section className={styles.page} aria-label="Sommaire">
           <h2 className={styles.titrePage}>Sommaire</h2>
-          <Progression obtenus={PAYS.filter((p) => possedes.has(p.id)).length} total={PAYS.length} libelle="Progression de l’album" />
+          <Progression obtenus={possedes.size} total={TOTAL_CARTES} libelle="Progression de l’album" />
           <ol className={styles.sommaire}>
             {CONTINENTS.map((c) => {
-              const pays = PAYS.filter((p) => p.continent === c.id);
-              const obtenus = pays.filter((p) => possedes.has(p.id)).length;
+              const cartes = cartesDuContinent(c.id);
+              const obtenus = cartes.filter((x) => possedes.has(x.id)).length;
               return (
                 <li key={c.id}>
                   <button type="button" onClick={() => onAllerContinent(c.id)}>
                     <span>{c.nom}</span>
                     <span className={styles.pointilles} aria-hidden="true" />
                     <span>
-                      {obtenus} / {pays.length}
+                      {obtenus} / {cartes.length}
                     </span>
                   </button>
                 </li>
@@ -80,7 +83,8 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
 
     case 'intro': {
       const pays = PAYS.filter((p) => p.continent === page.continent);
-      const obtenus = pays.filter((p) => possedes.has(p.id)).length;
+      const cartes = cartesDuContinent(page.continent);
+      const obtenus = cartes.filter((c) => possedes.has(c.id)).length;
       const carte = CARTES_CONTINENT.find((c) => c.continent === page.continent);
       const carteObtenue = carte !== undefined && possedes.has(carte.id);
       return (
@@ -105,9 +109,9 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
               </div>
             )}
           </div>
-          <Progression obtenus={obtenus} total={pays.length} libelle={`Progression : ${nomContinent(page.continent)}`} />
+          <Progression obtenus={obtenus} total={cartes.length} libelle={`Progression : ${nomContinent(page.continent)}`} />
           <p className={styles.numeros}>
-            Cartes {pays[0]?.id} à {pays.at(-1)?.id}
+            Cartes {pays[0]?.id} à {pays.at(-1)?.id}, plus la carte continent
           </p>
         </section>
       );

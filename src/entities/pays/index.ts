@@ -5,7 +5,7 @@ import { construireCartesContinent, type CarteContinent } from './cartesContinen
 import { rareteDe, type Rarete } from './rarete';
 import { prixDe } from './prix';
 import { PRIX_CARTE_CONTINENT } from './cartesContinent';
-import { objetParId, PRIX_CARTE_OBJET, type CarteObjet } from './objets';
+import { CARTES_OBJET, objetParId, PRIX_CARTE_OBJET, type CarteObjet } from './objets';
 
 export const PAYS: readonly Pays[] = validerPays(donnees);
 export const TOTAL_PAYS = PAYS.length;
@@ -19,6 +19,9 @@ export function paysParId(id: string): Pays | undefined {
 /** Les 6 cartes continent (moyennes des pays de chaque continent). */
 export const CARTES_CONTINENT: readonly CarteContinent[] = construireCartesContinent(PAYS);
 const continentParId = new Map(CARTES_CONTINENT.map((c) => [c.id, c]));
+
+/** Cartes différentes à réunir dans l'album : pays, continents et objets. */
+export const TOTAL_CARTES = TOTAL_PAYS + CARTES_CONTINENT.length + CARTES_OBJET.length;
 
 /** Toute carte du jeu : un pays, un continent ou un objet. */
 export type Carte = Pays | CarteContinent | CarteObjet;

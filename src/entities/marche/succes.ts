@@ -5,7 +5,8 @@
  * page À propos, thèmes) ne laissent aucune trace signée : le serveur croit le navigateur sur parole.
  */
 import { estCarteContinent } from '../pays/cartesContinent.js';
-import { estCarteObjet } from '../pays/objets.js';
+import { CARTES_OBJET, estCarteObjet } from '../pays/objets.js';
+import { CONTINENTS } from '../pays/types.js';
 import { articleParId } from './catalogue.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
@@ -25,8 +26,10 @@ export type Curiosites = { prenom: boolean; apropos: boolean; themes: boolean; d
 
 /** Ce que mesurent les objectifs, recalculé depuis les ouvertures et l'historique. */
 export type Mesures = {
-  /** Pourcentage de l'album (pays différents possédés), arrondi à l'unité inférieure. */
+  /** Pourcentage de l'album (pays, continents et objets différents possédés), arrondi à l'unité inférieure. */
   album: number;
+  /** Ancienne mesure de l'album, sur les pays seuls (avant le 2026-12-22) : contrôle des badges déjà débloqués. */
+  albumPays: number;
   packs: number;
   cartes: number;
   victoires: number;
@@ -79,7 +82,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     icone: 'livre',
     paliers: seuils(
       'album',
-      (s) => `Compléter ${s} % de l’album`,
+      (s) => `Compléter ${s} % de l’album (pays, continents et objets)`,
       [
         [25, pack('pack-rare')],
         [50, pack('super-pack-epic')],
@@ -267,11 +270,14 @@ export const paliersObtenus = (obtenus: readonly { succes: string; palier: numbe
 
 /** Mesures à partir des ouvertures et de l'historique signés (et des curiosités du navigateur). */
 export function mesurer(ouvertures: readonly Ouverture[], h: Historique, curiosites: Curiosites, totalPays: number): Mesures {
-  const pays = new Set(ouvertures.flatMap((o) => o.cartes).filter((c) => !estCarteContinent(c) && !estCarteObjet(c)));
+  const cartes = new Set(ouvertures.flatMap((o) => o.cartes));
+  const pays = [...cartes].filter((c) => !estCarteContinent(c) && !estCarteObjet(c));
+  const totalCartes = totalPays + CONTINENTS.length + CARTES_OBJET.length;
   const achats = new Map(h.achats.map((a) => [a.id, a]));
   const skinAchete = [...achats.values()].some((a) => articleParId(a.article)?.type === 'skin');
   return {
-    album: Math.floor((100 * pays.size) / totalPays),
+    album: Math.floor((100 * cartes.size) / totalCartes),
+    albumPays: Math.floor((100 * pays.length) / totalPays),
     packs: ouvertures.length,
     cartes: ouvertures.reduce((s, o) => s + o.cartes.length, 0),
     victoires: new Set(h.victoires.map((v) => v.partie)).size,

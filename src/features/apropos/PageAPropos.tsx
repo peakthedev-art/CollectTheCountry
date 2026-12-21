@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import page from '@/shared/Page.module.css';
 import sources from '@/data/sources.json';
-import { TOTAL_PAYS } from '@/entities/pays';
+import { CARTES_CONTINENT, CARTES_OBJET, RARETES, TOTAL_CARTES, TOTAL_PAYS } from '@/entities/pays';
 import { noterDecouverte } from '@/entities/joueur/store';
 import styles from './PageAPropos.module.css';
 
@@ -16,7 +16,8 @@ export function PageAPropos() {
       <h1 className={page.titre}>À propos</h1>
       <p className={page.intro}>
         Collect The Country réunit {TOTAL_PAYS} pays : les 193 membres de l’ONU, le Vatican, la Palestine, le Kosovo et
-        Taïwan. Chaque carte montre deux repères réels, ramenés sur une échelle de 0 à 100.
+        Taïwan. Avec {CARTES_CONTINENT.length} cartes continent et {CARTES_OBJET.length} objets, l’album compte{' '}
+        {TOTAL_CARTES} cartes. Chaque carte de pays montre deux repères réels, ramenés sur une échelle de 0 à 200.
       </p>
 
       <section className={page.encart} aria-labelledby="titre-calcul">
@@ -33,12 +34,15 @@ export function PageAPropos() {
             de 0 à 200.
           </li>
           <li>
-            Les deux cartes Ultimes sortent de l’échelle : États-Unis 230 de pouvoir et 250 de défense, Russie 250 de
-            pouvoir et 230 de défense.
+            Les quatre cartes Ultimes sortent de l’échelle : États-Unis et Chine 230 de pouvoir et 250 de défense,
+            Russie et Inde 250 de pouvoir et 230 de défense.
           </li>
           <li>
-            Rareté : total des deux scores sur 400 — Commun jusqu’à 20 %, Rare jusqu’à 40 %, Epic jusqu’à 60 %,
-            Légendaire jusqu’à 80 %, Mythique jusqu’à 99 %, Ultime au-delà (réservée aux États-Unis et à la Russie).
+            Rareté : total des deux scores sur 400 —{' '}
+            {RARETES.filter((r) => r.id !== 'ultime')
+              .map((r) => `${r.nom} jusqu’à ${r.id === 'mythique' ? 100 : r.maxPourcent} %`)
+              .join(', ')}
+            , Ultime au-delà (États-Unis, Chine, Russie et Inde).
           </li>
         </ul>
       </section>

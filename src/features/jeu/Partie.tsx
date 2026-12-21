@@ -547,7 +547,7 @@ export function Partie({
       return (
         <>
           <p className={styles.consigne}>Quel objet utiliser ?</p>
-          <div className={styles.boutons}>
+          <div className={styles.boutons} data-guide="choix-objet">
             {moi.objets.map((id) => (
               <button key={id} type="button" className={styles.objet} onClick={() => setMode({ action: 'objet', objet: id, premiere: null })}>
                 <SymboleObjet id={id} />
@@ -740,6 +740,7 @@ export function Partie({
             type="button"
             className={styles.action}
             data-action="objet"
+            data-guide="objet"
             disabled={!possible.objet}
             onClick={() => setMode({ action: 'objet', objet: moi.objets.length === 1 ? moi.objets[0]! : null, premiere: null })}
             aria-label={`Utiliser un objet, ${COUT_OBJET} éclairs`}
@@ -838,7 +839,7 @@ export function Partie({
           {moi.main.length === 0 && <p className={styles.vide}>Aucune carte en main.</p>}
         </div>
         {moi.cimetiere.length + moi.objetsMorts.length > 0 && (
-          <div className={styles.cimetiere} aria-label="Votre défausse">
+          <div className={styles.cimetiere} aria-label="Votre défausse" data-guide="defausse">
             <span className={styles.etiquette}>Défausse</span>
             <div className={styles.cartes}>
               {moi.cimetiere.map((c) => maCarte(c, 'cimetiere'))}

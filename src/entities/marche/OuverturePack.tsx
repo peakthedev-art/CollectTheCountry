@@ -39,6 +39,16 @@ function meilleureRevelation(cartes: readonly CarteTiree[]): Revelation | null {
   const raretes = new Set<string>(cartes.map((c) => rareteCarte(c.pays)));
   return REVELATIONS.find((r) => raretes.has(r)) ?? null;
 }
+/** Durée du retournement d'une carte, en ms (voir --duree dans le CSS). */
+const DUREES: Partial<Record<string, number>> = { legendaire: 2200, mythique: 3000, ultime: 4000 };
+const DUREE_RETOURNEMENT = 650;
+
+/** Heure à laquelle ces cartes, retournées maintenant, seront toutes visibles. */
+function finDe(tirees: readonly CarteTiree[], reduit: boolean): number {
+  const duree = reduit ? 250 : Math.max(...tirees.map((c) => DUREES[rareteCarte(c.pays)] ?? DUREE_RETOURNEMENT));
+  return Date.now() + duree;
+}
+
 /** Types de cartes, du son le plus discret au plus fort. */
 const ORDRE_SONS: readonly SonCarte[] = ['commun', 'rare', 'objet', 'epic', 'continent', 'legendaire', 'mythique', 'ultime'];
 
@@ -77,6 +87,13 @@ export function OuverturePack({
   const noterFlash = (tirees: readonly CarteTiree[]) => {
     const rarete = meilleureRevelation(tirees);
     if (rarete) setFlash((f) => ({ rarete, id: (f?.id ?? 0) + 1 }));
+  };
+  /** Heure de fin du dernier retournement en cours : rien ne résume le pack avant (pas de surprise gâchée). */
+  const finRetournement = useRef(0);
+  const [bilanVisible, setBilanVisible] = useState(false);
+  const noterRetournement = (tirees: readonly CarteTiree[]) => {
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    finRetournement.current = Math.max(finRetournement.current, finDe(tirees, reduit));
   };
   const boutonsDos = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -121,6 +138,15 @@ export function OuverturePack({
   }
   const toutesRetournees = enCartes && cartes.every((_, i) => retournees[i] === true);
 
+  // Le bilan attend que la dernière carte ait fini de se retourner.
+  useEffect(() => {
+    if (!toutesRetournees) return;
+    const minuteur = window.setTimeout(() => setBilanVisible(true), Math.max(0, finRetournement.current - Date.now()));
+    return () => {
+      window.clearTimeout(minuteur);
+    };
+  }, [toutesRetournees]);
+
   useEffect(() => {
     if (enCartes) boutonsDos.current[0]?.focus();
   }, [enCartes]);
@@ -129,6 +155,7 @@ export function OuverturePack({
     const total = cartes?.length ?? 0;
     const carte = cartes?.[i];
     if (carte) {
+      noterRetournement([carte]);
       noterFlash([carte]);
       sonner([carte]);
     }
@@ -147,7 +174,7 @@ export function OuverturePack({
       onCancel={(e) => {
         // Échap ne ferme qu'une fois toutes les cartes retournées : aucune carte gagnée sans être vue.
         e.preventDefault();
-        if (cartes !== null && toutesRetournees) onFermer();
+        if (cartes !== null && bilanVisible) onFermer();
       }}
     >
       <h2 id="titre-ouverture" className={styles.titre}>
@@ -157,7 +184,7 @@ export function OuverturePack({
             ? couleurMutee
               ? 'Pack muté !'
               : 'Le pack réagit…'
-            : toutesRetournees
+            : bilanVisible
               ? 'Votre pack'
               : 'Retournez vos cartes'}
       </h2>
@@ -238,6 +265,7 @@ export function OuverturePack({
                 className={styles.secondaire}
                 onClick={() => {
                   const restantes = (cartes ?? []).filter((_, i) => retournees[i] !== true);
+                  noterRetournement(restantes);
                   noterFlash(restantes);
                   sonner(restantes);
                   setRetournees((cartes ?? []).map(() => true));
@@ -245,7 +273,7 @@ export function OuverturePack({
               >
                 Tout retourner
               </button>
-            ) : (
+            ) : bilanVisible ? (
               <>
                 <p className={styles.bilan} role="status">
                   {nouvelles > 0 ? pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes') : 'Aucune nouvelle carte'}
@@ -260,7 +288,7 @@ export function OuverturePack({
                   Fermer
                 </button>
               </>
-            )}
+            ) : null}
           </div>
         </>
       )}

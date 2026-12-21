@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { COUT_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
+import { BONUS_BOUCLIER, DEGATS_MISSILE } from '@/entities/pays/objets';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, gainDuTour, GAIN_MAX, type Partie } from './moteur';
 import type { Mode } from './Partie';
@@ -27,13 +29,17 @@ type Etape = {
 const tourJoueur = ({ partie: p }: Contexte) => p.phase === 'jeu' && p.vainqueur === null && p.tour === 'joueur';
 const enPlacement = ({ partie: p }: Contexte) => p.phase === 'placement';
 const attaqueFaite = ({ partie: p }: Contexte) => p.dernierCoup?.camp === 'joueur' && p.dernierCoup.type === 'attaque';
+const objetUtilise = ({ partie: p }: Contexte) => p.cotes.joueur.objetsMorts.length > 0;
+/** Rangée où viser une carte de ce camp : la défense d'abord, l'attaque si elle est vide. */
+const rangeeOccupee = ({ partie: p }: Contexte, camp: 'joueur' | 'bot') =>
+  p.cotes[camp].defenseurs.length > 0 ? `defenseur-${camp}` : `attaquant-${camp}`;
 /** Placement fait (ou déjà passé : la partie a commencé pendant qu'on lisait). */
 const placementFini = ({ placement, partie }: Contexte) =>
   (placement.defenseur !== null && placement.attaquant !== null) || partie.phase === 'jeu';
 
 /**
  * Le tuto, dans l'ordre : d'abord les éclairs et le principe du jeu, puis le placement, une attaque,
- * la fin du tour, le tour du bot ; ensuite le joueur finit seul.
+ * un objet, la fin du tour, le tour du bot ; ensuite le joueur finit seul.
  */
 const ETAPES: readonly Etape[] = [
   {
@@ -136,10 +142,47 @@ const ETAPES: readonly Etape[] = [
     quand: tourJoueur,
   },
   {
+    id: 'objets',
+    titre: 'Utiliser un objet',
+    texte: () =>
+      `Les objets sont des coups spéciaux. Pour cet entraînement, je vous en prête deux : le Bouclier et le Missile. En utiliser un coûte ${COUT_OBJET} ⚡, juste ce qu’il vous reste. Touchez « Utiliser un objet ».`,
+    cible: () => 'objet',
+    quand: (c) => tourJoueur(c) && c.partie.cotes.joueur.eclairs >= COUT_OBJET,
+    faite: (c) => c.mode?.action === 'objet' || objetUtilise(c),
+  },
+  {
+    id: 'viser-objet',
+    titre: 'Choisir l’objet et sa cible',
+    texte: (c) => {
+      if (c.mode?.action !== 'objet') return 'Touchez « Utiliser un objet » pour choisir.';
+      if (c.mode.objet === null)
+        return `Le Missile inflige ${DEGATS_MISSILE} de dégâts à une carte adverse, le Bouclier ajoute ${BONUS_BOUCLIER} de défense à une des vôtres. Lequel ?`;
+      return c.mode.objet === 'O3'
+        ? 'Touchez la carte du bot à viser : le Missile atteint aussi un attaquant, même derrière un défenseur.'
+        : 'Touchez votre carte à protéger, en défense ou en attaque.';
+    },
+    cible: (c) =>
+      c.mode?.action !== 'objet'
+        ? 'objet'
+        : c.mode.objet === null
+          ? 'choix-objet'
+          : rangeeOccupee(c, c.mode.objet === 'O3' ? 'bot' : 'joueur'),
+    quand: (c) => tourJoueur(c) && (c.mode?.action === 'objet' || c.partie.cotes.joueur.eclairs >= COUT_OBJET),
+    faite: objetUtilise,
+  },
+  {
+    id: 'objet-utilise',
+    titre: 'Un objet, une fois par combat',
+    texte: () =>
+      `L’objet utilisé part dans la défausse jusqu’à la fin du combat, mais la carte reste dans votre collection. Les objets se trouvent dans les packs : choisissez-en jusqu’à ${OBJETS_PAR_PARTIE} dans « Jouer », avant de lancer une partie.`,
+    cible: () => 'defausse',
+    quand: tourJoueur,
+  },
+  {
     id: 'poser',
     titre: 'Poser une carte',
     texte: (c) =>
-      `Il vous reste ${c.partie.cotes.joueur.eclairs} ⚡. « Poser une carte » met une carte de votre main sur le plateau, pour son coût. Vous pouvez aussi garder vos éclairs pour le tour suivant.`,
+      `« Poser une carte » met une carte de votre main sur le plateau, pour son coût. Il vous reste ${c.partie.cotes.joueur.eclairs} ⚡ : s’il n’y en a pas assez, vous la poserez à un prochain tour.`,
     cible: () => 'poser',
     quand: tourJoueur,
   },
@@ -162,7 +205,7 @@ const ETAPES: readonly Etape[] = [
     id: 'seul',
     titre: 'À vous de finir !',
     texte: () =>
-      `Nouveau tour : vos éclairs ont augmenté. Deux actions de plus : soigner une carte (${COUT_SOIN} ⚡) et faire revivre une carte détruite (${COUT_REVIVRE} ⚡). Détruisez les 5 cartes du bot !`,
+      `Nouveau tour : vos éclairs ont augmenté. Deux actions de plus : soigner une carte (${COUT_SOIN} ⚡) et faire revivre une carte détruite (${COUT_REVIVRE} ⚡). Et il vous reste un objet. Détruisez les 5 cartes du bot !`,
     cible: () => 'eclairs',
     quand: tourJoueur,
   },

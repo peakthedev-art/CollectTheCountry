@@ -95,7 +95,9 @@ export function controlerSucces(
     // Ce succès et son pack n'existaient pas encore quand il a été réclamé.
     const sansSonPack = o.filter((x) => x.id !== s.ouverture);
     const sansLui = { ...avant, succes: avant.succes.filter((x) => x.id !== s.id) };
-    const mesures = mesurer(sansSonPack, sansLui, curieux, TOTAL_PAYS);
+    const actuelles = mesurer(sansSonPack, sansLui, curieux, TOTAL_PAYS);
+    // Badges d'album d'avant le compte des continents et des objets : les pays seuls suffisaient.
+    const mesures = { ...actuelles, album: Math.max(actuelles.album, actuelles.albumPays) };
     const palier = categorie.paliers[s.palier - 1]!;
     // Seuil et gain de la version du palier en vigueur au déblocage (actuelle ou ancienne).
     const versions = versionsPalier(categorie, s.palier).filter((v) => v.gain.pieces === s.pieces);
