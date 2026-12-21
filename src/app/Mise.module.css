@@ -1,3 +1,11 @@
+/* Fond du site acheté au Marché : derrière tout, immobile quand la page défile. */
+.fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .contenu {
   max-width: var(--largeur-max);
   margin: 0 auto;

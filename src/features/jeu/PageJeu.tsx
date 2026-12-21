@@ -224,6 +224,7 @@ export function PageJeu() {
                       <strong>{o.nom}</strong>
                       <small>{o.description}</small>
                     </span>
+                    <em>{objets.includes(o.id) ? '✓ Emporté' : 'Emporter'}</em>
                   </button>
                 </li>
               ))}

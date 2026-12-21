@@ -118,9 +118,8 @@ function objetUtile(partie: Partie): ActionBot | null {
         return c && valeur(c) >= 100 ? { carte: c.uid } : null;
       }
       case 'O4': {
-        const perdues = (l: CarteEnJeu[]) => l.filter((x) => x.defense <= DEGATS_RAFALES).length;
-        const ecart = perdues(surPlateau(adverse)) - perdues(surPlateau(cote));
-        return ecart > 0 || surPlateau(adverse).length >= surPlateau(cote).length + 2 ? {} : null;
+        const visees = surPlateau(adverse);
+        return visees.length >= 2 || visees.some((x) => x.defense <= DEGATS_RAFALES) ? {} : null;
       }
       case 'O5': {
         const c = meilleure(surPlateau(cote).filter((x) => x.defenseMax - x.defense >= 40), (x) => x.defenseMax - x.defense);

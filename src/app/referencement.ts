@@ -37,7 +37,7 @@ export const PAGES: readonly PageReferencee[] = [
     chemin: '/marche',
     titre: 'Marché : packs de cartes et décorations',
     description:
-      'Dépensez les pièces gagnées en jouant : packs classiques, packs de rareté, packs continent et décorations. Aucun achat en argent réel.',
+      'Dépensez les pièces gagnées en jouant : packs classiques, packs de rareté, packs continent, décorations et fonds du site. Aucun achat en argent réel.',
   },
   {
     chemin: '/succes',

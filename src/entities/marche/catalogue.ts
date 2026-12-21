@@ -30,7 +30,10 @@ type ArticleSkin = {
   prix: number;
 };
 
-export type Article = ArticlePack | ArticleSkin;
+/** Fond du site, dessiné par Fond.tsx. */
+type ArticleFond = Omit<ArticleSkin, 'type'> & { type: 'fond' };
+
+export type Article = ArticlePack | ArticleSkin | ArticleFond;
 
 /** Super pack de rareté : 5 cartes, prix du pack de 3 au prorata (arrondi à la centaine). */
 const CARTES_SUPER = 5;
@@ -121,7 +124,23 @@ export const SKINS: readonly ArticleSkin[] = [
   { type: 'skin', id: 'galaxie', nom: 'Galaxie', description: 'Ciel étoilé et nébuleuse', prix: 10000 },
 ];
 
-const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS].map((a) => [a.id, a]));
+/** Fond uni du thème, toujours possédé. */
+export const FOND_DEFAUT = 'fond-uni';
+
+/** Fonds du site : chacun a sa version jour et sa version nuit. */
+export const FONDS: readonly ArticleFond[] = [
+  { type: 'fond', id: FOND_DEFAUT, nom: 'Uni', description: 'La couleur du thème', prix: 0 },
+  { type: 'fond', id: 'fond-logo', nom: 'Grand logo', description: 'Le logo en géant, sur noir ou blanc', prix: 1500 },
+  { type: 'fond', id: 'fond-relief', nom: 'Relief', description: 'Courbes de niveau et sommets', prix: 2000 },
+  { type: 'fond', id: 'fond-passeport', nom: 'Passeport', description: 'Tampons de vingt villes', prix: 3000 },
+  { type: 'fond', id: 'fond-portulan', nom: 'Portulan', description: 'Rose des vents des vieux marins', prix: 3500 },
+  { type: 'fond', id: 'fond-planisphere', nom: 'Planisphère', description: 'Continents et routes maritimes', prix: 5000 },
+  { type: 'fond', id: 'fond-drapeaux', nom: 'Mur de drapeaux', description: 'Des drapeaux du sol au plafond', prix: 6000 },
+  { type: 'fond', id: 'fond-constellations', nom: 'Constellations', description: 'Ciel animé et étoile filante', prix: 9000 },
+  { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
+];
+
+const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...FONDS].map((a) => [a.id, a]));
 
 export function articleParId(id: string): Article | undefined {
   return ARTICLES.get(id);

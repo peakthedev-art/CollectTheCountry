@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Embleme } from '@/shared/Logo';
+import { sonLivre, sonPage } from '@/shared/sons';
 import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
 import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
 import { cartesObtenues, possessions } from '@/entities/joueur/collection';
@@ -75,6 +76,7 @@ function Album() {
       return;
     }
     setLivre('ouverture');
+    if (obtenirDonnees().sons) sonLivre();
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     minuteurCouverture.current = window.setTimeout(() => setLivre('ouvert'), reduit ? 400 : 1600);
   }
@@ -97,6 +99,7 @@ function Album() {
       return;
     }
     setPose(null);
+    if (obtenirDonnees().sons) sonPage();
     setTour({ de: depart, vers, sens: vers > depart ? 'suivant' : 'precedent', phase: double ? 'sortie' : vers > depart ? 'sortie' : 'entree' });
   }
 

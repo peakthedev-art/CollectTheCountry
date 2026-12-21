@@ -142,6 +142,19 @@
   border-top: 4px solid var(--teinte);
 }
 
+/* Fond du site : aperçu au format écran. */
+.apercuFond {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.descriptionFond {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
 .visuel {
   width: min(100%, 120px);
   transition: transform 0.2s;

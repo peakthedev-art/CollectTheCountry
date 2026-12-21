@@ -544,12 +544,8 @@ export function obstacleObjet(partie: Partie, camp: Camp, objet: IdObjet): strin
   if (!cote.objets.includes(objet)) return 'Objet déjà utilisé.';
   if (cote.eclairs < COUT_OBJET) return 'Pas assez d’éclairs.';
   switch (objet) {
-    case 'O4': {
-      const survit = (x: Cote) => x.main.length > 0 || surPlateau(x).some((c) => c.defense > DEGATS_RAFALES);
-      if (surPlateau(adverse).length === 0) return 'Aucune carte adverse sur le plateau.';
-      // Une partie a toujours un vainqueur : pas de destruction totale des deux camps.
-      return survit(cote) || survit(adverse) ? null : 'Les deux camps seraient détruits.';
-    }
+    case 'O4':
+      return surPlateau(adverse).length > 0 ? null : 'Aucune carte adverse sur le plateau.';
     case 'O5':
       if (surPlateau(cote).length < 2) return 'Il faut deux cartes sur votre plateau.';
       return ciblesObjet(partie, camp, objet).length > 0 ? null : 'Aucune de vos cartes n’est abîmée.';
@@ -628,8 +624,8 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
       break;
     }
     case 'O4':
-      for (const x of [camp, campAdverse]) for (const c of surPlateau(suite.cotes[x])) blesser(x, c, DEGATS_RAFALES);
-      detail = `−${DEGATS_RAFALES} à toutes les cartes du plateau`;
+      for (const c of surPlateau(adverse)) blesser(campAdverse, c, DEGATS_RAFALES);
+      detail = `−${DEGATS_RAFALES} à toutes les cartes adverses du plateau`;
       break;
     case 'O5': {
       const c = trouver(cibles.carte);

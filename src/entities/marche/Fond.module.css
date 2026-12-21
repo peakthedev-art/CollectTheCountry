@@ -1,0 +1,204 @@
+/*
+ * Fonds du site. L'attribut data-fond est posé sur <html> (fond choisi : l'en-tête suit) et sur chaque vignette.
+ * --fond : couleur unie ; --motif : couleur du dessin. L'attribut est doublé pour passer devant le thème.
+ */
+[data-fond='fond-uni'][data-fond] {
+  --fond: #18211c;
+  --motif: #f1eee3;
+}
+
+[data-theme='clair'][data-fond='fond-uni'],
+[data-theme='clair'] [data-fond='fond-uni'] {
+  --fond: #e6e9e0;
+  --motif: #1f2722;
+}
+
+[data-fond='fond-logo'][data-fond] {
+  --fond: #000000;
+  --motif: #f1eee3;
+}
+
+[data-theme='clair'][data-fond='fond-logo'],
+[data-theme='clair'] [data-fond='fond-logo'] {
+  --fond: #ffffff;
+  --motif: #1f2722;
+}
+
+[data-fond='fond-relief'][data-fond] {
+  --fond: #1c1912;
+  --motif: #c39a5c;
+}
+
+[data-theme='clair'][data-fond='fond-relief'],
+[data-theme='clair'] [data-fond='fond-relief'] {
+  --fond: #f4ebd8;
+  --motif: #a5763a;
+}
+
+[data-fond='fond-passeport'][data-fond] {
+  --fond: #16202a;
+  --motif: #aab8c4;
+}
+
+[data-theme='clair'][data-fond='fond-passeport'],
+[data-theme='clair'] [data-fond='fond-passeport'] {
+  --fond: #f1f0e4;
+  --motif: #45525e;
+}
+
+[data-fond='fond-portulan'][data-fond] {
+  --fond: #1d2220;
+  --motif: #d9b777;
+}
+
+[data-theme='clair'][data-fond='fond-portulan'],
+[data-theme='clair'] [data-fond='fond-portulan'] {
+  --fond: #f0e5c8;
+  --motif: #7a5526;
+}
+
+[data-fond='fond-planisphere'][data-fond] {
+  --fond: #0e2530;
+  --motif: #7fb0c2;
+}
+
+[data-theme='clair'][data-fond='fond-planisphere'],
+[data-theme='clair'] [data-fond='fond-planisphere'] {
+  --fond: #dfebef;
+  --motif: #3b7288;
+}
+
+[data-fond='fond-drapeaux'][data-fond] {
+  --fond: #141414;
+  --motif: #f1eee3;
+}
+
+[data-theme='clair'][data-fond='fond-drapeaux'],
+[data-theme='clair'] [data-fond='fond-drapeaux'] {
+  --fond: #f5f5f2;
+  --motif: #1f2722;
+}
+
+[data-fond='fond-constellations'][data-fond] {
+  --fond: #0a1026;
+  --motif: #dfe6ff;
+}
+
+[data-theme='clair'][data-fond='fond-constellations'],
+[data-theme='clair'] [data-fond='fond-constellations'] {
+  --fond: #eaedf8;
+  --motif: #34427c;
+}
+
+[data-fond='fond-globe'][data-fond] {
+  --fond: #20161d;
+  --motif: #d99a86;
+}
+
+[data-theme='clair'][data-fond='fond-globe'],
+[data-theme='clair'] [data-fond='fond-globe'] {
+  --fond: #f7ede6;
+  --motif: #9c4a35;
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--fond);
+}
+
+.logo {
+  width: 90%;
+  height: 86%;
+  opacity: 0.24;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  font-family: var(--police-titre);
+  font-weight: 700;
+}
+
+.trait {
+  fill: none;
+  stroke: var(--motif);
+}
+
+.plein {
+  fill: var(--motif);
+  stroke: none;
+}
+
+.vide {
+  fill: var(--fond);
+}
+
+.drapeaux {
+  opacity: 0.65;
+}
+
+.sphere {
+  fill: color-mix(in srgb, var(--motif) 14%, var(--fond));
+}
+
+/* Un méridien vu de face passe d'un bord à l'autre selon un cosinus : c'est la courbe ease-in-out-sine. */
+.meridien {
+  vector-effect: non-scaling-stroke;
+  transform: scaleX(calc(1 - 2 * var(--rang)));
+  animation: tourner 40s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: calc(var(--rang) * -40s);
+}
+
+@keyframes tourner {
+  from {
+    transform: scaleX(-1);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scintille {
+  animation: scintiller 6s ease-in-out infinite;
+}
+
+@keyframes scintiller {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.filante {
+  opacity: 0;
+  animation: filer 14s ease-in infinite;
+}
+
+@keyframes filer {
+  0%,
+  90% {
+    opacity: 0;
+    transform: translate(500px, 160px);
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1300px, 480px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridien,
+  .scintille,
+  .filante {
+    animation: none;
+  }
+}

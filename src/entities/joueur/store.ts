@@ -44,6 +44,8 @@ type DonneesExportees = Historique & {
 export type DonneesJoueur = DonneesExportees & {
   /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
   skinPack: string | null;
+  /** Fond du site choisi (préférence de cet appareil, non exportée). */
+  fondSite: string | null;
   /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
   decks: string[][];
   deckActif: number;
@@ -77,6 +79,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   niveaux: [],
   succes: [],
   skinPack: null,
+  fondSite: null,
   decks: [[], [], []],
   deckActif: 0,
   objetsChoisis: [],
@@ -148,6 +151,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       niveaux: lisibles(NIVEAU, brut.niveaux),
       succes: lisibles(SUCCES, brut.succes),
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
+      fondSite: typeof brut.fondSite === 'string' ? brut.fondSite : null,
       decks: lireDecks(brut.decks),
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
       objetsChoisis: lireObjets(brut.objetsChoisis),
@@ -293,6 +297,8 @@ export function basculerObjet(id: IdObjet): void {
 export const activerSons = (sons: boolean): void => modifier({ sons });
 
 export const choisirSkinPack = (skin: string): void => modifier({ skinPack: skin });
+
+export const choisirFondSite = (fond: string): void => modifier({ fondSite: fond });
 
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
 export function marquerAlbumVu(date: string | null): void {

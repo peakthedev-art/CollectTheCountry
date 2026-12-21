@@ -16,10 +16,13 @@ import {
   PACKS_RARETES,
   SKIN_DEFAUT,
   SKINS,
+  FOND_DEFAUT,
+  FONDS,
   type Article,
   type ArticlePack,
   type CarteTiree,
 } from '@/entities/marche';
+import { Fond } from '@/entities/marche/Fond';
 import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
@@ -35,14 +38,15 @@ type Ouverture = {
 };
 
 /**
- * Marché, en trois rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
- * décorations de pack. Tout se paie en pièces.
+ * Marché, par rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
+ * décorations de pack et fonds du site. Tout se paie en pièces.
  */
 export function PageMarche() {
   const joueur = useJoueur();
   const { achats, skinPack } = joueur;
   const solde = soldePieces(joueur);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
+  const fondsPossedes = useMemo(() => skinsPossedes(achats, FOND_DEFAUT), [achats]);
   const skin = skinPack ?? SKIN_DEFAUT;
   const enLigne = useEnLigne();
   const [aConfirmer, setAConfirmer] = useState<Article | null>(null);
@@ -65,7 +69,7 @@ export function PageMarche() {
       if (article.type === 'pack' && r.ouverture) {
         setOuverture({ numero, article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
       } else {
-        setMessage({ type: 'succes', texte: `Décoration « ${article.nom} » achetée.` });
+        setMessage({ type: 'succes', texte: article.type === 'fond' ? `Fond « ${article.nom} » acheté.` : `Décoration « ${article.nom} » achetée.` });
       }
     } catch (e) {
       setOuverture(null);
@@ -250,6 +254,30 @@ export function PageMarche() {
                   <span>{s.description}</span>
                 </p>
                 {possedes.has(s.id) ? <p className={styles.possede}>Possédée</p> : bouton(s)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.rayon} aria-labelledby="titre-fonds">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-fonds">Fonds du site</h2>
+          <p>
+            Remplacent le fond uni de toutes les pages, en version jour ou nuit selon votre thème ; à choisir dans les{' '}
+            <Link to="/parametres">paramètres</Link>.
+          </p>
+        </header>
+        <ul className={styles.vitrine}>
+          {FONDS.filter((f) => f.prix > 0).map((f) => (
+            <li key={f.id} className={styles.article}>
+              <div className={styles.apercuFond}>
+                <Fond id={f.id} apercu />
+              </div>
+              <div className={styles.corps}>
+                <h3>{f.nom}</h3>
+                <p className={styles.descriptionFond}>{f.description}</p>
+                {fondsPossedes.has(f.id) ? <p className={styles.possede}>Possédé</p> : bouton(f)}
               </div>
             </li>
           ))}

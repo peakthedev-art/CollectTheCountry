@@ -49,6 +49,19 @@
   gap: 1rem;
 }
 
+.fonds {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+}
+
+.apercuFond {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+}
+
 .skin {
   position: relative;
   display: flex;

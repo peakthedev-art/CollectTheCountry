@@ -11,9 +11,9 @@ import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
 import type { Achat, Historique, Ouverture, Signe } from '../../src/shared/evenements.js';
 import { solde } from '../../src/shared/solde.js';
 
-/** Skins déjà achetés. */
-const skinsAchetes = (h: Historique): Set<string> =>
-  new Set(h.achats.filter((a) => articleParId(a.article)?.type === 'skin').map((a) => a.article));
+/** Décorations et fonds déjà achetés : une seule fois chacun. */
+const decorsAchetes = (h: Historique): Set<string> =>
+  new Set(h.achats.filter((a) => articleParId(a.article)?.type !== 'pack').map((a) => a.article));
 
 export async function acheter(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
@@ -21,8 +21,8 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
   if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
   const lu = await lireHistorique(cle, corps);
   if (!lu.ok) return lu;
-  if (article.type === 'skin' && skinsAchetes(lu.historique).has(article.id)) {
-    return refus(409, 'possede', 'Vous possédez déjà cette décoration.');
+  if (article.type !== 'pack' && decorsAchetes(lu.historique).has(article.id)) {
+    return refus(409, 'possede', 'Vous possédez déjà cet article.');
   }
   if (solde(lu.historique) < article.prix) return refus(402, 'solde', 'Pas assez de pièces.');
 
@@ -38,7 +38,7 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
   return { ok: true, achat: { ...achat, sig: await signer(cle, ACHAT.type, achat) }, ...pack };
 }
 
-/** Contrôle à l'export : prix du catalogue, pack relié à son ouverture, skin acheté une seule fois. */
+/** Contrôle à l'export : prix du catalogue, pack relié à son ouverture, décoration ou fond acheté une seule fois. */
 export function controlerAchats(
   achats: readonly Signe<Achat>[],
   ouvertures: ReadonlyMap<string, Ouverture>,

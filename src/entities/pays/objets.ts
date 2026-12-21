@@ -47,7 +47,7 @@ export const CARTES_OBJET: readonly CarteObjet[] = [
     id: 'O4',
     nom: 'Rafales',
    
-    description: `Inflige ${DEGATS_RAFALES} de dégâts à toutes les cartes du plateau, les vôtres comprises.`,
+    description: `Inflige ${DEGATS_RAFALES} de dégâts à toutes les cartes adverses du plateau.`,
   },
   { type: 'objet', id: 'O5', nom: 'ONU', description: 'Retire tous les dégâts d’une de vos cartes pour les mettre sur une autre de vos cartes.' },
   { type: 'objet', id: 'O6', nom: 'Appel', description: 'Échange les cartes de votre main avec celles de votre défausse.' },

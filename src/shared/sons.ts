@@ -263,3 +263,22 @@ export const sonPieces = (): void =>
     }
     frottement(ctx, { a: 0.02, duree: 0.09, f: 350, volume: 0.35, montee: 0.05 });
   });
+
+/** Page de l'album tournée : la feuille se soulève, passe dans l'air et retombe sur les autres. */
+export const sonPage = (): void =>
+  jouer((ctx) => {
+    papier(ctx, { duree: 0.12, grains: 6, f: 2800, volume: 0.18 });
+    frottement(ctx, { a: 0.04, duree: 0.42, f: hasard(1500, 2000), q: 0.5, volume: 0.26, montee: 0.65 });
+    frottement(ctx, { a: 0.46, duree: 0.09, f: 650, volume: 0.35, montee: 0.08 });
+    papier(ctx, { a: 0.46, duree: 0.1, grains: 5, f: 2200, volume: 0.14 });
+  });
+
+/** Album ouvert : la reliure craque, la couverture pivote et se pose à plat (1,4 s, comme l'animation). */
+export const sonLivre = (): void =>
+  jouer((ctx) => {
+    papier(ctx, { a: 0.35, duree: 0.45, grains: 14, f: 900, volume: 0.3 });
+    frottement(ctx, { a: 0.4, duree: 0.8, f: 1100, q: 0.5, volume: 0.18, montee: 0.7 });
+    frappe(ctx, { a: 1.2, f: 85, modes: PEAU, duree: 0.25, volume: 0.45 });
+    frottement(ctx, { a: 1.2, duree: 0.1, f: 380, volume: 0.6, montee: 0.05 });
+    papier(ctx, { a: 1.25, duree: 0.3, grains: 9, f: 2400, volume: 0.14 });
+  });

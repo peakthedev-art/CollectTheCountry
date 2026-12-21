@@ -521,7 +521,12 @@ export function Partie({
                   <SymboleObjet id={intentionActive.action.objet} />
                 </span>
               )}
-              <p className={styles.intention}>{intentionActive.texte}</p>
+              <p className={styles.intention}>
+                {intentionActive.texte}
+                {intentionActive.action.type === 'objet' && (
+                  <small className={styles.effetBot}>{objetParId(intentionActive.action.objet)!.description}</small>
+                )}
+              </p>
             </>
           ) : (
             <p className={styles.consigne}>
@@ -544,7 +549,11 @@ export function Partie({
           <div className={styles.boutons}>
             {moi.objets.map((id) => (
               <button key={id} type="button" className={styles.objet} onClick={() => setMode({ action: 'objet', objet: id, premiere: null })}>
-                <SymboleObjet id={id} /> {objetParId(id)!.nom}
+                <SymboleObjet id={id} />
+                <span>
+                  <strong>{objetParId(id)!.nom}</strong>
+                  <small>{objetParId(id)!.description}</small>
+                </span>
               </button>
             ))}
             <button type="button" className={styles.annuler} onClick={() => setMode(null)}>
