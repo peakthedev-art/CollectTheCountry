@@ -25,9 +25,10 @@
  * exporter     profil, packs, ouvertures, historique
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
- * dev-packs                             serveur local seulement : réserve remise à 5 packs (voir _lib/dev.ts)
+ * dev-packs    dev                      panneau Dev : réserve remise à 5 packs (voir _lib/dev.ts)
+ * dev-acces    dev                      panneau Dev : vérifie le code d'accès
  */
-import { lireDev, remplirReserve } from './_lib/dev.js';
+import { lireDev, remplirReserve, verifierAcces, type AccesDev } from './_lib/dev.js';
 import type { Contexte, Json, Reponse } from './_lib/commun.js';
 import { nouveauJoueur, ouvrir } from './_lib/packs.js';
 import { recycler } from './_lib/recyclage.js';
@@ -55,10 +56,9 @@ const ACTIONS: Record<string, (contexte: Contexte) => Promise<Reponse>> = {
   succes: reclamerSucces,
   exporter,
   verifier: verifierFichier,
+  'dev-packs': remplirReserve,
+  'dev-acces': verifierAcces,
 };
-
-/** Actions du serveur local, inconnues en ligne. */
-const ACTIONS_DEV: typeof ACTIONS = { 'dev-packs': remplirReserve };
 
 function json(statut: number, corps: Json): Response {
   return new Response(JSON.stringify(corps), {
@@ -69,13 +69,13 @@ function json(statut: number, corps: Json): Response {
 
 /**
  * Cœur de la fonction, testable sans Vercel : la clé et l'horloge sont injectées.
- * `options.dev` ouvre les outils de développement : seul vite.config.ts (`npm run dev`) le passe.
+ * `dev` : qui peut utiliser le panneau Dev (en local, tout le monde ; en ligne, qui connaît le code).
  */
 export async function traiter(
   requete: Request,
   cle: string | undefined,
   horloge: () => number = Date.now,
-  options: { dev?: boolean } = {},
+  dev: AccesDev = {},
 ): Promise<Response> {
   const maintenant = horloge();
   const heure = new Date(maintenant).toISOString();
@@ -97,10 +97,9 @@ export async function traiter(
   if (typeof corps !== 'object' || corps === null || Array.isArray(corps)) return erreur(400, 'json', 'Corps JSON invalide.');
 
   const nom = (corps as Json).action;
-  const actions = options.dev === true ? { ...ACTIONS, ...ACTIONS_DEV } : ACTIONS;
-  const action = typeof nom === 'string' && Object.hasOwn(actions, nom) ? actions[nom]! : null;
+  const action = typeof nom === 'string' && Object.hasOwn(ACTIONS, nom) ? ACTIONS[nom]! : null;
   if (!action) return erreur(400, 'action', 'Action inconnue.');
-  const reglages = lireDev(corps as Json, options.dev === true);
+  const reglages = await lireDev(cle, corps as Json, dev);
   if (!reglages.ok) return erreur(reglages.statut, reglages.code, reglages.message);
   const { ok, ...reponse } = await action({ cle, corps: corps as Json, maintenant, heure, dev: reglages.dev });
   if (!ok) {
@@ -115,5 +114,5 @@ export function GET(requete: Request): Promise<Response> {
 }
 
 export function POST(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE);
+  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, { code: process.env.CODE_DEV });
 }

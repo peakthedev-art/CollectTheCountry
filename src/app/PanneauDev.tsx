@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { nomRarete, PROBABILITES, RARETES, RARETES_MUTATION, type Probabilites } from '@/entities/pays';
 import { LOTS_RECOMPENSE, nomLot } from '@/entities/marche';
-import { demanderPacksDev, messageErreur } from '@/entities/joueur/api';
-import { changerReglagesDev, retablirReglagesDev, useReglagesDev } from '@/entities/joueur/dev';
+import { demanderAccesDev, demanderPacksDev, messageErreur } from '@/entities/joueur/api';
+import { changerReglagesDev, retenirCodeDev, retablirReglagesDev, useReglagesDev } from '@/entities/joueur/dev';
 import { definirPacks } from '@/entities/joueur/store';
 import styles from './PanneauDev.module.css';
 
@@ -20,10 +20,48 @@ function lireNombre(texte: string, max: number): number | null {
 }
 
 /**
- * Panneau de développement, sur toutes les pages avec `npm run dev` et jamais en ligne :
- * remet 5 packs et change les probabilités jusqu'au rechargement de la page.
+ * Panneau de développement, sur toutes les pages : remet 5 packs et change les probabilités jusqu'au
+ * rechargement. Libre avec `npm run dev` ; en ligne, il demande d'abord le code secret.
  */
-export default function PanneauDev() {
+export default function PanneauDev({ acces }: { acces: boolean }) {
+  return acces ? <Outils /> : <Code />;
+}
+
+/** Saisie du code d'accès, vérifié par le serveur. */
+function Code() {
+  const [code, setCode] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
+
+  async function valider(e: FormEvent) {
+    e.preventDefault();
+    setEnCours(true);
+    try {
+      await demanderAccesDev(code);
+      retenirCodeDev(code);
+    } catch (erreur) {
+      setMessage(messageErreur(erreur));
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <aside className={styles.dev} aria-label="Outils de développement">
+      <form className={styles.panneau} onSubmit={(e) => void valider(e)}>
+        <label className={styles.code}>
+          Code Dev
+          <input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+        </label>
+        <button type="submit" disabled={enCours || code === ''}>
+          Ouvrir
+        </button>
+        {message && <p role="alert">{message}</p>}
+      </form>
+    </aside>
+  );
+}
+
+function Outils() {
   const { probas, coffre, modifies } = useReglagesDev();
   const [ouvert, setOuvert] = useState(false);
   // Change à chaque retour aux valeurs normales, pour remettre les champs à jour.
@@ -60,6 +98,11 @@ export default function PanneauDev() {
             >
               Probabilités normales
             </button>
+            {!import.meta.env.DEV && (
+              <button type="button" onClick={() => retenirCodeDev(null)}>
+                Fermer l’accès
+              </button>
+            )}
           </div>
           {message && <p role="status">{message}</p>}
           <p>À gauche, la valeur ; à droite, la chance obtenue. Recharger la page remet tout comme avant.</p>

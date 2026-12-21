@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useSearchParams } from 'react-router-dom';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
+import { useAccesDev } from '@/entities/joueur/dev';
 import { preparerSons } from '@/shared/sons';
 import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
 
-/** Panneau de développement : seulement avec `npm run dev`, absent des fichiers mis en ligne. */
-const PanneauDev = import.meta.env.DEV ? lazy(() => import('./PanneauDev')) : null;
+/** Panneau de développement : chargé seulement pour qui y a accès ou le demande avec « ?dev ». */
+const PanneauDev = lazy(() => import('./PanneauDev'));
 
 const VERSION = '1.0.0';
 
@@ -16,6 +17,8 @@ const VERSION = '1.0.0';
 export function Mise() {
   useTheme();
   useReferencement();
+  const accesDev = useAccesDev();
+  const [parametres] = useSearchParams();
   // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite.
   useEffect(() => {
     solderPartieAbandonnee();
@@ -39,9 +42,9 @@ export function Mise() {
         <span aria-hidden="true"> · </span>
         <span>version-{VERSION}</span>
       </footer>
-      {PanneauDev && (
+      {(accesDev || parametres.has('dev')) && (
         <Suspense fallback={null}>
-          <PanneauDev />
+          <PanneauDev acces={accesDev} />
         </Suspense>
       )}
     </>

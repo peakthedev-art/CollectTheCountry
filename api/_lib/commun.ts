@@ -9,8 +9,8 @@ import { verifier } from './hmac.js';
 
 export type Json = Record<string, unknown>;
 
-/** Réglages du serveur local (voir dev.ts) ; en ligne, toujours les règles normales. */
-export type ReglagesDev = { probas: Probabilites; coffre: Record<string, number> | null; forcer: boolean };
+/** Réglages du panneau Dev (voir dev.ts) ; sans accès, toujours les règles normales. `libre` : accès accordé. */
+export type ReglagesDev = { libre: boolean; probas: Probabilites; coffre: Record<string, number> | null; forcer: boolean };
 
 /** Ce que reçoit chaque action : la clé, la requête, l'heure du serveur (en ms et en ISO), les réglages. */
 export type Contexte = { cle: string; corps: Json; maintenant: number; heure: string; dev: ReglagesDev };

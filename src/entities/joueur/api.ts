@@ -18,7 +18,7 @@ import type {
   VictoireSignee,
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
-import { reglagesDev } from './dev';
+import { jointDev, retenirCodeDev } from './dev';
 import { noterHeureServeur } from './horloge';
 import { curiosites, obtenirDonnees } from './store';
 
@@ -46,12 +46,9 @@ export function messageErreur(e: unknown, horsLigne = 'Connexion impossible : r�
 type PackOuvert<O = OuvertureSignee | null> = { ouverture: O; mutation: RareteMutation | null };
 
 async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
-  let corps = demande;
-  if (import.meta.env.DEV) {
-    // Panneau Dev : probabilités changées, jointes à toutes les demandes.
-    const reglages = reglagesDev();
-    if (reglages) corps = { ...demande, dev: { ...reglages, ...(demande.dev as object | undefined) } };
-  }
+  // Panneau Dev : code et probabilités changées, joints à toutes les demandes (rien pour un joueur normal).
+  const dev = jointDev(demande.dev);
+  const corps = dev ? { ...demande, dev } : demande;
   let reponse: Response;
   try {
     reponse = await fetch('/api/jeu', {
@@ -71,6 +68,8 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
   }
   if (typeof donnees.heure === 'string') noterHeureServeur(donnees.heure);
   if (!reponse.ok) {
+    // Code Dev périmé (changé ou retiré sur le serveur) : oublié, pour que le jeu normal continue.
+    if (reponse.status === 403 && donnees.code === 'dev') retenirCodeDev(null);
     throw new ErreurJeu(String(donnees.erreur ?? 'Erreur du serveur.'), String(donnees.code ?? 'serveur'), donnees);
   }
   return donnees as T;
@@ -123,12 +122,17 @@ export function demanderAchat(article: string): Promise<PackOuvert & { achat: Ac
   return appeler({ action: 'acheter', article, ...historique() });
 }
 
-/** Développement seulement : réserve remise à 5 packs. */
-export function demanderPacksDev(): Promise<{ packs: EtatPacksSigne }> {
-  return appeler({ action: 'dev-packs' });
+/** Panneau Dev : le serveur accepte-t-il ce code ? (Sinon, ErreurJeu.) */
+export function demanderAccesDev(code: string): Promise<unknown> {
+  return appeler({ action: 'dev-acces', dev: { code } });
 }
 
-/** Récompense du jour (une par jour, minuit à Paris) ; `forcer`, en développement, ignore cette limite. */
+/** Panneau Dev : réserve remise à 5 packs. */
+export function demanderPacksDev(): Promise<{ packs: EtatPacksSigne }> {
+  return appeler({ action: 'dev-packs', dev: {} });
+}
+
+/** Récompense du jour (une par jour, minuit à Paris) ; `forcer` (panneau Dev) ignore cette limite. */
 export function demanderRecompense(forcer = false): Promise<PackOuvert & { recompense: RecompenseSignee }> {
   return appeler({ action: 'recompense', ...historique(), ...(forcer ? { dev: { forcer: true } } : {}) });
 }

@@ -18,6 +18,7 @@ import {
   type CarteTiree,
 } from '@/entities/marche';
 import { demanderRecompense, messageErreur } from '@/entities/joueur/api';
+import { useAccesDev } from '@/entities/joueur/dev';
 import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
@@ -45,6 +46,7 @@ function useMaintenant(): number {
  */
 export function RecompenseDuJour() {
   const { recompenses, skinPack } = useJoueur();
+  const accesDev = useAccesDev();
   const maintenant = useMaintenant();
   const enLigne = useEnLigne();
   const jour = jourDe(maintenant);
@@ -118,7 +120,7 @@ export function RecompenseDuJour() {
             <p className={styles.doux}>Prochain coffre dans {duree(avantMinuit(maintenant))}.</p>
           </>
         )}
-        {import.meta.env.DEV && duJour && (
+        {accesDev && duJour && (
           <button type="button" onClick={() => void ouvrir(true)} disabled={etat === 'secousse'}>
             Dev : rouvrir un coffre
           </button>

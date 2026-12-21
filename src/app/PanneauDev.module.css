@@ -51,6 +51,22 @@
   color: #c25a45;
 }
 
+.code {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.code input {
+  min-height: 36px;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  background: var(--fond-creux);
+  color: var(--texte);
+  font: inherit;
+}
+
 .boutons {
   display: flex;
   flex-wrap: wrap;

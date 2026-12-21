@@ -39,13 +39,14 @@ export function controlerRecompenses(
   recompenses: readonly Signe<Recompense>[],
   ouvertures: ReadonlyMap<string, Ouverture>,
   reliees: Set<string>,
+  plusieursParJour = false,
 ): Refus | null {
   const ids = new Set<string>();
   const jours = new Set<string>();
   for (const r of recompenses) {
     if (ids.has(r.id)) return incoherent('Une récompense apparaît deux fois.');
     ids.add(r.id);
-    if (jours.has(r.jour) || r.jour !== jourDe(Date.parse(r.date))) return incoherent('Plus d’une récompense le même jour.');
+    if ((jours.has(r.jour) && !plusieursParJour) || r.jour !== jourDe(Date.parse(r.date))) return incoherent('Plus d’une récompense le même jour.');
     jours.add(r.jour);
     const lot = lotParId(r.lot);
     if (!lot) return incoherent('Récompense inconnue.');

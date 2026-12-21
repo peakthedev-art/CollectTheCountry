@@ -49,10 +49,14 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 
 ## Outils de développement
 
-Avec `npm run dev`, un bouton « Dev » en bas à gauche de chaque page remet 5 packs et change les probabilités
-(mutation, raretés, objets, coffre du jour). Rien n'est gardé : recharger la page rend les valeurs normales.
-Au Marché, « Dev : rouvrir un coffre » ignore la limite d'un coffre par jour. Le tout est absent du site en ligne,
-où le serveur refuse ces demandes (`api/_lib/dev.ts`). Une collection remplie ainsi ne peut plus être exportée.
+Un bouton « Dev » en bas à gauche de chaque page remet 5 packs et change les probabilités (mutation, raretés,
+objets, coffre du jour). Rien n'est gardé : recharger la page rend les valeurs normales. Au Marché,
+« Dev : rouvrir un coffre » ignore la limite d'un coffre par jour.
+
+- En local (`npm run dev`) : toujours là.
+- En ligne : définir `CODE_DEV` (12 caractères au moins) sur Vercel, redéployer, puis ouvrir `/?dev` et saisir ce
+  code, retenu ensuite sur l'appareil. Le serveur le contrôle à chaque demande (`api/_lib/dev.ts`) ; sans la
+  variable, tout est refusé.
 
 ## Mise en production (Vercel)
 
