@@ -24,6 +24,9 @@ import { FinNiveau } from './FinNiveau';
 import { Guide } from './Guide';
 import { FinEntrainement } from './FinEntrainement';
 import { CarteCombat, DosCarte } from './CarteCombat';
+import { PileOuFace } from './PileOuFace';
+import { CHUTE_PIECE } from './chutePiece';
+import { sonPileOuFace } from '@/shared/sons';
 import { IconeRole } from './IconeRole';
 import {
   attaquer,
@@ -177,6 +180,8 @@ export function Partie({
   });
   /** Carte de la main choisie pendant le placement. */
   const [aPlacer, setAPlacer] = useState<string | null>(null);
+  /** Partie prête à démarrer, montrée quand la pièce du pile ou face est retombée. */
+  const [lancee, setLancee] = useState<EtatPartie | null>(null);
   /** Confirmation avant d'abandonner (compte comme une défaite). */
   const [abandon, setAbandon] = useState(false);
   // Entraînement : bulles du guide, pas de minuteur ; fini (gagné ou perdu), le tuto est fait.
@@ -484,11 +489,16 @@ export function Partie({
               type="button"
               className={styles.finTour}
               data-guide="commencer"
-              disabled={!pret}
+              disabled={!pret || lancee !== null}
               onClick={() => {
                 if (placement.defenseur && placement.attaquant) {
-                  // Entraînement : le joueur commence toujours.
-                  jouer(commencer(partie, placement.defenseur, placement.attaquant, entrainement ? () => 0 : undefined));
+                  // Entraînement : le joueur commence toujours, donc sans pile ou face.
+                  if (entrainement) {
+                    jouer(commencer(partie, placement.defenseur, placement.attaquant, () => 0));
+                    return;
+                  }
+                  setLancee(commencer(partie, placement.defenseur, placement.attaquant));
+                  if (obtenirDonnees().sons) sonPileOuFace(CHUTE_PIECE / 1000);
                 }
               }}
             >
@@ -835,6 +845,17 @@ export function Partie({
       <div className={styles.actions} aria-live="polite">
         {barre()}
       </div>
+
+      {lancee && (
+        <PileOuFace
+          premier={lancee.tour}
+          adversaire={campagne ? campagne.adversaire.nom : 'le bot'}
+          onFin={() => {
+            jouer(lancee);
+            setLancee(null);
+          }}
+        />
+      )}
 
       {entrainement && (enCours || enPlacement) && (
         <Guide

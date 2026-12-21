@@ -273,7 +273,7 @@ function placementBot(partie: Partie): { defenseur: string; attaquant: string } 
 
 /**
  * Fin du placement : les deux camps posent gratuitement leur défenseur et leur attaquant,
- * puis le premier joueur est tiré au sort et la partie commence.
+ * puis le premier joueur est tiré à pile ou face (face : le joueur, pile : le bot) et la partie commence.
  */
 export function commencer(partie: Partie, defenseur: string, attaquant: string, alea: Alea = Math.random): Partie {
   const main = partie.cotes.joueur.main;
@@ -300,7 +300,7 @@ export function commencer(partie: Partie, defenseur: string, attaquant: string, 
   const premier: Camp = alea() < 0.5 ? 'joueur' : 'bot';
   suite.cotes[adversaire(premier)].eclairs += BONUS_SECOND;
   debutTour(suite, premier);
-  noter(suite, premier === 'joueur' ? 'Tirage au sort : vous commencez.' : 'Tirage au sort : le bot commence.');
+  noter(suite, premier === 'joueur' ? 'Tirage au sort, face : vous commencez.' : 'Tirage au sort, pile : le bot commence.');
   return suite;
 }
 

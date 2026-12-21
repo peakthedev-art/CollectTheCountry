@@ -15,7 +15,8 @@ import { solde } from '../../src/shared/solde.js';
 const skinsAchetes = (h: Historique): Set<string> =>
   new Set(h.achats.filter((a) => articleParId(a.article)?.type === 'skin').map((a) => a.article));
 
-export async function acheter({ cle, corps, heure }: Contexte): Promise<Reponse> {
+export async function acheter(contexte: Contexte): Promise<Reponse> {
+  const { cle, corps, heure } = contexte;
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
   if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
   const lu = await lireHistorique(cle, corps);
@@ -25,7 +26,7 @@ export async function acheter({ cle, corps, heure }: Contexte): Promise<Reponse>
   }
   if (solde(lu.historique) < article.prix) return refus(402, 'solde', 'Pas assez de pièces.');
 
-  const pack = article.type === 'pack' ? await ouvrirPack(cle, heure, article.id) : AUCUN_PACK;
+  const pack = article.type === 'pack' ? await ouvrirPack(contexte, article.id) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const achat: Achat = {
     id: identifiantAleatoire(),

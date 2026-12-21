@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { preparerSons } from '@/shared/sons';
@@ -6,6 +6,9 @@ import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
+
+/** Panneau de développement : seulement avec `npm run dev`, absent des fichiers mis en ligne. */
+const PanneauDev = import.meta.env.DEV ? lazy(() => import('./PanneauDev')) : null;
 
 const VERSION = '1.0.0';
 
@@ -36,6 +39,11 @@ export function Mise() {
         <span aria-hidden="true"> · </span>
         <span>version-{VERSION}</span>
       </footer>
+      {PanneauDev && (
+        <Suspense fallback={null}>
+          <PanneauDev />
+        </Suspense>
+      )}
     </>
   );
 }

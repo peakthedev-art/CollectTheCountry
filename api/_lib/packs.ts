@@ -5,7 +5,7 @@ import { signerOuverture } from './ouverture.js';
 import { tirerPack } from './tirage.js';
 import { CARTES_PAR_PACK, RESERVE_MAX, calculerReserve, etatApresOuverture, etatValide, type EtatPacks } from '../../src/shared/packs.js';
 
-const signerPacks = async (cle: string, etat: EtatPacks) => ({ ...etat, sig: await signer(cle, 'packs', etat) });
+export const signerPacks = async (cle: string, etat: EtatPacks) => ({ ...etat, sig: await signer(cle, 'packs', etat) });
 
 /** Un nouveau joueur commence avec la réserve pleine, à l'heure du serveur. */
 export async function nouveauJoueur({ cle, heure }: Contexte): Promise<Reponse> {
@@ -13,7 +13,7 @@ export async function nouveauJoueur({ cle, heure }: Contexte): Promise<Reponse> 
 }
 
 /** Ouvre un pack gratuit : ouverture signée et nouvel état de la réserve. */
-export async function ouvrir({ cle, corps, maintenant, heure }: Contexte): Promise<Reponse> {
+export async function ouvrir({ cle, corps, maintenant, heure, dev }: Contexte): Promise<Reponse> {
   if (typeof corps.packs !== 'object' || corps.packs === null) return refus(400, 'etat', 'État des packs manquant.');
   const { reserve, depuis, sig } = corps.packs as Json;
   const etat = { reserve, depuis };
@@ -28,7 +28,7 @@ export async function ouvrir({ cle, corps, maintenant, heure }: Contexte): Promi
   }
   return {
     ok: true,
-    ...(await signerOuverture(cle, heure, tirerPack(CARTES_PAR_PACK))),
+    ...(await signerOuverture(cle, heure, tirerPack(CARTES_PAR_PACK, { probas: dev.probas }))),
     packs: await signerPacks(cle, etatApresOuverture(etat, maintenant)),
   };
 }

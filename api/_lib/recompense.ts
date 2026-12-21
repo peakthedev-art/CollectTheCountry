@@ -11,16 +11,17 @@ import { RECOMPENSE } from './evenements.js';
 import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
 import type { Ouverture, Recompense, Signe } from '../../src/shared/evenements.js';
 
-export async function reclamer({ cle, corps, maintenant, heure }: Contexte): Promise<Reponse> {
+export async function reclamer(contexte: Contexte): Promise<Reponse> {
+  const { cle, corps, maintenant, heure, dev } = contexte;
   const lues = await lireListe(cle, RECOMPENSE, corps.recompenses);
   if (!lues.ok) return lues;
   const jour = jourDe(maintenant);
-  if (lues.liste.some((r) => r.jour === jour)) {
+  if (!dev.forcer && lues.liste.some((r) => r.jour === jour)) {
     return refus(409, 'deja', 'Récompense du jour déjà récupérée. Revenez demain !');
   }
 
-  const lot = tirerSelon(LOTS_RECOMPENSE, (l) => l.chance);
-  const pack = lot.type === 'pack' ? await ouvrirPack(cle, heure, lot.article) : AUCUN_PACK;
+  const lot = tirerSelon(LOTS_RECOMPENSE, (l) => dev.coffre?.[l.id] ?? l.chance);
+  const pack = lot.type === 'pack' ? await ouvrirPack(contexte, lot.article) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Lot inconnu.');
   const recompense: Recompense = {
     id: identifiantAleatoire(),

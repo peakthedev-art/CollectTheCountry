@@ -66,7 +66,7 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
   const partie = await partieEnCours(contexte, DUREE_MIN);
   if (!partie.ok) return partie;
 
-  const pack = await ouvrirPack(cle, heure, PACK_VICTOIRE);
+  const pack = await ouvrirPack(contexte, PACK_VICTOIRE);
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const victoire: Victoire = {
     id: identifiantAleatoire(),

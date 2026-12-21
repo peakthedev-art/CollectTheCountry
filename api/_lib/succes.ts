@@ -29,7 +29,8 @@ function lireCuriosites(v: unknown): Curiosites {
 }
 
 /** `categorie`, `palier` : le badge à débloquer ; avec toutes les ouvertures, l'historique et les curiosités. */
-export async function reclamerSucces({ cle, corps, heure }: Contexte): Promise<Reponse> {
+export async function reclamerSucces(contexte: Contexte): Promise<Reponse> {
+  const { cle, corps, heure } = contexte;
   const categorie = typeof corps.categorie === 'string' ? categorieParId(corps.categorie) : undefined;
   const { palier } = corps;
   if (!categorie || !palierValide(palier)) return refus(400, 'requete', 'Succès inconnu.');
@@ -44,7 +45,7 @@ export async function reclamerSucces({ cle, corps, heure }: Contexte): Promise<R
   if (!atteint(categorie.paliers[palier - 1]!, mesures)) return refus(409, 'pas-atteint', 'Objectif pas encore atteint.');
 
   const gain = gainSucces(categorie, palier);
-  const pack = gain.pack ? await ouvrirPack(cle, heure, gain.pack) : AUCUN_PACK;
+  const pack = gain.pack ? await ouvrirPack(contexte, gain.pack) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const succes: Succes = {
     id: identifiantAleatoire(),

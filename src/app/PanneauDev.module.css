@@ -1,0 +1,105 @@
+/* Outils de développement : volontairement bruts, pour ne pas les confondre avec le jeu. */
+.dev {
+  position: fixed;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 40;
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.dev button {
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  border: 1px dashed #c25a45;
+  border-radius: 4px;
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dev button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.poignee {
+  opacity: 0.8;
+}
+
+.panneau {
+  width: min(360px, calc(100vw - 1rem));
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px dashed #c25a45;
+  border-radius: 6px;
+  background: var(--fond-eleve);
+  box-shadow: var(--ombre);
+}
+
+.panneau p {
+  margin: 0.5rem 0;
+  color: var(--texte-doux);
+}
+
+.panneau .alerte {
+  color: #c25a45;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.groupes {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.groupes fieldset {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0.6rem 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+}
+
+.groupes legend {
+  font-weight: 700;
+}
+
+.champ {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem 4.8rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.champ input {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  background: var(--fond-creux);
+  color: var(--texte);
+  font: inherit;
+  text-align: right;
+}
+
+.champ input[aria-invalid='true'] {
+  border-color: #c25a45;
+}
+
+.champ output {
+  text-align: right;
+  color: var(--texte-doux);
+}

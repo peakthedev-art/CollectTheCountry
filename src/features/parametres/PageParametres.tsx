@@ -48,7 +48,7 @@ export function PageParametres() {
         <h2>Sons</h2>
         <label className={styles.option}>
           <input type="checkbox" checked={sons} onChange={(e) => activerSons(e.target.checked)} />
-          Sons des packs, des cartes et du marché
+          Sons des packs, des cartes, du marché et du pile ou face
         </label>
       </section>
 

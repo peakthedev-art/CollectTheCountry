@@ -40,7 +40,8 @@ export async function debuterNiveau({ cle, corps, heure }: Contexte): Promise<Re
 }
 
 /** Victoire à un niveau : signée la première fois ou si elle bat le record, payée pour les étoiles nouvelles. */
-export async function terminerNiveau({ cle, corps, maintenant, heure }: Contexte): Promise<Reponse> {
+export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
+  const { cle, corps, maintenant, heure } = contexte;
   const jeton = await lireAuthentique(cle, JETON_NIVEAU, corps.partie);
   if (!jeton) return refus(403, 'signature', 'Partie inconnue.');
   const duree = controlerDuree(jeton.date, maintenant, DUREE_MIN);
@@ -56,7 +57,7 @@ export async function terminerNiveau({ cle, corps, maintenant, heure }: Contexte
   if (etoiles <= record) return refus(409, 'deja', 'Pas mieux que votre record.');
 
   const recompense = recompenseNiveau(jeton.niveau, etoiles, record);
-  const pack = recompense.pack ? await ouvrirPack(cle, heure, recompense.pack) : AUCUN_PACK;
+  const pack = recompense.pack ? await ouvrirPack(contexte, recompense.pack) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const niveau: Niveau = {
     id: identifiantAleatoire(),

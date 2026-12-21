@@ -240,6 +240,19 @@ export const sonCarte = (type: SonCarte): void =>
     }
   });
 
+/** Pile ou face : l'ongle fait tinter la pièce, elle retombe à `chute` s près et rebondit de plus en plus vite. */
+export const sonPileOuFace = (chute: number): void =>
+  jouer((ctx) => {
+    frappe(ctx, { f: 2900, modes: METAL, duree: 1.1, volume: 0.13 });
+    frottement(ctx, { duree: 0.02, f: 4500, volume: 0.25 });
+    // Elle touche la table à 82 % du lancer, comme dans l'animation, puis après son petit rebond.
+    [0.82, 1, 1.05, 1.08].forEach((part, i) => {
+      const force = 1 - i * 0.25;
+      frappe(ctx, { a: chute * part, f: 2700, modes: METAL, duree: 0.25, volume: 0.13 * force });
+      frottement(ctx, { a: chute * part, duree: 0.05, f: 500, volume: 0.4 * force, montee: 0.05 });
+    });
+  });
+
 /** Achat ou vente : une poignée de pièces posée sur le comptoir. */
 export const sonPieces = (): void =>
   jouer((ctx) => {

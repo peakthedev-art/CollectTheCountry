@@ -8,7 +8,7 @@ import { construireCartesContinent } from '../../src/entities/pays/cartesContine
 import { estCarteObjet } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire, tirerPack, type Tirage } from './tirage.js';
-import { incoherent, lireListe, refus, type Json, type Refus, type Sorte } from './commun.js';
+import { incoherent, lireListe, refus, type Contexte, type Json, type Refus, type Sorte } from './commun.js';
 import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
 
@@ -51,10 +51,10 @@ export async function signerOuverture(cle: string, heure: string, tirage: Tirage
 }
 
 /** Tire et signe un pack du catalogue (acheté ou gagné) ; null si l'article n'est pas un pack. */
-export async function ouvrirPack(cle: string, heure: string, idArticle: string): Promise<PackOuvert | null> {
+export async function ouvrirPack({ cle, heure, dev }: Contexte, idArticle: string): Promise<PackOuvert | null> {
   const article = articleParId(idArticle);
   if (article?.type !== 'pack') return null;
-  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true }));
+  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true, probas: dev.probas }));
 }
 
 /**

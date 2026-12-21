@@ -1,0 +1,198 @@
+/* Pile ou face : la pièce part vers le haut en tournant, retombe et rebondit (2,2 s, voir chutePiece.ts). */
+.fond {
+  --taille: clamp(120px, 34vw, 170px);
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20vh 1rem 1rem;
+  background: rgba(14, 19, 16, 0.88);
+  color: #f1eee3;
+  text-align: center;
+  perspective: 900px;
+  animation: apparition 0.2s ease-out;
+}
+
+.lancer {
+  width: var(--taille);
+  height: var(--taille);
+  transform-style: preserve-3d;
+  animation: lancer 2.2s both;
+}
+
+.piece {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: tourne-face 2.2s both;
+}
+
+.piece[data-resultat='pile'] {
+  transform: rotateX(180deg);
+  animation-name: tourne-pile;
+}
+
+.cote {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid #9a6a06;
+  border-radius: 50%;
+  background: #e9bd4a;
+  box-shadow: inset 0 0 0 4px #f3d47f;
+  color: #5a3d05;
+  font-family: var(--police-titre);
+  font-size: calc(var(--taille) * 0.13);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  backface-visibility: hidden;
+}
+
+.cote[data-cote='pile'] {
+  background: #d8a63a;
+  transform: rotateX(180deg);
+}
+
+.cote strong {
+  font-size: calc(var(--taille) * 0.46);
+  line-height: 1;
+}
+
+.embleme {
+  width: 50%;
+}
+
+.ombre {
+  width: calc(var(--taille) * 0.8);
+  height: 12px;
+  margin-top: 0.75rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  animation: ombre 2.2s both;
+}
+
+.regle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regle li {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(241, 238, 227, 0.35);
+  border-radius: var(--rayon-petit);
+}
+
+.regle li[data-gagne] {
+  border-color: #e9bd4a;
+  background: #e9bd4a;
+  color: #2a2008;
+  font-weight: 700;
+}
+
+/* Place gardée d'avance : rien ne bouge quand le résultat s'affiche. */
+.resultat {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-height: 6rem;
+  margin: 1.25rem 0 0;
+}
+
+.resultat strong {
+  font-family: var(--police-titre);
+  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  line-height: 1.15;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lancer {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  42% {
+    transform: translateY(-32vh);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4);
+  }
+  82% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  90% {
+    transform: translateY(-3vh);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes tourne-face {
+  from {
+    transform: rotateX(0);
+  }
+  82%,
+  to {
+    transform: rotateX(2160deg);
+  }
+}
+
+@keyframes tourne-pile {
+  from {
+    transform: rotateX(0);
+  }
+  82%,
+  to {
+    transform: rotateX(1980deg);
+  }
+}
+
+@keyframes ombre {
+  42% {
+    transform: scale(0.45);
+    opacity: 0.4;
+  }
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Mouvements réduits : la pièce est cachée, puis montrée du bon côté avec le résultat. */
+@media (prefers-reduced-motion: reduce) {
+  .piece,
+  .ombre {
+    animation: none;
+  }
+
+  .lancer {
+    animation: devoile 2.2s step-end both;
+  }
+
+  @keyframes devoile {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

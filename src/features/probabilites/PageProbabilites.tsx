@@ -289,7 +289,7 @@ export function PageProbabilites() {
         {/* Réglages du moteur et de la campagne (features/jeu), à garder en accord avec eux. */}
         <ul className={styles.liste}>
           <li>
-            <strong>Premier joueur</strong> : tiré à pile ou face, 50 % chacun.
+            <strong>Premier joueur</strong> : pile ou face, 50 % chacun. Face, vous commencez ; pile, c’est le bot.
           </li>
           <li>
             <strong>Dégâts d’une attaque</strong> : un nombre entier au hasard entre 50 % et 100 % du pouvoir de la carte,

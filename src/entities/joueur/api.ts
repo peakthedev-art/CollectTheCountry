@@ -18,6 +18,7 @@ import type {
   VictoireSignee,
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
+import { reglagesDev } from './dev';
 import { noterHeureServeur } from './horloge';
 import { curiosites, obtenirDonnees } from './store';
 
@@ -44,7 +45,13 @@ export function messageErreur(e: unknown, horsLigne = 'Connexion impossible : r�
 /** Pack tiré par le serveur ; la mutation sert seulement à l'animation d'ouverture. */
 type PackOuvert<O = OuvertureSignee | null> = { ouverture: O; mutation: RareteMutation | null };
 
-async function appeler<T>(corps: Record<string, unknown>): Promise<T> {
+async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
+  let corps = demande;
+  if (import.meta.env.DEV) {
+    // Panneau Dev : probabilités changées, jointes à toutes les demandes.
+    const reglages = reglagesDev();
+    if (reglages) corps = { ...demande, dev: { ...reglages, ...(demande.dev as object | undefined) } };
+  }
   let reponse: Response;
   try {
     reponse = await fetch('/api/jeu', {
@@ -116,9 +123,14 @@ export function demanderAchat(article: string): Promise<PackOuvert & { achat: Ac
   return appeler({ action: 'acheter', article, ...historique() });
 }
 
-/** Récompense du jour (une par jour, minuit à Paris). */
-export function demanderRecompense(): Promise<PackOuvert & { recompense: RecompenseSignee }> {
-  return appeler({ action: 'recompense', ...historique() });
+/** Développement seulement : réserve remise à 5 packs. */
+export function demanderPacksDev(): Promise<{ packs: EtatPacksSigne }> {
+  return appeler({ action: 'dev-packs' });
+}
+
+/** Récompense du jour (une par jour, minuit à Paris) ; `forcer`, en développement, ignore cette limite. */
+export function demanderRecompense(forcer = false): Promise<PackOuvert & { recompense: RecompenseSignee }> {
+  return appeler({ action: 'recompense', ...historique(), ...(forcer ? { dev: { forcer: true } } : {}) });
 }
 
 /** Jeton signé de début de partie contre le bot (nécessaire pour gagner un pack). */

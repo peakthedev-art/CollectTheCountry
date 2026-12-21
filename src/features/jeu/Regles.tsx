@@ -37,7 +37,7 @@ const FICHES: readonly Fiche[] = [
     texte: (
       <>
         Avant le premier tour, chacun pose gratuitement un défenseur et un attaquant à {COUT_PLACEMENT_MAX} ⚡ ou moins
-        (il en faut {CARTES_PLACEMENT} dans le deck). Puis le premier joueur est tiré au sort ; le second reçoit{' '}
+        (il en faut {CARTES_PLACEMENT} dans le deck). Puis pile ou face : face, vous commencez ; pile, c’est l’adversaire. Le second reçoit{' '}
         {BONUS_SECOND} ⚡ de plus.
       </>
     ),

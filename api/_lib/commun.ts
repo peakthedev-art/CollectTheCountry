@@ -3,13 +3,17 @@
  * événements signés que le navigateur renvoie, durée des parties.
  */
 import { lireSigne, parDate, type Forme, type Signe } from '../../src/shared/evenements.js';
+import type { Probabilites } from '../../src/entities/pays/probabilites.js';
 import type { ValeurSignable } from '../../src/shared/signature/index.js';
 import { verifier } from './hmac.js';
 
 export type Json = Record<string, unknown>;
 
-/** Ce que reçoit chaque action : la clé, la requête, l'heure du serveur (en ms et en ISO). */
-export type Contexte = { cle: string; corps: Json; maintenant: number; heure: string };
+/** Réglages du serveur local (voir dev.ts) ; en ligne, toujours les règles normales. */
+export type ReglagesDev = { probas: Probabilites; coffre: Record<string, number> | null; forcer: boolean };
+
+/** Ce que reçoit chaque action : la clé, la requête, l'heure du serveur (en ms et en ISO), les réglages. */
+export type Contexte = { cle: string; corps: Json; maintenant: number; heure: string; dev: ReglagesDev };
 
 /** Réponse d'une action : ses données (renvoyées telles quelles) ou un refus. */
 export type Refus = { ok: false; statut: number; code: string; message: string; extra?: Json };
