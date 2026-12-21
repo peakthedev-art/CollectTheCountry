@@ -46,12 +46,13 @@ function progression(p: Palier, mesures: Mesures): string {
 
 /**
  * Succès : une carte par catégorie, 4 badges à débloquer dans l'ordre (Bronze, Argent, Doré, Diamant),
- * chacun avec son défi et sa récompense ; le serveur vérifie et signe chaque badge.
+ * dont on voit le défi et la récompense en le touchant ; le serveur vérifie et signe chaque badge.
  */
 export function PageSucces() {
   const joueur = useJoueur();
   const enLigne = useEnLigne();
   const mesures = useMemo(() => mesuresJoueur(joueur), [joueur]);
+  const [choisi, setChoisi] = useState<{ categorie: string; palier: number } | null>(null);
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<{ categorie: string; texte: string } | null>(null);
   const [gain, setGain] = useState<{ categorie: string; texte: string } | null>(null);
@@ -93,8 +94,8 @@ export function PageSucces() {
     <>
       <h1 className={page.titre}>Succès</h1>
       <p className={page.intro}>
-        Quatre badges par catégorie, à débloquer dans l’ordre : Bronze, Argent, Doré puis Diamant. Chaque badge montre
-        son défi et sa récompense.
+        Quatre badges par catégorie, à débloquer dans l’ordre : Bronze, Argent, Doré puis Diamant. Touchez un badge pour
+        voir son défi et sa récompense.
       </p>
       <p className={styles.total}>
         🏅 <strong>{obtenusTotal}</strong> / {CATEGORIES_SUCCES.length * PALIERS} badges
@@ -103,8 +104,9 @@ export function PageSucces() {
       <ul className={styles.categories}>
         {CATEGORIES_SUCCES.map((c) => {
           const obtenus = paliersObtenus(joueur.succes, c.id);
+          const palierChoisi = choisi?.categorie === c.id ? choisi.palier : null;
           return (
-            <li key={c.id} className={styles.categorie}>
+            <li key={c.id} className={styles.categorie} data-ouverte={palierChoisi !== null || undefined}>
               <div className={styles.entete}>
                 <span className={styles.emoji} aria-hidden="true">
                   {c.emoji}
@@ -115,32 +117,45 @@ export function PageSucces() {
                     {obtenus} / {PALIERS} badges
                   </small>
                 </span>
-                <div className={styles.badges} aria-hidden="true">
-                  {BADGES.map((b) => (
-                    <span key={b.id} className={styles.emplacement} data-etat={etatDe(c, b.palier)}>
-                      <span className={styles.badge} data-badge={b.id} data-etat={etatDe(c, b.palier)}>
-                        <span className={styles.motif}>{c.emoji}</span>
-                      </span>
-                      <span className={styles.nomBadge}>{b.nom}</span>
-                    </span>
-                  ))}
+                <div className={styles.badges} role="group" aria-label={`Badges ${c.nom}`}>
+                  {BADGES.map((b) => {
+                    const etat = etatDe(c, b.palier);
+                    const actif = palierChoisi === b.palier;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        className={styles.emplacement}
+                        data-etat={etat}
+                        aria-pressed={actif}
+                        aria-label={`${c.nom}, badge ${b.nom} : ${
+                          etat === 'obtenu' ? 'obtenu' : etat === 'pret' ? 'prêt à débloquer' : 'verrouillé'
+                        }`}
+                        onClick={() => setChoisi(actif ? null : { categorie: c.id, palier: b.palier })}
+                      >
+                        <span className={styles.badge} data-badge={b.id} data-etat={etat}>
+                          <span className={styles.motif} aria-hidden="true">
+                            {c.emoji}
+                          </span>
+                        </span>
+                        <span className={styles.nomBadge}>{b.nom}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <ol className={styles.paliers}>
-                {BADGES.map((b) => (
-                  <Details
-                    key={b.id}
-                    categorie={c}
-                    palier={b.palier}
-                    etat={etatDe(c, b.palier)}
-                    mesures={mesures}
-                    enCours={enCours}
-                    enLigne={enLigne}
-                    onDebloquer={() => void debloquer(c, b.palier)}
-                  />
-                ))}
-              </ol>
+              {palierChoisi !== null && (
+                <Details
+                  categorie={c}
+                  palier={palierChoisi}
+                  etat={etatDe(c, palierChoisi)}
+                  mesures={mesures}
+                  enCours={enCours}
+                  enLigne={enLigne}
+                  onDebloquer={() => void debloquer(c, palierChoisi)}
+                />
+              )}
               {gain?.categorie === c.id && (
                 <p className={styles.gain} role="status">
                   {gain.texte}
@@ -171,7 +186,7 @@ export function PageSucces() {
   );
 }
 
-/** Un badge : son défi, où en est le joueur, sa récompense, et le bouton pour le débloquer. */
+/** Badge touché : son défi, où en est le joueur, sa récompense, et le bouton pour le débloquer. */
 function Details({
   categorie,
   palier,
@@ -198,7 +213,7 @@ function Details({
         ? `Après le badge ${BADGES[palier - 2]!.nom}`
         : progression(p, mesures);
   return (
-    <li className={styles.details} data-etat={etat}>
+    <div className={styles.details} data-etat={etat}>
       <span className={styles.miniBadge} data-badge={badge.id} aria-hidden="true" />
       <span className={styles.objectif}>
         <strong>
@@ -223,6 +238,6 @@ function Details({
           {enCours === `${categorie.id}-${palier}` ? 'Déblocage…' : 'Débloquer'}
         </button>
       )}
-    </li>
+    </div>
   );
 }

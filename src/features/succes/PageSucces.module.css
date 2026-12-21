@@ -56,6 +56,14 @@
   padding: 0.25rem;
   border: 0;
   border-radius: var(--rayon-petit);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.emplacement:hover .badge {
+  transform: translateY(-3px) scale(1.04);
 }
 
 .nomBadge {
@@ -189,12 +197,14 @@
   }
 }
 
-/* Les 4 badges de la catégorie, chacun avec son défi et sa récompense. */
-.paliers {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  border-top: 1px solid var(--bordure);
+.categorie[data-ouverte] {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--bordure));
+}
+
+/* Badge touché : entouré, et son défi et sa récompense sous la ligne. */
+.emplacement[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .details {
@@ -202,11 +212,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  padding: 0.65rem 0;
-}
-
-.details + .details {
-  border-top: 1px dashed var(--bordure);
+  margin: 1rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--bordure);
 }
 
 .details[data-etat='obtenu'] .objectif small {
@@ -217,13 +225,6 @@
 .details[data-etat='cache'] .objectif,
 .details[data-etat='cache'] .recompense {
   opacity: 0.65;
-}
-
-.details[data-etat='pret'] {
-  margin: 0.25rem -0.5rem;
-  padding: 0.65rem 0.5rem;
-  border-radius: var(--rayon-petit);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .recompense {
