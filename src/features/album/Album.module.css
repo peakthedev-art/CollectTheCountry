@@ -451,6 +451,21 @@
   object-fit: contain;
 }
 
+/* Pays de la carte du continent : gris tant qu'on n'a pas sa carte, colorié ensuite. */
+.paysCarte {
+  fill: #7d8594;
+  fill-opacity: 0.55;
+  stroke: #c9a35a;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  transition: fill 0.4s, fill-opacity 0.4s;
+}
+
+.paysCarte[data-possede] {
+  fill: var(--accent);
+  fill-opacity: 0.9;
+}
+
 .caseContinent {
   flex: 0 0 34%;
   aspect-ratio: 5 / 7;

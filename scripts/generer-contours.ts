@@ -1,6 +1,7 @@
 /**
  * Génère les silhouettes grises des cases vides de l'album (public/contours/CODE.svg)
- * et les cartes stylisées des continents (public/continents/ID.svg).
+ * et les cartes stylisées des continents (public/continents/ID.svg), plus leurs tracés pays par pays
+ * (src/data/continents.json) pour colorier dans l'album les pays dont on a la carte.
  * Source : Natural Earth via le paquet world-atlas (domaine public) : 1:10m pour les
  * silhouettes (Tuvalu n'existe pas en 1:50m), 1:50m pour les continents.
  *
@@ -161,7 +162,7 @@ const GRIS = '#7d8594';
 await rm(new URL('public/contours/', racine), { recursive: true, force: true });
 await mkdir(new URL('public/contours/', racine), { recursive: true });
 const sansForme: string[] = [];
-const formesParContinent = new Map<string, Feature<Geometry>[]>();
+const formesParContinent = new Map<string, { code: string; forme: Feature<Geometry> }[]>();
 
 function trouver(index: Index, code: string): Feature<Geometry, { name: string }> | undefined {
   const source = numeros.get(code);
@@ -176,10 +177,10 @@ for (const p of pays) {
   }
   const liste = formesParContinent.get(p.continent) ?? [];
   const formeContinent = trouver(moyen, p.code);
-  if (formeContinent) liste.push(formeContinent);
+  if (formeContinent) liste.push({ code: p.code, forme: formeContinent });
   for (const nom of RATTACHEMENTS[p.code] ?? []) {
     const r = moyen.parNom.get(nom);
-    if (r) liste.push(r);
+    if (r) liste.push({ code: p.code, forme: r });
   }
   formesParContinent.set(p.continent, liste);
 
@@ -202,12 +203,18 @@ for (const p of pays) {
 
 await rm(new URL('public/continents/', racine), { recursive: true, force: true });
 await mkdir(new URL('public/continents/', racine), { recursive: true });
+/** Par continent : le tracé de chaque pays (code → chemin SVG), dans un repère 300 × 220. */
+const traces: Record<string, Record<string, string>> = {};
 for (const [continent, liste] of formesParContinent) {
-  const collection: FeatureCollection = { type: 'FeatureCollection', features: liste };
+  const collection: FeatureCollection = { type: 'FeatureCollection', features: liste.map((x) => x.forme) };
   const projection = projectionPour(collection, [300, 220], 6);
-  const chemins = liste
-    .map((f) => tracer(f, projection, 1.5, 1.2))
-    .filter(Boolean)
+  const parCode: Record<string, string> = {};
+  for (const { code, forme } of liste) {
+    const d = tracer(forme, projection, 1.5, 1.2);
+    if (d) parCode[code] = (parCode[code] ?? '') + d;
+  }
+  traces[continent] = parCode;
+  const chemins = Object.values(parCode)
     .map((d) => `<path d="${d}"/>`)
     .join('');
   await writeFile(
@@ -215,5 +222,7 @@ for (const [continent, liste] of formesParContinent) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><g fill="${GRIS}" fill-opacity=".55" stroke="#c9a35a" stroke-width=".6" stroke-linejoin="round">${chemins}</g></svg>\n`,
   );
 }
+
+await writeFile(new URL('src/data/continents.json', racine), `${JSON.stringify(traces)}\n`);
 
 console.log(`${pays.length - sansForme.length} contours, ${formesParContinent.size} continents. Sans forme : ${sansForme.join(', ') || 'aucun'}`);

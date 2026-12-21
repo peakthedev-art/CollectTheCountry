@@ -1,5 +1,6 @@
 import { CarteJeu, CARTES_CONTINENT, CONTINENTS, PAYS, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
+import { CarteDuContinent } from './CarteDuContinent';
 import { Case } from './Case';
 import type { PageAlbum } from './pages';
 import styles from './Album.module.css';
@@ -75,7 +76,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
         <section className={`${styles.page} ${styles.intro}`} aria-label={nomContinent(page.continent)}>
           <h2 className={styles.titreContinent}>{nomContinent(page.continent)}</h2>
           <div className={styles.introCartes}>
-            <img className={styles.carteContinent} src={`/continents/${page.continent}.svg`} alt="" loading="lazy" />
+            <CarteDuContinent continent={page.continent} possedes={possedes} />
             {carte && (
               <div className={styles.caseContinent} data-obtenue={carteObtenue} data-pose={pose === carte.id}>
                 {carteObtenue ? (
