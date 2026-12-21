@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
@@ -178,6 +179,16 @@ export function PageHome() {
         >
           <span style={{ transform: `scaleX(${possedes / TOTAL_PAYS})` }} />
         </div>
+      </section>
+
+      <section className={page.encart} aria-labelledby="titre-jeu">
+        <h2 id="titre-jeu">Le jeu</h2>
+        <p>
+          Collect The Country est un jeu de cartes à collectionner sur les pays du monde, gratuit et sans compte. Ouvrez
+          des packs, rangez chaque pays dans l’<Link to="/album">album</Link> de son continent, puis{' '}
+          <Link to="/jouer">composez un deck</Link> pour affronter le bot. Les doublons rapportent des pièces à dépenser au{' '}
+          <Link to="/marche">marché</Link>, et toutes les <Link to="/probabilites">probabilités</Link> sont publiques.
+        </p>
       </section>
 
       {session && (

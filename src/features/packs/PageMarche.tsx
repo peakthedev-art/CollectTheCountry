@@ -4,6 +4,7 @@ import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
+import { sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { CARTES_CONTINENT, PROBABILITES, type RareteMutation } from '@/entities/pays';
 import {
@@ -60,6 +61,7 @@ export function PageMarche() {
       const r = await demanderAchat(article.id);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrer('achats', r.achat, r.ouverture);
+      if (obtenirDonnees().sons) sonPieces();
       if (article.type === 'pack' && r.ouverture) {
         setOuverture({ numero, article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
       } else {

@@ -1,6 +1,6 @@
 // Service worker : Album, Mes cartes et Profil restent consultables sans réseau.
 // /api/ n'est jamais mis en cache : ouvrir un pack, exporter et importer demandent le serveur.
-const VERSION = 'ctc-v1';
+const VERSION = 'ctc-v2';
 const COQUILLE = ['/', '/index.html', '/theme-initial.js', '/favicon.svg'];
 
 self.addEventListener('install', (evenement) => {

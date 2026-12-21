@@ -1,4 +1,6 @@
 import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import { Embleme } from '@/shared/Logo';
+import { IconeRole } from './IconeRole';
 import type { CarteEnJeu } from './moteur';
 import styles from './Partie.module.css';
 
@@ -56,15 +58,11 @@ export function CarteCombat({
       <span className={styles.nomCarte}>{carte.nom}</span>
       <span className={styles.stats}>
         <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
-          <span className={styles.icone} aria-hidden="true">
-            ⚔{' '}
-          </span>
+          <IconeRole role="attaque" className={styles.icone} />
           {carte.pouvoir}
         </span>
         <span className={styles.defense} title="Défense restante">
-          <span className={styles.icone} aria-hidden="true">
-            🛡{' '}
-          </span>
+          <IconeRole role="defense" className={styles.icone} />
           {carte.defense}
         </span>
       </span>
@@ -102,10 +100,7 @@ export function CarteCombat({
 export function DosCarte() {
   return (
     <div className={styles.dos} aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="40%" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M3.5 12h17M12 3.5c-3 2.4-3 14.6 0 17M12 3.5c3 2.4 3 14.6 0 17" />
-      </svg>
+      <Embleme />
     </div>
   );
 }

@@ -24,6 +24,7 @@ import { FinNiveau } from './FinNiveau';
 import { Guide } from './Guide';
 import { FinEntrainement } from './FinEntrainement';
 import { CarteCombat, DosCarte } from './CarteCombat';
+import { IconeRole } from './IconeRole';
 import {
   attaquer,
   cartePoseeDOffice,
@@ -414,7 +415,10 @@ export function Partie({
 
   const rangee = (cartes: CarteEnJeu[], camp: Camp, role: 'defenseur' | 'attaquant') => (
     <div className={styles.rangee} data-role={role} data-camp={camp} data-guide={`${role}-${camp}`}>
-      <span className={styles.etiquette}>{role === 'defenseur' ? 'Défense' : 'Attaque'}</span>
+      <span className={styles.etiquette}>
+        <IconeRole role={role === 'defenseur' ? 'defense' : 'attaque'} className={styles.iconeRangee} />
+        {role === 'defenseur' ? 'Défense' : 'Attaque'}
+      </span>
       <div className={styles.cartes}>
         {cartes.map((c) => {
           if (camp !== 'bot') return maCarte(c, role);

@@ -3,15 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Collect The Country : collectionnez les cartes des pays du monde." />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Collect The Country</title>
+    <meta name="theme-color" content="#18211c" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Titre, description, partage et données structurées : voir scripts/referencement.ts. -->
+    <!--referencement-->
     <!-- Fichier externe (pas de script en ligne : CSP) ; applique le thème avant l'affichage. -->
     <script src="/theme-initial.js"></script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Collect The Country</h1>
+      <p>Jeu de cartes gratuit pour collectionner les 197 pays du monde. Activez JavaScript pour jouer.</p>
+    </noscript>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

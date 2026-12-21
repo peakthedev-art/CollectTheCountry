@@ -3,6 +3,7 @@ import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } fro
 import type { RareteImposee } from './catalogue';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
+import { Embleme } from '@/shared/Logo';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
 import styles from './OuverturePack.module.css';
@@ -218,15 +219,7 @@ export function OuverturePack({
                       aria-hidden={retournee}
                       tabIndex={retournee ? -1 : 0}
                     >
-                      <svg viewBox="0 0 64 64" className={styles.embleme} aria-hidden="true">
-                        <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" strokeWidth="2" />
-                        <path
-                          d="M12 32h40M32 12c-8 6-8 34 0 40M32 12c8 6 8 34 0 40"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                        />
-                      </svg>
+                      <Embleme className={styles.embleme} />
                       <span className="visuellement-cache">Retourner la carte {i + 1}</span>
                     </button>
                     <div className={styles.face} aria-hidden={!retournee}>

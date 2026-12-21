@@ -4,10 +4,11 @@ import { soldePieces } from '@/entities/joueur/collection';
 import { badgesAReclamer } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { nombre } from '@/shared/format';
+import { Logo } from '@/shared/Logo';
 import { Piece } from '@/shared/Piece';
 import styles from './EnTete.module.css';
 
-/** Les 5 espaces du jeu : onglets au centre sur ordinateur, menu burger sur téléphone. */
+/** Les 5 espaces du jeu : onglets sur ordinateur, dans le menu burger sur téléphone. */
 const ONGLETS: { vers: string; libelle: string }[] = [
   { vers: '/', libelle: 'Packs' },
   { vers: '/cartes', libelle: 'Mes cartes' },
@@ -17,14 +18,12 @@ const ONGLETS: { vers: string; libelle: string }[] = [
 ];
 
 const classeOnglet = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.onglet} ${styles.actif}` : styles.onglet);
-const classeBouton = ({ isActive }: { isActive: boolean }) =>
-  isActive ? `${styles.bouton} ${styles.boutonActif}` : styles.bouton;
 
 export function EnTete() {
   const joueur = useJoueur();
   const pieces = soldePieces(joueur);
   const aReclamer = badgesAReclamer(joueur);
-  // Menu burger (téléphone) : ouvert sur une page, il se referme dès qu'on en change.
+  // Menu burger (Succès, Profil, Paramètres ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
   const { pathname } = useLocation();
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const menuOuvert = ouvertSur === pathname;
@@ -64,12 +63,7 @@ export function EnTete() {
       <header className={styles.entete}>
         <div className={styles.interieur}>
           <Link to="/" className={styles.marque} aria-label="Collect The Country, accueil">
-            <span className={styles.embleme} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9">
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M3.5 12h17M12 3.5c-3 2.4-3 14.6 0 17M12 3.5c3 2.4 3 14.6 0 17" />
-              </svg>
-            </span>
+            <Logo className={styles.embleme} />
             <span className={styles.nomMarque} aria-hidden="true">
               <span>Collect the</span>
               <strong>Country</strong>
@@ -89,27 +83,12 @@ export function EnTete() {
               </span>
               <span className="visuellement-cache"> pièces</span>
             </Link>
-            <div className={styles.outilsOrdinateur}>
-              <NavLink to="/succes" className={classeBouton}>
-                <span aria-hidden="true">🏆</span>
-                <span className={styles.libelleOutil}>Succès</span>
-                {pastille}
-              </NavLink>
-              <NavLink to="/profil" className={classeBouton}>
-                <span aria-hidden="true">👤</span>
-                <span className={styles.libelleOutil}>Profil</span>
-              </NavLink>
-              <NavLink to="/parametres" className={classeBouton}>
-                <span aria-hidden="true">⚙️</span>
-                <span className={styles.libelleOutil}>Paramètres</span>
-              </NavLink>
-            </div>
             <button
               type="button"
               className={styles.burger}
               aria-expanded={menuOuvert}
-              aria-controls="menu-telephone"
-              aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-controls="menu"
+              aria-label={menuOuvert ? 'Fermer le menu' : aReclamer > 0 ? 'Ouvrir le menu, badges à débloquer' : 'Ouvrir le menu'}
               onClick={() => setOuvertSur(menuOuvert ? null : pathname)}
             >
               <span className={styles.traits} data-ouvert={menuOuvert || undefined} aria-hidden="true">
@@ -122,24 +101,24 @@ export function EnTete() {
           </div>
         </div>
 
-        {/* Téléphone et tablette : menu déroulant sous l'en-tête. */}
+        {/* Déroulé sous l'en-tête : toute la largeur sur téléphone, petit panneau à droite sur ordinateur. */}
         {menuOuvert && (
-          <nav id="menu-telephone" aria-label="Navigation principale" className={styles.menu}>
-            {onglets}
+          <nav id="menu" aria-label="Menu" className={styles.menu}>
+            <div className={styles.menuOnglets}>{onglets}</div>
             <ul className={styles.menuOutils}>
               <li>
                 <NavLink to="/succes" className={classeOnglet}>
-                  <span aria-hidden="true">🏆</span> Succès {pastille}
+                  Succès {pastille}
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/profil" className={classeOnglet}>
-                  <span aria-hidden="true">👤</span> Profil
+                  Profil
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/parametres" className={classeOnglet}>
-                  <span aria-hidden="true">⚙️</span> Paramètres
+                  Paramètres
                 </NavLink>
               </li>
             </ul>

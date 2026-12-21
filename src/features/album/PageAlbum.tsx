@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
+import { Embleme } from '@/shared/Logo';
 import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
 import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
 import { cartesObtenues, possessions } from '@/entities/joueur/collection';
@@ -267,10 +268,7 @@ function Album() {
             >
               <div className={styles.dos} aria-hidden="true" />
               <div className={styles.dorure}>
-                <svg viewBox="0 0 64 64" className={styles.emblemeCouverture} aria-hidden="true">
-                  <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path d="M12 32h40M32 12c-8 6-8 34 0 40M32 12c8 6 8 34 0 40" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
+                <Embleme className={styles.emblemeCouverture} />
                 <p className={styles.titreCouverture}>Collect The Country</p>
                 <p className={styles.sousTitre}>Atlas de collection</p>
                 <button

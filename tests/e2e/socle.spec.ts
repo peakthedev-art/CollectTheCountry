@@ -18,7 +18,8 @@ test('le menu mène aux 4 pages (burger sur petit écran)', async ({ page, isMob
   await page.goto('/');
   const burger = page.getByRole('button', { name: /menu/ });
   for (const p of PAGES.slice(1)) {
-    if (isMobile) await burger.click();
+    // Sur ordinateur, seul Profil est dans le menu.
+    if (isMobile || p.lien === 'Profil') await burger.click();
     await page.getByRole('navigation').getByRole('link', { name: p.lien }).click();
     await expect(page).toHaveURL(p.chemin);
     await expect(page.getByRole('heading', { level: 1, name: p.titre })).toBeVisible();

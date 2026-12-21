@@ -81,6 +81,10 @@
   margin-left: auto;
 }
 
+.dos svg {
+  width: 70%;
+}
+
 .dos {
   display: grid;
   place-items: center;
@@ -289,6 +293,27 @@ button.carte:hover {
   margin-top: auto;
 }
 
+/* Épée ou bouclier devant chaque chiffre, et devant le nom des rangées. */
+.pouvoir,
+.defense {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+.icone {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.iconeRangee {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.35em;
+  vertical-align: -0.15em;
+}
+
 .pouvoir {
   color: #eb9c88;
 }
@@ -314,8 +339,8 @@ button.carte:hover {
 }
 
 /*
- * Petites cartes (téléphone) : textes à taille fixe et lisible, nom sur une ligne, chiffres sans icônes
- * (couleur rouge = pouvoir, bleue = défense), coût dans le coin de la carte. Toutes petites : sans nom.
+ * Petites cartes (téléphone) : textes à taille fixe et lisible, nom sur une ligne, icônes réduites,
+ * coût dans le coin de la carte. Toutes petites : sans nom.
  */
 @container carte (max-width: 84px) {
   .nomCarte {
@@ -328,16 +353,34 @@ button.carte:hover {
   }
 
   .stats {
+    gap: 1px;
     font-size: 11px;
     line-height: 1.1;
   }
 
+  .pouvoir,
+  .defense {
+    gap: 1px;
+  }
+
   .icone {
-    display: none;
+    width: 8px;
+    height: 8px;
   }
 
   .note {
     font-size: 9px;
+  }
+}
+
+@container carte (max-width: 62px) {
+  .stats {
+    font-size: 10px;
+  }
+
+  .icone {
+    width: 7px;
+    height: 7px;
   }
 }
 

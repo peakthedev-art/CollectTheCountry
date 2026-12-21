@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
+import { sonPieces } from '@/shared/sons';
 import {
   CarteJeu,
   carteParId,
@@ -195,8 +196,10 @@ export function PageCartes() {
     setErreur(null);
     setEnCours((s) => new Set([...s, ...cles]));
     try {
-      for (const lot of lotsDeRecyclage(aRecycler)) {
+      for (const [i, lot] of lotsDeRecyclage(aRecycler).entries()) {
         const { recyclages } = await demanderRecyclage(lot);
+        // Même son qu'un achat, une seule fois même pour une grosse vente.
+        if (i === 0 && obtenirDonnees().sons) sonPieces();
         setRecyclees((m) => {
           const suite = new Map(m);
           for (const r of recyclages) suite.set(cleCarte(r.ouverture, r.index), r.pieces);

@@ -1,6 +1,6 @@
 /*
- * En-tête : marque à gauche, onglets du jeu au centre (ordinateur), pièces + profil + paramètres
- * à droite. Sous 900 px, onglets et outils passent dans un menu burger.
+ * En-tête : marque, onglets du jeu (ordinateur), pièces et menu burger.
+ * Le menu contient Succès, Profil et Paramètres ; sous 900 px, les onglets y passent aussi.
  */
 .entete {
   position: sticky;
@@ -30,19 +30,14 @@
 }
 
 .embleme {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--rayon-petit);
-  background: var(--accent);
-  color: var(--sur-accent);
-  transform: rotate(-6deg);
+  flex: none;
+  width: 44px;
+  height: 44px;
   transition: transform 0.25s;
 }
 
 .marque:hover .embleme {
-  transform: rotate(6deg) scale(1.05);
+  transform: rotate(-5deg);
 }
 
 .nomMarque {
@@ -91,7 +86,7 @@
 }
 
 
-/* Ordinateur : rail d'onglets, l'onglet actif est une pastille pleine. */
+/* Ordinateur : simples liens, l'onglet actif est souligné. */
 .ongletsHaut {
   display: none;
 }
@@ -102,42 +97,42 @@
   }
 
   .ongletsHaut ul {
-    gap: 0.25rem;
-    padding: 0.3rem;
-    border: 1px solid var(--bordure);
-    border-radius: var(--rayon);
-    background: var(--fond-creux);
+    gap: 1.75rem;
   }
 
   .ongletsHaut .onglet {
-    padding: 0.5rem 0.95rem;
-    border-radius: 10px;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
   }
 
   .ongletsHaut .onglet:hover {
     color: var(--texte);
-    background: var(--fond-survol);
   }
 
   .ongletsHaut .actif,
   .ongletsHaut .actif:hover {
-    color: var(--sur-accent);
-    background: var(--accent);
+    color: var(--texte);
+    border-bottom-color: var(--accent);
   }
 }
 
-/* ---------- Téléphone et tablette : menu burger ---------- */
+/* ---------- Menu burger ---------- */
 .burger {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--bordure);
+  border: 0;
   border-radius: var(--rayon-petit);
-  background: var(--fond-eleve);
+  background: transparent;
   color: var(--texte);
   cursor: pointer;
+}
+
+.burger:hover,
+.burger[aria-expanded='true'] {
+  background: var(--fond-survol);
 }
 
 .traits {
@@ -241,28 +236,39 @@
   }
 }
 
+/* Ordinateur : les onglets restent en haut, le menu n'est qu'un petit panneau sous le burger. */
 @media (min-width: 900px) {
-  .burger,
-  .menu,
+  .menuOnglets {
+    display: none;
+  }
+
+  .menu {
+    left: auto;
+    right: max(1rem, calc((100% - var(--largeur-max)) / 2 + 1rem));
+    width: 230px;
+    padding: 0.4rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .menu .menuOutils {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .menu .onglet {
+    min-height: 42px;
+    font-size: 1rem;
+  }
+
   .voile {
-    display: none;
+    background: transparent;
   }
 }
 
-.outilsOrdinateur {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-/* Téléphone : Succès, Profil et Paramètres sont dans le menu burger (règle après la précédente). */
-@media (max-width: 899px) {
-  .outilsOrdinateur {
-    display: none;
-  }
-}
-
-/* ---------- Outils : pièces, profil, paramètres ---------- */
+/* ---------- Pièces et menu ---------- */
 .outils {
   display: flex;
   align-items: center;
@@ -274,10 +280,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0.25rem 0.85rem 0.25rem 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--or) 14%, var(--fond-eleve));
-  border: 1px solid color-mix(in srgb, var(--or) 40%, transparent);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--rayon-petit);
   color: var(--texte);
   font-family: var(--police-titre);
   font-weight: 800;
@@ -286,7 +290,7 @@
 }
 
 .pieces:hover {
-  border-color: var(--or);
+  background: var(--fond-survol);
 }
 
 .solde {
@@ -302,38 +306,7 @@
   }
 }
 
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 0.75rem;
-  border-radius: var(--rayon-petit);
-  font-family: var(--police-titre);
-  font-weight: 600;
-  color: var(--texte-doux);
-  text-decoration: none;
-  transition:
-    color var(--duree-rapide),
-    background-color var(--duree-rapide);
-}
-
-.bouton:hover {
-  color: var(--texte);
-  background: var(--fond-survol);
-}
-
-.boutonActif,
-.boutonActif:hover {
-  color: var(--accent-fort);
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-}
-
-
-/* Outils (Succès, Profil, Paramètres) : icône et libellé ; nombre de badges prêts à débloquer. */
-.libelleOutil {
-  margin-left: 0.3rem;
-}
-
+/* Nombre de badges prêts à débloquer. */
 .pastille {
   display: inline-grid;
   place-items: center;
@@ -349,24 +322,10 @@
   line-height: 1;
 }
 
-/* Petit téléphone : le logo seul et les outils en icônes, pour laisser la place aux pièces. */
+/* Petit téléphone : le logo seul, pour laisser la place aux pièces. */
 @media (max-width: 520px) {
   .nomMarque {
     display: none;
-  }
-
-  .libelleOutil {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .bouton {
-    padding: 0 0.5rem;
-    font-size: 0.9rem;
   }
 }
 
@@ -379,6 +338,6 @@
   .embleme,
   .marque:hover .embleme {
     transition: none;
-    transform: rotate(-6deg);
+    transform: none;
   }
 }

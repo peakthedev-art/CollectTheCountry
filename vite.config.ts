@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { referencement } from './scripts/referencement.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 type Traiter = (
@@ -60,7 +61,7 @@ async function envoyer(reponse: Response, res: ServerResponse): Promise<void> {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), apiLocale(env.CLE_SIGNATURE || undefined)],
+    plugins: [react(), referencement(), apiLocale(env.CLE_SIGNATURE || undefined)],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     // 8000 de préférence ; s'il est pris (ex. serveur du quiz Disney), Vite prend le suivant libre.
     server: { port: 8000, strictPort: false },

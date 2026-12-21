@@ -1,23 +1,43 @@
 /**
- * Sons du jeu, fabriqués à la volée avec Web Audio (aucun fichier à télécharger).
+ * Sons du jeu : papier, carton, pièces et quelques cordes pincées, comme sur une vraie table.
+ * Ils imitent la matière (grains de bruit pour le papier, modes de vibration pour le métal,
+ * Karplus-Strong pour les cordes) ; ni glissando, ni onde carrée. Aucun fichier à télécharger.
  * Les navigateurs n'autorisent le son qu'après un geste : `preparerSons` réveille l'audio au premier clic.
  */
 export type SonMutation = 'rare' | 'epic' | 'legendaire' | 'mythique';
 export type SonCarte = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique' | 'ultime' | 'continent' | 'objet';
 
-const VOLUME = 0.35;
+const VOLUME = 0.5;
 let contexte: AudioContext | null = null;
 let sortie: GainNode | null = null;
+/** Départ vers la réverbération : petite pièce, pour que les sons ne soient pas secs. */
+let piece: GainNode | null = null;
 let souffle: AudioBuffer | null = null;
+const cordes = new Map<number, { tampon: AudioBuffer; vitesse: number }>();
+
+const hasard = (min: number, max: number): number => min + Math.random() * (max - min);
+
+function tampon(ctx: AudioContext, duree: number, valeur: (i: number) => number): AudioBuffer {
+  const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duree), ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = valeur(i);
+  return b;
+}
 
 function reveiller(): void {
   if (typeof AudioContext === 'undefined') return;
   if (!contexte) {
-    contexte = new AudioContext();
-    sortie = contexte.createGain();
+    const ctx = new AudioContext();
+    contexte = ctx;
+    sortie = ctx.createGain();
     sortie.gain.value = VOLUME;
-    // Évite la saturation quand plusieurs notes se superposent.
-    sortie.connect(contexte.createDynamicsCompressor()).connect(contexte.destination);
+    sortie.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+    souffle = tampon(ctx, 2, () => Math.random() * 2 - 1);
+    const echo = ctx.createConvolver();
+    echo.buffer = tampon(ctx, 1.1, (i) => (Math.random() * 2 - 1) * Math.exp((-6 * i) / ctx.sampleRate));
+    piece = ctx.createGain();
+    piece.gain.value = 0.22;
+    piece.connect(echo).connect(sortie);
   }
   if (contexte.state !== 'running') void contexte.resume().catch(() => undefined);
 }
@@ -32,56 +52,6 @@ export function preparerSons(): () => void {
   };
 }
 
-type Note = { f: number; a?: number; duree?: number; onde?: OscillatorType; vers?: number; volume?: number };
-
-/** Une note : fréquence `f`, départ `a` (s), glissée jusqu'à `vers`, attaque courte puis extinction. */
-function note(ctx: AudioContext, { f, a = 0, duree = 0.3, onde = 'sine', vers, volume = 0.3 }: Note): void {
-  const debut = ctx.currentTime + a;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = onde;
-  osc.frequency.setValueAtTime(f, debut);
-  if (vers) osc.frequency.exponentialRampToValueAtTime(vers, debut + duree);
-  gain.gain.setValueAtTime(0.0001, debut);
-  gain.gain.exponentialRampToValueAtTime(volume, debut + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
-  osc.connect(gain).connect(sortie!);
-  osc.start(debut);
-  osc.stop(debut + duree + 0.02);
-}
-
-/** Un souffle filtré (papier déchiré, élan, impact), dont le filtre glisse de `de` à `vers`. */
-function bruit(ctx: AudioContext, o: { a?: number; duree: number; de: number; vers: number; volume?: number; montee?: boolean }): void {
-  if (!souffle) {
-    souffle = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const d = souffle.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const debut = ctx.currentTime + (o.a ?? 0);
-  const fin = debut + o.duree;
-  const volume = o.volume ?? 0.3;
-  const source = ctx.createBufferSource();
-  source.buffer = souffle;
-  source.loop = true;
-  const filtre = ctx.createBiquadFilter();
-  filtre.type = 'bandpass';
-  filtre.frequency.setValueAtTime(o.de, debut);
-  filtre.frequency.exponentialRampToValueAtTime(o.vers, fin);
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(o.montee ? 0.0001 : volume, debut);
-  gain.gain.exponentialRampToValueAtTime(o.montee ? volume : 0.0001, fin);
-  source.connect(filtre).connect(gain).connect(sortie!);
-  source.start(debut);
-  source.stop(fin + 0.02);
-}
-
-/** Suite de notes régulières (arpège) à partir de `a`. */
-function arpege(ctx: AudioContext, notes: readonly number[], o: { a?: number; pas: number; duree: number; onde?: OscillatorType; volume?: number }): void {
-  notes.forEach((f, i) => note(ctx, { f, a: (o.a ?? 0) + i * o.pas, duree: o.duree, onde: o.onde, volume: o.volume }));
-}
-const accord = (ctx: AudioContext, notes: readonly number[], a: number, duree: number, onde: OscillatorType, volume: number) =>
-  notes.forEach((f) => note(ctx, { f, a, duree, onde, volume }));
-
 /** Joue si l'audio est réveillé ; un son ne doit jamais empêcher d'ouvrir un pack. */
 function jouer(son: (ctx: AudioContext) => void): void {
   if (contexte?.state !== 'running') return;
@@ -92,81 +62,191 @@ function jouer(son: (ctx: AudioContext) => void): void {
   }
 }
 
-/** Pack déchiré : papier qui craque, puis un petit « pop ». */
+/** Sort un son, avec un peu de pièce autour. */
+function vers(noeud: AudioNode): void {
+  noeud.connect(sortie!);
+  noeud.connect(piece!);
+}
+
+type Frottement = { a?: number; duree: number; f: number; q?: number; volume: number; montee?: number };
+
+/** Un frottement : bruit filtré autour de `f`, qui monte pendant `montee` (part de la durée) puis s'éteint. */
+function frottement(ctx: AudioContext, { a = 0, duree, f, q = 0.8, volume, montee = 0.1 }: Frottement): void {
+  const debut = ctx.currentTime + a;
+  const source = ctx.createBufferSource();
+  source.buffer = souffle;
+  const filtre = ctx.createBiquadFilter();
+  filtre.type = 'bandpass';
+  filtre.frequency.value = f;
+  filtre.Q.value = q;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, debut);
+  gain.gain.linearRampToValueAtTime(volume, debut + duree * montee);
+  gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
+  source.connect(filtre).connect(gain);
+  vers(gain);
+  source.start(debut, hasard(0, 1.5 - Math.min(duree, 1.4)), duree + 0.02);
+}
+
+/** Papier froissé ou déchiré : une pluie de petits craquements irréguliers. */
+function papier(ctx: AudioContext, o: { a?: number; duree: number; grains: number; f: number; volume: number; croissant?: boolean }): void {
+  for (let i = 0; i < o.grains; i++) {
+    const t = Math.random();
+    const force = o.croissant ? 0.15 + 0.85 * t : 1;
+    frottement(ctx, {
+      a: (o.a ?? 0) + t * o.duree,
+      duree: hasard(0.008, 0.035),
+      f: o.f * hasard(0.6, 1.7),
+      q: hasard(0.7, 2.5),
+      volume: o.volume * force * hasard(0.3, 1),
+    });
+  }
+}
+
+/** Un corps frappé : somme de modes qui s'éteignent chacun à sa vitesse. */
+function frappe(ctx: AudioContext, o: { a?: number; f: number; modes: readonly number[]; duree: number; volume: number }): void {
+  const debut = ctx.currentTime + (o.a ?? 0);
+  o.modes.forEach((m, i) => {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = o.f * m;
+    const gain = ctx.createGain();
+    const duree = o.duree / (1 + i * 0.6);
+    gain.gain.setValueAtTime(0.0001, debut);
+    gain.gain.linearRampToValueAtTime(o.volume / (1 + i * 0.8), debut + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
+    osc.connect(gain);
+    vers(gain);
+    osc.start(debut);
+    osc.stop(debut + duree + 0.02);
+  });
+}
+
+const PEAU = [1, 1.59, 2.14, 2.65] as const;
+const METAL = [1, 1.52, 2.36, 3.11] as const;
+const CLOCHE = [0.5, 1, 1.19, 1.56, 2, 2.66] as const;
+
+/** Corde pincée (harpe, guitare) : une salve de bruit qui boucle en s'adoucissant. */
+function corde(ctx: AudioContext, f: number, a: number, volume: number): void {
+  let c = cordes.get(f);
+  if (!c) {
+    const n = Math.round(ctx.sampleRate / f);
+    const memoire = new Float32Array(n);
+    // Salve adoucie : attaque du doigt plutôt que du médiator.
+    let precedent = 0;
+    for (let i = 0; i < n; i++) memoire[i] = precedent = 0.6 * precedent + 0.4 * (Math.random() * 2 - 1);
+    const b = tampon(ctx, 2.2, (i) => {
+      const k = i % n;
+      const v = memoire[k]!;
+      memoire[k] = 0.4985 * (v + memoire[(k + 1) % n]!);
+      return v;
+    });
+    c = { tampon: b, vitesse: (f * (n + 0.5)) / ctx.sampleRate };
+    cordes.set(f, c);
+  }
+  const debut = ctx.currentTime + a;
+  const source = ctx.createBufferSource();
+  source.buffer = c.tampon;
+  source.playbackRate.value = c.vitesse;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, debut);
+  gain.gain.exponentialRampToValueAtTime(0.0001, debut + 2);
+  source.connect(gain);
+  vers(gain);
+  source.start(debut);
+  source.stop(debut + 2.05);
+}
+
+/** Accord égrené à la main : les cordes se suivent de près, jamais au métronome. */
+function accord(ctx: AudioContext, notes: readonly number[], a: number, volume: number, ecart = 0.045): void {
+  notes.forEach((f, i) => corde(ctx, f, a + i * ecart + hasard(0, 0.012), volume * hasard(0.8, 1)));
+}
+
+/** Carte qui glisse puis claque sur la table. */
+function carteSurTable(ctx: AudioContext, a = 0, force = 1): void {
+  frottement(ctx, { a, duree: 0.13, f: 2400, volume: 0.16 * force, montee: 0.6 });
+  frottement(ctx, { a: a + 0.12, duree: 0.03, f: 3200, volume: 0.55 * force, montee: 0.05 });
+  frottement(ctx, { a: a + 0.12, duree: 0.07, f: 420, volume: 0.6 * force, montee: 0.05 });
+}
+
+/** Pièce de monnaie qui tombe sur les autres. */
+const monnaie = (ctx: AudioContext, a: number, volume: number) => {
+  frappe(ctx, { a, f: hasard(2500, 3500), modes: METAL, duree: hasard(0.1, 0.22), volume });
+  frottement(ctx, { a, duree: 0.012, f: 5200, volume: volume * 1.5 });
+};
+
+/** Pack ouvert : l'emballage craque, se déchire, et le papier retombe. */
 export const sonOuverture = (): void =>
   jouer((ctx) => {
-    for (let i = 0; i < 6; i++) bruit(ctx, { a: i * 0.045, duree: 0.05, de: 1800 + i * 350, vers: 3000 + i * 500, volume: 0.35 });
-    bruit(ctx, { a: 0.28, duree: 0.3, de: 4500, vers: 700, volume: 0.35 });
-    note(ctx, { f: 260, vers: 620, a: 0.3, duree: 0.16, onde: 'triangle', volume: 0.35 });
+    papier(ctx, { duree: 0.16, grains: 10, f: 2600, volume: 0.3 });
+    frottement(ctx, { a: 0.14, duree: 0.36, f: 3400, q: 0.5, volume: 0.3, montee: 0.7 });
+    papier(ctx, { a: 0.14, duree: 0.36, grains: 45, f: 3600, volume: 0.45, croissant: true });
+    papier(ctx, { a: 0.55, duree: 0.3, grains: 9, f: 1900, volume: 0.16 });
   });
 
-/** Mutation : la tension monte pendant `flash` secondes, puis un accord d'autant plus riche que la rareté est haute. */
+/** Mutation : le pack se froisse de plus en plus fort, puis un accord de cordes propre à la rareté à `flash` s. */
 export const sonMutation = (rarete: SonMutation, flash: number): void =>
   jouer((ctx) => {
-    note(ctx, { f: 70, vers: 420, duree: flash, onde: 'sawtooth', volume: 0.12 });
-    bruit(ctx, { duree: flash, de: 300, vers: 5000, volume: 0.25, montee: true });
-    if (rarete === 'rare') {
-      accord(ctx, [440, 554, 659], flash, 0.7, 'triangle', 0.2);
-    } else if (rarete === 'epic') {
-      accord(ctx, [370, 466, 554, 740], flash, 0.9, 'triangle', 0.18);
-      note(ctx, { f: 185, vers: 92, a: flash, duree: 0.6, onde: 'sawtooth', volume: 0.12 });
-    } else if (rarete === 'legendaire') {
-      note(ctx, { f: 110, vers: 55, a: flash, duree: 0.8, volume: 0.5 });
-      arpege(ctx, [523, 659, 784, 1047], { a: flash, pas: 0.09, duree: 0.9, onde: 'triangle', volume: 0.2 });
-    } else {
-      note(ctx, { f: 90, vers: 40, a: flash, duree: 1.2, volume: 0.6 });
-      accord(ctx, [415, 523, 622, 784], flash, 1.4, 'sawtooth', 0.06);
-      arpege(ctx, [831, 1047, 1245, 1568, 2093, 2489], { a: flash + 0.05, pas: 0.07, duree: 1, volume: 0.13 });
+    papier(ctx, { duree: flash, grains: 40, f: 2200, volume: 0.35, croissant: true });
+    frappe(ctx, { a: flash, f: rarete === 'mythique' ? 58 : 75, modes: PEAU, duree: 0.7, volume: 0.35 });
+    if (rarete === 'rare') accord(ctx, [220, 329.6, 440], flash, 0.5);
+    else if (rarete === 'epic') accord(ctx, [146.8, 220, 293.7, 349.2], flash, 0.5);
+    else if (rarete === 'legendaire') accord(ctx, [130.8, 196, 261.6, 329.6, 392, 523.3], flash, 0.45);
+    else {
+      accord(ctx, [98, 146.8, 196, 246.9, 293.7, 370, 493.9, 587.3], flash, 0.42, 0.055);
+      frappe(ctx, { a: flash + 0.45, f: 784, modes: CLOCHE, duree: 1.8, volume: 0.05 });
     }
   });
 
-/** Carte retournée : un froissement, puis un son propre à son type. Les plus rares suivent leur révélation lente. */
+/** Carte retournée : toujours le même geste de carton, suivi de cordes de plus en plus amples avec la rareté. */
 export const sonCarte = (type: SonCarte): void =>
   jouer((ctx) => {
-    bruit(ctx, { duree: 0.12, de: 900, vers: 3200, volume: 0.25 });
+    carteSurTable(ctx);
     switch (type) {
       case 'commun':
-        note(ctx, { f: 330, a: 0.06, duree: 0.18, onde: 'triangle', volume: 0.22 });
         break;
       case 'rare':
-        arpege(ctx, [494, 740], { a: 0.08, pas: 0.09, duree: 0.3, onde: 'triangle', volume: 0.24 });
+        accord(ctx, [293.7, 440], 0.16, 0.35);
         break;
       case 'epic':
-        arpege(ctx, [466, 587, 880], { a: 0.08, pas: 0.09, duree: 0.45, onde: 'triangle', volume: 0.24 });
-        note(ctx, { f: 147, a: 0.08, duree: 0.5, volume: 0.3 });
+        accord(ctx, [220, 329.6, 440, 523.3], 0.16, 0.38);
         break;
       case 'legendaire':
-        note(ctx, { f: 98, vers: 392, duree: 1, onde: 'triangle', volume: 0.2 });
-        bruit(ctx, { duree: 1, de: 400, vers: 6000, volume: 0.18, montee: true });
-        accord(ctx, [523, 659, 784], 1, 1.3, 'triangle', 0.18);
-        arpege(ctx, [784, 1047, 1319], { a: 1.05, pas: 0.12, duree: 0.9, volume: 0.18 });
+        // La révélation dure : la carte frotte lentement avant l'accord.
+        frottement(ctx, { a: 0.2, duree: 0.85, f: 1500, volume: 0.1, montee: 0.9 });
+        accord(ctx, [130.8, 196, 261.6, 329.6, 392, 523.3], 1, 0.45, 0.06);
         break;
       case 'mythique':
-        note(ctx, { f: 80, vers: 640, duree: 1.4, onde: 'sawtooth', volume: 0.1 });
-        bruit(ctx, { duree: 1.4, de: 300, vers: 7000, volume: 0.22, montee: true });
-        note(ctx, { f: 100, vers: 40, a: 1.4, duree: 1, volume: 0.6 });
-        accord(ctx, [415, 523, 622, 831], 1.4, 1.8, 'triangle', 0.16);
-        arpege(ctx, [831, 1047, 1245, 1661, 2093, 2489], { a: 1.45, pas: 0.1, duree: 0.9, volume: 0.14 });
+        frottement(ctx, { a: 0.2, duree: 1.25, f: 1300, volume: 0.13, montee: 0.9 });
+        frappe(ctx, { a: 1.4, f: 62, modes: PEAU, duree: 1, volume: 0.4 });
+        accord(ctx, [98, 146.8, 196, 246.9, 293.7, 370, 493.9, 587.3], 1.4, 0.42, 0.07);
+        frappe(ctx, { a: 2, f: 784, modes: CLOCHE, duree: 2, volume: 0.05 });
         break;
       case 'ultime':
-        // Battements de cœur, montée, silence d'un instant, puis explosion.
-        for (const a of [0, 0.25, 0.75, 1]) note(ctx, { f: 75, vers: 42, a, duree: 0.22, volume: 0.7 });
-        note(ctx, { f: 55, vers: 880, a: 0.5, duree: 1.3, onde: 'sawtooth', volume: 0.12 });
-        bruit(ctx, { a: 0.5, duree: 1.3, de: 200, vers: 8000, volume: 0.28, montee: true });
-        note(ctx, { f: 120, vers: 30, a: 1.9, duree: 1.6, volume: 0.8 });
-        bruit(ctx, { a: 1.9, duree: 1.2, de: 6000, vers: 200, volume: 0.4 });
-        accord(ctx, [262, 392, 523, 659, 784], 1.9, 2.4, 'sawtooth', 0.05);
-        arpege(ctx, [1047, 1319, 1568, 2093, 2637, 3136], { a: 2, pas: 0.12, duree: 1.2, volume: 0.13 });
+        // Trois coups de tambour, un silence, puis l'accord le plus large.
+        for (const [i, a] of [0.35, 0.85, 1.35].entries()) frappe(ctx, { a, f: 55, modes: PEAU, duree: 0.6, volume: 0.25 + i * 0.12 });
+        frappe(ctx, { a: 1.9, f: 49, modes: PEAU, duree: 1.6, volume: 0.6 });
+        accord(ctx, [73.4, 110, 146.8, 220, 293.7, 370, 440, 587.3], 1.9, 0.45, 0.05);
+        frappe(ctx, { a: 2.4, f: 587.3, modes: CLOCHE, duree: 2.6, volume: 0.07 });
         break;
       case 'continent':
-        // Cloche de navire.
-        for (const a of [0.08, 0.38]) accord(ctx, [622, 1244, 1717], a, 1, 'sine', 0.15);
+        // Cloche de bateau, deux coups.
+        for (const a of [0.2, 0.55]) frappe(ctx, { a, f: 620, modes: CLOCHE, duree: 1.5, volume: 0.1 });
         break;
       case 'objet':
-        // Déclic métallique.
-        note(ctx, { f: 1400, vers: 700, a: 0.05, duree: 0.07, onde: 'square', volume: 0.1 });
-        note(ctx, { f: 988, a: 0.15, duree: 0.12, onde: 'square', volume: 0.08 });
-        note(ctx, { f: 1319, a: 0.24, duree: 0.35, onde: 'square', volume: 0.08 });
+        // Outil posé sur la table.
+        frappe(ctx, { a: 0.16, f: 310, modes: METAL, duree: 0.18, volume: 0.2 });
+        frappe(ctx, { a: 0.25, f: 290, modes: METAL, duree: 0.12, volume: 0.1 });
         break;
     }
+  });
+
+/** Achat ou vente : une poignée de pièces posée sur le comptoir. */
+export const sonPieces = (): void =>
+  jouer((ctx) => {
+    let a = 0;
+    for (let i = 0; i < 7; i++) {
+      monnaie(ctx, a, 0.13 * (1 - i * 0.09));
+      a += hasard(0.03, 0.085);
+    }
+    frottement(ctx, { a: 0.02, duree: 0.09, f: 350, volume: 0.35, montee: 0.05 });
   });
