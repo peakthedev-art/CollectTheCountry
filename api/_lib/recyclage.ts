@@ -7,6 +7,7 @@
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { MULTIPLICATEUR_RECYCLAGE, prixDe } from '../../src/entities/pays/prix.js';
 import { estCarteContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
+import { estCarteObjet, PRIX_CARTE_OBJET } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
 import { incoherent, lireAuthentique, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
@@ -20,6 +21,7 @@ const PAYS = new Map((paysJson as { id: string; pouvoir: number; defense: number
 function prixDeRevente(id: string): number | null {
   if (!carteConnue(id)) return null;
   if (estCarteContinent(id)) return PRIX_CARTE_CONTINENT;
+  if (estCarteObjet(id)) return PRIX_CARTE_OBJET;
   const p = PAYS.get(id)!;
   return prixDe(p.pouvoir, p.defense);
 }

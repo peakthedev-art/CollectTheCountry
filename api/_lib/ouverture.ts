@@ -5,6 +5,7 @@
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { articleParId, CARTES_MAX } from '../../src/entities/marche/catalogue.js';
 import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
+import { estCarteObjet } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire, tirerPack, type Tirage } from './tirage.js';
 import { incoherent, lireListe, refus, type Json, type Refus, type Sorte } from './commun.js';
@@ -14,8 +15,8 @@ import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } fr
 const PAYS = new Set((paysJson as { id: string }[]).map((p) => p.id));
 const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; pouvoir: number; defense: number }[]).map((c) => c.id));
 
-/** Carte connue : un pays ou une carte continent. */
-export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id);
+/** Carte connue : un pays, une carte continent ou un objet. */
+export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id) || estCarteObjet(id);
 
 export const OUVERTURE: Sorte<Ouverture> = {
   type: 'ouverture',

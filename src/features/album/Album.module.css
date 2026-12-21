@@ -503,6 +503,13 @@
   width: 100%;
 }
 
+.texteObjets {
+  width: 80%;
+  margin: 0;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
 .numeros {
   margin: 0;
   color: var(--texte-doux);
@@ -586,6 +593,12 @@
 
 .contour {
   width: 72%;
+  opacity: 0.55;
+}
+
+.symboleVide {
+  width: 50%;
+  color: #7d8594;
   opacity: 0.55;
 }
 

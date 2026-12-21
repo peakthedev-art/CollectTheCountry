@@ -1,4 +1,4 @@
-import { CARTES_CONTINENT, CONTINENTS, PAYS, type Continent, type Pays } from '@/entities/pays';
+import { CARTES_CONTINENT, CONTINENTS, estCarteObjet, PAYS, type Continent, type Pays } from '@/entities/pays';
 
 const CASES_PAR_PAGE = 9;
 
@@ -6,6 +6,8 @@ export type PageAlbum =
   | { type: 'sommaire' }
   | { type: 'intro'; continent: Continent }
   | { type: 'cases'; continent: Continent; pays: Pays[]; rang: number; nombre: number }
+  | { type: 'introObjets' }
+  | { type: 'objets' }
   | { type: 'blanche' };
 
 /** Une vue = ce qui est visible d'un coup : 1 page sur téléphone, 2 en double page. */
@@ -27,7 +29,9 @@ export function construireVues(double: boolean): Vue[] {
       pages.push({ type: 'cases', continent: id, pays: pays.slice(i * CASES_PAR_PAGE, (i + 1) * CASES_PAR_PAGE), rang: i + 1, nombre });
     }
   }
+  // Toute fin de l'album : les cartes objets.
   if (double && pages.length % 2 === 1) pages.push({ type: 'blanche' });
+  pages.push({ type: 'introObjets' }, { type: 'objets' });
   if (!double) return pages.map((p) => [p]);
   const vues: Vue[] = [];
   for (let i = 0; i < pages.length; i += 2) vues.push([pages[i]!, pages[i + 1]!]);
@@ -37,6 +41,7 @@ export function construireVues(double: boolean): Vue[] {
 export function vueDeCarte(vues: Vue[], paysId: string): number {
   const continent = CARTES_CONTINENT.find((c) => c.id === paysId);
   if (continent) return vueDeContinent(vues, continent.continent);
+  if (estCarteObjet(paysId)) return Math.max(0, vues.findIndex((v) => v.some((p) => p.type === 'objets')));
   const i = vues.findIndex((v) => v.some((p) => p.type === 'cases' && p.pays.some((x) => x.id === paysId)));
   return Math.max(0, i);
 }
@@ -46,7 +51,15 @@ export function vueDeContinent(vues: Vue[], continent: Continent): number {
   return Math.max(0, i);
 }
 
-export function continentDeVue(vue: Vue | undefined): Continent | null {
-  for (const p of vue ?? []) if (p.type === 'intro' || p.type === 'cases') return p.continent;
-  return null;
+export function vueDesObjets(vues: Vue[]): number {
+  return Math.max(0, vues.findIndex((v) => v.some((p) => p.type === 'introObjets')));
+}
+
+/** Section de l'album (onglet actif) à laquelle appartient une vue. */
+export function sectionDeVue(vue: Vue | undefined): Continent | 'objets' | 'sommaire' {
+  for (const p of vue ?? []) {
+    if (p.type === 'intro' || p.type === 'cases') return p.continent;
+    if (p.type === 'introObjets' || p.type === 'objets') return 'objets';
+  }
+  return 'sommaire';
 }

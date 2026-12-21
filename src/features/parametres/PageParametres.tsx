@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Pack, SKIN_DEFAUT, SKINS } from '@/entities/marche';
 import { skinsPossedes } from '@/entities/joueur/collection';
-import { choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
+import { activerSons, choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './PageParametres.module.css';
 
@@ -12,9 +12,9 @@ const THEMES: { id: Theme; libelle: string }[] = [
   { id: 'clair', libelle: 'Jour' },
 ];
 
-/** Paramètres : thème du site et décoration des packs (les decks se composent dans « Jouer »). */
+/** Paramètres : thème du site, sons et décoration des packs (les decks se composent dans « Jouer »). */
 export function PageParametres() {
-  const { profil, achats, skinPack } = useJoueur();
+  const { profil, achats, skinPack, sons } = useJoueur();
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const actuel = skinPack !== null && possedes.has(skinPack) ? skinPack : SKIN_DEFAUT;
 
@@ -42,6 +42,14 @@ export function PageParametres() {
             ))}
           </div>
         </fieldset>
+      </section>
+
+      <section className={page.encart}>
+        <h2>Sons</h2>
+        <label className={styles.option}>
+          <input type="checkbox" checked={sons} onChange={(e) => activerSons(e.target.checked)} />
+          Sons à l’ouverture des packs
+        </label>
       </section>
 
       <section className={page.encart}>

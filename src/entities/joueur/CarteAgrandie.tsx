@@ -3,6 +3,7 @@ import {
   CarteJeu,
   CONTINENTS,
   estContinent,
+  estObjet,
   nomRarete,
   pourcentageScores,
   prixCarte,
@@ -31,7 +32,8 @@ const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { 
 /** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons. */
 export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Props) {
   const continent = estContinent(carte) ? carte : null;
-  const paysCarte = estContinent(carte) ? null : carte;
+  const objet = estObjet(carte) ? carte : null;
+  const paysCarte = estContinent(carte) || estObjet(carte) ? null : carte;
   const dialogue = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -43,9 +45,9 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
   }, []);
 
   const doublons = Math.max(0, (info?.exemplaires ?? 1) - 1);
-  const pourcent = pourcentageScores(carte.pouvoir, carte.defense);
+  const pourcent = paysCarte ? pourcentageScores(paysCarte.pouvoir, paysCarte.defense) : 0;
   /** Échelle des scores : 250 pour les Ultimes, 200 pour les autres. */
-  const maximum = rareteDe(carte.pouvoir, carte.defense) === 'ultime' ? SCORE_MAX_ULTIME : SCORE_MAX;
+  const maximum = paysCarte && rareteDe(paysCarte.pouvoir, paysCarte.defense) === 'ultime' ? SCORE_MAX_ULTIME : SCORE_MAX;
 
   return (
     <dialog
@@ -86,6 +88,21 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
                 <dd>
                   {continent.defense} / {SCORE_MAX}
                 </dd>
+              </div>
+            </>
+          ) : objet ? (
+            <>
+              <div>
+                <dt>Type</dt>
+                <dd>Carte objet</dd>
+              </div>
+              <div>
+                <dt>Effet</dt>
+                <dd>{objet.description}</dd>
+              </div>
+              <div>
+                <dt>Coût en combat</dt>
+                <dd>{objet.cout} ⚡, une fois par partie</dd>
               </div>
             </>
           ) : paysCarte ? (
@@ -143,10 +160,10 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               {prixCarte(carte)} <Piece />
             </dd>
           </div>
-          {paysCarte && (
+          {(paysCarte ?? objet) && (
             <div>
               <dt>Numéro</dt>
-              <dd>{paysCarte.id}</dd>
+              <dd>{carte.id}</dd>
             </div>
           )}
         </dl>

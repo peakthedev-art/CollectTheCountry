@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { COUT_ECLAIRS, nomRarete, paysParId, rareteDe, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, COUT_ECLAIRS, nomRarete, OBJETS_PAR_PARTIE, paysParId, rareteDe, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
-import { CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
+import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK } from '@/entities/joueur/deck';
 import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
@@ -17,13 +17,15 @@ import styles from './PageJeu.module.css';
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
   const [enPartie, setEnPartie] = useState<{
     numero: number;
     deck: Pays[];
+    /** Objets emportés. */
+    objets: IdObjet[];
     jeton: JetonPartie | null;
     /** Partie d'entraînement guidée (premier combat). */
     entrainement?: boolean;
@@ -38,6 +40,8 @@ export function PageJeu() {
       .filter((id) => possedes.has(id))
       .map((id) => paysParId(id))
       .filter((p): p is Pays => p !== undefined);
+  const objetsPossedes = CARTES_OBJET.filter((o) => possedes.has(o.id));
+  const objets = objetsChoisis.filter((id) => possedes.has(id));
   const deck = cartesDe(deckActif);
   const bilan = bilanDeck(deck);
   const valide = bilan.valide;
@@ -48,6 +52,7 @@ export function PageJeu() {
       <Partie
         key={enPartie.numero}
         deck={enPartie.deck}
+        objets={enPartie.objets}
         jeton={enPartie.jeton}
         entrainement={enPartie.entrainement}
         campagne={
@@ -89,14 +94,14 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: Date.now(), deck, jeton: null, niveau: { numero, jeton, dejaFini, record } });
+    setEnPartie({ numero: Date.now(), deck, objets, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
   async function lancer() {
     // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
     if (!obtenirDonnees().guideVu) {
-      setEnPartie({ numero: Date.now(), deck, jeton: null, entrainement: true });
+      setEnPartie({ numero: Date.now(), deck, objets: [], jeton: null, entrainement: true });
       return;
     }
     setLancement(true);
@@ -107,7 +112,7 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: Date.now(), deck, jeton });
+    setEnPartie({ numero: Date.now(), deck, objets, jeton });
   }
 
   return (
@@ -199,6 +204,34 @@ export function PageJeu() {
             );
           })}
         </ul>
+
+        <h3 className={styles.titreObjets}>
+          Objets <small>{objets.length} / {OBJETS_PAR_PARTIE}</small>
+        </h3>
+        {objetsPossedes.length === 0 ? (
+          <p className={styles.aideObjets}>Aucun objet pour l’instant : il s’en cache dans les packs.</p>
+        ) : (
+          <>
+            <p className={styles.aideObjets}>
+              Choisissez-en {OBJETS_PAR_PARTIE} au plus. Chacun sert une fois par partie, et vous gardez la carte.
+            </p>
+            <ul className={styles.objets}>
+              {objetsPossedes.map((o) => (
+                <li key={o.id}>
+                  <button type="button" aria-pressed={objets.includes(o.id)} onClick={() => basculerObjet(o.id)}>
+                    <SymboleObjet id={o.id} />
+                    <span>
+                      <strong>
+                        {o.nom} · {o.cout} ⚡
+                      </strong>
+                      <small>{o.description}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {campagne && valide ? null : valide ? (
           <button

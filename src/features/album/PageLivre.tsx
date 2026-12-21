@@ -1,7 +1,7 @@
-import { CarteJeu, CARTES_CONTINENT, CONTINENTS, PAYS, type Carte, type Continent } from '@/entities/pays';
+import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CHANCE_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { CarteDuContinent } from './CarteDuContinent';
-import { Case } from './Case';
+import { Case, CaseObjet } from './Case';
 import type { PageAlbum } from './pages';
 import styles from './Album.module.css';
 
@@ -12,15 +12,16 @@ type Props = {
   pose: string | null;
   onAgrandir: (carte: Carte) => void;
   onAllerContinent: (c: Continent) => void;
+  onAllerObjets: () => void;
 };
 
 const nomContinent = (id: Continent) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 
-function Progression({ obtenus, total, libelle }: { obtenus: number; total: number; libelle: string }) {
+function Progression({ obtenus, total, libelle, unite = 'pays' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
   return (
     <div className={styles.progression}>
       <p>
-        <strong>{nombre(obtenus)}</strong> / {nombre(total)} pays
+        <strong>{nombre(obtenus)}</strong> / {nombre(total)} {unite}
       </p>
       <div
         className={styles.barre}
@@ -37,7 +38,8 @@ function Progression({ obtenus, total, libelle }: { obtenus: number; total: numb
 }
 
 /** Contenu d'une page du livre. */
-export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerContinent }: Props) {
+export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerContinent, onAllerObjets }: Props) {
+  const objetsObtenus = CARTES_OBJET.filter((o) => possedes.has(o.id)).length;
   switch (page.type) {
     case 'blanche':
       return <div className={styles.page} aria-hidden="true" />;
@@ -63,6 +65,15 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
                 </li>
               );
             })}
+            <li>
+              <button type="button" onClick={onAllerObjets}>
+                <span>Objets</span>
+                <span className={styles.pointilles} aria-hidden="true" />
+                <span>
+                  {objetsObtenus} / {CARTES_OBJET.length}
+                </span>
+              </button>
+            </li>
           </ol>
         </section>
       );
@@ -101,6 +112,43 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
         </section>
       );
     }
+
+    case 'introObjets':
+      return (
+        <section className={`${styles.page} ${styles.intro}`} aria-label="Objets">
+          <h2 className={styles.titreContinent}>Objets</h2>
+          <p className={styles.texteObjets}>
+            Des coups spéciaux pour vos combats. Emportez-en {OBJETS_PAR_PARTIE} par partie ; chacun sert une fois, et vous
+            ne perdez jamais la carte.
+          </p>
+          <Progression obtenus={objetsObtenus} total={CARTES_OBJET.length} libelle="Progression : objets" unite="objets" />
+          <p className={styles.numeros}>
+            Cartes {CARTES_OBJET[0]?.id} à {CARTES_OBJET.at(-1)?.id} · {CHANCE_OBJET} % de chances par carte de pack
+          </p>
+        </section>
+      );
+
+    case 'objets':
+      return (
+        <section className={styles.page} aria-label="Cartes objets">
+          <p className={styles.entetePage} aria-hidden="true">
+            Objets
+          </p>
+          <ul className={styles.cases}>
+            {CARTES_OBJET.map((o) => (
+              <li key={o.id}>
+                <CaseObjet
+                  objet={o}
+                  obtenu={possedes.has(o.id)}
+                  nouveau={nouveaux.has(o.id)}
+                  pose={pose === o.id}
+                  onAgrandir={onAgrandir}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
 
     case 'cases':
       return (

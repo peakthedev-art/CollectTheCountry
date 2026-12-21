@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
+import { preparerSons } from '@/shared/sons';
 import { EnTete } from './EnTete';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
+
+const VERSION = '1.0.0';
 
 /** Mise en page commune : en-tête + page courante. */
 export function Mise() {
@@ -11,6 +14,9 @@ export function Mise() {
   // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite.
   useEffect(() => {
     solderPartieAbandonnee();
+  }, []);
+  useEffect(() => {
+    return preparerSons();
   }, []);
   return (
     <>
@@ -25,6 +31,8 @@ export function Mise() {
         <Link to="/a-propos">À propos, sources et licences</Link>
         <span aria-hidden="true"> · </span>
         <Link to="/probabilites">Probabilités</Link>
+        <span aria-hidden="true"> · </span>
+        <span>Version - {VERSION}</span>
       </footer>
     </>
   );

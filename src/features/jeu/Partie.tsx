@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import type { Pays } from '@/entities/pays';
+import { objetParId, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
 import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/marche';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
@@ -12,6 +12,7 @@ import {
   deckBot,
   deckEntrainement,
   jouerAction,
+  objetsBot,
   prochaineAction,
   STRATEGIE_COMPLETE,
   STRATEGIE_ENTRAINEMENT,
@@ -26,6 +27,8 @@ import { CarteCombat, DosCarte } from './CarteCombat';
 import {
   attaquer,
   cartePoseeDOffice,
+  CARTES_A_CHOISIR,
+  ciblesObjet,
   ciblesPossibles,
   commencer,
   COUT_ATTAQUE,
@@ -37,6 +40,7 @@ import {
   DUREE_TOUR,
   estMortSubite,
   finirTour,
+  obstacleObjet,
   peutAttaquer,
   peutPoser,
   peutRevivre,
@@ -47,6 +51,7 @@ import {
   soigner,
   surPlateau,
   survivantes,
+  utiliserObjet,
   type Camp,
   type CarteEnJeu,
   type Partie as EtatPartie,
@@ -68,7 +73,19 @@ export type Mode =
   | { action: 'poser'; carte: string | null }
   | { action: 'soigner' }
   | { action: 'revivre' }
+  /** `premiere` : première carte désignée (objets à deux cartes, ou carte à poser). */
+  | { action: 'objet'; objet: IdObjet; premiere: string | null }
   | null;
+
+/** Première carte à désigner, selon l'objet. */
+const CONSIGNES_OBJET: Partial<Record<IdObjet, string>> = {
+  O1: 'quelle carte protéger ?',
+  O2: 'quelle carte renforcer ?',
+  O3: 'quelle carte adverse viser ?',
+  O5: 'quelle carte libérer de ses dégâts ?',
+  O7: 'quelle carte donner ?',
+  O9: 'quelle carte détruite reprendre ?',
+};
 
 /** Minuteur d'un tour (remonté à chaque tour via `key`) : à 0, `onFin` passe la main. */
 function Chrono({ onFin }: { onFin: () => void }) {
@@ -123,12 +140,15 @@ export type PartieCampagne = {
 /** Une partie contre le bot : placement gratuit, tirage au sort, puis tours jusqu'à la victoire ou la défaite. */
 export function Partie({
   deck,
+  objets,
   jeton,
   campagne,
   entrainement = false,
   onQuitter,
 }: {
   deck: readonly Pays[];
+  /** Objets emportés par le joueur ; le bot en reçoit autant. */
+  objets: readonly IdObjet[];
   /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */
   jeton: JetonPartie | null;
   /** Niveau de campagne (absent : partie classée contre le bot). */
@@ -137,12 +157,13 @@ export function Partie({
   entrainement?: boolean;
   onQuitter: () => void;
 }) {
-  const [partie, setPartie] = useState<EtatPartie>(() =>
-    campagne
-      ? creerPartie(deck, campagne.adversaire.deck, campagne.adversaire.eclairs)
-      : creerPartie(deck, entrainement ? deckEntrainement() : deckBot(deck.length)),
-  );
   const strategie = campagne?.adversaire.strategie ?? (entrainement ? STRATEGIE_ENTRAINEMENT : STRATEGIE_COMPLETE);
+  const [partie, setPartie] = useState<EtatPartie>(() => {
+    const emportes = { joueur: objets, bot: objetsBot(objets.length, strategie) };
+    return campagne
+      ? creerPartie(deck, campagne.adversaire.deck, campagne.adversaire.eclairs, emportes)
+      : creerPartie(deck, entrainement ? deckEntrainement() : deckBot(deck.length), 0, emportes);
+  });
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
   const [placement, setPlacement] = useState<{ defenseur: string | null; attaquant: string | null }>({
@@ -247,7 +268,12 @@ export function Partie({
       : intentionActive?.action.type === 'soigner'
         ? intentionActive.action.uid
         : null;
+  const cartesObjetBot =
+    intentionActive?.action.type === 'objet'
+      ? [intentionActive.action.cibles.carte, intentionActive.action.cibles.autre].filter((c) => c !== undefined)
+      : [];
   const intentionCible = intentionActive?.action.type === 'attaquer' ? intentionActive.action.cible : null;
+  const viseeParBot = (uid: string) => uid === intentionCible || cartesObjetBot.includes(uid);
   const intentionCarte =
     intentionActive?.action.type === 'poser' || intentionActive?.action.type === 'revivre'
       ? [...bot.main, ...bot.cimetiere].find(
@@ -259,6 +285,8 @@ export function Partie({
   function animDe(uid: string): { anim: Anim; id: number } | null {
     const coup = partie.dernierCoup;
     if (!coup) return null;
+    const touche = coup.effets?.find((e) => e.uid === uid);
+    if (touche) return { anim: touche.anim, id: coup.id };
     if (coup.source === uid) return { anim: coup.camp === 'joueur' ? 'attaque-haut' : 'attaque-bas', id: coup.id };
     if (coup.cible !== uid) return null;
     const anim: Anim =
@@ -266,9 +294,19 @@ export function Partie({
     return { anim, id: coup.id };
   }
 
-  /** Carte détruite par la dernière attaque, montrée le temps de son animation dans sa rangée. */
+  /** Cartes détruites par le dernier coup, montrées le temps de son animation dans sa rangée. */
   function fantome(camp: Camp, role: 'defenseur' | 'attaquant') {
     const coup = partie.dernierCoup;
+    if (coup?.effets) {
+      return coup.effets
+        .filter((e) => e.detruite && e.camp === camp && e.zone === role)
+        .map((e) => {
+          const morte = partie.cotes[camp].cimetiere.find((c) => c.uid === e.uid);
+          if (!morte) return null;
+          const effet = { id: coup.id, type: 'attaque' as const, valeur: e.valeur };
+          return <CarteCombat key={`fantome-${coup.id}-${e.uid}`} carte={morte} anim="detruite" effet={effet} />;
+        });
+    }
     if (!coup || coup.type !== 'attaque' || !coup.detruite || coup.camp === camp || coup.zone !== role) return null;
     const carte = partie.cotes[camp].cimetiere.find((c) => c.uid === coup.cible);
     if (!carte) return null;
@@ -287,8 +325,30 @@ export function Partie({
   const carteAPoser = mode?.action === 'poser' ? moi.main.find((c) => c.uid === mode.carte) : undefined;
   const cibles = attaquantChoisi ? new Set(ciblesPossibles(partie, 'joueur').map((c) => c.uid)) : new Set<string>();
 
+  // Objet en cours d'utilisation : cartes qu'on peut désigner maintenant.
+  const modeObjet = mode?.action === 'objet' && tourJoueur ? mode : null;
+  const obstacle = modeObjet ? obstacleObjet(partie, 'joueur', modeObjet.objet) : null;
+  /** Encore une carte à désigner ? (Après la carte des Troupes médicales, il reste à choisir la rangée.) */
+  const choixRestant =
+    modeObjet !== null &&
+    obstacle === null &&
+    (modeObjet.premiere === null ? CARTES_A_CHOISIR[modeObjet.objet] > 0 : CARTES_A_CHOISIR[modeObjet.objet] > 1);
+  const visables = new Set(
+    modeObjet && choixRestant ? ciblesObjet(partie, 'joueur', modeObjet.objet, modeObjet.premiere).map((c) => c.uid) : [],
+  );
+  /** Clic sur une carte (des deux camps) pour l'objet en cours. */
+  function clicObjet(uid: string): (() => void) | undefined {
+    if (!modeObjet || !visables.has(uid)) return undefined;
+    const { objet, premiere } = modeObjet;
+    if (premiere !== null) return () => jouer(utiliserObjet(partie, 'joueur', objet, { carte: premiere, autre: uid }));
+    if (CARTES_A_CHOISIR[objet] === 2 || objet === 'O9') return () => setMode({ ...modeObjet, premiere: uid });
+    return () => jouer(utiliserObjet(partie, 'joueur', objet, { carte: uid }));
+  }
+
   function effetSur(uid: string) {
     const coup = partie.dernierCoup;
+    const touche = coup?.effets?.find((e) => e.uid === uid && e.valeur > 0);
+    if (coup && touche) return { id: coup.id, type: touche.anim === 'touche' ? ('attaque' as const) : ('soin' as const), valeur: touche.valeur };
     if (!coup || coup.cible !== uid || (coup.type !== 'attaque' && coup.type !== 'soin')) return null;
     return { id: coup.id, type: coup.type, valeur: coup.valeur };
   }
@@ -306,6 +366,7 @@ export function Partie({
       return undefined;
     }
     if (!tourJoueur || !mode) return undefined;
+    if (mode.action === 'objet') return zone === 'main' ? undefined : clicObjet(c.uid);
     if (mode.action === 'attaquer' && zone === 'attaquant' && peutAttaquer(partie, 'joueur', c.uid)) {
       return () => setMode({ action: 'attaquer', attaquant: c.uid });
     }
@@ -323,14 +384,14 @@ export function Partie({
 
   function maCarte(c: CarteEnJeu, zone: 'main' | 'defenseur' | 'attaquant' | 'cimetiere') {
     const clic = clicMaCarte(c, zone);
-    const choisie = c.uid === attaquantChoisi || c.uid === carteAPoser?.uid || (enPlacement && c.uid === aPlacer);
+    const choisie = c.uid === attaquantChoisi || c.uid === carteAPoser?.uid || c.uid === modeObjet?.premiere || (enPlacement && c.uid === aPlacer);
     const a = zone === 'cimetiere' ? null : animDe(c.uid);
     return (
       <CarteCombat
         key={a ? `${c.uid}-${a.id}` : c.uid}
         carte={c}
         anim={a?.anim ?? (enPlacement && zone !== 'main' ? 'pose' : undefined)}
-        ciblable={c.uid === intentionCible}
+        ciblable={viseeParBot(c.uid)}
         cout={zone === 'main' ? coutDePose(vrai, c) : undefined}
         detruite={zone === 'cimetiere'}
         effet={effetSur(c.uid)}
@@ -354,15 +415,15 @@ export function Partie({
               key={a ? `${c.uid}-${a.id}` : c.uid}
               carte={c}
               anim={a?.anim}
-              selectionnee={c.uid === intentionSource}
-              ciblable={cibles.has(c.uid)}
+              selectionnee={c.uid === intentionSource || cartesObjetBot.includes(c.uid)}
+              ciblable={cibles.has(c.uid) || visables.has(c.uid)}
               effet={effetSur(c.uid)}
               onClick={
                 attaquantChoisi && cibles.has(c.uid)
                   ? () => jouer(attaquer(partie, 'joueur', attaquantChoisi, c.uid))
-                  : undefined
+                  : clicObjet(c.uid)
               }
-              libelle={`Attaquer ${c.nom}`}
+              libelle={`${modeObjet ? 'Viser' : 'Attaquer'} ${c.nom}`}
             />
           );
         })}
@@ -432,6 +493,11 @@ export function Partie({
           {intentionActive ? (
             <>
               {intentionCarte && <CarteCombat carte={intentionCarte} cout={coutDePose(bot, intentionCarte)} anim="pose" />}
+              {intentionActive.action.type === 'objet' && (
+                <span className={styles.objetBot}>
+                  <SymboleObjet id={intentionActive.action.objet} />
+                </span>
+              )}
               <p className={styles.intention}>{intentionActive.texte}</p>
             </>
           ) : (
@@ -445,6 +511,60 @@ export function Partie({
             </p>
           )}
         </div>
+      );
+    }
+
+    if (modeObjet) {
+      const { objet, premiere } = modeObjet;
+      const infos = objetParId(objet)!;
+      const aPoser = objet === 'O9' && premiere !== null ? premiere : null;
+      return (
+        <>
+          <p className={styles.consigne}>
+            {obstacle ?? (
+              <>
+                {infos.nom} :{' '}
+                {aPoser
+                  ? 'où poser la carte ?'
+                  : premiere !== null
+                    ? objet === 'O5'
+                      ? 'quelle carte reçoit les dégâts ?'
+                      : 'contre quelle carte adverse ?'
+                    : choixRestant
+                      ? CONSIGNES_OBJET[objet]
+                      : 'prêt à servir.'}
+              </>
+            )}
+          </p>
+          <p className={styles.effetObjet}>{infos.description}</p>
+          <div className={styles.boutons}>
+            {aPoser &&
+              (['defenseur', 'attaquant'] as const).map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  className={styles.action}
+                  disabled={role === 'defenseur' && moi.defenseurs.length >= DEFENSEURS_MAX}
+                  onClick={() => jouer(utiliserObjet(partie, 'joueur', objet, { carte: aPoser, role }))}
+                >
+                  {role === 'defenseur' ? 'En défense' : 'En attaque'}
+                </button>
+              ))}
+            {CARTES_A_CHOISIR[objet] === 0 && (
+              <button
+                type="button"
+                className={styles.action}
+                disabled={obstacle !== null}
+                onClick={() => jouer(utiliserObjet(partie, 'joueur', objet))}
+              >
+                Utiliser · {infos.cout} ⚡
+              </button>
+            )}
+            <button type="button" className={styles.annuler} onClick={() => setMode(null)}>
+              Annuler
+            </button>
+          </div>
+        </>
       );
     }
 
@@ -572,6 +692,7 @@ export function Partie({
         <span className={styles.eclairs}>{bot.eclairs} ⚡</span>
         <span className={styles.compte}>
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
+          {bot.objets.length > 0 && ` · Objets ${bot.objets.length}`}
         </span>
         {enPlacement && <span className={`${styles.compte} ${styles.long}`}>prépare son placement…</span>}
         <div className={styles.mainBot} aria-label={`${bot.main.length} cartes en main`}>
@@ -613,6 +734,30 @@ export function Partie({
           {moi.eclairs} ⚡
         </span>
         <span className={styles.compte}>Détruites {moi.cimetiere.length}</span>
+        {!enPlacement && moi.objets.length > 0 && (
+          <span className={styles.objets} role="group" aria-label="Vos objets">
+            {moi.objets.map((id) => {
+              const o = objetParId(id)!;
+              const actif = modeObjet?.objet === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.objet}
+                  aria-pressed={actif}
+                  aria-label={`${o.nom}, ${o.cout} éclairs`}
+                  title={`${o.nom} : ${o.description}`}
+                  data-pret={obstacleObjet(partie, 'joueur', id) === null || undefined}
+                  disabled={!tourJoueur}
+                  onClick={() => setMode(actif ? null : { action: 'objet', objet: id, premiere: null })}
+                >
+                  <SymboleObjet id={id} />
+                  <span className={styles.long}>{o.nom}</span> {o.cout} ⚡
+                </button>
+              );
+            })}
+          </span>
+        )}
         <button
           type="button"
           className={styles.quitterPartie}

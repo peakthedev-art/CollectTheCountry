@@ -1,4 +1,4 @@
-import { CartePays, type Pays } from '@/entities/pays';
+import { CarteJeu, CartePays, SymboleObjet, type CarteObjet, type Pays } from '@/entities/pays';
 import styles from './Album.module.css';
 
 type Props = {
@@ -30,6 +30,31 @@ export function Case({ pays, obtenu, nouveau, pose, onAgrandir }: Props) {
   return (
     <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
       <CartePays pays={pays} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(pays)} />
+    </div>
+  );
+}
+
+/** Case d'un objet : symbole gris tant qu'on ne l'a pas, puis sa carte. */
+export function CaseObjet({
+  objet,
+  obtenu,
+  nouveau,
+  pose,
+  onAgrandir,
+}: Omit<Props, 'pays' | 'onAgrandir'> & { objet: CarteObjet; onAgrandir: (objet: CarteObjet) => void }) {
+  if (!obtenu) {
+    return (
+      <div className={styles.caseVide} role="img" aria-label={`Case ${objet.id}, objet non obtenu`}>
+        <SymboleObjet id={objet.id} className={styles.symboleVide} />
+        <span className={styles.numeroVide} aria-hidden="true">
+          {objet.id}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
+      <CarteJeu carte={objet} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(objet)} />
     </div>
   );
 }

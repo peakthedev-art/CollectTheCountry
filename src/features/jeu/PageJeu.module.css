@@ -210,3 +210,64 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, var(--fond-creux));
 }
+
+/* Objets emportés : cartes gris clair, comme dans l'album. */
+.titreObjets {
+  margin: 0 0 0.25rem;
+}
+
+.titreObjets small {
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.aideObjets {
+  margin: 0 0 0.75rem;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.objets {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 0.6rem;
+}
+
+.objets button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  height: 100%;
+  min-height: 60px;
+  padding: 0.5rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #eceff3, #d3d8df);
+  color: #2b313b;
+  text-align: left;
+  cursor: pointer;
+}
+
+.objets button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.objets svg {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+
+.objets span {
+  display: grid;
+}
+
+.objets small {
+  color: #4a5361;
+  line-height: 1.25;
+}

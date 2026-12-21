@@ -3,10 +3,12 @@
  * À pleine force, il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte
  * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne l'affaiblit (Strategie).
  */
-import { PAYS, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
+import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
 import { bilanDeck } from '@/entities/joueur/deck';
 import {
   attaquer,
+  CARTES_A_CHOISIR,
   ciblesPossibles,
   COUT_ATTAQUE,
   COUT_REVIVRE,
@@ -15,6 +17,7 @@ import {
   degatsMin,
   finirTour,
   gainDuTour,
+  obstacleObjet,
   peutAttaquer,
   peutPoser,
   peutRevivre,
@@ -23,7 +26,9 @@ import {
   revivre,
   soigner,
   surPlateau,
+  utiliserObjet,
   type CarteEnJeu,
+  type CiblesObjet,
   type Partie,
   type Role,
 } from './moteur';
@@ -33,6 +38,7 @@ export type ActionBot =
   | { type: 'attaquer'; attaquant: string; cible: string }
   | { type: 'soigner'; uid: string }
   | { type: 'revivre'; uid: string }
+  | { type: 'objet'; objet: IdObjet; cibles: CiblesObjet }
   | { type: 'fin'; message?: string };
 
 /** Ce que le bot sait faire : la campagne commence avec un bot maladroit et finit avec le bot complet. */
@@ -76,6 +82,69 @@ export const STRATEGIE_COMPLETE: Strategie = {
 };
 
 const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
+
+/** Objets du bot : autant que le joueur, au hasard (aucun pour un bot trop maladroit pour viser). */
+export function objetsBot(nombre: number, strategie: Strategie, alea: () => number = Math.random): IdObjet[] {
+  if (!strategie.vise) return [];
+  const restants = CARTES_OBJET.map((o) => o.id);
+  return Array.from({ length: Math.min(nombre, restants.length) }, () => restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
+}
+
+/** Premier objet qui vaut le coup maintenant, avec ses cibles (null : le bot les garde). */
+function objetUtile(partie: Partie): ActionBot | null {
+  const cote = partie.cotes.bot;
+  const adverse = partie.cotes.joueur;
+  const force = (c: CarteEnJeu) => c.pouvoir + c.defense;
+  const total = (l: CarteEnJeu[]) => l.reduce((s, c) => s + valeur(c), 0);
+  const pouvoirTotal = (l: CarteEnJeu[]) => l.reduce((s, c) => s + c.pouvoir, 0);
+
+  const ciblesPour = (objet: IdObjet): CiblesObjet | null => {
+    switch (objet) {
+      case 'O1': {
+        const c = meilleure(cote.defenseurs, (x) => x.defense);
+        return c && adverse.attaquants.length > 0 ? { carte: c.uid } : null;
+      }
+      case 'O2': {
+        // Seulement s'il reste de quoi attaquer dans la foulée.
+        const c = meilleure(cote.attaquants, (x) => x.defense);
+        return c && cote.eclairs >= objetParId(objet)!.cout + COUT_ATTAQUE ? { carte: c.uid } : null;
+      }
+      case 'O3': {
+        const c = meilleure(surPlateau(adverse).filter((x) => x.defense <= DEGATS_MISSILE), valeur);
+        return c && valeur(c) >= 100 ? { carte: c.uid } : null;
+      }
+      case 'O4': {
+        const perdues = (l: CarteEnJeu[]) => l.filter((x) => x.defense <= DEGATS_RAFALES).length;
+        const ecart = perdues(surPlateau(adverse)) - perdues(surPlateau(cote));
+        return ecart > 0 || surPlateau(adverse).length >= surPlateau(cote).length + 2 ? {} : null;
+      }
+      case 'O5': {
+        const c = meilleure(surPlateau(cote).filter((x) => x.defenseMax - x.defense >= 40), (x) => x.defenseMax - x.defense);
+        const autre = c && meilleure(surPlateau(cote).filter((x) => x.uid !== c.uid && x.defense > c.defenseMax - c.defense), (x) => x.defense);
+        return c && autre ? { carte: c.uid, autre: autre.uid } : null;
+      }
+      case 'O6':
+        return total(cote.cimetiere) > total(cote.main) + 100 ? {} : null;
+      case 'O7': {
+        const mienne = meilleure(surPlateau(cote), (x) => -force(x));
+        const sienne = meilleure(surPlateau(adverse), force);
+        return mienne && sienne && force(sienne) >= force(mienne) + 100 ? { carte: mienne.uid, autre: sienne.uid } : null;
+      }
+      case 'O8':
+        return pouvoirTotal(adverse.attaquants) >= pouvoirTotal(adverse.defenseurs) + 60 ? {} : null;
+      case 'O9': {
+        const c = meilleure(cote.cimetiere, valeur);
+        return c && valeur(c) >= 160 ? { carte: c.uid, role: cote.defenseurs.length < DEFENSEURS_MAX && c.defenseMax > c.pouvoir ? 'defenseur' : 'attaquant' } : null;
+      }
+    }
+  };
+  for (const objet of cote.objets) {
+    if (obstacleObjet(partie, 'bot', objet) !== null) continue;
+    const cibles = ciblesPour(objet);
+    if (cibles && (CARTES_A_CHOISIR[objet] === 0 || cibles.carte)) return { type: 'objet', objet, cibles };
+  }
+  return null;
+}
 
 /** Un coup permis au hasard (poser, attaquer, soigner), ou la fin du tour s'il n'y en a aucun. */
 function coupAuHasard(partie: Partie, alea: () => number): ActionBot {
@@ -123,6 +192,10 @@ export function prochaineAction(
     const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
     if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
   }
+
+  // Un objet, s'il change vraiment la partie.
+  const objet = strategie.vise ? objetUtile(partie) : null;
+  if (objet) return objet;
 
   // 3. Soigner une bonne carte que la prochaine attaque adverse peut détruire.
   const enDanger = meilleure(
@@ -204,6 +277,8 @@ export function jouerAction(partie: Partie, action: ActionBot): Partie {
       return soigner(partie, 'bot', action.uid);
     case 'revivre':
       return revivre(partie, 'bot', action.uid);
+    case 'objet':
+      return utiliserObjet(partie, 'bot', action.objet, action.cibles);
     default:
       return finirTour(partie, action.message);
   }
@@ -224,6 +299,11 @@ export function decrireAction(partie: Partie, action: ActionBot): string {
       return `Le bot soigne ${nom(action.uid)}`;
     case 'revivre':
       return `Le bot fait revivre ${nom(action.uid)}`;
+    case 'objet': {
+      const { carte, autre } = action.cibles;
+      const cartes = [carte, autre].filter((c) => c !== undefined).map(nom).join(' et ');
+      return `Le bot utilise ${objetParId(action.objet)!.nom}${cartes ? ` : ${cartes}` : ''}`;
+    }
     default:
       return action.message ?? 'Le bot termine son tour';
   }

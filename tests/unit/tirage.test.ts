@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { entierAleatoire, grouperParRarete, tirerCarte, tirerRarete } from '../../api/_lib/tirage';
+import { CHANCE_OBJET } from '@/entities/pays/objets';
 import { RARETES, rareteDe } from '@/entities/pays/rarete';
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 
 const N = 10_000;
 
 describe('tirage', () => {
-  it('sur 10 000 tirages, les raretés suivent 56 / 25 / 12 / 5 / 2 %', () => {
+  it('sur 10 000 tirages, les raretés suivent leurs chances (hors objets)', () => {
     const compte = new Map<string, number>();
     for (let i = 0; i < N; i++) {
       const r = tirerRarete();
@@ -15,8 +16,9 @@ describe('tirage', () => {
     for (const r of RARETES) {
       const observe = (compte.get(r.id) ?? 0) / N;
       // Tolérance de 4 écarts-types : un échec par hasard est quasi impossible.
-      const tolerance = 4 * Math.sqrt((r.chance * (1 - r.chance)) / N);
-      expect(Math.abs(observe - r.chance), `${r.nom} : ${observe}`).toBeLessThan(tolerance);
+      const chance = r.chance / (1 - CHANCE_OBJET / 100);
+      const tolerance = 4 * Math.sqrt((chance * (1 - chance)) / N);
+      expect(Math.abs(observe - chance), `${r.nom} : ${observe}`).toBeLessThan(tolerance);
     }
   });
 

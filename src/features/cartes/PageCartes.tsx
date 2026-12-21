@@ -6,6 +6,7 @@ import { nombre, pluriel } from '@/shared/format';
 import {
   CarteJeu,
   carteParId,
+  estObjet,
   pourcentageScores,
   prixCarte,
   RARETES,
@@ -25,7 +26,7 @@ import styles from './PageCartes.module.css';
 const PAR_CHARGEMENT = 50;
 const DUREE_ANIMATION_RECYCLAGE = 650;
 
-type Filtre = 'tout' | 'doublons' | Rarete | 'continent';
+type Filtre = 'tout' | 'doublons' | Rarete | 'continent' | 'objet';
 type CleTri = 'date' | 'prix' | 'rarete' | 'nom' | 'pouvoir' | 'defense' | 'continent';
 type Ordre = 'desc' | 'asc';
 
@@ -34,6 +35,7 @@ const FILTRES: { id: Filtre; libelle: string }[] = [
   { id: 'doublons', libelle: 'Doublons' },
   ...RARETES.map((r) => ({ id: r.id, libelle: r.nom })),
   { id: 'continent', libelle: 'Continents' },
+  { id: 'objet', libelle: 'Objets' },
 ];
 
 const TRIS: { id: CleTri; libelle: string }[] = [
@@ -49,12 +51,19 @@ const TRIS: { id: CleTri; libelle: string }[] = [
 /** Comparaison des noms sans tenir compte des accents ni de la casse (« Égypte » avec les E). */
 const parNom = new Intl.Collator('fr', { sensitivity: 'base' }).compare;
 
-/** Les cartes continent se rangent au-dessus de toutes les raretés. */
-const RANG_RARETE = new Map<Rarete | 'continent', number>([...RARETES.map((r, i) => [r.id, i] as const), ['continent', RARETES.length]]);
+/** Les cartes continent se rangent au-dessus de toutes les raretés, les objets en dessous. */
+const RANG_RARETE = new Map<Rarete | 'continent' | 'objet', number>([
+  ['objet', -1],
+  ...RARETES.map((r, i) => [r.id, i] as const),
+  ['continent', RARETES.length],
+]);
 
-type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent'; prix: number };
+type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent' | 'objet'; prix: number };
 
-const pourcent = (c: CarteDuJeu) => pourcentageScores(c.pouvoir, c.defense);
+/** Un objet n'a ni scores ni continent : il se trie avec les plus faibles, continent vide. */
+const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : c);
+const continentDe = (c: CarteDuJeu) => (estObjet(c) ? '' : c.continent);
+const pourcent = (c: CarteDuJeu) => pourcentageScores(scores(c).pouvoir, scores(c).defense);
 
 function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   const parDate = (a: Carte, b: Carte) => a.date.localeCompare(b.date) || a.cle.localeCompare(b.cle);
@@ -72,11 +81,11 @@ function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
     case 'nom':
       return (a, b) => parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
     case 'pouvoir':
-      return (a, b) => a.pays.pouvoir - b.pays.pouvoir || parDate(a, b);
+      return (a, b) => scores(a.pays).pouvoir - scores(b.pays).pouvoir || parDate(a, b);
     case 'defense':
-      return (a, b) => a.pays.defense - b.pays.defense || parDate(a, b);
+      return (a, b) => scores(a.pays).defense - scores(b.pays).defense || parDate(a, b);
     case 'continent':
-      return (a, b) => parNom(a.pays.continent, b.pays.continent) || parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
+      return (a, b) => parNom(continentDe(a.pays), continentDe(b.pays)) || parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
   }
 }
 

@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import page from '@/shared/Page.module.css';
 import {
   CARTES_CONTINENT,
+  CARTES_OBJET,
   nomRarete,
   PAYS,
   PROBABILITES,
@@ -27,13 +28,15 @@ const somme = (valeurs: readonly number[]) => valeurs.reduce((s, v) => s + v, 0)
 
 /** Chance (0 à 1) qu'une carte d'un pack non muté soit de cette rareté. */
 const totalCartes = somme(Object.values(PROBABILITES.cartes));
-const chanceCarte = (r: Rarete) => PROBABILITES.cartes[r] / totalCartes;
+const chanceObjet = PROBABILITES.objet / 100;
+const chanceCarte = (r: Rarete | 'objet') =>
+  r === 'objet' ? chanceObjet : (1 - chanceObjet) * (PROBABILITES.cartes[r] / totalCartes);
 
 /** Chance (0 à 1) qu'un pack qui peut muter mute, puis qu'il mute dans cette rareté. */
 const chanceMutation = PROBABILITES.mutation / 100;
 const totalMutations = somme(Object.values(PROBABILITES.mutations));
-const chanceMutationEn = (r: Rarete) =>
-  (RARETES_MUTATION as readonly Rarete[]).includes(r)
+const chanceMutationEn = (r: Rarete | 'objet') =>
+  (RARETES_MUTATION as readonly string[]).includes(r)
     ? chanceMutation * (PROBABILITES.mutations[r as keyof typeof PROBABILITES.mutations] / totalMutations)
     : 0;
 
@@ -45,11 +48,14 @@ for (const p of PAYS) {
 }
 
 /** Au moins une carte de rareté `r` dans un pack de `n` cartes qui peut muter. */
-const auMoinsUne = (r: Rarete, n: number) =>
+const auMoinsUne = (r: Rarete | 'objet', n: number) =>
   chanceMutationEn(r) + (1 - chanceMutation) * (1 - (1 - chanceCarte(r)) ** n);
 
 /** Nombre moyen de cartes de rareté `r` dans un pack de `n` cartes qui peut muter. */
-const moyenne = (r: Rarete, n: number) => chanceMutationEn(r) * n + (1 - chanceMutation) * n * chanceCarte(r);
+const moyenne = (r: Rarete | 'objet', n: number) => chanceMutationEn(r) * n + (1 - chanceMutation) * n * chanceCarte(r);
+
+/** Lignes du contenu des packs : chaque rareté, puis les objets. */
+const LIGNES: readonly { id: Rarete | 'objet'; nom: string }[] = [...RARETES, { id: 'objet', nom: 'Objet' }];
 
 const totalCoffre = somme(LOTS_RECOMPENSE.map((l) => l.chance));
 
@@ -94,7 +100,7 @@ export function PageProbabilites() {
         <p>
           Un pack qui peut muter (Pack, Super pack, Mega pack, packs gratuits de l’accueil, Super pack de victoire) a{' '}
           <strong>{pourcent(chanceMutation)}</strong> de chances de muter avant d’être ouvert. Un pack muté donne{' '}
-          <strong>uniquement des cartes de sa rareté</strong>. Un pack ne mute jamais en Commun ni en Ultime.
+          <strong>uniquement des pays de sa rareté</strong>, sans objet. Un pack ne mute jamais en Commun ni en Ultime.
         </p>
         <div className={styles.tableau}>
           <table>
@@ -131,8 +137,8 @@ export function PageProbabilites() {
       <section className={page.encart} aria-labelledby="titre-carte">
         <h2 id="titre-carte">2. Chaque carte d’un pack non muté</h2>
         <p>
-          Chaque carte est tirée seule : d’abord sa rareté, puis un pays au hasard parmi ceux de cette rareté (tous ont la
-          même chance). Les doublons sont possibles, y compris dans un même pack.
+          Chaque carte est tirée seule : objet ou pays, puis la rareté du pays, puis une carte au hasard parmi celles de
+          cette catégorie (toutes ont la même chance). Les doublons sont possibles, y compris dans un même pack.
         </p>
         <div className={styles.tableau}>
           <table>
@@ -140,13 +146,13 @@ export function PageProbabilites() {
               <tr>
                 <th scope="col">Rareté</th>
                 <th scope="col">Chance par carte</th>
-                <th scope="col">Pays dans la rareté</th>
-                <th scope="col">Un pays précis, par carte</th>
+                <th scope="col">Cartes différentes</th>
+                <th scope="col">Une carte précise</th>
               </tr>
             </thead>
             <tbody>
-              {RARETES.map((r) => {
-                const n = paysParRarete.get(r.id) ?? 0;
+              {LIGNES.map((r) => {
+                const n = r.id === 'objet' ? CARTES_OBJET.length : (paysParRarete.get(r.id) ?? 0);
                 return (
                   <tr key={r.id} data-rarete={r.id}>
                     <th scope="row">{r.nom}</th>
@@ -195,7 +201,7 @@ export function PageProbabilites() {
               </tr>
             </thead>
             <tbody>
-              {RARETES.map((r) => (
+              {LIGNES.map((r) => (
                 <tr key={r.id} data-rarete={r.id}>
                   <th scope="row">{r.nom}</th>
                   {packs.map((a) => (
@@ -212,7 +218,7 @@ export function PageProbabilites() {
         <ul className={styles.liste}>
           <li>
             <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un
-            pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas.
+            pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas et ne contiennent pas d’objet.
           </li>
           <li>
             <strong>Pack continent</strong> : une carte continent, chacun des {CARTES_CONTINENT.length} continents à{' '}
@@ -287,6 +293,10 @@ export function PageProbabilites() {
           </li>
           <li>
             <strong>Deck du bot</strong> (contre le bot) : 5 pays au hasard parmi tous, qui respectent les règles de deck.
+          </li>
+          <li>
+            <strong>Objets du bot</strong> : autant que vous en emportez, au hasard parmi les {CARTES_OBJET.length}, tous
+            différents (aucun aux premiers niveaux de la campagne).
           </li>
           <li>
             <strong>Bot de la campagne</strong> : au niveau 1, il joue un coup au hasard 55 % du temps et finit son tour

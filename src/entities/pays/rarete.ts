@@ -2,8 +2,9 @@
 /** Ultime (noire) : 100 % de pouvoir et de défense, réservée aux États-Unis et à la Russie. */
 export type Rarete = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique' | 'ultime';
 
+/** Chances d'une carte de pack ; le reste (4 %) revient aux cartes objets (voir objets.ts). */
 export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPourcent: number }[] = [
-  { id: 'commun', nom: 'Commun', chance: 0.593, maxPourcent: 20 },
+  { id: 'commun', nom: 'Commun', chance: 0.553, maxPourcent: 20 },
   { id: 'rare', nom: 'Rare', chance: 0.25, maxPourcent: 40 },
   { id: 'epic', nom: 'Epic', chance: 0.12, maxPourcent: 60 },
   { id: 'legendaire', nom: 'Légendaire', chance: 0.03, maxPourcent: 80 },

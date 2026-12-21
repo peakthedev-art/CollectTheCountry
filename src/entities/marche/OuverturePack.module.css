@@ -197,6 +197,10 @@
   --couleur: #d49a5a;
 }
 
+.emplacement[data-rarete='objet'] {
+  --couleur: #e3e7ec;
+}
+
 .emplacement[data-rarete='mythique'] {
   --couleur: #c58cff;
 }

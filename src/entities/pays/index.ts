@@ -5,6 +5,7 @@ import { construireCartesContinent, type CarteContinent } from './cartesContinen
 import { rareteDe, type Rarete } from './rarete';
 import { prixDe } from './prix';
 import { PRIX_CARTE_CONTINENT } from './cartesContinent';
+import { objetParId, PRIX_CARTE_OBJET, type CarteObjet } from './objets';
 
 export const PAYS: readonly Pays[] = validerPays(donnees);
 export const TOTAL_PAYS = PAYS.length;
@@ -19,21 +20,25 @@ export function paysParId(id: string): Pays | undefined {
 export const CARTES_CONTINENT: readonly CarteContinent[] = construireCartesContinent(PAYS);
 const continentParId = new Map(CARTES_CONTINENT.map((c) => [c.id, c]));
 
-/** Toute carte du jeu : un pays ou un continent. */
-export type Carte = Pays | CarteContinent;
+/** Toute carte du jeu : un pays, un continent ou un objet. */
+export type Carte = Pays | CarteContinent | CarteObjet;
 
 export function carteParId(id: string): Carte | undefined {
-  return parId.get(id) ?? continentParId.get(id);
+  return parId.get(id) ?? continentParId.get(id) ?? objetParId(id);
 }
 
 export const estContinent = (c: Carte): c is CarteContinent => 'type' in c && c.type === 'continent';
 
-/** Rareté d'une carte ; les cartes continent forment leur propre catégorie. */
-export function rareteCarte(c: Carte): Rarete | 'continent' {
+export const estObjet = (c: Carte): c is CarteObjet => 'type' in c && c.type === 'objet';
+
+/** Rareté d'une carte ; les cartes continent et objet forment leurs propres catégories. */
+export function rareteCarte(c: Carte): Rarete | 'continent' | 'objet' {
+  if (estObjet(c)) return 'objet';
   return estContinent(c) ? 'continent' : rareteDe(c.pouvoir, c.defense);
 }
 
 export function prixCarte(c: Carte): number {
+  if (estObjet(c)) return PRIX_CARTE_OBJET;
   return estContinent(c) ? PRIX_CARTE_CONTINENT : prixDe(c.pouvoir, c.defense);
 }
 
@@ -53,5 +58,7 @@ export {
   PRIX_CARTE_CONTINENT,
   type CarteContinent,
 } from './cartesContinent';
+export { CARTES_OBJET, CHANCE_OBJET, estCarteObjet, OBJETS_PAR_PARTIE, objetParId, type CarteObjet, type IdObjet } from './objets';
+export { SymboleObjet } from './SymboleObjet';
 export { CarteJeu } from './CarteJeu';
 export { CarteContinentVue } from './CarteContinent';

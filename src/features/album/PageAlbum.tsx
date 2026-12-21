@@ -8,7 +8,7 @@ import { useJoueur } from '@/entities/joueur/useJoueur';
 import { useMediaQuery } from '@/shared/useMediaQuery';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { PageLivre } from './PageLivre';
-import { construireVues, continentDeVue, vueDeCarte, vueDeContinent, type PageAlbum, type Vue } from './pages';
+import { construireVues, sectionDeVue, vueDeCarte, vueDeContinent, vueDesObjets, type PageAlbum, type Vue } from './pages';
 import styles from './Album.module.css';
 
 type Sens = 'suivant' | 'precedent';
@@ -18,6 +18,7 @@ type Tour = { de: number; vers: number; sens: Sens; phase: 'sortie' | 'entree' }
 function cleDePage(p: PageAlbum): string | null {
   if (p.type === 'sommaire') return 'sommaire';
   if (p.type === 'intro') return `intro:${p.continent}`;
+  if (p.type === 'introObjets' || p.type === 'objets') return p.type;
   if (p.type === 'cases') return `cases:${p.continent}:${p.rang}`;
   return null;
 }
@@ -140,6 +141,7 @@ function Album() {
           }
         }}
         onAllerContinent={(c: Continent) => aller(vueDeContinent(vues, c))}
+        onAllerObjets={() => aller(vueDesObjets(vues))}
       />
     ) : null;
 
@@ -175,12 +177,12 @@ function Album() {
     feuille = { cote: 'seule', page: vues[tour.vers]?.[0], classe: styles.entreeSeule! };
   }
 
-  const continentActif = continentDeVue(vues[tour ? tour.vers : courant]);
+  const sectionActive = sectionDeVue(vues[tour ? tour.vers : courant]);
   const position = tour ? tour.vers : courant;
 
   const onglets: ReactNode = (
     <nav className={styles.onglets} aria-label="Sections de l’album">
-      <button type="button" aria-current={continentActif === null ? 'true' : undefined} onClick={() => aller(0)}>
+      <button type="button" aria-current={sectionActive === 'sommaire' ? 'true' : undefined} onClick={() => aller(0)}>
         Sommaire
       </button>
       {CONTINENTS.map((c) => (
@@ -188,12 +190,19 @@ function Album() {
           key={c.id}
           type="button"
           data-continent={c.id}
-          aria-current={continentActif === c.id ? 'true' : undefined}
+          aria-current={sectionActive === c.id ? 'true' : undefined}
           onClick={() => aller(vueDeContinent(vues, c.id))}
         >
           {c.nom}
         </button>
       ))}
+      <button
+        type="button"
+        aria-current={sectionActive === 'objets' ? 'true' : undefined}
+        onClick={() => aller(vueDesObjets(vues))}
+      >
+        Objets
+      </button>
     </nav>
   );
 

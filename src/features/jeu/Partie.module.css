@@ -1128,6 +1128,66 @@ button.carte:hover {
   }
 }
 
+/* ---------- Objets ---------- */
+.objets {
+  display: flex;
+  flex: none;
+  gap: 0.4rem;
+}
+
+.objet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(170deg, #eceff3, #d3d8df);
+  color: #2b313b;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.objet svg,
+.objetBot svg {
+  width: 22px;
+  height: 22px;
+}
+
+.objet:not([data-pret]) {
+  opacity: 0.55;
+}
+
+.objet[aria-pressed='true'] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.objet:disabled {
+  cursor: default;
+}
+
+.objetBot {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: linear-gradient(170deg, #eceff3, #d3d8df);
+  color: #2b313b;
+}
+
+.effetObjet {
+  margin: 0;
+  max-width: 60ch;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--texte-doux);
+}
+
 /* Libellés longs (ordinateur) et courts (téléphone). */
 .court {
   display: none;
@@ -1198,6 +1258,25 @@ button.carte:hover {
     flex: none;
     min-height: 28px;
     padding: 0 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .compte {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .objets {
+    gap: 0.3rem;
+  }
+
+  .objet {
+    min-height: 32px;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .effetObjet {
     font-size: 0.75rem;
   }
 

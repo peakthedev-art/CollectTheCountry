@@ -1,0 +1,102 @@
+/* Carte objet : gris clair dans les deux thèmes, un symbole au centre. */
+.carte {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  border-radius: 6% / 4.3%;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(150deg, #ffffff, #b4bac3 35%, #f1f3f6 55%, #a3aab5 80%, #d5d9df);
+  box-shadow: var(--ombre);
+  color: #2b313b;
+}
+
+.interieur {
+  position: absolute;
+  inset: 3.2cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  padding: 5cqw;
+  border-radius: 4cqw;
+  background: linear-gradient(170deg, #eceff3, #d3d8df);
+  box-shadow: inset 0 0 0 0.6cqw rgba(120, 130, 145, 0.45);
+}
+
+.badge {
+  position: absolute;
+  top: 2cqw;
+  right: 2cqw;
+  z-index: 1;
+  padding: 1cqw 3.5cqw;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 6cqw;
+  font-weight: 700;
+}
+
+.cadre {
+  flex: 0 0 60cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 3cqw;
+  background: radial-gradient(circle at 50% 40%, #ffffff, #c9cfd8);
+}
+
+.symbole {
+  width: 44cqw;
+  height: 44cqw;
+  color: #4a5361;
+}
+
+.nom {
+  margin: 0;
+  font-size: 9cqw;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.effet {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 6cqw;
+  line-height: 1.2;
+  text-align: center;
+  color: #4a5361;
+}
+
+.pied {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 6cqw;
+  font-weight: 700;
+}
+
+.selection {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.carte[data-cliquable='true'] {
+  transition: transform 0.15s;
+}
+
+.carte[data-cliquable='true']:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte[data-cliquable='true'] {
+    transition: none;
+  }
+}

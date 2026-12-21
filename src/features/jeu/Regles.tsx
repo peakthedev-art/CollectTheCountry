@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { CARTES_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK, noterGuide } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -73,6 +74,17 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
+    emoji: '🧰',
+    titre: 'Les objets',
+    texte: (
+      <>
+        Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; le bot en reçoit autant, sauf aux premiers niveaux de la
+        campagne. Chacune sert une fois par partie, pendant votre tour, contre des éclairs :{' '}
+        {CARTES_OBJET.map((o) => `${o.nom} ${o.cout} ⚡`).join(', ')}. Une carte détruite perd ses bonus d’objets.
+      </>
+    ),
+  },
+  {
     emoji: '📥',
     titre: 'Plateau vide',
     texte: (
@@ -85,7 +97,7 @@ const FICHES: readonly Fiche[] = [
   {
     emoji: '💀',
     titre: 'La mort subite',
-    texte: <>À partir de la 11e manche : plus de soins, et tous les dégâts sont doublés. Une partie finit toujours.</>,
+    texte: <>À partir de la 11e manche : plus de soins, et les dégâts des attaques sont doublés. Une partie finit toujours.</>,
   },
   {
     emoji: '🏆',

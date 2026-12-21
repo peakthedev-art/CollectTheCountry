@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
 import type { RareteImposee } from './catalogue';
+import { obtenirDonnees } from '@/entities/joueur/store';
+import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
 import styles from './OuverturePack.module.css';
@@ -35,6 +37,16 @@ type Revelation = (typeof REVELATIONS)[number];
 function meilleureRevelation(cartes: readonly CarteTiree[]): Revelation | null {
   const raretes = new Set<string>(cartes.map((c) => rareteCarte(c.pays)));
   return REVELATIONS.find((r) => raretes.has(r)) ?? null;
+}
+/** Types de cartes, du son le plus discret au plus fort. */
+const ORDRE_SONS: readonly SonCarte[] = ['commun', 'rare', 'objet', 'epic', 'continent', 'legendaire', 'mythique', 'ultime'];
+
+/** Son des cartes retournées : celui de la plus belle, une seule fois. */
+function sonner(cartes: readonly CarteTiree[]): void {
+  if (!obtenirDonnees().sons) return;
+  const types = new Set<SonCarte>(cartes.map((c) => rareteCarte(c.pays)));
+  const meilleur = ORDRE_SONS.findLast((t) => types.has(t));
+  if (meilleur) sonCarte(meilleur);
 }
 /** Instant du flash, où le pack prend sa nouvelle couleur. */
 const INSTANT_COULEUR = 700;
@@ -91,6 +103,13 @@ export function OuverturePack({
     };
   }, [etape]);
 
+  // Un son par étape : mutation (selon sa rareté), puis pack déchiré.
+  useEffect(() => {
+    if (!obtenirDonnees().sons) return;
+    if (etape === 'mutation' && mutation) sonMutation(mutation, INSTANT_COULEUR / 1000);
+    if (etape === 'dechirure') sonOuverture();
+  }, [etape, mutation]);
+
   function passerEtape() {
     if (etape === 'mutation') {
       setCouleurMutee(true);
@@ -108,7 +127,10 @@ export function OuverturePack({
   function retourner(i: number) {
     const total = cartes?.length ?? 0;
     const carte = cartes?.[i];
-    if (carte) noterFlash([carte]);
+    if (carte) {
+      noterFlash([carte]);
+      sonner([carte]);
+    }
     setRetournees((r) => Array.from({ length: total }, (_, j) => r[j] === true || j === i));
     const suivante = Array.from({ length: total }, (_, j) => j).find((j) => j !== i && retournees[j] !== true) ?? -1;
     if (suivante >= 0) boutonsDos.current[suivante]?.focus();
@@ -222,7 +244,9 @@ export function OuverturePack({
                 type="button"
                 className={styles.secondaire}
                 onClick={() => {
-                  noterFlash((cartes ?? []).filter((_, i) => retournees[i] !== true));
+                  const restantes = (cartes ?? []).filter((_, i) => retournees[i] !== true);
+                  noterFlash(restantes);
+                  sonner(restantes);
                   setRetournees((cartes ?? []).map(() => true));
                 }}
               >

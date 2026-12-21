@@ -14,13 +14,16 @@
  * - Une attaque inflige de 50 % à 100 % du pouvoir de l'attaquant, retirés de la défense de la cible :
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
  * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
- * - Mort subite à partir de la 11e manche : plus de soins, dégâts doublés (une partie finit toujours).
+ * - Objets (entities/pays/objets) : chaque camp en a jusqu'à 2, utilisables une fois chacun pendant son tour,
+ *   contre des éclairs. Les bonus d'un objet se perdent quand la carte est détruite.
+ * - Mort subite à partir de la 11e manche : plus de soins, dégâts des attaques doublés (une partie finit toujours).
  * - Plateau vide et aucune carte de la main abordable : la moins chère coûte les éclairs qui restent.
  * - Personne ne finit son tour plateau vide s'il peut poser : la carte la moins chère est posée d'office.
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
-import { COUT_ECLAIRS, rareteDe, type Pays, type Rarete } from '@/entities/pays';
+import { COUT_ECLAIRS, objetParId, rareteDe, type IdObjet, type Pays, type Rarete } from '@/entities/pays';
+import { BONUS_BOUCLIER, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
 import { BONUS_CONTINENT, continentsBonus, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 
 export type Camp = 'joueur' | 'bot';
@@ -67,6 +70,9 @@ export type CarteEnJeu = {
   pouvoir: number;
   defenseMax: number;
   defense: number;
+  /** Scores sans les objets, repris quand la carte est détruite. */
+  pouvoirBase: number;
+  defenseBase: number;
   /** Déjà revenue une fois : elle ne peut plus revivre. */
   revivee: boolean;
 };
@@ -80,13 +86,26 @@ type Cote = {
   cimetiere: CarteEnJeu[];
   /** Tours déjà commencés par ce camp. */
   tours: number;
+  /** Objets pas encore utilisés. */
+  objets: IdObjet[];
+};
+
+/** Effet d'un objet sur une carte, pour l'animer (`camp` et `zone` : où elle était, si elle est détruite). */
+export type EffetObjet = {
+  uid: string;
+  camp: Camp;
+  zone: Role | 'main';
+  anim: 'touche' | 'soin' | 'pose' | 'revit';
+  /** Chiffre affiché sur la carte (0 : aucun). */
+  valeur: number;
+  detruite: boolean;
 };
 
 /** Dernière action jouée : sert aux animations (pose, attaque, soin, retour en main). */
 type Coup = {
   id: number;
   camp: Camp;
-  type: 'pose' | 'attaque' | 'soin' | 'revivre';
+  type: 'pose' | 'attaque' | 'soin' | 'revivre' | 'objet';
   /** Carte qui agit (attaquant), null sinon. */
   source: string | null;
   cible: string;
@@ -94,6 +113,8 @@ type Coup = {
   zone: Role | 'main';
   valeur: number;
   detruite: boolean;
+  /** Objet utilisé : ses effets, carte par carte. */
+  effets?: EffetObjet[];
 };
 
 function nouveauCoup(partie: Partie, coup: Omit<Coup, 'id'>): Coup {
@@ -123,6 +144,7 @@ const sujet = (c: Camp) => (c === 'joueur' ? 'Vous' : 'Le bot');
 function versCarte(p: Pays, camp: Camp, i: number, bonus: boolean): CarteEnJeu {
   const rarete = rareteDe(p.pouvoir, p.defense);
   const defense = Math.max(DEFENSE_MIN, p.defense);
+  const pouvoir = Math.max(1, Math.round(p.pouvoir * (bonus ? 1 + BONUS_CONTINENT : 1)));
   return {
     uid: `${camp}-${i}-${p.id}`,
     paysId: p.id,
@@ -132,9 +154,11 @@ function versCarte(p: Pays, camp: Camp, i: number, bonus: boolean): CarteEnJeu {
     continent: p.continent,
     bonus,
     cout: COUT_ECLAIRS[rarete],
-    pouvoir: Math.max(1, Math.round(p.pouvoir * (bonus ? 1 + BONUS_CONTINENT : 1))),
+    pouvoir,
     defenseMax: defense,
     defense,
+    pouvoirBase: pouvoir,
+    defenseBase: defense,
     revivee: false,
   };
 }
@@ -194,8 +218,16 @@ function terminer(partie: Partie, vainqueur: Camp, raison: string): void {
   noter(partie, vainqueur === 'joueur' ? 'Victoire !' : 'Défaite…');
 }
 
-/** `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne). */
-export function creerPartie(deckJoueur: readonly Pays[], deckBot: readonly Pays[], eclairsBot = 0): Partie {
+/**
+ * `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne).
+ * `objets` : objets emportés par chaque camp.
+ */
+export function creerPartie(
+  deckJoueur: readonly Pays[],
+  deckBot: readonly Pays[],
+  eclairsBot = 0,
+  objets: Record<Camp, readonly IdObjet[]> = { joueur: [], bot: [] },
+): Partie {
   const cote = (deck: readonly Pays[], camp: Camp): Cote => {
     const bonus = new Set(continentsBonus(deck));
     return {
@@ -205,6 +237,7 @@ export function creerPartie(deckJoueur: readonly Pays[], deckBot: readonly Pays[
     attaquants: [],
     cimetiere: [],
     tours: 0,
+    objets: [...objets[camp]],
     };
   };
   return {
@@ -307,6 +340,22 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
   return suite;
 }
 
+/** Envoie une carte du plateau à la défausse ; elle y perd les bonus des objets. */
+function detruire(cote: Cote, carte: CarteEnJeu): void {
+  cote.defenseurs = cote.defenseurs.filter((c) => c.uid !== carte.uid);
+  cote.attaquants = cote.attaquants.filter((c) => c.uid !== carte.uid);
+  carte.defense = 0;
+  carte.defenseMax = carte.defenseBase;
+  carte.pouvoir = carte.pouvoirBase;
+  cote.cimetiere.push(carte);
+}
+
+/** Un camp dont les 5 cartes sont détruites a perdu. */
+function verifierDestruction(partie: Partie): void {
+  if (survivantes(partie.cotes.bot) === 0) terminer(partie, 'joueur', 'Les 5 cartes du bot sont détruites.');
+  else if (survivantes(partie.cotes.joueur) === 0) terminer(partie, 'bot', 'Vos 5 cartes sont détruites.');
+}
+
 /** Cibles possibles pour une attaque de `camp` : les défenseurs adverses, sinon ses attaquants. */
 export function ciblesPossibles(partie: Partie, camp: Camp): CarteEnJeu[] {
   const adverse = partie.cotes[adversaire(camp)];
@@ -337,11 +386,7 @@ export function attaquer(partie: Partie, camp: Camp, attaquant: string, cible: s
   cote.eclairs -= COUT_ATTAQUE;
   cibleCarte.defense = Math.max(0, cibleCarte.defense - degats);
   const detruite = cibleCarte.defense === 0;
-  if (detruite) {
-    adverse.defenseurs = adverse.defenseurs.filter((c) => c.uid !== cible);
-    adverse.attaquants = adverse.attaquants.filter((c) => c.uid !== cible);
-    adverse.cimetiere.push(cibleCarte);
-  }
+  if (detruite) detruire(adverse, cibleCarte);
 
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
@@ -354,9 +399,7 @@ export function attaquer(partie: Partie, camp: Camp, attaquant: string, cible: s
   });
   noter(suite, `${a.nom} attaque ${cibleCarte.nom} : −${degats}${detruite ? ' (détruite)' : ''}`);
 
-  if (adverse.main.length + surPlateau(adverse).length === 0) {
-    terminer(suite, camp, camp === 'joueur' ? 'Les 5 cartes du bot sont détruites.' : 'Vos 5 cartes sont détruites.');
-  }
+  verifierDestruction(suite);
   return suite;
 }
 
@@ -422,6 +465,199 @@ export function revivre(partie: Partie, camp: Camp, uid: string): Partie {
   });
   cote.eclairs -= COUT_REVIVRE;
   noter(suite, `${sujet(camp)} fai${camp === 'joueur' ? 'tes' : 't'} revivre ${carte.nom} (−${COUT_REVIVRE} ⚡)`);
+  return suite;
+}
+
+// ---------- Objets ----------
+
+/** Cartes à désigner pour un objet : `carte`, puis `autre` (deux cartes) ou `role` (où poser). */
+export type CiblesObjet = { carte?: string; autre?: string; role?: Role };
+
+/** Nombre de cartes à choisir avant qu'un objet agisse. */
+export const CARTES_A_CHOISIR: Record<IdObjet, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1 };
+
+/** Cartes qu'un objet peut viser : la première à choisir, ou la seconde si `premiere` l'est déjà. */
+export function ciblesObjet(partie: Partie, camp: Camp, objet: IdObjet, premiere: string | null = null): CarteEnJeu[] {
+  const cote = partie.cotes[camp];
+  const adverse = partie.cotes[adversaire(camp)];
+  switch (objet) {
+    case 'O1':
+    case 'O2':
+      return surPlateau(cote);
+    case 'O3':
+      return surPlateau(adverse);
+    case 'O5':
+      return premiere === null
+        ? surPlateau(cote).filter((c) => c.defense < c.defenseMax)
+        : surPlateau(cote).filter((c) => c.uid !== premiere);
+    case 'O7':
+      return premiere === null ? surPlateau(cote) : surPlateau(adverse);
+    case 'O9':
+      return cote.cimetiere;
+    default:
+      return [];
+  }
+}
+
+/** Pourquoi un objet ne peut pas servir maintenant (null : il peut). */
+export function obstacleObjet(partie: Partie, camp: Camp, objet: IdObjet): string | null {
+  const cote = partie.cotes[camp];
+  const adverse = partie.cotes[adversaire(camp)];
+  if (!aSonTour(partie, camp)) return 'Attendez votre tour.';
+  if (!cote.objets.includes(objet)) return 'Objet déjà utilisé.';
+  if (cote.eclairs < objetParId(objet)!.cout) return 'Pas assez d’éclairs.';
+  switch (objet) {
+    case 'O4': {
+      const survit = (x: Cote) => x.main.length > 0 || surPlateau(x).some((c) => c.defense > DEGATS_RAFALES);
+      if (surPlateau(adverse).length === 0) return 'Aucune carte adverse sur le plateau.';
+      // Une partie a toujours un vainqueur : pas de destruction totale des deux camps.
+      return survit(cote) || survit(adverse) ? null : 'Les deux camps seraient détruits.';
+    }
+    case 'O5':
+      if (surPlateau(cote).length < 2) return 'Il faut deux cartes sur votre plateau.';
+      return ciblesObjet(partie, camp, objet).length > 0 ? null : 'Aucune de vos cartes n’est abîmée.';
+    case 'O6':
+      return cote.cimetiere.length > 0 ? null : 'Votre défausse est vide.';
+    case 'O7':
+      return surPlateau(cote).length > 0 && surPlateau(adverse).length > 0 ? null : 'Il faut une carte de chaque côté du plateau.';
+    case 'O8':
+      if (surPlateau(adverse).length === 0) return 'Aucune carte adverse sur le plateau.';
+      return adverse.attaquants.length <= DEFENSEURS_MAX ? null : `Inefficace : plus de ${DEFENSEURS_MAX} attaquants adverses.`;
+    case 'O9':
+      return cote.cimetiere.length > 0 ? null : 'Votre défausse est vide.';
+    default:
+      return ciblesObjet(partie, camp, objet).length > 0 ? null : 'Aucune carte à viser.';
+  }
+}
+
+/** Utilise un objet (rien ne change si les cibles ne conviennent pas). */
+export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles: CiblesObjet = {}): Partie {
+  const autorisee = (uid: string | undefined, premiere: string | null = null) =>
+    uid !== undefined && ciblesObjet(partie, camp, objet, premiere).some((c) => c.uid === uid);
+  const aChoisir = CARTES_A_CHOISIR[objet];
+  if (
+    obstacleObjet(partie, camp, objet) !== null ||
+    (aChoisir >= 1 && !autorisee(cibles.carte)) ||
+    (aChoisir === 2 && !autorisee(cibles.autre, cibles.carte!))
+  ) {
+    return partie;
+  }
+  const role: Role = cibles.role ?? 'attaquant';
+  if (objet === 'O9' && role === 'defenseur' && partie.cotes[camp].defenseurs.length >= DEFENSEURS_MAX) return partie;
+
+  const suite = structuredClone(partie);
+  const campAdverse = adversaire(camp);
+  const cote = suite.cotes[camp];
+  const adverse = suite.cotes[campAdverse];
+  const { nom, cout } = objetParId(objet)!;
+  const effets: EffetObjet[] = [];
+  const trouver = (uid: string | undefined) =>
+    [...surPlateau(cote), ...surPlateau(adverse), ...cote.cimetiere].find((c) => c.uid === uid)!;
+  const zoneDe = (c: Cote, uid: string): Role => (c.defenseurs.some((x) => x.uid === uid) ? 'defenseur' : 'attaquant');
+  const effet = (campCarte: Camp, uid: string, anim: EffetObjet['anim'], valeur = 0, detruite = false) =>
+    effets.push({ uid, camp: campCarte, zone: zoneDe(suite.cotes[campCarte], uid), anim, valeur, detruite });
+  const blesser = (campCarte: Camp, carte: CarteEnJeu, degats: number) => {
+    const detruite = carte.defense <= degats;
+    effet(campCarte, carte.uid, 'touche', degats, detruite);
+    if (detruite) detruire(suite.cotes[campCarte], carte);
+    else carte.defense -= degats;
+  };
+
+  cote.eclairs -= cout;
+  cote.objets = cote.objets.filter((o) => o !== objet);
+  let detail = '';
+
+  switch (objet) {
+    case 'O1': {
+      const c = trouver(cibles.carte);
+      c.defense += BONUS_BOUCLIER;
+      c.defenseMax += BONUS_BOUCLIER;
+      effet(camp, c.uid, 'soin', BONUS_BOUCLIER);
+      detail = `${c.nom} +${BONUS_BOUCLIER} 🛡`;
+      break;
+    }
+    case 'O2': {
+      const c = trouver(cibles.carte);
+      c.pouvoir += BONUS_TANK;
+      effet(camp, c.uid, 'soin', BONUS_TANK);
+      detail = `${c.nom} +${BONUS_TANK} ⚔`;
+      break;
+    }
+    case 'O3': {
+      const c = trouver(cibles.carte);
+      blesser(campAdverse, c, DEGATS_MISSILE);
+      detail = `${c.nom} −${DEGATS_MISSILE}`;
+      break;
+    }
+    case 'O4':
+      for (const x of [camp, campAdverse]) for (const c of surPlateau(suite.cotes[x])) blesser(x, c, DEGATS_RAFALES);
+      detail = `−${DEGATS_RAFALES} à toutes les cartes du plateau`;
+      break;
+    case 'O5': {
+      const c = trouver(cibles.carte);
+      const autre = trouver(cibles.autre);
+      const degats = c.defenseMax - c.defense;
+      c.defense = c.defenseMax;
+      effet(camp, c.uid, 'soin', degats);
+      blesser(camp, autre, degats);
+      detail = `${degats} dégâts passent de ${c.nom} à ${autre.nom}`;
+      break;
+    }
+    case 'O6': {
+      const main = cote.main;
+      cote.main = cote.cimetiere;
+      cote.cimetiere = main;
+      for (const c of cote.main) {
+        c.defense = c.defenseMax;
+        effets.push({ uid: c.uid, camp, zone: 'main', anim: 'revit', valeur: 0, detruite: false });
+      }
+      for (const c of cote.cimetiere) c.defense = 0;
+      detail = 'la main et la défausse sont échangées';
+      break;
+    }
+    case 'O7': {
+      const mienne = trouver(cibles.carte);
+      const sienne = trouver(cibles.autre);
+      const remplacer = (x: Cote, de: string, vers: CarteEnJeu) => {
+        x.defenseurs = x.defenseurs.map((c) => (c.uid === de ? vers : c));
+        x.attaquants = x.attaquants.map((c) => (c.uid === de ? vers : c));
+      };
+      // Chaque carte prend la place exacte de l'autre.
+      remplacer(cote, mienne.uid, sienne);
+      remplacer(adverse, sienne.uid, mienne);
+      effet(camp, sienne.uid, 'pose');
+      effet(campAdverse, mienne.uid, 'pose');
+      detail = `${mienne.nom} contre ${sienne.nom}`;
+      break;
+    }
+    case 'O8':
+      [adverse.defenseurs, adverse.attaquants] = [adverse.attaquants, adverse.defenseurs];
+      for (const c of surPlateau(adverse)) effet(campAdverse, c.uid, 'pose');
+      detail = 'défenseurs et attaquants adverses inversés';
+      break;
+    case 'O9': {
+      const c = trouver(cibles.carte);
+      cote.cimetiere = cote.cimetiere.filter((x) => x.uid !== c.uid);
+      c.defense = c.defenseMax;
+      (role === 'defenseur' ? cote.defenseurs : cote.attaquants).push(c);
+      effet(camp, c.uid, 'pose');
+      detail = `${c.nom} revient en ${role === 'defenseur' ? 'défense' : 'attaque'}`;
+      break;
+    }
+  }
+
+  suite.dernierCoup = nouveauCoup(partie, {
+    camp,
+    type: 'objet',
+    source: null,
+    cible: '',
+    zone: 'main',
+    valeur: cout,
+    detruite: false,
+    effets,
+  });
+  noter(suite, `${nom} : ${detail} (−${cout} ⚡)`);
+  verifierDestruction(suite);
   return suite;
 }
 

@@ -21,6 +21,7 @@ import {
   type RecyclageSigne,
   type Signe,
 } from '@/shared/evenements';
+import { estCarteObjet, OBJETS_PAR_PARTIE, type IdObjet } from '@/entities/pays/objets';
 import { etatValide, type EtatPacksSigne } from '@/shared/packs';
 import { PRENOM_MAX } from '@/shared/format';
 
@@ -46,6 +47,10 @@ export type DonneesJoueur = DonneesExportees & {
   /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
   decks: string[][];
   deckActif: number;
+  /** Objets emportés en combat (2 au plus) ; préférence non exportée. */
+  objetsChoisis: IdObjet[];
+  /** Sons des packs ; préférence de cet appareil, non exportée. */
+  sons: boolean;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
   albumVu: string | null;
   /** Gestes sans trace signée, pour les succès « Nerd originel » ; non exportés. */
@@ -74,6 +79,8 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   skinPack: null,
   decks: [[], [], []],
   deckActif: 0,
+  objetsChoisis: [],
+  sons: true,
   albumVu: null,
   decouvertes: { apropos: false, decor: false, themes: [] },
   partieEnCours: null,
@@ -112,6 +119,11 @@ function lireDecks(v: unknown): string[][] {
   });
 }
 
+function lireObjets(v: unknown): IdObjet[] {
+  const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  return [...new Set(ids.filter(estCarteObjet))].slice(0, OBJETS_PAR_PARTIE);
+}
+
 /** Lecture tolérante : une donnée illisible retombe sur les valeurs par défaut. */
 export function lireDonnees(texte: string | null): DonneesJoueur {
   if (!texte) return DONNEES_INITIALES;
@@ -138,6 +150,8 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       decks: lireDecks(brut.decks),
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
+      objetsChoisis: lireObjets(brut.objetsChoisis),
+      sons: brut.sons !== false,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
       decouvertes: lireDecouvertes(brut.decouvertes),
       partieEnCours: lirePartieEnCours(brut.partieEnCours),
@@ -269,6 +283,14 @@ export function definirDeck(index: number, cartes: string[]): void {
 export function choisirDeck(index: number): void {
   if (index >= 0 && index < NOMBRE_DECKS) modifier({ deckActif: index });
 }
+
+/** Ajoute ou retire un objet emporté ; au-delà du maximum, il remplace le plus ancien. */
+export function basculerObjet(id: IdObjet): void {
+  const actuels = obtenirDonnees().objetsChoisis;
+  modifier({ objetsChoisis: actuels.includes(id) ? actuels.filter((o) => o !== id) : [...actuels, id].slice(-OBJETS_PAR_PARTIE) });
+}
+
+export const activerSons = (sons: boolean): void => modifier({ sons });
 
 export const choisirSkinPack = (skin: string): void => modifier({ skinPack: skin });
 

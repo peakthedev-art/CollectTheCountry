@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHANCE_OBJET } from '@/entities/pays/objets';
 import { RARETES, rareteDe } from '@/entities/pays/rarete';
 
 describe('rareté', () => {
@@ -15,7 +16,7 @@ describe('rareté', () => {
     expect(rareteDe(100, 97)).toBe('mythique'); // États-Unis
   });
 
-  it('a des chances de tirage qui totalisent 100 %', () => {
-    expect(RARETES.reduce((s, r) => s + r.chance, 0)).toBeCloseTo(1, 10);
+  it('a des chances de tirage qui totalisent 100 % avec les objets', () => {
+    expect(RARETES.reduce((s, r) => s + r.chance, CHANCE_OBJET / 100)).toBeCloseTo(1, 10);
   });
 });
