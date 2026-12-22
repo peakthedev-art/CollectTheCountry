@@ -71,12 +71,11 @@
   z-index: 3;
   margin: 0;
   padding: 0.5rem 1rem;
-  background: color-mix(in srgb, var(--sol-fonce) 85%, transparent);
+  background: var(--sol-fonce);
   color: #fff;
   font-family: var(--police-titre);
   font-size: 1rem;
   letter-spacing: 0.02em;
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -84,6 +83,8 @@
 
 .terrain {
   position: relative;
+  /* Niveaux, nuages et décor restent sous le bandeau du monde. */
+  isolation: isolate;
   overflow: hidden;
 }
 
