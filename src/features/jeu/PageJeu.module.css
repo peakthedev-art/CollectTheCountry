@@ -108,6 +108,15 @@
   box-shadow: 0 0 0 1px #8a8a8a;
 }
 
+.apercu li[data-rarete='continent'] {
+  border-color: #d49a5a;
+}
+
+.apercu li[data-rarete='continent'] img {
+  background: #17343b;
+  object-fit: contain;
+}
+
 .lancer {
   min-height: 52px;
   padding: 0.7rem 1.8rem;

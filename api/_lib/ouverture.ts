@@ -13,7 +13,7 @@ import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
 
 const PAYS = new Set((paysJson as { id: string }[]).map((p) => p.id));
-const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; pouvoir: number; defense: number }[]).map((c) => c.id));
+const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; defense: number }[]).map((c) => c.id));
 
 /** Carte connue : un pays, une carte continent ou un objet. */
 export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id) || estCarteObjet(id);
@@ -51,10 +51,10 @@ export async function signerOuverture(cle: string, heure: string, tirage: Tirage
 }
 
 /** Tire et signe un pack du catalogue (acheté ou gagné) ; null si l'article n'est pas un pack. */
-export async function ouvrirPack({ cle, heure, dev }: Contexte, idArticle: string): Promise<PackOuvert | null> {
+export async function ouvrirPack({ cle, heure }: Contexte, idArticle: string): Promise<PackOuvert | null> {
   const article = articleParId(idArticle);
   if (article?.type !== 'pack') return null;
-  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true, probas: dev.probas }));
+  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true }));
 }
 
 /**

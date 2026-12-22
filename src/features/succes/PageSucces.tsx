@@ -105,9 +105,10 @@ export function PageSucces() {
       <ul className={styles.categories}>
         {CATEGORIES_SUCCES.map((c) => {
           const obtenus = paliersObtenus(joueur.succes, c.id);
+          const pret = BADGES.some((b) => etatDe(c, b.palier) === 'pret');
           const palierChoisi = choisi?.categorie === c.id ? choisi.palier : null;
           return (
-            <li key={c.id} className={styles.categorie} data-ouverte={palierChoisi !== null || undefined}>
+            <li key={c.id} className={styles.categorie} data-ouverte={palierChoisi !== null || undefined} data-pret={pret || undefined}>
               <div className={styles.entete}>
                 <span className={styles.icone} aria-hidden="true">
                   <Icone nom={c.icone} taille="1em" />
@@ -116,6 +117,7 @@ export function PageSucces() {
                   <strong>{c.nom}</strong>
                   <small>
                     {obtenus} / {PALIERS} badges
+                    {pret && <span className={styles.aDebloquer}>1 à débloquer</span>}
                   </small>
                 </span>
                 <div className={styles.badges} role="group" aria-label={`Badges ${c.nom}`}>

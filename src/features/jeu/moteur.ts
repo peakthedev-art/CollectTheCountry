@@ -15,6 +15,9 @@
  * - Une attaque inflige de 50 % à 100 % du pouvoir de l'attaquant, retirés de la défense de la cible :
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
  * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
+ * - Carte continent (5 ⚡) : elle n'attaque pas. Tant qu'elle est sur le plateau, les pays de son continent posés
+ *   du même côté ont +25 % de pouvoir et de défense. Elle disparaît : le renfort est retiré, les dégâts reçus
+ *   restent, et une carte qui n'a plus de défense est détruite.
  * - Objets (entities/pays/objets) : chaque camp en a jusqu'à 2, utilisables une fois chacun pendant son tour,
  *   pour 2 éclairs. Utilisé, un objet reste mort dans la défausse : rien ne peut le récupérer. Les bonus d'un objet se perdent quand la carte est détruite.
  * - Mort subite à partir de la 11e manche : plus de soins, dégâts des attaques doublés (une partie finit toujours).
@@ -23,9 +26,9 @@
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
-import { COUT_ECLAIRS, COUT_OBJET, objetParId, rareteDe, type IdObjet, type Pays, type Rarete } from '@/entities/pays';
+import { COUT_OBJET, estContinent, objetParId, rareteDe, RENFORT_CONTINENT, type IdObjet, type Rarete } from '@/entities/pays';
 import { BONUS_BOUCLIER, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
-import { BONUS_CONTINENT, continentsBonus, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { BONUS_CONTINENT, continentsBonus, coutCarte, COUT_PLACEMENT_MAX, imageCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 
 export type Camp = 'joueur' | 'bot';
 export type Role = 'defenseur' | 'attaquant';
@@ -63,8 +66,8 @@ export type CarteEnJeu = {
   uid: string;
   paysId: string;
   nom: string;
-  code: string;
-  rarete: Rarete;
+  image: string;
+  rarete: Rarete | 'continent';
   continent: string;
   /** Pouvoir augmenté par le bonus de continent. */
   bonus: boolean;
@@ -75,6 +78,8 @@ export type CarteEnJeu = {
   /** Scores sans les objets, repris quand la carte est détruite. */
   pouvoirBase: number;
   defenseBase: number;
+  /** Points ajoutés par une carte continent de son camp, comptés dans les scores (null : aucun). */
+  renfort: { pouvoir: number; defense: number } | null;
   /** Déjà revenue une fois : elle ne peut plus revivre. */
   revivee: boolean;
 };
@@ -117,7 +122,7 @@ type Coup = {
   zone: Role | 'main';
   valeur: number;
   detruite: boolean;
-  /** Objet utilisé : ses effets, carte par carte. */
+  /** Effets carte par carte : objet utilisé, renfort de continent gagné ou perdu. */
   effets?: EffetObjet[];
 };
 
@@ -145,24 +150,25 @@ type Alea = () => number;
 export const adversaire = (c: Camp): Camp => (c === 'joueur' ? 'bot' : 'joueur');
 const sujet = (c: Camp) => (c === 'joueur' ? 'Vous' : 'Le bot');
 
-function versCarte(p: Pays, camp: Camp, i: number, bonus: boolean): CarteEnJeu {
-  const rarete = rareteDe(p.pouvoir, p.defense);
+function versCarte(p: CarteDeck, camp: Camp, i: number, bonus: boolean): CarteEnJeu {
+  const rarete = estContinent(p) ? 'continent' : rareteDe(p.pouvoir, p.defense);
   const defense = Math.max(DEFENSE_MIN, p.defense);
-  const pouvoir = Math.max(1, Math.round(p.pouvoir * (bonus ? 1 + BONUS_CONTINENT : 1)));
+  const pouvoir = estContinent(p) ? 0 : Math.max(1, Math.round(pouvoirCarte(p) * (bonus ? 1 + BONUS_CONTINENT : 1)));
   return {
     uid: `${camp}-${i}-${p.id}`,
     paysId: p.id,
     nom: p.nom,
-    code: p.code,
+    image: imageCarte(p),
     rarete,
     continent: p.continent,
-    bonus,
-    cout: COUT_ECLAIRS[rarete],
+    bonus: bonus && !estContinent(p),
+    cout: coutCarte(p),
     pouvoir,
     defenseMax: defense,
     defense,
     pouvoirBase: pouvoir,
     defenseBase: defense,
+    renfort: null,
     revivee: false,
   };
 }
@@ -200,10 +206,27 @@ function debutTour(partie: Partie, camp: Camp): void {
     `${camp === 'joueur' ? 'Votre tour' : 'Tour du bot'}${partie.gain > 0 ? ` : +${partie.gain} ⚡` : ''}`,
   );
 
+  // Des cartes continent seules ne peuvent rien attaquer : sans pays à faire revivre ni objet, c'est perdu.
+  const enVie = [...surPlateau(cote), ...cote.main];
+  const continentsSeuls =
+    enVie.length > 0 &&
+    cote.objets.length === 0 &&
+    enVie.every((c) => c.rarete === 'continent') &&
+    cote.cimetiere.every((c) => c.revivee || c.rarete === 'continent');
+  if (continentsSeuls) {
+    terminer(
+      partie,
+      adversaire(camp),
+      camp === 'joueur'
+        ? 'Il ne vous reste que des cartes continent, qui ne peuvent pas attaquer.'
+        : 'Il ne reste au bot que des cartes continent, qui ne peuvent pas attaquer.',
+    );
+    return;
+  }
+
   const bloque =
     cote.cimetiere.length > 0 &&
-    surPlateau(cote).length === 0 &&
-    cote.main.length === 0 &&
+    enVie.length === 0 &&
     (cote.eclairs < COUT_REVIVRE || cote.cimetiere.every((c) => c.revivee));
   if (bloque) {
     terminer(
@@ -227,12 +250,12 @@ function terminer(partie: Partie, vainqueur: Camp, raison: string): void {
  * `objets` : objets emportés par chaque camp.
  */
 export function creerPartie(
-  deckJoueur: readonly Pays[],
-  deckBot: readonly Pays[],
+  deckJoueur: readonly CarteDeck[],
+  deckBot: readonly CarteDeck[],
   eclairsBot = 0,
   objets: Record<Camp, readonly IdObjet[]> = { joueur: [], bot: [] },
 ): Partie {
-  const cote = (deck: readonly Pays[], camp: Camp): Cote => {
+  const cote = (deck: readonly CarteDeck[], camp: Camp): Cote => {
     const bonus = new Set(continentsBonus(deck));
     return {
     eclairs: ECLAIRS_DEPART + (camp === 'bot' ? eclairsBot : 0),
@@ -327,6 +350,8 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
   cote.main = cote.main.filter((c) => c.uid !== uid);
   cote.eclairs -= cout;
   (role === 'defenseur' ? cote.defenseurs : cote.attaquants).push(carte);
+  // La carte posée garde son animation de pose, même renforcée.
+  const effets = ajusterRenforts(suite).filter((e) => e.uid !== uid);
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
     type: 'pose',
@@ -335,6 +360,7 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
     zone: role,
     valeur: cout,
     detruite: false,
+    ...(effets.length > 0 ? { effets } : {}),
   });
   noter(
     suite,
@@ -345,14 +371,56 @@ export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Part
   return suite;
 }
 
-/** Envoie une carte du plateau à la défausse ; elle y perd les bonus des objets. */
+/** Envoie une carte du plateau à la défausse ; elle y perd les bonus des objets et du continent. */
 function detruire(cote: Cote, carte: CarteEnJeu): void {
   cote.defenseurs = cote.defenseurs.filter((c) => c.uid !== carte.uid);
   cote.attaquants = cote.attaquants.filter((c) => c.uid !== carte.uid);
   carte.defense = 0;
   carte.defenseMax = carte.defenseBase;
   carte.pouvoir = carte.pouvoirBase;
+  carte.renfort = null;
   cote.cimetiere.push(carte);
+}
+
+/**
+ * À appeler dès que les cartes du plateau changent : donne ou retire le renfort des cartes continent.
+ * Les dégâts reçus restent : une carte qui ne tenait que par le renfort est détruite quand il disparaît.
+ * Renvoie ce qui a changé, carte par carte, pour l'animer.
+ */
+function ajusterRenforts(partie: Partie): EffetObjet[] {
+  const effets: EffetObjet[] = [];
+  for (const camp of ['joueur', 'bot'] as const) {
+    const cote = partie.cotes[camp];
+    const presents = new Set(surPlateau(cote).filter((c) => c.rarete === 'continent').map((c) => c.continent));
+    for (const c of surPlateau(cote)) {
+      const renforce = c.rarete !== 'continent' && presents.has(c.continent);
+      if (renforce === (c.renfort !== null)) continue;
+      const zone: Role = cote.defenseurs.includes(c) ? 'defenseur' : 'attaquant';
+      if (c.renfort === null) {
+        c.renfort = {
+          pouvoir: Math.round(c.pouvoirBase * RENFORT_CONTINENT),
+          defense: Math.round(c.defenseBase * RENFORT_CONTINENT),
+        };
+        c.pouvoir += c.renfort.pouvoir;
+        c.defenseMax += c.renfort.defense;
+        c.defense += c.renfort.defense;
+        effets.push({ uid: c.uid, camp, zone, anim: 'soin', valeur: c.renfort.defense, detruite: false });
+      } else {
+        const perte = c.renfort.defense;
+        c.pouvoir -= c.renfort.pouvoir;
+        c.defenseMax -= perte;
+        c.defense -= perte;
+        c.renfort = null;
+        const detruite = c.defense <= 0;
+        if (detruite) {
+          detruire(cote, c);
+          noter(partie, `${c.nom} ne tient plus sans son continent : détruite`);
+        }
+        effets.push({ uid: c.uid, camp, zone, anim: 'touche', valeur: perte, detruite });
+      }
+    }
+  }
+  return effets;
 }
 
 /** Un camp dont les 5 cartes sont détruites a perdu. */
@@ -372,7 +440,7 @@ export function peutAttaquer(partie: Partie, camp: Camp, attaquant: string, cibl
   const cibles = ciblesPossibles(partie, camp);
   return (
     aSonTour(partie, camp) &&
-    cote.attaquants.some((c) => c.uid === attaquant) &&
+    cote.attaquants.some((c) => c.uid === attaquant && c.pouvoir > 0) &&
     cote.eclairs >= COUT_ATTAQUE &&
     cibles.length > 0 &&
     (cible === undefined || cibles.some((c) => c.uid === cible))
@@ -391,18 +459,23 @@ export function attaquer(partie: Partie, camp: Camp, attaquant: string, cible: s
   cote.eclairs -= COUT_ATTAQUE;
   cibleCarte.defense = Math.max(0, cibleCarte.defense - degats);
   const detruite = cibleCarte.defense === 0;
+  const zone: Role = estDefenseur ? 'defenseur' : 'attaquant';
   if (detruite) detruire(adverse, cibleCarte);
+  noter(suite, `${a.nom} attaque ${cibleCarte.nom} : −${degats}${detruite ? ' (détruite)' : ''}`);
+  const suites = ajusterRenforts(suite);
 
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
     type: 'attaque',
     source: a.uid,
     cible,
-    zone: estDefenseur ? 'defenseur' : 'attaquant',
+    zone,
     valeur: degats,
     detruite,
+    ...(suites.length > 0
+      ? { effets: [{ uid: cible, camp: adversaire(camp), zone, anim: 'touche' as const, valeur: degats, detruite }, ...suites] }
+      : {}),
   });
-  noter(suite, `${a.nom} attaque ${cibleCarte.nom} : −${degats}${detruite ? ' (détruite)' : ''}`);
 
   verifierDestruction(suite);
   return suite;
@@ -519,8 +592,9 @@ export function ciblesObjet(partie: Partie, camp: Camp, objet: IdObjet, premiere
   const adverse = partie.cotes[adversaire(camp)];
   switch (objet) {
     case 'O1':
-    case 'O2':
       return surPlateau(cote);
+    case 'O2':
+      return surPlateau(cote).filter((c) => c.rarete !== 'continent');
     case 'O3':
       return surPlateau(adverse);
     case 'O5':
@@ -680,6 +754,8 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     }
   }
 
+  noter(suite, `${nom} : ${detail} (−${COUT_OBJET} ⚡)`);
+  effets.push(...ajusterRenforts(suite));
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
     type: 'objet',
@@ -690,7 +766,6 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     detruite: false,
     effets,
   });
-  noter(suite, `${nom} : ${detail} (−${COUT_OBJET} ⚡)`);
   verifierDestruction(suite);
   return suite;
 }

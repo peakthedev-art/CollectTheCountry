@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { COUT_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
+import { COUT_CONTINENT, COUT_OBJET, OBJETS_PAR_PARTIE, RENFORT_CONTINENT } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK, noterGuide } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -28,8 +28,8 @@ const FICHES: readonly Fiche[] = [
     titre: 'Votre deck',
     texte: (
       <>
-        {CARTES_PAR_DECK} pays pour {BUDGET_DECK} ⚡ au plus. Une carte coûte selon sa rareté : Commun 1, Rare 2, Epic 4,
-        Légendaire 6, Mythique 9, Ultime 12. Trois pays d’un même continent gagnent +10 % de pouvoir.
+        {CARTES_PAR_DECK} cartes pour {BUDGET_DECK} ⚡ au plus. Une carte coûte selon sa rareté : Commun 1, Rare 2, Epic 4,
+        Légendaire 6, Mythique 9, Ultime 12, Continent {COUT_CONTINENT}. Trois pays d’un même continent gagnent +10 % de pouvoir.
       </>
     ),
   },
@@ -85,6 +85,17 @@ const FICHES: readonly Fiche[] = [
         Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; le bot en reçoit autant, sauf aux premiers niveaux de la
         campagne. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
         sortir. Une carte détruite perd ses bonus d’objets.
+      </>
+    ),
+  },
+  {
+    icone: <Icone nom="monde" taille="1em" />,
+    titre: 'Les cartes continent',
+    texte: (
+      <>
+        Elles n’attaquent pas. Tant qu’une carte continent est sur votre plateau, vos pays de ce continent posés à côté
+        d’elle ont +{RENFORT_CONTINENT * 100} % d’attaque et de défense. Si elle est détruite, ce renfort disparaît mais
+        les dégâts reçus restent : un pays qui ne tenait que grâce à lui est détruit aussi.
       </>
     ),
   },

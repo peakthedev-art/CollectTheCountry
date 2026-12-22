@@ -5,7 +5,7 @@
  */
 import { CARTES_OBJET, COUT_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
 import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
-import { bilanDeck, coutPays } from '@/entities/joueur/deck';
+import { bilanDeck, coutCarte } from '@/entities/joueur/deck';
 import {
   attaquer,
   CARTES_A_CHOISIR,
@@ -113,7 +113,7 @@ function objetUtile(partie: Partie): ActionBot | null {
       }
       case 'O2': {
         // Seulement s'il reste de quoi attaquer dans la foulée.
-        const c = meilleure(cote.attaquants, (x) => x.defense);
+        const c = meilleure(cote.attaquants.filter((x) => x.pouvoir > 0), (x) => x.defense);
         return c && cote.eclairs >= COUT_OBJET + COUT_ATTAQUE ? { carte: c.uid } : null;
       }
       case 'O3': {
@@ -193,12 +193,13 @@ export function prochaineAction(
     if (mort) return { type: 'revivre', uid: mort.uid };
   }
 
-  // 2. Toujours au moins un attaquant.
-  if (cote.attaquants.length === 0) {
+  // 2. Toujours au moins un attaquant (une carte continent, prise par échange, n'attaque pas).
+  const frappeurs = cote.attaquants.filter((c) => c.pouvoir > 0);
+  if (frappeurs.length === 0) {
     const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
     if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
     // Rien à poser : un défenseur passe à l'attaque, s'il reste de quoi frapper.
-    const defenseur = meilleure(cote.defenseurs, (c) => c.pouvoir);
+    const defenseur = meilleure(cote.defenseurs.filter((c) => c.pouvoir > 0), (c) => c.pouvoir);
     if (strategie.vise && defenseur && cote.eclairs >= COUT_DEPLACEMENT + COUT_ATTAQUE) return { type: 'deplacer', uid: defenseur.uid };
   }
 
@@ -223,7 +224,7 @@ export function prochaineAction(
     );
     if (carte) return { type: 'poser', uid: carte.uid, role: 'defenseur' };
     // Aucun défenseur : l'attaquant le plus solide recule (il en reste toujours un pour attaquer).
-    const solide = meilleure(cote.attaquants.filter((c) => peutDeplacer(partie, 'bot', c.uid)), (c) => c.defense - c.pouvoir);
+    const solide = meilleure(cote.attaquants.filter((c) => (c.pouvoir === 0 || frappeurs.length >= 2) && peutDeplacer(partie, 'bot', c.uid)), (c) => c.defense - c.pouvoir);
     if (strategie.vise && solide && cote.defenseurs.length === 0 && cote.attaquants.length >= 2) return { type: 'deplacer', uid: solide.uid };
   }
 
@@ -239,7 +240,7 @@ export function prochaineAction(
   // 6. Attaquer : de préférence une cible détruite à coup sûr.
   const cibles = ciblesPossibles(partie, 'bot');
   const choix: { attaquant: CarteEnJeu; cible: CarteEnJeu; note: number }[] = [];
-  for (const a of cote.attaquants) {
+  for (const a of frappeurs) {
     for (const c of cibles) {
       if (!peutAttaquer(partie, 'bot', a.uid, c.uid)) continue;
       const sur = degatsMin(a.pouvoir) >= c.defense;
@@ -275,7 +276,7 @@ export function deckBot(taille: number, alea: () => number = Math.random): Pays[
     if (bilanDeck(deck).valide) return deck;
   }
   // Repli improbable : les 5 premiers communs.
-  return PAYS.filter((p) => coutPays(p) === 1).slice(0, taille);
+  return PAYS.filter((p) => coutCarte(p) === 1).slice(0, taille);
 }
 
 /** Joue l'action choisie par le bot. */

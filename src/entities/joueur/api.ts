@@ -18,7 +18,6 @@ import type {
   VictoireSignee,
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
-import { jointDev } from './dev';
 import { noterHeureServeur } from './horloge';
 import { curiosites, obtenirDonnees } from './store';
 
@@ -46,15 +45,12 @@ export function messageErreur(e: unknown, horsLigne = 'Connexion impossible : r�
 type PackOuvert<O = OuvertureSignee | null> = { ouverture: O; mutation: RareteMutation | null };
 
 async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
-  // Panneau Dev : probabilités changées, jointes à toutes les demandes.
-  const dev = jointDev(demande.dev);
-  const corps = dev ? { ...demande, dev } : demande;
   let reponse: Response;
   try {
     reponse = await fetch('/api/jeu', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(corps),
+      body: JSON.stringify(demande),
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
@@ -120,14 +116,9 @@ export function demanderAchat(article: string): Promise<PackOuvert & { achat: Ac
   return appeler({ action: 'acheter', article, ...historique() });
 }
 
-/** Panneau Dev : réserve remise à 5 packs. */
-export function demanderPacksDev(): Promise<{ packs: EtatPacksSigne }> {
-  return appeler({ action: 'dev-packs' });
-}
-
-/** Récompense du jour (une par jour, minuit à Paris) ; `forcer` (panneau Dev) ignore cette limite. */
-export function demanderRecompense(forcer = false): Promise<PackOuvert & { recompense: RecompenseSignee }> {
-  return appeler({ action: 'recompense', ...historique(), ...(forcer ? { dev: { forcer: true } } : {}) });
+/** Récompense du jour (une par jour, minuit à Paris). */
+export function demanderRecompense(): Promise<PackOuvert & { recompense: RecompenseSignee }> {
+  return appeler({ action: 'recompense', ...historique() });
 }
 
 /** Jeton signé de début de partie contre le bot (nécessaire pour gagner un pack). */

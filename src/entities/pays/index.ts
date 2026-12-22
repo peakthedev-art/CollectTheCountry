@@ -56,9 +56,11 @@ export {
   type RareteMutation,
 } from './probabilites';
 export {
+  COUT_CONTINENT,
   estCarteContinent,
   idCarteContinent,
   PRIX_CARTE_CONTINENT,
+  RENFORT_CONTINENT,
   type CarteContinent,
 } from './cartesContinent';
 export { CARTES_OBJET, CHANCE_OBJET, COUT_OBJET, estCarteObjet, OBJETS_PAR_PARTIE, objetParId, type CarteObjet, type IdObjet } from './objets';

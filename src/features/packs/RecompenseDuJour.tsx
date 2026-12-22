@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { duree, nombre } from '@/shared/format';
-import { OUTILS_DEV } from '@/shared/outilsDev';
 import { useEnLigne } from '@/shared/useEnLigne';
 import type { RareteMutation } from '@/entities/pays';
 import {
@@ -58,14 +57,14 @@ export function RecompenseDuJour() {
 
   const total = useMemo(() => LOTS_RECOMPENSE.reduce((s, l) => s + l.chance, 0), []);
 
-  async function ouvrir(forcer = false) {
+  async function ouvrir() {
     if (etat === 'secousse') return;
     setErreur(null);
     setEtat('secousse');
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     const debut = Date.now();
     try {
-      const r = await demanderRecompense(forcer);
+      const r = await demanderRecompense();
       // Le coffre tremble au moins un instant, même si le serveur répond vite.
       await new Promise((ok) => window.setTimeout(ok, Math.max(0, DUREE_COFFRE - (Date.now() - debut))));
       enregistrer('recompenses', r.recompense, r.ouverture);
@@ -119,11 +118,6 @@ export function RecompenseDuJour() {
             </p>
             <p className={styles.doux}>Prochain coffre dans {duree(avantMinuit(maintenant))}.</p>
           </>
-        )}
-        {OUTILS_DEV && duJour && (
-          <button type="button" onClick={() => void ouvrir(true)} disabled={etat === 'secousse'}>
-            Dev : rouvrir un coffre
-          </button>
         )}
         {erreur && (
           <p className={styles.erreur} role="alert">

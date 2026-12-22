@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import {
   CarteJeu,
   CONTINENTS,
+  COUT_CONTINENT,
   COUT_OBJET,
   estContinent,
   estObjet,
@@ -9,6 +10,7 @@ import {
   pourcentageScores,
   prixCarte,
   rareteDe,
+  RENFORT_CONTINENT,
   SCORE_MAX,
   SCORE_MAX_ULTIME,
   type Carte,
@@ -79,13 +81,18 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
                 <dd>{continent.nombrePays}</dd>
               </div>
               <div>
-                <dt>Pouvoir moyen</dt>
+                <dt>En combat</dt>
                 <dd>
-                  {continent.pouvoir} / {SCORE_MAX}
+                  +{RENFORT_CONTINENT * 100} % d’attaque et de défense à vos pays de ce continent, tant qu’elle est sur le
+                  plateau. Elle n’attaque pas.
                 </dd>
               </div>
               <div>
-                <dt>Défense moyenne</dt>
+                <dt>Coût de pose</dt>
+                <dd>{COUT_CONTINENT} ⚡</dd>
+              </div>
+              <div>
+                <dt>Défense</dt>
                 <dd>
                   {continent.defense} / {SCORE_MAX}
                 </dd>

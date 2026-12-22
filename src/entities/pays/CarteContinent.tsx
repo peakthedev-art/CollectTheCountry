@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { CarteContinent } from './cartesContinent';
+import { RENFORT_CONTINENT, type CarteContinent } from './cartesContinent';
 import { SCORE_MAX } from './rarete';
 import styles from './CarteContinent.module.css';
 
@@ -12,7 +12,7 @@ type Props = {
 
 /**
  * Carte continent : format paysage-boussole sur fond d'océan, carte du continent en relief,
- * rose des vents, liseré bronze. Pouvoir et défense = moyennes du continent.
+ * rose des vents, liseré bronze. Pas d'attaque : une défense, et un renfort pour ses pays.
  */
 export function CarteContinentVue({ carte, badge, className, onSelection }: Props) {
   return (
@@ -34,10 +34,9 @@ export function CarteContinentVue({ carte, badge, className, onSelection }: Prop
           </svg>
         </div>
         <h3 className={styles.nom}>{carte.nom}</h3>
-        <p className={styles.sous}>Moyenne de {carte.nombrePays} pays</p>
+        <p className={styles.sous}>+{RENFORT_CONTINENT * 100} % à ses pays en combat</p>
         <dl className={styles.jauges}>
-          <Jauge sigle="ATQ" titre="Pouvoir moyen" valeur={carte.pouvoir} />
-          <Jauge sigle="DEF" titre="Défense moyenne" valeur={carte.defense} />
+          <Jauge sigle="DEF" titre="Défense" valeur={carte.defense} />
         </dl>
       </div>
       {onSelection && (

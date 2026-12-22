@@ -48,13 +48,6 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
   - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `export.ts`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
-## Outils de développement
-
-Le panneau « Dev » de l'accueil, ouvert à tous les visiteurs, remet 5 packs et change les probabilités (mutation,
-raretés, objets, coffre du jour). Rien n'est gardé : recharger la page rend les valeurs normales. Au Marché,
-« Dev : rouvrir un coffre » ignore la limite d'un coffre par jour. Pour tout fermer (le serveur refuse alors ces
-demandes) : `OUTILS_DEV = false` dans `src/shared/outilsDev.ts`.
-
 ## Mise en production (Vercel)
 
 1. Importer le dépôt dans Vercel (framework Vite, détecté via `vercel.json`).

@@ -7,7 +7,7 @@ import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { CARTES_CONTINENT, PROBABILITES, type RareteMutation } from '@/entities/pays';
+import { CARTES_CONTINENT, PROBABILITES, RENFORT_CONTINENT, type RareteMutation } from '@/entities/pays';
 import {
   cartesTirees,
   OuverturePack,
@@ -222,7 +222,8 @@ export function PageMarche() {
           <h2 id="titre-continents">Pack continent</h2>
           <p>
             Une carte continent, rangée sur la page de son continent dans l’album. Les {CARTES_CONTINENT.length}{' '}
-            continents ont la même chance ; pouvoir et défense sont la moyenne de leurs pays.
+            continents ont la même chance. Dans un deck, elle donne +{RENFORT_CONTINENT * 100} % d’attaque et de défense à
+            vos pays de ce continent posés sur le plateau.
           </p>
         </header>
         <div className={styles.continent}>
@@ -237,7 +238,6 @@ export function PageMarche() {
               <thead>
                 <tr>
                   <th scope="col">Continent</th>
-                  <th scope="col">ATQ</th>
                   <th scope="col">DEF</th>
                 </tr>
               </thead>
@@ -245,7 +245,6 @@ export function PageMarche() {
                 {CARTES_CONTINENT.map((c) => (
                   <tr key={c.id}>
                     <th scope="row">{c.nom}</th>
-                    <td className={styles.scores}>{c.pouvoir}</td>
                     <td className={styles.scores}>{c.defense}</td>
                   </tr>
                 ))}

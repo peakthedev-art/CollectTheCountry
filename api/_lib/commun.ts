@@ -3,17 +3,13 @@
  * événements signés que le navigateur renvoie, durée des parties.
  */
 import { lireSigne, parDate, type Forme, type Signe } from '../../src/shared/evenements.js';
-import type { Probabilites } from '../../src/entities/pays/probabilites.js';
 import type { ValeurSignable } from '../../src/shared/signature/index.js';
 import { verifier } from './hmac.js';
 
 export type Json = Record<string, unknown>;
 
-/** Réglages du panneau Dev (voir dev.ts) ; outils fermés, toujours les règles normales. `libre` : outils ouverts. */
-export type ReglagesDev = { libre: boolean; probas: Probabilites; coffre: Record<string, number> | null; forcer: boolean };
-
-/** Ce que reçoit chaque action : la clé, la requête, l'heure du serveur (en ms et en ISO), les réglages. */
-export type Contexte = { cle: string; corps: Json; maintenant: number; heure: string; dev: ReglagesDev };
+/** Ce que reçoit chaque action : la clé, la requête, l'heure du serveur (en ms et en ISO). */
+export type Contexte = { cle: string; corps: Json; maintenant: number; heure: string };
 
 /** Réponse d'une action : ses données (renvoyées telles quelles) ou un refus. */
 export type Refus = { ok: false; statut: number; code: string; message: string; extra?: Json };
@@ -26,6 +22,12 @@ export const refus = (statut: number, code: string, message: string, extra?: Jso
   message,
   ...(extra ? { extra } : {}),
 });
+
+/**
+ * Jusqu'à cette date, un panneau de développement public remettait 5 packs et rouvrait le coffre du jour :
+ * l'export ne contrôle le rythme qu'après, pour que les collections de cette période restent sauvegardables.
+ */
+export const DEBUT_CONTROLE_RYTHME = '2026-12-23T00:00:00.000Z';
 
 /** Incohérence d'un historique exporté. */
 export const incoherent = (message: string): Refus => refus(422, 'historique', message);

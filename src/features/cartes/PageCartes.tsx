@@ -7,6 +7,7 @@ import { sonPieces } from '@/shared/sons';
 import {
   CarteJeu,
   carteParId,
+  estContinent,
   estObjet,
   pourcentageScores,
   prixCarte,
@@ -61,8 +62,8 @@ const RANG_RARETE = new Map<Rarete | 'continent' | 'objet', number>([
 
 type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent' | 'objet'; prix: number };
 
-/** Un objet n'a ni scores ni continent : il se trie avec les plus faibles, continent vide. */
-const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : c);
+/** Un continent n'a pas d'attaque ; un objet n'a ni scores ni continent : il se trie avec les plus faibles, continent vide. */
+const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : estContinent(c) ? { pouvoir: 0, defense: c.defense } : c);
 const continentDe = (c: CarteDuJeu) => (estObjet(c) ? '' : c.continent);
 const pourcent = (c: CarteDuJeu) => pourcentageScores(scores(c).pouvoir, scores(c).defense);
 

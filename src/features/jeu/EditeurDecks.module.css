@@ -289,3 +289,14 @@
   color: var(--or);
   font-weight: 600;
 }
+
+.emplacements li[data-rarete='continent'],
+.vignette[data-rarete='continent'] {
+  border-color: #d49a5a;
+}
+
+.emplacements li[data-rarete='continent'] img,
+.vignette[data-rarete='continent'] img {
+  background: #17343b;
+  object-fit: contain;
+}

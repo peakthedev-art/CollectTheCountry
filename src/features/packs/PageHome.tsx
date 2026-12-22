@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { CARTES_CONTINENT, CARTES_OBJET, TOTAL_CARTES, TOTAL_PAYS, type RareteMutation } from '@/entities/pays';
+import { TOTAL_CARTES, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
 import { duree, nombre } from '@/shared/format';
-import { OUTILS_DEV } from '@/shared/outilsDev';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
-import { PanneauDev } from './PanneauDev';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -88,9 +86,7 @@ export function PageHome() {
     <>
       <h1 className={page.titre}>{profil.prenom ? `Bonjour ${profil.prenom} !` : 'Collect The Country'}</h1>
       <p className={page.intro}>
-        Un pack de 3 cartes toutes les 10 minutes, {RESERVE_MAX} packs en réserve au plus. Collectionnez les{' '}
-        {nombre(TOTAL_CARTES)} cartes de l’album : {TOTAL_PAYS} pays, {CARTES_CONTINENT.length} continents et{' '}
-        {CARTES_OBJET.length} objets.
+        Un pack de 3 cartes toutes les 10 minutes, {RESERVE_MAX} packs en réserve au plus.
       </p>
 
       <section className={page.encart} aria-labelledby="titre-reserve">
@@ -166,8 +162,6 @@ export function PageHome() {
           </div>
         )}
       </section>
-
-      {OUTILS_DEV && <PanneauDev />}
 
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>

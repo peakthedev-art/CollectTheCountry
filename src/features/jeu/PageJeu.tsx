@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
-import { CARTES_OBJET, COUT_ECLAIRS, COUT_OBJET, nomRarete, OBJETS_PAR_PARTIE, paysParId, rareteDe, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, COUT_OBJET, estContinent, OBJETS_PAR_PARTIE, rareteCarte, SymboleObjet, type IdObjet } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { bilanDeck, BUDGET_DECK } from '@/entities/joueur/deck';
+import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, imageCarte, nomTypeCarte, type CarteDeck } from '@/entities/joueur/deck';
 import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import { OBJETS_ENTRAINEMENT } from './bot';
 import { adversaireDuNiveau } from './campagne';
@@ -25,7 +25,7 @@ export function PageJeu() {
   const trophees = tropheesJoueur(victoires, defaites);
   const [enPartie, setEnPartie] = useState<{
     numero: number;
-    deck: Pays[];
+    deck: CarteDeck[];
     /** Objets emportés. */
     objets: IdObjet[];
     jeton: JetonPartie | null;
@@ -40,8 +40,8 @@ export function PageJeu() {
   const cartesDe = (i: number) =>
     (decks[i] ?? [])
       .filter((id) => possedes.has(id))
-      .map((id) => paysParId(id))
-      .filter((p): p is Pays => p !== undefined);
+      .map((id) => carteDeDeck(id))
+      .filter((p) => p !== undefined);
   const objetsPossedes = CARTES_OBJET.filter((o) => possedes.has(o.id));
   const objets = objetsChoisis.filter((id) => possedes.has(id));
   const deck = cartesDe(deckActif);
@@ -191,16 +191,15 @@ export function PageJeu() {
             if (!p) {
               return <li key={j} className={styles.vide} aria-label="Emplacement vide" />;
             }
-            const rarete = rareteDe(p.pouvoir, p.defense);
             return (
-              <li key={p.id} data-rarete={rarete}>
-                <img src={`/drapeaux/${p.code}.svg`} alt="" />
+              <li key={p.id} data-rarete={rareteCarte(p)}>
+                <img src={imageCarte(p)} alt="" />
                 <strong>{p.nom}</strong>
                 <span>
-                  {nomRarete(rarete)} · {COUT_ECLAIRS[rarete]} ⚡
+                  {nomTypeCarte(p)} · {coutCarte(p)} ⚡
                 </span>
                 <span>
-                  ⚔ {p.pouvoir} · 🛡 {p.defense}
+                  {!estContinent(p) && `⚔ ${p.pouvoir} · `}🛡 {p.defense}
                 </span>
               </li>
             );

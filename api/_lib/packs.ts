@@ -13,7 +13,7 @@ export async function nouveauJoueur({ cle, heure }: Contexte): Promise<Reponse> 
 }
 
 /** Ouvre un pack gratuit : ouverture signée et nouvel état de la réserve. */
-export async function ouvrir({ cle, corps, maintenant, heure, dev }: Contexte): Promise<Reponse> {
+export async function ouvrir({ cle, corps, maintenant, heure }: Contexte): Promise<Reponse> {
   if (typeof corps.packs !== 'object' || corps.packs === null) return refus(400, 'etat', 'État des packs manquant.');
   const { reserve, depuis, sig } = corps.packs as Json;
   const etat = { reserve, depuis };
@@ -28,7 +28,7 @@ export async function ouvrir({ cle, corps, maintenant, heure, dev }: Contexte): 
   }
   return {
     ok: true,
-    ...(await signerOuverture(cle, heure, tirerPack(CARTES_PAR_PACK, { probas: dev.probas }))),
+    ...(await signerOuverture(cle, heure, tirerPack(CARTES_PAR_PACK))),
     packs: await signerPacks(cle, etatApresOuverture(etat, maintenant)),
   };
 }

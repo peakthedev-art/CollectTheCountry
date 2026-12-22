@@ -55,17 +55,17 @@ const pack = (id: string): Gain => ({ pieces: 0, pack: id });
 type Seuil = readonly [number, Gain];
 type Quatre<T> = readonly [T, T, T, T];
 
-/** Quatre paliers d'une même mesure, de seuils croissants ; `avant` : seuils et gains d'avant 2026-12-21. */
+/** Quatre paliers d'une même mesure, de seuils croissants ; `avants` : anciens seuils et gains. */
 function seuils(
   mesure: keyof Mesures,
   objectif: (seuil: number) => string,
   actuels: Quatre<Seuil>,
-  avant: Quatre<Seuil>,
+  ...avants: readonly Quatre<Seuil>[]
 ): CategorieSucces['paliers'] {
   const palier = (i: 0 | 1 | 2 | 3): Palier => {
     const [seuil, gain] = actuels[i];
-    const [ancienSeuil, ancienGain] = avant[i];
-    return { mesure, seuil, objectif: objectif(seuil), gain, anciennes: [{ seuil: ancienSeuil, gain: ancienGain }] };
+    const anciennes = avants.map((a) => ({ seuil: a[i][0], gain: a[i][1] }));
+    return { mesure, seuil, objectif: objectif(seuil), gain, anciennes };
   };
   return [palier(0), palier(1), palier(2), palier(3)];
 }
@@ -189,6 +189,12 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
       'solde',
       (s) => `Avoir ${n(s)} pièces d’un coup`,
       [
+        [25_000, pieces(1_500)],
+        [50_000, pack('super-pack-rare')],
+        [100_000, pieces(6_000)],
+        [300_000, pieces(15_000)],
+      ],
+      [
         [10_000, pieces(1_500)],
         [25_000, pack('super-pack-rare')],
         [50_000, pieces(6_000)],
@@ -209,6 +215,12 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     paliers: seuils(
       'depense',
       (s) => `Dépenser ${n(s)} pièces au Marché`,
+      [
+        [50_000, pieces(2_500)],
+        [100_000, pieces(5_000)],
+        [500_000, pieces(10_000)],
+        [1_000_000, pieces(25_000)],
+      ],
       [
         [50_000, pieces(2_500)],
         [100_000, pieces(5_000)],

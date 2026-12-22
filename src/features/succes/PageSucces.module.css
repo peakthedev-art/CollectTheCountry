@@ -197,6 +197,38 @@
   }
 }
 
+/* Un badge attend d'être débloqué : liseré et étiquette à la couleur d'accent, et point sur le badge. */
+.categorie[data-pret] {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.aDebloquer {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 700;
+}
+
+.emplacement[data-etat='pret'] {
+  position: relative;
+}
+
+.emplacement[data-etat='pret']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--fond-eleve);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 .categorie[data-ouverte] {
   border-color: color-mix(in srgb, var(--accent) 60%, var(--bordure));
 }

@@ -193,6 +193,13 @@ button.carte:hover {
   box-shadow: 0 0 0 1px #8a8a8a;
 }
 
+/* Carte continent : océan et bronze, comme dans l'album. */
+.carte[data-rarete='continent'] {
+  border-color: #d49a5a;
+  background: #17343b;
+  color: #f2efe2;
+}
+
 .carte[data-selectionnee] {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -271,6 +278,10 @@ button.carte:hover {
   border-radius: 4px;
 }
 
+.carte[data-rarete='continent'] .drapeau {
+  object-fit: contain;
+}
+
 .nomCarte {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -334,7 +345,7 @@ button.carte:hover {
   color: #eb9c88;
 }
 
-.carte[data-rarete='ultime'] .defense {
+.carte:is([data-rarete='ultime'], [data-rarete='continent']) .defense {
   color: #8dbbd6;
 }
 

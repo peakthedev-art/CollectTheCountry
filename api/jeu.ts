@@ -25,9 +25,7 @@
  * exporter     profil, packs, ouvertures, historique
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
- * dev-packs                             panneau Dev : réserve remise à 5 packs (voir _lib/dev.ts)
  */
-import { lireDev, remplirReserve } from './_lib/dev.js';
 import type { Contexte, Json, Reponse } from './_lib/commun.js';
 import { nouveauJoueur, ouvrir } from './_lib/packs.js';
 import { recycler } from './_lib/recyclage.js';
@@ -37,7 +35,6 @@ import { enregistrerDefaite, nouvellePartie, offrirVictoire } from './_lib/victo
 import { debuterNiveau, terminerNiveau } from './_lib/campagne.js';
 import { reclamerSucces } from './_lib/succes.js';
 import { exporter, verifierFichier } from './_lib/export.js';
-import { OUTILS_DEV } from '../src/shared/outilsDev.js';
 import { APPLICATION } from '../src/shared/signature/fichier.js';
 
 const TAILLE_MAX_CORPS = 4 * 1024 * 1024; // sous la limite de 4,5 Mo de Vercel
@@ -56,7 +53,6 @@ const ACTIONS: Record<string, (contexte: Contexte) => Promise<Reponse>> = {
   succes: reclamerSucces,
   exporter,
   verifier: verifierFichier,
-  'dev-packs': remplirReserve,
 };
 
 function json(statut: number, corps: Json): Response {
@@ -66,15 +62,11 @@ function json(statut: number, corps: Json): Response {
   });
 }
 
-/**
- * Cœur de la fonction, testable sans Vercel : la clé et l'horloge sont injectées.
- * `outilsDev` : accepte les demandes du panneau Dev.
- */
+/** Cœur de la fonction, testable sans Vercel : la clé et l'horloge sont injectées. */
 export async function traiter(
   requete: Request,
   cle: string | undefined,
   horloge: () => number = Date.now,
-  outilsDev = false,
 ): Promise<Response> {
   const maintenant = horloge();
   const heure = new Date(maintenant).toISOString();
@@ -98,9 +90,7 @@ export async function traiter(
   const nom = (corps as Json).action;
   const action = typeof nom === 'string' && Object.hasOwn(ACTIONS, nom) ? ACTIONS[nom]! : null;
   if (!action) return erreur(400, 'action', 'Action inconnue.');
-  const reglages = lireDev(corps as Json, outilsDev);
-  if (!reglages.ok) return erreur(reglages.statut, reglages.code, reglages.message);
-  const { ok, ...reponse } = await action({ cle, corps: corps as Json, maintenant, heure, dev: reglages.dev });
+  const { ok, ...reponse } = await action({ cle, corps: corps as Json, maintenant, heure });
   if (!ok) {
     const { statut, code, message, extra } = reponse as Omit<Extract<Reponse, { ok: false }>, 'ok'>;
     return erreur(statut, code, message, extra);
@@ -113,5 +103,5 @@ export function GET(requete: Request): Promise<Response> {
 }
 
 export function POST(requete: Request): Promise<Response> {
-  return traiter(requete, process.env.CLE_SIGNATURE, Date.now, OUTILS_DEV);
+  return traiter(requete, process.env.CLE_SIGNATURE);
 }

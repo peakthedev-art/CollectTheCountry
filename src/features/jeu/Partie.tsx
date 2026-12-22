@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { COUT_OBJET, objetParId, SymboleObjet, type IdObjet, type Pays } from '@/entities/pays';
+import { COUT_OBJET, objetParId, SymboleObjet, type IdObjet } from '@/entities/pays';
 import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/marche';
-import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { COUT_PLACEMENT_MAX, type CarteDeck } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { noterGuide, noterPartieEnCours, obtenirDonnees } from '@/entities/joueur/store';
@@ -155,7 +155,7 @@ export function Partie({
   entrainement = false,
   onQuitter,
 }: {
-  deck: readonly Pays[];
+  deck: readonly CarteDeck[];
   /** Objets emportés par le joueur ; le bot en reçoit autant. */
   objets: readonly IdObjet[];
   /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */

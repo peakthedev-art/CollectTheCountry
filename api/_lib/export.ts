@@ -1,6 +1,6 @@
 /** Export et vérification des fichiers : le serveur rejoue tout l'historique avant de signer. */
 import { signer, verifier } from './hmac.js';
-import { incoherent, refus, type Contexte, type Json, type Reponse } from './commun.js';
+import { DEBUT_CONTROLE_RYTHME, incoherent, refus, type Contexte, type Json, type Reponse } from './commun.js';
 import { lireHistorique } from './evenements.js';
 import { lireOuvertures } from './ouverture.js';
 import { controlerRecyclages } from './recyclage.js';
@@ -14,7 +14,7 @@ import { PRENOM_MAX } from '../../src/shared/format.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
 
-export async function exporter({ cle, corps, maintenant, dev }: Contexte): Promise<Reponse> {
+export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Reponse> {
   const profil = corps.profil as Json | null;
   if (
     typeof profil !== 'object' ||
@@ -43,7 +43,7 @@ export async function exporter({ cle, corps, maintenant, dev }: Contexte): Promi
   const reliees = new Set<string>();
   const probleme =
     controlerAchats(h.achats, parId, reliees) ??
-    controlerRecompenses(h.recompenses, parId, reliees, dev.libre) ??
+    controlerRecompenses(h.recompenses, parId, reliees) ??
     controlerParties(h.victoires, h.defaites, parId, reliees) ??
     controlerNiveaux(h.niveaux, parId, reliees) ??
     controlerSucces(ouvertures, h, parId, reliees) ??
@@ -53,11 +53,11 @@ export async function exporter({ cle, corps, maintenant, dev }: Contexte): Promi
 
   const gratuites = ouvertures.filter((o) => !reliees.has(o.id));
   if (gratuites.some((o) => o.cartes.length !== CARTES_PAR_PACK)) return incoherent('Un pack gratuit n’a pas 3 cartes.');
-  // Rythme : jamais plus de 5 packs d'avance + 1 pack par 10 minutes (sauf avec les outils de développement).
-  const final = rejouerHistorique(gratuites.map((o) => o.date));
-  if (final === null && !dev.libre) return refus(422, 'rythme', 'L’historique dépasse le rythme des packs.');
+  // Rythme : jamais plus de 5 packs d'avance + 1 pack par 10 minutes.
+  const final = rejouerHistorique(gratuites.map((o) => o.date).filter((d) => d >= DEBUT_CONTROLE_RYTHME));
+  if (final === null) return refus(422, 'rythme', 'L’historique dépasse le rythme des packs.');
   // La réserve gardée ne peut pas être plus généreuse que celle de l'historique rejoué.
-  if (!dev.libre && final !== null && final !== 'vide' && calculerReserve(etat, maintenant).reserve > calculerReserve(final, maintenant).reserve) {
+  if (final !== 'vide' && calculerReserve(etat, maintenant).reserve > calculerReserve(final, maintenant).reserve) {
     return refus(422, 'rythme', 'La réserve de packs ne correspond pas à l’historique.');
   }
 

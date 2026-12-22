@@ -5,7 +5,7 @@
  * l'Europe, le bot complet et 3 éclairs d'avance. Le dernier niveau de chaque monde est un boss, plus dur.
  */
 import { PAYS, type Pays } from '@/entities/pays';
-import { BUDGET_DECK, CARTES_PLACEMENT, coutPays, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { BUDGET_DECK, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK } from '@/entities/joueur/store';
 import { estBoss, mondeDe, NIVEAUX_CAMPAGNE, type Monde } from '@/entities/marche';
 import type { Strategie } from './bot';
@@ -44,8 +44,8 @@ function deckAuHasard(reserve: readonly Pays[], budget: number, alea: () => numb
     const p = restants.splice(Math.floor(alea() * restants.length), 1)[0]!;
     const suite = [...deck, p];
     const reste = CARTES_PAR_DECK - suite.length;
-    const placables = suite.filter((x) => coutPays(x) <= COUT_PLACEMENT_MAX).length;
-    const cout = suite.reduce((s, x) => s + coutPays(x), 0);
+    const placables = suite.filter((x) => coutCarte(x) <= COUT_PLACEMENT_MAX).length;
+    const cout = suite.reduce((s, x) => s + coutCarte(x), 0);
     if (cout + reste <= budget && Math.max(0, CARTES_PLACEMENT - placables) <= reste) deck.push(p);
   }
   return deck.length === CARTES_PAR_DECK ? deck : null;
@@ -72,7 +72,7 @@ function deckDuNiveau(niveau: number, monde: Monde, boss: boolean): Pays[] {
     decks.sort((a, b) => force(a) - force(b));
     return decks[Math.min(decks.length - 1, Math.floor(quantile * decks.length))]!;
   }
-  return PAYS.filter((p) => coutPays(p) === 1).slice(0, CARTES_PAR_DECK);
+  return PAYS.filter((p) => coutCarte(p) === 1).slice(0, CARTES_PAR_DECK);
 }
 
 function strategieDuNiveau(niveau: number, boss: boolean): Strategie {

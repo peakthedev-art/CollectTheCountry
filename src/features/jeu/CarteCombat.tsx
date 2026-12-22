@@ -1,4 +1,5 @@
 import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import { RENFORT_CONTINENT } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
 import { IconeRole } from './IconeRole';
@@ -50,18 +51,33 @@ export function CarteCombat({
           {cout} <Icone nom="eclair" taille="1.1em" />
         </span>
       )}
-      <img src={`/drapeaux/${carte.code}.svg`} alt="" className={styles.drapeau} />
-      {carte.bonus && (
-        <span className={styles.bonus} title="Bonus de continent : +10 % de pouvoir">
-          +10 %
+      <img src={carte.image} alt="" className={styles.drapeau} />
+      {carte.renfort || carte.rarete === 'continent' ? (
+        <span
+          className={styles.bonus}
+          title={
+            carte.renfort
+              ? `Renfort de sa carte continent : +${carte.renfort.pouvoir} d’attaque, +${carte.renfort.defense} de défense`
+              : 'Renforce vos pays de ce continent tant qu’elle est sur le plateau'
+          }
+        >
+          +{RENFORT_CONTINENT * 100} %
         </span>
+      ) : (
+        carte.bonus && (
+          <span className={styles.bonus} title="Bonus de continent : +10 % de pouvoir">
+            +10 %
+          </span>
+        )
       )}
       <span className={styles.nomCarte}>{carte.nom}</span>
       <span className={styles.stats}>
-        <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
-          <IconeRole role="attaque" className={styles.icone} />
-          {carte.pouvoir}
-        </span>
+        {carte.rarete !== 'continent' && (
+          <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
+            <IconeRole role="attaque" className={styles.icone} />
+            {carte.pouvoir}
+          </span>
+        )}
         <span className={styles.defense} title="Défense restante">
           <IconeRole role="defense" className={styles.icone} />
           {carte.defense}

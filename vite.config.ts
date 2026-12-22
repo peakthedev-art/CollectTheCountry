@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { OUTILS_DEV } from './src/shared/outilsDev.ts';
 import { referencement } from './scripts/referencement.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -9,7 +8,6 @@ type Traiter = (
   requete: Request,
   cle: string | undefined,
   horloge: () => number,
-  outilsDev: boolean,
 ) => Promise<Response>;
 
 /** Sert api/jeu.ts sur /api/jeu pendant `npm run dev`, avec la clé du .env. */
@@ -20,7 +18,7 @@ function apiLocale(cle: string | undefined): Plugin {
       serveur.middlewares.use('/api/jeu', (req, res) => {
         void (async () => {
           const module = (await serveur.ssrLoadModule('/api/jeu.ts')) as { traiter: Traiter };
-          const reponse = await module.traiter(await versRequete(req), cle, Date.now, OUTILS_DEV);
+          const reponse = await module.traiter(await versRequete(req), cle, Date.now);
           await envoyer(reponse, res);
         })().catch((e: unknown) => {
           // Requête abandonnée par le navigateur (page quittée) : rien à répondre.

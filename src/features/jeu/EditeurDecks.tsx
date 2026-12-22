@@ -1,27 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COUT_ECLAIRS, nomRarete, PAYS, RARETES, rareteDe, type Pays, type Rarete } from '@/entities/pays';
+import {
+  CARTES_CONTINENT,
+  CONTINENTS,
+  COUT_CONTINENT,
+  estContinent,
+  nomRarete,
+  PAYS,
+  rareteCarte,
+  RARETES,
+  RENFORT_CONTINENT,
+  type Rarete,
+} from '@/entities/pays';
 import { paysPossedes } from '@/entities/joueur/collection';
 import {
   ajoutPossible,
   bilanDeck,
   BUDGET_DECK,
   CARTES_PLACEMENT,
+  coutCarte,
   COUT_PLACEMENT_MAX,
+  imageCarte,
+  nomTypeCarte,
+  pouvoirCarte,
+  type CarteDeck,
 } from '@/entities/joueur/deck';
-import { CONTINENTS } from '@/entities/pays';
-
-const nomContinent = (id: string) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 import { CARTES_PAR_DECK, choisirDeck, definirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
 import { sansAccents } from '@/shared/format';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './EditeurDecks.module.css';
 
-/** Les 3 decks de jeu : 5 pays possédés et différents chacun ; le deck choisi sert dans « Jouer ». */
+const nomContinent = (id: string) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
+
+/** Les 3 decks de jeu : 5 cartes possédées et différentes (pays ou continents) chacun ; le deck choisi sert dans « Jouer ». */
 export function EditeurDecks() {
   const { ouvertures, decks, deckActif } = useJoueur();
   const possedes = useMemo(() => {
     const ids = paysPossedes(ouvertures);
-    return PAYS.filter((p) => ids.has(p.id));
+    return [...CARTES_CONTINENT, ...PAYS].filter((c) => ids.has(c.id));
   }, [ouvertures]);
   const parId = useMemo(() => new Map(possedes.map((p) => [p.id, p])), [possedes]);
   const [edition, setEdition] = useState<number | null>(null);
@@ -29,14 +44,15 @@ export function EditeurDecks() {
   return (
     <>
       <p className={styles.note}>
-        {CARTES_PAR_DECK} pays différents par deck, parmi ceux que vous possédez, pour {BUDGET_DECK} ⚡ au plus en tout
-        (coût de pose : Commun 1, Rare 2, Epic 4, Légendaire 6, Mythique 9, Ultime 12). Au moins {CARTES_PLACEMENT}{' '}
+        {CARTES_PAR_DECK} cartes différentes par deck, parmi celles que vous possédez, pour {BUDGET_DECK} ⚡ au plus en tout
+        (coût de pose : Commun 1, Rare 2, Epic 4, Légendaire 6, Mythique 9, Ultime 12, Continent {COUT_CONTINENT}). Au moins {CARTES_PLACEMENT}{' '}
         cartes à {COUT_PLACEMENT_MAX} ⚡ ou moins pour le placement gratuit. 3 pays d’un même continent : +10 % de
-        pouvoir pour eux.
+        pouvoir pour eux. Une carte continent n’attaque pas, mais donne +{RENFORT_CONTINENT * 100} % d’attaque et de
+        défense à vos pays de ce continent tant qu’elle est sur le plateau.
       </p>
       <ul className={styles.decks}>
         {Array.from({ length: NOMBRE_DECKS }, (_, i) => {
-          const cartes = (decks[i] ?? []).map((id) => parId.get(id)).filter((p): p is Pays => p !== undefined);
+          const cartes = (decks[i] ?? []).map((id) => parId.get(id)).filter((p): p is CarteDeck => p !== undefined);
           const bilan = bilanDeck(cartes);
           return (
             <li key={i} className={styles.deck} data-actif={deckActif === i}>
@@ -57,10 +73,10 @@ export function EditeurDecks() {
                 {Array.from({ length: CARTES_PAR_DECK }, (_, j) => {
                   const p = cartes[j];
                   return (
-                    <li key={j} data-vide={!p} data-rarete={p ? rareteDe(p.pouvoir, p.defense) : undefined}>
+                    <li key={j} data-vide={!p} data-rarete={p ? rareteCarte(p) : undefined}>
                       {p ? (
                         <>
-                          <img src={`/drapeaux/${p.code}.svg`} alt="" />
+                          <img src={imageCarte(p)} alt="" />
                           <span>{p.nom}</span>
                         </>
                       ) : (
@@ -96,7 +112,7 @@ export function EditeurDecks() {
   );
 }
 
-type Filtre = 'tout' | Rarete;
+type Filtre = 'tout' | 'continent' | Rarete;
 
 function Choix({
   index,
@@ -105,7 +121,7 @@ function Choix({
   onFermer,
 }: {
   index: number;
-  possedes: readonly Pays[];
+  possedes: readonly CarteDeck[];
   initiaux: string[];
   onFermer: () => void;
 }) {
@@ -122,13 +138,13 @@ function Choix({
     };
   }, []);
 
-  const deck = choisis.map((id) => possedes.find((p) => p.id === id)).filter((p): p is Pays => p !== undefined);
+  const deck = choisis.map((id) => possedes.find((p) => p.id === id)).filter((p): p is CarteDeck => p !== undefined);
   const bilan = bilanDeck(deck);
   const texte = sansAccents(recherche.trim());
   const visibles = possedes
-    .filter((p) => filtre === 'tout' || rareteDe(p.pouvoir, p.defense) === filtre)
+    .filter((p) => filtre === 'tout' || rareteCarte(p) === filtre)
     .filter((p) => !texte || sansAccents(p.nom).includes(texte))
-    .sort((a, b) => b.pouvoir + b.defense - (a.pouvoir + a.defense));
+    .sort((a, b) => pouvoirCarte(b) + b.defense - (pouvoirCarte(a) + a.defense));
 
   function basculer(id: string) {
     const pays = possedes.find((p) => p.id === id);
@@ -160,15 +176,15 @@ function Choix({
       <div className={styles.outils}>
         <input
           type="search"
-          placeholder="Rechercher un pays"
-          aria-label="Rechercher un pays"
+          placeholder="Rechercher une carte"
+          aria-label="Rechercher une carte"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
         />
         <div className={styles.filtres} role="group" aria-label="Filtrer par rareté">
-          {(['tout', ...RARETES.map((r) => r.id)] as Filtre[]).map((f) => (
+          {(['tout', ...RARETES.map((r) => r.id), 'continent'] as Filtre[]).map((f) => (
             <button key={f} type="button" aria-pressed={filtre === f} onClick={() => setFiltre(f)}>
-              {f === 'tout' ? 'Tout' : nomRarete(f)}
+              {f === 'tout' ? 'Tout' : f === 'continent' ? 'Continent' : nomRarete(f)}
             </button>
           ))}
         </div>
@@ -177,30 +193,29 @@ function Choix({
         <p className={styles.note}>Aucune carte pour l’instant : ouvrez des packs pour composer un deck.</p>
       ) : visibles.length === 0 ? (
         <p className={styles.note} role="status">
-          Aucun pays ne correspond{texte ? ` à « ${recherche.trim()} »` : ' à ce filtre'}.
+          Aucune carte ne correspond{texte ? ` à « ${recherche.trim()} »` : ' à ce filtre'}.
         </p>
       ) : (
         <ul className={styles.choix}>
           {visibles.map((p) => {
-            const rarete = rareteDe(p.pouvoir, p.defense);
             const choisi = choisis.includes(p.id);
             return (
               <li key={p.id}>
                 <button
                   type="button"
                   className={styles.vignette}
-                  data-rarete={rarete}
+                  data-rarete={rareteCarte(p)}
                   aria-pressed={choisi}
                   disabled={!choisi && !ajoutPossible(deck, p)}
                   onClick={() => basculer(p.id)}
                 >
-                  <img src={`/drapeaux/${p.code}.svg`} alt="" />
+                  <img src={imageCarte(p)} alt="" />
                   <span className={styles.nomVignette}>{p.nom}</span>
                   <span className={styles.infos}>
-                    {nomRarete(rarete)} · {COUT_ECLAIRS[rarete]} ⚡
+                    {nomTypeCarte(p)} · {coutCarte(p)} ⚡
                   </span>
                   <span className={styles.infos}>
-                    ATQ {p.pouvoir} · DEF {p.defense}
+                    {!estContinent(p) && `ATQ ${p.pouvoir} · `}DEF {p.defense}
                   </span>
                 </button>
               </li>
