@@ -15,7 +15,8 @@ import {
   type Curiosites,
 } from '../../src/entities/marche/succes.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire } from './tirage.js';
+import { lireEtatPacks } from './packs.js';
+import { hasardDe, identifiantAleatoire } from './tirage.js';
 import { incoherent, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
 import { lireHistorique, SUCCES } from './evenements.js';
 import { AUCUN_PACK, lireOuvertures, ouvrirPack, relierPack } from './ouverture.js';
@@ -44,11 +45,15 @@ export async function reclamerSucces(contexte: Contexte): Promise<Reponse> {
   const mesures = mesurer(lues.liste, lu.historique, lireCuriosites(corps.curiosites), TOTAL_PAYS);
   if (!atteint(categorie.paliers[palier - 1]!, mesures)) return refus(409, 'pas-atteint', 'Objectif pas encore atteint.');
 
+  const packs = await lireEtatPacks(cle, corps.packs);
+  if (!packs.ok) return packs;
+  const hasard = await hasardDe(cle, ['succes', packs.etat.racine, categorie.id, palier]);
+  const id = identifiantAleatoire(hasard);
   const gain = gainSucces(categorie, palier);
-  const pack = gain.pack ? await ouvrirPack(contexte, gain.pack) : AUCUN_PACK;
+  const pack = gain.pack ? await ouvrirPack(contexte, gain.pack, hasard) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const succes: Succes = {
-    id: identifiantAleatoire(),
+    id,
     date: heure,
     succes: categorie.id,
     palier,

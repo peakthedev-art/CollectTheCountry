@@ -1,14 +1,17 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
-import { lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
+import { FICHIER_MODIFIE, lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
 import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
+import { telecharger } from '@/shared/telecharger';
 import { carteParId, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
 import {
+  copiesIllisibles,
   effacerDonnees,
   modifierProfil,
   obtenirDonnees,
   remplacerDonnees,
+  supprimerCopiesIllisibles,
 } from '@/entities/joueur/store';
 import { cartesObtenues, soldePieces } from '@/entities/joueur/collection';
 import { Icone } from '@/shared/Icone';
@@ -37,28 +40,18 @@ function messageExport(e: unknown): string {
   }
 }
 
-function telecharger(texte: string, nom: string) {
-  const url = URL.createObjectURL(new Blob([texte], { type: 'application/json' }));
-  const lien = document.createElement('a');
-  lien.href = url;
-  lien.download = nom;
-  document.body.append(lien);
-  lien.click();
-  lien.remove();
-  window.setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
-}
-
 export function PageProfil() {
   const joueur = useJoueur();
   const { profil, ouvertures, recyclages, victoires, defaites, niveaux } = joueur;
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
+  const boutonImporter = useRef<HTMLButtonElement>(null);
+  const copies = copiesIllisibles();
   const [message, setMessage] = useState<Message>(null);
   const [occupe, setOccupe] = useState(false);
   const [aImporter, setAImporter] = useState<ContenuFichier | null>(null);
   const [aEffacer, setAEffacer] = useState(false);
+  const [aSupprimer, setASupprimer] = useState(false);
 
   const stats = useMemo(() => {
     const cartes = cartesObtenues(ouvertures, recyclages);
@@ -106,13 +99,20 @@ export function PageProfil() {
     }
   }
 
+  /** Rend le focus au bouton « Importer » (après le rendu : il est désactivé pendant l'échange). */
+  function rendreFocus() {
+    window.setTimeout(() => boutonImporter.current?.focus());
+  }
+
   async function lireImport(fichier: File) {
     setMessage(null);
     if (fichier.size > TAILLE_MAX_FICHIER) {
       setMessage({ type: 'erreur', texte: 'Fichier trop volumineux.' });
+      rendreFocus();
       return;
     }
     setOccupe(true);
+    let aConfirmer = false;
     try {
       const lecture = await lireFichier(await fichier.text());
       if (!lecture.ok) {
@@ -124,10 +124,11 @@ export function PageProfil() {
         lecture.contenu.ouvertures.every((o) => o.cartes.every((c) => carteParId(c))) &&
         (lecture.contenu.recyclages ?? []).every((r) => carteParId(r.pays));
       if (!valide || !cartesConnues) {
-        setMessage({ type: 'erreur', texte: 'Fichier corrompu.' });
+        setMessage({ type: 'erreur', texte: FICHIER_MODIFIE });
         return;
       }
       setAImporter(lecture.contenu);
+      aConfirmer = true;
     } catch (e) {
       setMessage({
         type: 'erreur',
@@ -139,6 +140,7 @@ export function PageProfil() {
     } finally {
       setOccupe(false);
       if (champFichier.current) champFichier.current.value = '';
+      if (!aConfirmer) rendreFocus();
     }
   }
 
@@ -148,7 +150,8 @@ export function PageProfil() {
     remplacerDonnees(aImporter);
     const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - aImporter.recyclages.length;
     setAImporter(null);
-    setMessage({ type: 'info', texte: `Données importées : ${pluriel(cartes, 'carte')}.` });
+    setMessage({ type: 'info', texte: `Données importées : ${pluriel(cartes, 'carte')}.${aImporter.preferences ? ' Decks, objets et décorations restaurés.' : ''}` });
+    rendreFocus();
   }
 
   return (
@@ -246,13 +249,14 @@ export function PageProfil() {
         <h2 id="titre-donnees">Données</h2>
         <p className={styles.note}>
           Vos cartes restent dans ce navigateur. Pour les garder ou changer d’appareil, exportez un fichier signé
-          puis importez-le ailleurs : l’import remplace toutes les données actuelles. Un fichier modifié est refusé.
+          puis importez-le ailleurs : cartes, historique, decks et réglages. L’import remplace toutes les données actuelles. Un fichier modifié est refusé.
         </p>
         <div className={styles.boutons}>
           <button type="button" className={styles.principal} onClick={() => void exporter()} disabled={occupe}>
             Exporter
           </button>
           <button
+            ref={boutonImporter}
             type="button"
             className={styles.secondaire}
             onClick={() => champFichier.current?.click()}
@@ -288,12 +292,36 @@ export function PageProfil() {
         )}
       </section>
 
+      {copies.length > 0 && (
+        <section className={page.encart} aria-labelledby="titre-illisible">
+          <h2 id="titre-illisible">Sauvegarde illisible gardée</h2>
+          <p className={styles.note}>
+            Une ancienne sauvegarde de ce navigateur n’a pas pu être lue en entier. Sa copie est intacte.
+          </p>
+          <div className={styles.boutons}>
+            <button
+              type="button"
+              className={styles.secondaire}
+              onClick={() => telecharger(copies.at(-1)!.texte, 'collect-the-country-sauvegarde-illisible.txt', 'text/plain')}
+            >
+              Télécharger la copie
+            </button>
+            <button type="button" className={styles.danger} onClick={() => setASupprimer(true)}>
+              Supprimer la copie
+            </button>
+          </div>
+        </section>
+      )}
+
       {aImporter && (
         <Confirmation
           titre="Importer ce fichier ?"
           libelleConfirmer="Remplacer mes données"
           onConfirmer={confirmerImport}
-          onAnnuler={() => setAImporter(null)}
+          onAnnuler={() => {
+            setAImporter(null);
+            rendreFocus();
+          }}
         >
           <p>
             Fichier exporté le{' '}
@@ -301,6 +329,27 @@ export function PageProfil() {
             {pluriel(aImporter.ouvertures.length, 'pack ouvert', 'packs ouverts')}.
           </p>
           <p>Toutes les données actuelles de ce navigateur seront remplacées.</p>
+          {!aImporter.preferences && (
+            <p>
+              Ancien export : il ne contient ni les decks, ni les objets choisis, ni les décorations. Ceux de ce navigateur
+              seront gardés quand les cartes et les achats du fichier le permettent.
+            </p>
+          )}
+        </Confirmation>
+      )}
+
+      {aSupprimer && (
+        <Confirmation
+          titre="Supprimer la copie ?"
+          libelleConfirmer="Supprimer"
+          danger
+          onConfirmer={() => {
+            supprimerCopiesIllisibles();
+            setASupprimer(false);
+          }}
+          onAnnuler={() => setASupprimer(false)}
+        >
+          <p>L’ancienne sauvegarde illisible sera effacée définitivement. Vos données actuelles ne changent pas.</p>
         </Confirmation>
       )}
 
@@ -316,7 +365,7 @@ export function PageProfil() {
           }}
           onAnnuler={() => setAEffacer(false)}
         >
-          <p>Vos cartes, votre historique et votre prénom seront supprimés de ce navigateur.</p>
+          <p>Vos cartes, votre historique, vos decks et votre prénom seront supprimés de ce navigateur.</p>
           <p>Sans fichier exporté, ils ne pourront pas être récupérés.</p>
         </Confirmation>
       )}

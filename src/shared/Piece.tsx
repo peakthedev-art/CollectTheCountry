@@ -25,7 +25,7 @@ export function Piece({ taille = '1.15em' }: { taille?: string }) {
 /** Texte frappé autour de la pièce, lettre par lettre. */
 function Legende({ texte, r, de, pas }: { texte: string; r: number; de: number; pas: number }) {
   return (
-    <g fontSize="13" fontWeight="800" textAnchor="middle" fill="#6e4a0c">
+    <g aria-hidden="true" fontSize="13" fontWeight="800" textAnchor="middle" fill="#6e4a0c">
       {[...texte].map((l, i) => (
         <text key={i} transform={`rotate(${de + i * pas}) translate(0 ${-r})`}>
           {l}

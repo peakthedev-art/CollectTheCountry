@@ -4,10 +4,11 @@
  */
 import { articleParId } from '../../src/entities/marche/catalogue.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire } from './tirage.js';
+import { hasardDe, identifiantAleatoire } from './tirage.js';
 import { incoherent, refus, type Contexte, type Refus, type Reponse } from './commun.js';
 import { ACHAT, lireHistorique } from './evenements.js';
 import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
+import { lireEtatPacks } from './packs.js';
 import type { Achat, Historique, Ouverture, Signe } from '../../src/shared/evenements.js';
 import { solde } from '../../src/shared/solde.js';
 
@@ -26,10 +27,16 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
   }
   if (solde(lu.historique) < article.prix) return refus(402, 'solde', 'Pas assez de pièces.');
 
-  const pack = article.type === 'pack' ? await ouvrirPack(contexte, article.id) : AUCUN_PACK;
+  const packs = await lireEtatPacks(cle, corps.packs);
+  if (!packs.ok) return packs;
+  // Le énième achat de cet article par ce joueur : le redemander redonne les mêmes cartes.
+  const rang = lu.historique.achats.filter((a) => a.article === article.id).length;
+  const hasard = await hasardDe(cle, ['achat', packs.etat.racine, article.id, rang]);
+  const id = identifiantAleatoire(hasard);
+  const pack = article.type === 'pack' ? await ouvrirPack(contexte, article.id, hasard) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const achat: Achat = {
-    id: identifiantAleatoire(),
+    id,
     date: heure,
     article: article.id,
     prix: article.prix,

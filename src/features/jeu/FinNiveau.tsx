@@ -79,7 +79,7 @@ export function FinNiveau({
 
       {compte && (
         <div className={styles.cadeau}>
-          {dejaFini && <p>Nouveau record pour ce niveau !</p>}
+          {dejaFini && reclamation.etat !== 'refusee' && <p>Nouveau record pour ce niveau !</p>}
           {reclamation.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
           {(reclamation.etat === 'pret' || reclamation.etat === 'ouvert' || reclamation.etat === 'recu') && libelleRecompense && (
             <p>
@@ -90,6 +90,11 @@ export function FinNiveau({
             <button type="button" className={styles.finBouton} onClick={reclamation.ouvrirPack} autoFocus>
               Ouvrir mon {article?.nom ?? 'pack'}
             </button>
+          )}
+          {reclamation.etat === 'refusee' && (
+            <p className={styles.erreur} role="alert">
+              {reclamation.erreur} Cette victoire ne rapporte rien.
+            </p>
           )}
           {reclamation.etat === 'erreur' && (
             <>

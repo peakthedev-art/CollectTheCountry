@@ -58,6 +58,43 @@
   background: color-mix(in srgb, #5f9f5a 12%, transparent);
 }
 
+/* Résultat d'un achat : en bas de la fenêtre, quel que soit le défilement. */
+.message {
+  position: fixed;
+  bottom: calc(1rem + var(--hauteur-onglets) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: max-content;
+  max-width: min(100vw - 2rem, 560px);
+  transform: translateX(-50%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.message.alerte {
+  background: color-mix(in srgb, #c25a45 22%, var(--fond-eleve));
+}
+
+.message.succes {
+  background: color-mix(in srgb, #5f9f5a 22%, var(--fond-eleve));
+}
+
+.message p {
+  margin: 0;
+}
+
+.message button {
+  flex: none;
+  min-height: 40px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  cursor: pointer;
+}
+
 /* ---------- Rayons ---------- */
 .rayon + .rayon {
   margin-top: 2.75rem;

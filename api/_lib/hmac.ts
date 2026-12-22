@@ -25,6 +25,9 @@ export async function signer(cle: string, type: string, contenu: ValeurSignable)
   return versBase64Url(sig);
 }
 
+/** Valeur secrète dérivée d'un contenu : toujours la même pour le même contenu, imprévisible sans la clé. */
+export const deriver = (cle: string, type: string, contenu: ValeurSignable): Promise<string> => signer(cle, type, contenu);
+
 /** Vérification à temps constant (crypto.subtle.verify). */
 export async function verifier(cle: string, type: string, contenu: ValeurSignable, sig: string): Promise<boolean> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(sig)) return false;

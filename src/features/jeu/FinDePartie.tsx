@@ -84,9 +84,13 @@ export function FinDePartie({
       {raison && <p>{raison}</p>}
       {gagne && jeton && (
         <div className={styles.cadeau}>
-          <p className={styles.tropheesGagnes}><Icone nom="trophee" /> +{trophees} trophées</p>
+          {recompense.etat !== 'refusee' && (
+            <p className={styles.tropheesGagnes}>
+              <Icone nom="trophee" /> +{trophees} trophées
+            </p>
+          )}
           {recompense.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
-          {recompense.etat !== 'demande' && recompense.etat !== 'erreur' && (
+          {(recompense.etat === 'pret' || recompense.etat === 'ouvert' || recompense.etat === 'recu') && (
             <p>
               Gagné : <strong>Super pack</strong> et{' '}
               <strong>
@@ -98,6 +102,11 @@ export function FinDePartie({
             <button type="button" className={styles.finBouton} onClick={recompense.ouvrirPack} autoFocus>
               Ouvrir mon Super pack
             </button>
+          )}
+          {recompense.etat === 'refusee' && (
+            <p className={styles.erreur} role="alert">
+              {recompense.erreur} Cette victoire ne rapporte rien.
+            </p>
           )}
           {recompense.etat === 'erreur' && (
             <>

@@ -18,6 +18,7 @@ import {
   BUDGET_DECK,
   CARTES_PLACEMENT,
   coutCarte,
+  defenseCarte,
   COUT_PLACEMENT_MAX,
   imageCarte,
   nomTypeCarte,
@@ -144,7 +145,7 @@ function Choix({
   const visibles = possedes
     .filter((p) => filtre === 'tout' || rareteCarte(p) === filtre)
     .filter((p) => !texte || sansAccents(p.nom).includes(texte))
-    .sort((a, b) => pouvoirCarte(b) + b.defense - (pouvoirCarte(a) + a.defense));
+    .sort((a, b) => pouvoirCarte(b) + defenseCarte(b) - (pouvoirCarte(a) + defenseCarte(a)));
 
   function basculer(id: string) {
     const pays = possedes.find((p) => p.id === id);
@@ -215,7 +216,7 @@ function Choix({
                     {nomTypeCarte(p)} · {coutCarte(p)} ⚡
                   </span>
                   <span className={styles.infos}>
-                    {!estContinent(p) && `ATQ ${p.pouvoir} · `}DEF {p.defense}
+                    {!estContinent(p) && `ATQ ${pouvoirCarte(p)} · `}DEF {defenseCarte(p)}
                   </span>
                 </button>
               </li>

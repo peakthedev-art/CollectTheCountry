@@ -72,7 +72,7 @@ export function RecompenseDuJour() {
       if (lot?.type === 'pack' && r.ouverture) {
         const article = articleParId(lot.article);
         if (article?.type === 'pack') {
-          setOuverture({ article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
+          setOuverture({ article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
         }
       }
       setEtat('ouvert');

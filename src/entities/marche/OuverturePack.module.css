@@ -71,7 +71,7 @@
 }
 
 .mutation[data-rarete='legendaire'] {
-  background: var(--rarete-legendaire);
+  background: #d09a2c;
   color: #2a1d00;
 }
 
@@ -636,6 +636,24 @@
   text-align: center;
   margin: 0;
   color: var(--texte-doux);
+}
+
+/* Doublons du pack, à recycler tout de suite. */
+.recyclage {
+  flex-basis: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.recyclage small {
+  color: var(--texte-doux);
+}
+
+.recyclage p {
+  margin: 0;
+  color: #e09480;
 }
 
 .principal,

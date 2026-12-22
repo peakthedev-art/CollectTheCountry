@@ -45,6 +45,8 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - `api/jeu.ts` : seule à connaître `CLE_SIGNATURE` ; aiguille chaque action vers `api/_lib/` :
   - `commun.ts` (refus, lecture et authentification des événements), `evenements.ts` (types signés et historique),
     `tirage.ts`, `hmac.ts`, `ouverture.ts` (packs tirés et reliés) ;
+  - les cartes gagnées dépendent seulement de l'état signé (`hasardDe` dans `tirage.ts`) : redemander un gain redonne
+    les mêmes cartes ;
   - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `export.ts`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 

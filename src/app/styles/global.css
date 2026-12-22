@@ -56,6 +56,10 @@
   --sur-accent: #ffffff;
   --bordure: rgba(31, 39, 34, 0.18);
   --ombre: 0 2px 6px rgba(31, 39, 34, 0.12);
+  /* Raretés plus foncées : leurs noms s'écrivent avec, sur papier clair (contraste AA). */
+  --rarete-rare: #2a6289;
+  --rarete-epic: #7d3f75;
+  --rarete-legendaire: #7a5505;
   --page: #f3ecd8;
   --page-ombre: rgba(50, 44, 28, 0.2);
 }

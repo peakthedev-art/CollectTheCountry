@@ -70,7 +70,7 @@ export function PageHome() {
         setSession(null);
         return;
       }
-      setSession({ numero, ouverture: r.ouverture.id, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
+      setSession({ numero, ouverture: r.ouverture.id, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
     } catch (e) {
       setSession(null);
       setErreur(messageErreur(e));

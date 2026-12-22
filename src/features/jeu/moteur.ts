@@ -14,7 +14,7 @@
  * - Devant : 2 défenseurs au plus en même temps, qui n'attaquent pas. Derrière : autant d'attaquants qu'on veut.
  * - Une attaque inflige de 50 % à 100 % du pouvoir de l'attaquant, retirés de la défense de la cible :
  *   un défenseur adverse au choix ; s'il n'y en a pas, un attaquant. À 0, la carte est détruite.
- * - Défense de 10 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
+ * - Défense de 20 au moins pour chaque carte. 3 cartes d'un même continent : +10 % de pouvoir pour elles.
  * - Carte continent (5 ⚡) : elle n'attaque pas. Tant qu'elle est sur le plateau, les pays de son continent posés
  *   du même côté ont +25 % de pouvoir et de défense. Elle disparaît : le renfort est retiré, les dégâts reçus
  *   restent, et une carte qui n'a plus de défense est détruite.
@@ -26,9 +26,9 @@
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
-import { COUT_OBJET, estContinent, objetParId, rareteDe, RENFORT_CONTINENT, type IdObjet, type Rarete } from '@/entities/pays';
+import { COUT_OBJET, DEFENSE_MIN, estContinent, objetParId, rareteDe, RENFORT_CONTINENT, type IdObjet, type Rarete } from '@/entities/pays';
 import { BONUS_BOUCLIER, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
-import { BONUS_CONTINENT, continentsBonus, coutCarte, COUT_PLACEMENT_MAX, imageCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
+import { BONUS_CONTINENT, continentsBonus, coutCarte, COUT_PLACEMENT_MAX, defenseCarte, imageCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 
 export type Camp = 'joueur' | 'bot';
 export type Role = 'defenseur' | 'attaquant';
@@ -46,8 +46,7 @@ export const COUT_DEPLACEMENT = 1;
 /** Gain d'éclairs par tour : au moins de quoi attaquer, au plus 5 (atteint au 5e tour). */
 const GAIN_MIN = 3;
 export const GAIN_MAX = 5;
-/** Défense minimale d'une carte en partie (scores sur 200). */
-export const DEFENSE_MIN = 20;
+export { DEFENSE_MIN };
 /** Dégâts d'une attaque : de cette part du pouvoir jusqu'au pouvoir entier. */
 const PART_DEGATS_MIN = 0.5;
 
@@ -152,7 +151,7 @@ const sujet = (c: Camp) => (c === 'joueur' ? 'Vous' : 'Le bot');
 
 function versCarte(p: CarteDeck, camp: Camp, i: number, bonus: boolean): CarteEnJeu {
   const rarete = estContinent(p) ? 'continent' : rareteDe(p.pouvoir, p.defense);
-  const defense = Math.max(DEFENSE_MIN, p.defense);
+  const defense = defenseCarte(p);
   const pouvoir = estContinent(p) ? 0 : Math.max(1, Math.round(pouvoirCarte(p) * (bonus ? 1 + BONUS_CONTINENT : 1)));
   return {
     uid: `${camp}-${i}-${p.id}`,
@@ -179,7 +178,28 @@ const entre = (alea: Alea, min: number, max: number) => min + Math.floor(alea() 
 export const survivantes = (cote: Cote): number => cote.main.length + cote.defenseurs.length + cote.attaquants.length;
 
 function noter(partie: Partie, ligne: string): void {
-  partie.journal = [ligne, ...partie.journal].slice(0, 30);
+  partie.journal = [ligne, ...partie.journal].slice(0, 80);
+}
+
+const DEBUTS_TOUR = { joueur: 'Votre tour', bot: 'Tour du bot' } as const;
+export type TourJoue = { numero: number; camp: Camp; lignes: string[] };
+
+/** Actions de chaque tour, du plus récent au plus ancien, relues dans le journal. */
+export function historiqueTours(partie: Partie): TourJoue[] {
+  const tours: TourJoue[] = [];
+  let lignes: string[] = [];
+  let numero = partie.numeroTour;
+  for (const ligne of partie.journal) {
+    const camp = (['joueur', 'bot'] as const).find((c) => ligne.startsWith(DEBUTS_TOUR[c]));
+    if (!camp) {
+      lignes.unshift(ligne);
+      continue;
+    }
+    tours.push({ numero, camp, lignes });
+    lignes = [];
+    numero -= 1;
+  }
+  return tours;
 }
 
 export const surPlateau = (cote: Cote): CarteEnJeu[] => [...cote.defenseurs, ...cote.attaquants];
@@ -203,7 +223,7 @@ function debutTour(partie: Partie, camp: Camp): void {
   cote.eclairs += partie.gain;
   noter(
     partie,
-    `${camp === 'joueur' ? 'Votre tour' : 'Tour du bot'}${partie.gain > 0 ? ` : +${partie.gain} ⚡` : ''}`,
+    `${DEBUTS_TOUR[camp]}${partie.gain > 0 ? ` : +${partie.gain} ⚡` : ''}`,
   );
 
   // Des cartes continent seules ne peuvent rien attaquer : sans pays à faire revivre ni objet, c'est perdu.

@@ -52,6 +52,10 @@
   --couleur: #c78bbd;
 }
 
+:global([data-theme='clair']) .tableau tr[data-rarete='mythique'] {
+  --couleur: #7d3f75;
+}
+
 .sous {
   font-weight: 500;
 }

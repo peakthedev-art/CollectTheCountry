@@ -5,7 +5,8 @@ import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/
 import { COUT_PLACEMENT_MAX, type CarteDeck } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
-import { noterGuide, noterPartieEnCours, obtenirDonnees } from '@/entities/joueur/store';
+import { noterGuide, noterPartieEnCours, obtenirDonnees, oublierPartie } from '@/entities/joueur/store';
+import { tenirPartieActive } from '@/entities/joueur/partieActive';
 import { Confirmation } from '@/shared/Confirmation';
 import {
   decrireAction,
@@ -23,6 +24,7 @@ import { FinDePartie } from './FinDePartie';
 import { FinNiveau } from './FinNiveau';
 import { Guide } from './Guide';
 import { FinEntrainement } from './FinEntrainement';
+import { AideCombat } from './AideCombat';
 import { CarteCombat, DosCarte } from './CarteCombat';
 import { PileOuFace } from './PileOuFace';
 import { CHUTE_PIECE } from './chutePiece';
@@ -47,6 +49,7 @@ import {
   DUREE_TOUR,
   estMortSubite,
   finirTour,
+  historiqueTours,
   obstacleObjet,
   peutAttaquer,
   peutDeplacer,
@@ -96,18 +99,21 @@ const CONSIGNES_OBJET: Partial<Record<IdObjet, string>> = {
   O9: 'quelle carte détruite reprendre ?',
 };
 
-/** Minuteur d'un tour (remonté à chaque tour via `key`) : à 0, `onFin` passe la main. */
-function Chrono({ onFin }: { onFin: () => void }) {
-  const [limite] = useState(() => Date.now() + DUREE_TOUR);
+/** Minuteur d'un tour (remonté à chaque tour via `key`) : à 0, `onFin` passe la main. `pause` : l'aide est ouverte. */
+function Chrono({ onFin, pause }: { onFin: () => void; pause: boolean }) {
   const [restant, setRestant] = useState(DUREE_TOUR);
   const fin = useRef(onFin);
   useEffect(() => {
     fin.current = onFin;
   });
+  const reste = useRef(DUREE_TOUR);
   useEffect(() => {
+    if (pause) return;
+    const limite = Date.now() + reste.current;
     const minuteur = window.setInterval(() => {
       const r = limite - Date.now();
-      setRestant(Math.max(0, r));
+      reste.current = Math.max(0, r);
+      setRestant(reste.current);
       if (r <= 0) {
         window.clearInterval(minuteur);
         fin.current();
@@ -116,7 +122,7 @@ function Chrono({ onFin }: { onFin: () => void }) {
     return () => {
       window.clearInterval(minuteur);
     };
-  }, [limite]);
+  }, [pause]);
   const secondes = Math.ceil(restant / 1000);
   return (
     <span className={styles.chrono} data-urgent={secondes <= 10} aria-label={`${secondes} secondes restantes`}>
@@ -183,6 +189,10 @@ export function Partie({
   const [aPlacer, setAPlacer] = useState<string | null>(null);
   /** Partie prête à démarrer, montrée quand la pièce du pile ou face est retombée. */
   const [lancee, setLancee] = useState<EtatPartie | null>(null);
+  /** Aide et historique ouverts : le minuteur et le bot attendent. */
+  const [aide, setAide] = useState(false);
+  /** Étape du tuto affichée : le bot attend que le joueur ait lu celle qui présente son tour. */
+  const [etapeGuide, setEtapeGuide] = useState<string | null>(null);
   /** Confirmation avant d'abandonner (compte comme une défaite). */
   const [abandon, setAbandon] = useState(false);
   // Entraînement : bulles du guide, pas de minuteur ; fini (gagné ou perdu), le tuto est fait.
@@ -203,8 +213,14 @@ export function Partie({
   const adversesVivantes = survivantes(bot);
   useEffect(() => {
     if (!jeton || campagne) return;
-    noterPartieEnCours(classeeEnCours ? { jeton, perdues, adversesVivantes } : null);
+    if (classeeEnCours) noterPartieEnCours({ jeton, perdues, adversesVivantes });
+    else oublierPartie(jeton.id);
   }, [jeton, campagne, classeeEnCours, perdues, adversesVivantes]);
+  // Les autres onglets savent qu'elle se joue ici : ils ne la comptent pas comme abandonnée.
+  useEffect(() => {
+    if (!classeeEnCours) return;
+    return tenirPartieActive();
+  }, [classeeEnCours]);
   useEffect(() => {
     if (!classeeEnCours) return;
     const prevenir = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -246,8 +262,9 @@ export function Partie({
   const [intention, setIntention] = useState<{ action: ActionBot; numero: number; texte: string } | null>(null);
   const tourBot = partie.tour === 'bot' && enCours;
   const intentionActive = tourBot && intention?.numero === numero ? intention : null;
+  const botEnPause = aide || etapeGuide === 'bot';
   useEffect(() => {
-    if (!tourBot) return;
+    if (!tourBot || botEnPause) return;
     let minuteur: number;
     if (!intentionActive) {
       const debut = /^(Tour du bot|Mort subite|Tirage au sort)/.test(partie.journal[0] ?? '');
@@ -270,7 +287,7 @@ export function Partie({
     return () => {
       window.clearTimeout(minuteur);
     };
-  }, [partie, tourBot, intentionActive, strategie]);
+  }, [partie, tourBot, botEnPause, intentionActive, strategie]);
 
   // Cartes mises en avant par l'intention du bot.
   const intentionSource =
@@ -323,6 +340,15 @@ export function Partie({
     if (!carte) return null;
     return <CarteCombat key={`fantome-${coup.id}`} carte={carte} anim="detruite" effet={{ id: coup.id, type: 'attaque', valeur: coup.valeur }} />;
   }
+
+  /** Pourquoi « Attaquer » est grisé (null : on peut attaquer). */
+  const obstacleAttaque = (): string | null => {
+    if (moi.attaquants.some((c) => peutAttaquer(partie, 'joueur', c.uid))) return null;
+    if (!moi.attaquants.some((c) => c.pouvoir > 0)) return 'aucun attaquant';
+    if (moi.eclairs < COUT_ATTAQUE) return `il faut ${COUT_ATTAQUE} ⚡`;
+    return 'aucune cible';
+  };
+  const sansAttaque = tourJoueur ? obstacleAttaque() : null;
 
   // Ce que chaque bouton d'action permet en ce moment.
   const possible = {
@@ -380,7 +406,7 @@ export function Partie({
     }
     if (!tourJoueur || !mode) return undefined;
     if (mode.action === 'objet') return zone === 'main' ? undefined : clicObjet(c.uid);
-    if (mode.action === 'attaquer' && zone === 'attaquant' && peutAttaquer(partie, 'joueur', c.uid)) {
+    if (mode.action === 'attaquer' && zone === 'attaquant' && c.uid !== attaquantChoisi && peutAttaquer(partie, 'joueur', c.uid)) {
       return () => setMode({ action: 'attaquer', attaquant: c.uid });
     }
     if (mode.action === 'poser' && zone === 'main' && peutPoser(partie, 'joueur', c.uid, 'attaquant')) {
@@ -454,6 +480,10 @@ export function Partie({
       </div>
     </div>
   );
+
+  // Pendant tout mon tour, ce que le bot vient de faire reste affiché : on ne rate aucune de ses actions.
+  const tourAvant = tourJoueur ? historiqueTours(partie)[1] : undefined;
+  const recapBot = tourAvant?.camp === 'bot' ? tourAvant.lignes.filter((l) => !l.startsWith('Tirage')) : [];
 
   /** Consigne et boutons de la barre d'actions. */
   function barre() {
@@ -679,9 +709,9 @@ export function Partie({
               const prets = moi.attaquants.filter((c) => peutAttaquer(partie, 'joueur', c.uid));
               setMode({ action: 'attaquer', attaquant: prets.length === 1 ? prets[0]!.uid : null });
             }}
-            aria-label={`Attaquer, ${COUT_ATTAQUE} éclairs`}
+            aria-label={sansAttaque ? `Attaquer : impossible, ${sansAttaque}` : `Attaquer, ${COUT_ATTAQUE} éclairs`}
           >
-            Attaquer <small>{COUT_ATTAQUE} ⚡</small>
+            Attaquer <small>{sansAttaque ?? `${COUT_ATTAQUE} ⚡`}</small>
           </button>
           <button
             type="button"
@@ -689,7 +719,10 @@ export function Partie({
             data-action="poser"
             data-guide="poser"
             disabled={!possible.poser}
-            onClick={() => setMode({ action: 'poser', carte: null })}
+            onClick={() => {
+              const prets = moi.main.filter((c) => peutPoser(partie, 'joueur', c.uid, 'attaquant'));
+              setMode({ action: 'poser', carte: prets.length === 1 ? prets[0]!.uid : null });
+            }}
             aria-label="Poser une carte, à son coût en éclairs"
           >
             <span>
@@ -758,8 +791,7 @@ export function Partie({
             onClick={() => jouer(finirTour(partie))}
             title={posee ? `Plateau vide : ${posee.nom} sera posée d’office en défense` : undefined}
           >
-            <span className={styles.long}>OK, fin du tour</span>
-            <span className={styles.court}>Fin du tour</span>
+            Fin du tour
             {posee && <small> · {posee.nom} posée d’office</small>}
           </button>
         </div>
@@ -784,8 +816,10 @@ export function Partie({
           ))}
         </div>
       </div>
-      {rangee(bot.attaquants, 'bot', 'attaquant')}
-      {rangee(bot.defenseurs, 'bot', 'defenseur')}
+      <div className={styles.camp}>
+        {rangee(bot.attaquants, 'bot', 'attaquant')}
+        {rangee(bot.defenseurs, 'bot', 'defenseur')}
+      </div>
 
       {enCours && <Annonce key={numero} texte={tourJoueur ? 'À vous !' : 'À l’adversaire'} camp={partie.tour} />}
 
@@ -793,7 +827,7 @@ export function Partie({
       <div className={styles.milieu} data-camp={enCours ? partie.tour : undefined}>
         <p className={styles.tour}>
           {enPlacement ? 'Placement' : !enCours ? 'Partie terminée' : tourJoueur ? 'Votre tour' : 'Tour du bot'}
-          {enCours && !entrainement && <Chrono key={numero} onFin={tempsEcoule} />}
+          {enCours && !entrainement && <Chrono key={numero} onFin={tempsEcoule} pause={aide} />}
           {mortSubite && enCours && <span className={styles.mortSubite}>Mort subite</span>}
           {!mortSubite && enCours && (
             <span className={styles.manche}>Manche {Math.ceil(numero / 2)}</span>
@@ -803,13 +837,21 @@ export function Partie({
           <p key={partie.journal.length + (partie.journal[0] ?? '')} className={styles.journal} aria-live="polite">
             {partie.journal[0]}
           </p>
-          {partie.journal[1] && <p className={`${styles.journalAvant} ${styles.long}`}>{partie.journal[1]}</p>}
+          {recapBot.length > 0 ? (
+            <p className={styles.recap}>
+              <strong>Le bot a joué :</strong> {recapBot.join(' · ')}
+            </p>
+          ) : (
+            partie.journal[1] && <p className={`${styles.journalAvant} ${styles.long}`}>{partie.journal[1]}</p>
+          )}
         </div>
       </div>
 
       {/* ---------- Joueur ---------- */}
-      {rangee(moi.defenseurs, 'joueur', 'defenseur')}
-      {rangee(moi.attaquants, 'joueur', 'attaquant')}
+      <div className={styles.camp}>
+        {rangee(moi.defenseurs, 'joueur', 'defenseur')}
+        {rangee(moi.attaquants, 'joueur', 'attaquant')}
+      </div>
 
       <div className={styles.bandeau} data-camp="joueur" data-actif={tourJoueur}>
         <span className={styles.qui}>Vous</span>
@@ -820,6 +862,9 @@ export function Partie({
           Détruites {moi.cimetiere.length}
           {moi.objets.length > 0 && ` · Objets ${moi.objets.length}`}
         </span>
+        <button type="button" className={styles.aideBouton} onClick={() => setAide(true)} aria-label="Aide et historique du combat">
+          Aide<span className={styles.long}> et historique</span>
+        </button>
         <button
           type="button"
           className={styles.quitterPartie}
@@ -853,7 +898,7 @@ export function Partie({
         )}
       </div>
 
-      <div className={styles.actions} aria-live="polite">
+      <div className={styles.actions} aria-live="polite" data-guide-appui>
         {barre()}
       </div>
 
@@ -874,11 +919,16 @@ export function Partie({
           placement={placement}
           aPlacer={aPlacer}
           mode={mode}
+          onEtape={setEtapeGuide}
           onPasser={() => {
             noterGuide(true);
             onQuitter();
           }}
         />
+      )}
+
+      {aide && (
+        <AideCombat partie={partie} adversaire={campagne ? campagne.adversaire.nom : 'Le bot'} onFermer={() => setAide(false)} />
       )}
 
       {(abandon || navigation.state === 'blocked') && (

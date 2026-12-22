@@ -62,7 +62,7 @@ const FICHES: readonly Fiche[] = [
         Enchaînez autant d’actions que vos éclairs le permettent : poser une carte (son coût), attaquer ({COUT_ATTAQUE} ⚡),
         soigner (+50 % de défense, {COUT_SOIN} ⚡), faire revivre une carte détruite une fois ({COUT_REVIVRE} ⚡), changer
         une carte de rangée ({COUT_DEPLACEMENT} ⚡), utiliser un objet ({COUT_OBJET} ⚡). Puis
-        « OK ». Un tour dure {DUREE_TOUR / 1000} secondes au plus.
+        « Fin du tour ». Un tour dure {DUREE_TOUR / 1000} secondes au plus ; le minuteur s’arrête quand vous ouvrez l’aide.
       </>
     ),
   },

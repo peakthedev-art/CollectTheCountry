@@ -198,8 +198,7 @@ const ETAPES: readonly Etape[] = [
     id: 'bot',
     titre: 'Le tour du bot',
     texte: () =>
-      'Le bot joue à son tour : il annonce chacune de ses actions en bas de l’écran, et les cartes concernées s’allument.',
-    faite: (c) => c.partie.tour === 'joueur',
+      'Le bot joue à son tour : il annonce chacune de ses actions en bas de l’écran, et les cartes concernées s’allument. Il attend que vous touchiez « Suivant ». Au tour suivant, le résumé de ses actions reste affiché ; « Aide » montre l’historique complet et les coûts.',
   },
   {
     id: 'seul',
@@ -211,18 +210,20 @@ const ETAPES: readonly Etape[] = [
   },
 ];
 
-type Mesures = { cible: DOMRect | null; hauteurBulle: number; fenetre: { largeur: number; hauteur: number } };
+type Mesures = { cible: DOMRect | null; appui: DOMRect | null; hauteurBulle: number; fenetre: { largeur: number; hauteur: number } };
 
 const memeRect = (a: DOMRect | null, b: DOMRect | null) =>
   a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
 
 /**
- * Position de l'élément ciblé, hauteur réelle de la bulle et taille de la fenêtre, suivies à chaque image
+ * Position de l'élément ciblé et de la zone qui l'entoure (flèche et bulle restent hors d'elle, pour ne pas cacher
+ * son texte), hauteur réelle de la bulle et taille de la fenêtre, suivies à chaque image
  * (le plateau bouge avec les animations, la bulle change de texte).
  */
 function useMesures(cible: string | null, bulle: RefObject<HTMLDivElement | null>): Mesures {
   const [mesures, setMesures] = useState<Mesures>({
     cible: null,
+    appui: null,
     hauteurBulle: 0,
     fenetre: { largeur: window.innerWidth, hauteur: window.innerHeight },
   });
@@ -231,13 +232,14 @@ function useMesures(cible: string | null, bulle: RefObject<HTMLDivElement | null
     const suivre = () => {
       const el = cible ? document.querySelector(`[data-guide="${cible}"]`) : null;
       const r = el?.getBoundingClientRect() ?? null;
+      const a = el?.closest('[data-guide-appui]')?.getBoundingClientRect() ?? r;
       const hauteurBulle = bulle.current?.offsetHeight ?? 0;
       const largeur = window.innerWidth;
       const hauteur = window.innerHeight;
       setMesures((m) =>
-        memeRect(m.cible, r) && m.hauteurBulle === hauteurBulle && m.fenetre.largeur === largeur && m.fenetre.hauteur === hauteur
+        memeRect(m.cible, r) && memeRect(m.appui, a) && m.hauteurBulle === hauteurBulle && m.fenetre.largeur === largeur && m.fenetre.hauteur === hauteur
           ? m
-          : { cible: r, hauteurBulle, fenetre: { largeur, hauteur } },
+          : { cible: r, appui: a, hauteurBulle, fenetre: { largeur, hauteur } },
       );
       image = requestAnimationFrame(suivre);
     };
@@ -255,7 +257,7 @@ const ECART_FLECHE = 46;
 const LARGEUR_BULLE = 360;
 
 /** Tuto pas à pas : surbrillance de l'élément à utiliser, flèche, et bulle d'explication. */
-export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => void }) {
+export function Guide({ onPasser, onEtape, ...contexte }: Contexte & { onPasser: () => void; onEtape: (id: string | null) => void }) {
   const [index, setIndex] = useState(0);
   const bulle = useRef<HTMLDivElement>(null);
   const etape = ETAPES[index];
@@ -263,24 +265,30 @@ export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => vo
   if (etape?.faite?.(contexte)) setIndex(index + 1);
   const visible = etape !== undefined && !etape.faite?.(contexte) && (etape.quand?.(contexte) ?? true);
   const cible = visible ? (etape.cible?.(contexte) ?? null) : null;
-  const { cible: rect, hauteurBulle, fenetre } = useMesures(cible, bulle);
+  const idEtape = visible ? etape.id : null;
+  useEffect(() => {
+    onEtape(idEtape);
+    return () => onEtape(null);
+  }, [idEtape, onEtape]);
+  const { cible: rect, appui, hauteurBulle, fenetre } = useMesures(cible, bulle);
   if (!visible) return null;
 
   const { largeur, hauteur } = fenetre;
   const zone = rect && cible ? rect : null;
+  const bord = zone && { top: Math.min(zone.top, appui?.top ?? zone.top), bottom: Math.max(zone.bottom, appui?.bottom ?? zone.bottom) };
   const largeurBulle = Math.min(LARGEUR_BULLE, largeur - 2 * MARGE);
   const gauche = zone
     ? Math.min(Math.max(MARGE, zone.left + zone.width / 2 - largeurBulle / 2), largeur - largeurBulle - MARGE)
     : (largeur - largeurBulle) / 2;
   // La bulle va du côté de la cible où elle tient entière (sinon du côté le plus grand),
   // et reste toujours dans la fenêtre, quitte à recouvrir un peu la cible.
-  const placeDessous = zone ? hauteur - zone.bottom - ECART_FLECHE - MARGE : 0;
-  const placeDessus = zone ? zone.top - ECART_FLECHE - MARGE : 0;
+  const placeDessous = bord ? hauteur - bord.bottom - ECART_FLECHE - MARGE : 0;
+  const placeDessus = bord ? bord.top - ECART_FLECHE - MARGE : 0;
   const dessous = zone ? hauteurBulle <= placeDessous || (hauteurBulle > placeDessus && placeDessous >= placeDessus) : false;
-  const hautVoulu = zone
+  const hautVoulu = bord
     ? dessous
-      ? zone.bottom + ECART_FLECHE
-      : zone.top - ECART_FLECHE - hauteurBulle
+      ? bord.bottom + ECART_FLECHE
+      : bord.top - ECART_FLECHE - hauteurBulle
     : (hauteur - hauteurBulle) / 2;
   const haut = Math.max(MARGE, Math.min(hautVoulu, hauteur - hauteurBulle - MARGE));
   const positionBulle = { top: haut, left: gauche };
@@ -288,7 +296,7 @@ export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => vo
 
   return (
     <div className={styles.guide}>
-      {zone ? (
+      {zone && bord ? (
         <>
           <div
             className={styles.spot}
@@ -305,7 +313,7 @@ export function Guide({ onPasser, ...contexte }: Contexte & { onPasser: () => vo
             data-sens={dessous ? 'haut' : 'bas'}
             style={{
               left: zone.left + zone.width / 2 - 16,
-              top: dessous ? zone.bottom + MARGE + 2 : zone.top - MARGE - 38,
+              top: dessous ? bord.bottom + MARGE + 2 : bord.top - MARGE - 38,
             }}
             width="32"
             height="36"

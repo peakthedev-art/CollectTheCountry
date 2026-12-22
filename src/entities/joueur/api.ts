@@ -19,7 +19,7 @@ import type {
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
 import { noterHeureServeur } from './horloge';
-import { curiosites, obtenirDonnees } from './store';
+import { curiosites, definirPacks, obtenirDonnees, preferencesDe } from './store';
 
 export type JetonPartie = Signe<Partie>;
 export type JetonNiveau = Signe<Niveau>;
@@ -79,6 +79,15 @@ export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
   return appeler({ action: 'nouveau' });
 }
 
+/** Réserve signée du joueur, demandée s'il n'en a pas encore : ses tirages en dépendent. */
+async function packsDuJoueur(): Promise<EtatPacksSigne> {
+  const { packs } = obtenirDonnees();
+  if (packs) return packs;
+  const recus = (await demanderNouveauJoueur()).packs;
+  if (!obtenirDonnees().packs) definirPacks(recus);
+  return obtenirDonnees().packs ?? recus;
+}
+
 export function demanderOuverture(packs: EtatPacksSigne): Promise<PackOuvert<OuvertureSignee> & { packs: EtatPacksSigne }> {
   return appeler({ action: 'ouvrir', packs });
 }
@@ -86,13 +95,14 @@ export function demanderOuverture(packs: EtatPacksSigne): Promise<PackOuvert<Ouv
 /** Le serveur rejoue tout l'historique avant de signer le fichier. */
 export function demanderExport(): Promise<{ fichier: string }> {
   const { profil, packs, ouvertures } = obtenirDonnees();
-  return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique() });
+  return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique(), preferences: preferencesDe() });
 }
 
 /** Débloque un badge : le serveur recalcule l'objectif depuis toutes les ouvertures et l'historique. */
-export function demanderSucces(categorie: string, palier: number): Promise<PackOuvert & { succes: SuccesSigne }> {
+export async function demanderSucces(categorie: string, palier: number): Promise<PackOuvert & { succes: SuccesSigne }> {
+  const packs = await packsDuJoueur();
   const { ouvertures } = obtenirDonnees();
-  return appeler({ action: 'succes', categorie, palier, curiosites: curiosites(), ouvertures, ...historique() });
+  return appeler({ action: 'succes', categorie, palier, curiosites: curiosites(), packs, ouvertures, ...historique() });
 }
 
 /** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */
@@ -112,13 +122,13 @@ export function demanderRecyclage(lot: { carte: Exemplaire; preuve: Exemplaire }
 }
 
 /** Achat au Marché : le serveur recalcule le solde depuis l'historique. */
-export function demanderAchat(article: string): Promise<PackOuvert & { achat: AchatSigne }> {
-  return appeler({ action: 'acheter', article, ...historique() });
+export async function demanderAchat(article: string): Promise<PackOuvert & { achat: AchatSigne }> {
+  return appeler({ action: 'acheter', article, packs: await packsDuJoueur(), ...historique() });
 }
 
 /** Récompense du jour (une par jour, minuit à Paris). */
-export function demanderRecompense(): Promise<PackOuvert & { recompense: RecompenseSignee }> {
-  return appeler({ action: 'recompense', ...historique() });
+export async function demanderRecompense(): Promise<PackOuvert & { recompense: RecompenseSignee }> {
+  return appeler({ action: 'recompense', packs: await packsDuJoueur(), ...historique() });
 }
 
 /** Jeton signé de début de partie contre le bot (nécessaire pour gagner un pack). */

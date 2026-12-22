@@ -11,6 +11,7 @@ import {
   prixCarte,
   rareteDe,
   RENFORT_CONTINENT,
+  scoresCombat,
   SCORE_MAX,
   SCORE_MAX_ULTIME,
   type Carte,
@@ -126,13 +127,13 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               <div>
                 <dt>Pouvoir (PIB)</dt>
                 <dd>
-                  {paysCarte.pouvoir} / {maximum}
+                  {scoresCombat(paysCarte).pouvoir} / {maximum}
                 </dd>
               </div>
               <div>
                 <dt>Défense (armée)</dt>
                 <dd>
-                  {paysCarte.defense} / {maximum}
+                  {scoresCombat(paysCarte).defense} / {maximum}
                 </dd>
               </div>
               <div>

@@ -81,7 +81,7 @@ export function PageSucces() {
       const p = c.paliers[palier - 1]!;
       const article = p.gain.pack ? articleParId(p.gain.pack) : undefined;
       if (r.ouverture && article?.type === 'pack') {
-        setOuverture({ article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
+        setOuverture({ article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
       }
       setGain({ categorie: c.id, texte: `Badge ${BADGES[palier - 1]!.nom} débloqué : ${libelleGain(p)} !` });
     } catch (e) {

@@ -1,5 +1,6 @@
 /** Export et vérification des fichiers : le serveur rejoue tout l'historique avant de signer. */
 import { signer, verifier } from './hmac.js';
+import { lirePreferences } from '../../src/shared/preferences.js';
 import { DEBUT_CONTROLE_RYTHME, incoherent, refus, type Contexte, type Json, type Reponse } from './commun.js';
 import { lireHistorique } from './evenements.js';
 import { lireOuvertures } from './ouverture.js';
@@ -11,7 +12,7 @@ import { controlerNiveaux } from './campagne.js';
 import { controlerSucces } from './succes.js';
 import { soldeJamaisNegatif } from '../../src/shared/solde.js';
 import { PRENOM_MAX } from '../../src/shared/format.js';
-import { CARTES_PAR_PACK, calculerReserve, etatValide, rejouerHistorique } from '../../src/shared/packs.js';
+import { CARTES_PAR_PACK, calculerReserve, etatValide, recopierEtat, rejouerHistorique } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
 
 export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Reponse> {
@@ -27,9 +28,13 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
   }
 
   const packs = corps.packs as Json | null;
-  const etat = packs && { reserve: packs.reserve, depuis: packs.depuis };
-  if (!etat || !etatValide(etat) || typeof packs?.sig !== 'string') return refus(400, 'forme', 'État des packs invalide.');
-  if (!(await verifier(cle, 'packs', etat, packs.sig))) return refus(403, 'signature', 'État des packs modifié.');
+  const sigPacks = packs?.sig;
+  if (!packs || !etatValide(packs) || typeof sigPacks !== 'string') return refus(400, 'forme', 'État des packs invalide.');
+  const etat = recopierEtat(packs);
+  if (!(await verifier(cle, 'packs', etat, sigPacks))) return refus(403, 'signature', 'État des packs modifié.');
+
+  const preferences = lirePreferences(corps.preferences);
+  if (!preferences) return refus(400, 'forme', 'Préférences invalides : rechargez la page.');
 
   const lues = await lireOuvertures(cle, corps);
   if (!lues.ok) return lues;
@@ -66,8 +71,9 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     version: VERSION_FICHIER,
     exporteLe: new Date(maintenant).toISOString(),
     profil: { prenom: profil.prenom, theme: profil.theme },
-    packs: { reserve: etat.reserve, depuis: etat.depuis, sig: packs.sig },
+    packs: { ...etat, sig: sigPacks },
     ouvertures,
+    preferences,
     ...h,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });

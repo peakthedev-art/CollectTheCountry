@@ -5,10 +5,11 @@
  */
 import { jourDe, lotParId, LOTS_RECOMPENSE } from '../../src/entities/marche/recompenses.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire, tirerSelon } from './tirage.js';
+import { hasardDe, identifiantAleatoire, tirerSelon } from './tirage.js';
 import { DEBUT_CONTROLE_RYTHME, incoherent, lireListe, refus, type Contexte, type Refus, type Reponse } from './commun.js';
 import { RECOMPENSE } from './evenements.js';
 import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
+import { lireEtatPacks } from './packs.js';
 import type { Ouverture, Recompense, Signe } from '../../src/shared/evenements.js';
 
 export async function reclamer(contexte: Contexte): Promise<Reponse> {
@@ -20,11 +21,16 @@ export async function reclamer(contexte: Contexte): Promise<Reponse> {
     return refus(409, 'deja', 'Récompense du jour déjà récupérée. Revenez demain !');
   }
 
-  const lot = tirerSelon(LOTS_RECOMPENSE, (l) => l.chance);
-  const pack = lot.type === 'pack' ? await ouvrirPack(contexte, lot.article) : AUCUN_PACK;
+  // Un coffre par joueur et par jour : le redemander redonne le même lot.
+  const packs = await lireEtatPacks(cle, corps.packs);
+  if (!packs.ok) return packs;
+  const hasard = await hasardDe(cle, ['coffre', packs.etat.racine, jour]);
+  const id = identifiantAleatoire(hasard);
+  const lot = tirerSelon(LOTS_RECOMPENSE, (l) => l.chance, hasard);
+  const pack = lot.type === 'pack' ? await ouvrirPack(contexte, lot.article, hasard) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Lot inconnu.');
   const recompense: Recompense = {
-    id: identifiantAleatoire(),
+    id,
     date: heure,
     jour,
     lot: lot.id,

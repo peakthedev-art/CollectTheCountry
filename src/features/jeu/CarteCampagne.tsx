@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { COUT_ECLAIRS, nomRarete, rareteDe } from '@/entities/pays';
+import { COUT_ECLAIRS, nomRarete, rareteDe, scoresCombat } from '@/entities/pays';
 import {
   articleParId,
   ETOILES_MAX,
@@ -292,7 +292,7 @@ function Fiche({
               <span>
                 <strong>{p.nom}</strong>
                 <small>
-                  {nomRarete(rarete)} · {COUT_ECLAIRS[rarete]} ⚡ · ⚔ {p.pouvoir} · 🛡 {p.defense}
+                  {nomRarete(rarete)} · {COUT_ECLAIRS[rarete]} ⚡ · ⚔ {scoresCombat(p).pouvoir} · 🛡 {scoresCombat(p).defense}
                 </small>
               </span>
             </li>

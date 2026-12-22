@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react';
+import { textePerteTrophees } from '@/entities/marche/trophees';
+import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
+import { copiesIllisibles, sauvegardeIllisible } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
+import { telecharger } from '@/shared/telecharger';
+import styles from './Mise.module.css';
+
+/** Avis au chargement : sauvegarde illisible mise de côté, partie laissée en cours comptée comme perdue. */
+export function Avis() {
+  useJoueur();
+  const [perte, setPerte] = useState<string | null>(null);
+  const [illisibleVue, setIllisibleVue] = useState(false);
+
+  // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite.
+  useEffect(() => {
+    void solderPartieAbandonnee().then((r) => {
+      if (r) setPerte(textePerteTrophees(r.trophees, r.avant));
+    });
+  }, []);
+
+  const illisible = illisibleVue ? null : sauvegardeIllisible();
+  if (!illisible && !perte) return null;
+  return (
+    <div className={styles.avis}>
+      {illisible && (
+        <div className={styles.alerte} role="alert">
+          <p>
+            <strong>Votre sauvegarde n’a pas pu être lue en entier.</strong>{' '}
+            {illisible === 'gardee'
+              ? 'Elle est gardée à part dans ce navigateur : rien n’est effacé. Si vous avez un fichier exporté, importez-le depuis votre profil.'
+              : 'Elle n’a pas pu être mise de côté : pour ne pas l’écraser, rien de nouveau ne sera enregistré dans cet onglet.'}
+          </p>
+          {illisible === 'gardee' && (
+            <button
+              type="button"
+              onClick={() => {
+                const copie = copiesIllisibles().at(-1);
+                if (copie) telecharger(copie.texte, 'collect-the-country-sauvegarde-illisible.txt', 'text/plain');
+              }}
+            >
+              Télécharger la copie
+            </button>
+          )}
+          <button type="button" onClick={() => setIllisibleVue(true)}>
+            Fermer
+          </button>
+        </div>
+      )}
+      {perte && (
+        <div className={styles.alerte} role="status">
+          <p>
+            <strong>Partie comptée comme perdue.</strong> Vous avez rechargé ou fermé la page pendant un combat : {perte}.
+          </p>
+          <button type="button" onClick={() => setPerte(null)}>
+            Fermer
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

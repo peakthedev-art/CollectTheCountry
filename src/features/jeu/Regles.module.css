@@ -59,20 +59,30 @@
 
 .points {
   display: flex;
-  gap: 0.35rem;
+  justify-content: center;
 }
 
+/* Zone à toucher de 24 px, pastille de 10 px au centre. */
 .points button {
-  width: 10px;
-  height: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--bordure);
+  background: none;
   cursor: pointer;
 }
 
-.points button[aria-current] {
+.points button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--texte-doux) 55%, transparent);
+}
+
+.points button[aria-current]::before {
   background: var(--accent);
 }
 
@@ -102,6 +112,15 @@
 }
 
 @media (max-width: 480px) {
+  .navigation {
+    flex-wrap: wrap;
+  }
+
+  .points {
+    order: 1;
+    flex-basis: 100%;
+  }
+
   .navigation > button {
     padding: 0.3rem 0.5rem;
     font-size: 0.85rem;

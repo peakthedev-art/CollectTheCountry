@@ -6,9 +6,11 @@ import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/son
 import { Embleme } from '@/shared/Logo';
 import { pluriel } from '@/shared/format';
 import { Pack } from './Pack';
+import { RecyclerDoublons } from './RecyclerDoublons';
 import styles from './OuverturePack.module.css';
 
-export type CarteTiree = { pays: Carte; nouvelle: boolean };
+/** `ouverture` : identifiant du pack ouvert, pour recycler ses doublons. */
+export type CarteTiree = { pays: Carte; nouvelle: boolean; ouverture: string };
 
 type Props = {
   /** null tant que le serveur n'a pas répondu. */
@@ -279,6 +281,7 @@ export function OuverturePack({
                   {nouvelles > 0 ? pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes') : 'Aucune nouvelle carte'}
                   {cartes.length - nouvelles > 0 && `, ${pluriel(cartes.length - nouvelles, 'doublon')}`}
                 </p>
+                {nouvelles < cartes.length && <RecyclerDoublons ouverture={cartes[0]!.ouverture} />}
                 {onSuivant && (
                   <button type="button" className={styles.principal} onClick={onSuivant}>
                     Ouvrir le pack suivant

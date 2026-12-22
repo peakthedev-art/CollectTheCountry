@@ -17,7 +17,7 @@ import {
   TROPHEES_PAR_CARTE_EN_VIE,
 } from '../../src/entities/marche/trophees.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire } from './tirage.js';
+import { hasardDe, identifiantAleatoire } from './tirage.js';
 import {
   controlerDuree,
   dureeDe,
@@ -66,10 +66,13 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
   const partie = await partieEnCours(contexte, DUREE_MIN);
   if (!partie.ok) return partie;
 
-  const pack = await ouvrirPack(contexte, PACK_VICTOIRE);
+  // Une partie donne toujours les mêmes cartes, même redemandée.
+  const hasard = await hasardDe(cle, ['victoire', partie.jeton.id]);
+  const id = identifiantAleatoire(hasard);
+  const pack = await ouvrirPack(contexte, PACK_VICTOIRE, hasard);
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const victoire: Victoire = {
-    id: identifiantAleatoire(),
+    id,
     date: heure,
     partie: partie.jeton.id,
     debut: partie.jeton.date,

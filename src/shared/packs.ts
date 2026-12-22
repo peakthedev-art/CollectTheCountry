@@ -6,8 +6,12 @@ export const RESERVE_MAX = 5;
 const INTERVALLE_MS = 10 * 60 * 1000;
 export const CARTES_PAR_PACK = 3;
 
-/** État signé par le serveur : `reserve` packs gardés, minuteur parti de `depuis` (heure du serveur). */
-export type EtatPacks = { reserve: number; depuis: string };
+/**
+ * État signé par le serveur : `reserve` packs gardés, minuteur parti de `depuis` (heure du serveur).
+ * `racine` et `rang` (absents des états d'avant) décident des tirages : la racine est propre au joueur,
+ * le rang compte ses packs gratuits. Un même état donne donc toujours les mêmes cartes.
+ */
+export type EtatPacks = { reserve: number; depuis: string; racine?: string; rang?: number };
 export type EtatPacksSigne = EtatPacks & { sig: string };
 
 export type Reserve = {
@@ -42,6 +46,10 @@ export function etatApresOuverture(etat: EtatPacks, maintenant: number): EtatPac
   return { reserve: reserve - 1, depuis: new Date(Date.parse(etat.depuis) + gagnes * INTERVALLE_MS).toISOString() };
 }
 
+/** Seulement les champs signés, dans un ordre fixe. */
+export const recopierEtat = ({ reserve, depuis, racine, rang }: EtatPacks): EtatPacks =>
+  racine === undefined || rang === undefined ? { reserve, depuis } : { reserve, depuis, racine, rang };
+
 export function etatValide(v: unknown): v is EtatPacks {
   if (typeof v !== 'object' || v === null) return false;
   const e = v as Record<string, unknown>;
@@ -51,7 +59,9 @@ export function etatValide(v: unknown): v is EtatPacks {
     (e.reserve as number) <= RESERVE_MAX &&
     typeof e.depuis === 'string' &&
     !Number.isNaN(Date.parse(e.depuis)) &&
-    new Date(e.depuis).toISOString() === e.depuis
+    new Date(e.depuis).toISOString() === e.depuis &&
+    ((e.racine === undefined && e.rang === undefined) ||
+      (typeof e.racine === 'string' && /^[\w-]{43}$/.test(e.racine) && Number.isInteger(e.rang) && (e.rang as number) >= 0))
   );
 }
 

@@ -24,17 +24,16 @@ import {
 import { estCarteObjet, OBJETS_PAR_PARTIE, type IdObjet } from '@/entities/pays/objets';
 import { etatValide, type EtatPacksSigne } from '@/shared/packs';
 import { PRENOM_MAX } from '@/shared/format';
+import { CARTES_PAR_DECK, NOMBRE_DECKS, type Preferences } from '@/shared/preferences';
 
 const CLE_STOCKAGE = 'pays-collection';
 
 export type Theme = 'sombre' | 'clair';
 export type Profil = { prenom: string; theme: Theme };
 
-/** Nombre de decks et de cartes par deck pour jouer. */
-export const NOMBRE_DECKS = 3;
-export const CARTES_PAR_DECK = 5;
+export { CARTES_PAR_DECK, NOMBRE_DECKS };
 
-/** Ce qui s'exporte : le profil, la réserve de packs, les ouvertures et l'historique signés. */
+/** Le profil, la réserve de packs, les ouvertures et l'historique signés ; s'exporte avec les préférences. */
 type DonneesExportees = Historique & {
   profil: Profil;
   packs: EtatPacksSigne | null;
@@ -42,24 +41,24 @@ type DonneesExportees = Historique & {
 };
 
 export type DonneesJoueur = DonneesExportees & {
-  /** Skin choisi pour les packs (préférence de cet appareil, non exportée). */
+  /** Skin choisi pour les packs. */
   skinPack: string | null;
-  /** Fond du site choisi (préférence de cet appareil, non exportée). */
+  /** Fond du site choisi. */
   fondSite: string | null;
-  /** 3 decks de 5 pays (identifiants) pour jouer, et celui utilisé ; préférences non exportées. */
+  /** 3 decks de 5 cartes (identifiants) pour jouer, et celui utilisé. */
   decks: string[][];
   deckActif: number;
-  /** Objets emportés en combat (2 au plus) ; préférence non exportée. */
+  /** Objets emportés en combat (2 au plus). */
   objetsChoisis: IdObjet[];
-  /** Sons des packs ; préférence de cet appareil, non exportée. */
+  /** Sons du jeu. */
   sons: boolean;
-  /** Date (serveur) de la dernière ouverture déjà vue dans l'album ; non exportée. */
+  /** Date (serveur) de la dernière ouverture déjà vue dans l'album. */
   albumVu: string | null;
-  /** Gestes sans trace signée, pour les succès « Nerd originel » ; non exportés. */
+  /** Gestes sans trace signée, pour les succès « Nerd originel ». */
   decouvertes: Decouvertes;
   /** Partie contre le bot pas encore finie : comptée comme une défaite si on la quitte ; non exportée. */
   partieEnCours: PartieEnCours | null;
-  /** Partie guidée déjà faite (ou passée) : plus de bulles d'aide ; non exportée. */
+  /** Partie guidée déjà faite (ou passée) : plus de bulles d'aide. */
   guideVu: boolean;
 };
 
@@ -170,6 +169,34 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
   }
 }
 
+const LISTES_SIGNEES: readonly [string, Forme<never>][] = [
+  ['ouvertures', OUVERTURE as Forme<never>],
+  ['recyclages', RECYCLAGE as Forme<never>],
+  ['achats', ACHAT as Forme<never>],
+  ['recompenses', RECOMPENSE as Forme<never>],
+  ['victoires', VICTOIRE as Forme<never>],
+  ['defaites', DEFAITE as Forme<never>],
+  ['niveaux', NIVEAU as Forme<never>],
+  ['succes', SUCCES as Forme<never>],
+];
+
+/** Faux si la lecture tolérante perdrait quelque chose : JSON abîmé, liste ou événement mal formé. */
+export function lisibleEnEntier(texte: string | null): boolean {
+  if (texte === null) return true;
+  try {
+    const brut = JSON.parse(texte) as Record<string, unknown> | null;
+    if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return false;
+    const packs = brut.packs as EtatPacksSigne | null | undefined;
+    if (packs && !(etatValide(packs) && typeof packs.sig === 'string')) return false;
+    return LISTES_SIGNEES.every(([cle, forme]) => {
+      const v = brut[cle];
+      return v === undefined || (Array.isArray(v) && lisibles(forme, v).length === v.length);
+    });
+  } catch {
+    return false;
+  }
+}
+
 // --- Store observable ---
 
 type Ecouteur = () => void;
@@ -184,8 +211,47 @@ function stockage(): Storage | null {
   }
 }
 
+// --- Sauvegarde illisible : mise de côté avant que la prochaine écriture ne la remplace ---
+
+const CLE_COPIE = `${CLE_STOCKAGE}-illisible-`;
+let illisible: 'gardee' | 'bloquee' | null = null;
+
+/** Sauvegarde trouvée illisible : copie gardée, ou (stockage plein) écritures bloquées pour ne pas l'écraser. */
+export const sauvegardeIllisible = (): 'gardee' | 'bloquee' | null => illisible;
+
+/** Copies des sauvegardes illisibles, de la plus ancienne à la plus récente. */
+export function copiesIllisibles(): { cle: string; texte: string }[] {
+  const s = stockage();
+  if (!s) return [];
+  return Object.keys(s)
+    .filter((cle) => cle.startsWith(CLE_COPIE))
+    .sort()
+    .map((cle) => ({ cle, texte: s.getItem(cle) ?? '' }));
+}
+
+export function supprimerCopiesIllisibles(): void {
+  for (const { cle } of copiesIllisibles()) stockage()?.removeItem(cle);
+  if (illisible === 'gardee') illisible = null;
+  // Nouvel instantané : les pages qui montrent les copies se mettent à jour.
+  instantane = { ...obtenirDonnees() };
+  notifier();
+}
+
+function mettreDeCote(texte: string): void {
+  try {
+    if (!copiesIllisibles().some((c) => c.texte === texte)) stockage()?.setItem(CLE_COPIE + new Date().toISOString(), texte);
+    illisible = 'gardee';
+  } catch {
+    illisible = 'bloquee';
+  }
+}
+
 export function obtenirDonnees(): DonneesJoueur {
-  instantane ??= lireDonnees(stockage()?.getItem(CLE_STOCKAGE) ?? null);
+  if (!instantane) {
+    const texte = stockage()?.getItem(CLE_STOCKAGE) ?? null;
+    if (texte !== null && !lisibleEnEntier(texte)) mettreDeCote(texte);
+    instantane = lireDonnees(texte);
+  }
   return instantane;
 }
 
@@ -195,7 +261,7 @@ function notifier(): void {
 
 function ecrireDonnees(donnees: DonneesJoueur): void {
   instantane = donnees;
-  stockage()?.setItem(CLE_STOCKAGE, JSON.stringify(donnees));
+  if (illisible !== 'bloquee') stockage()?.setItem(CLE_STOCKAGE, JSON.stringify(donnees));
   notifier();
 }
 
@@ -223,10 +289,6 @@ if (typeof window !== 'undefined') {
 /** État de la réserve reçu du serveur (nouveau joueur). */
 export const definirPacks = (packs: EtatPacksSigne): void => modifier({ packs });
 
-/**
- * Enregistre une ouverture de pack gratuit et le nouvel état de la réserve en une seule écriture :
- * le pack n'est retiré que lorsque ses cartes signées sont enregistrées.
- */
 /**
  * Enregistre un pack gratuit et la nouvelle réserve. `base` : la réserve envoyée au serveur ; si elle a
  * déjà servi à une autre ouverture (demandes simultanées), celle-ci est refusée (`false`) : une réserve
@@ -305,17 +367,19 @@ export function marquerAlbumVu(date: string | null): void {
   if (obtenirDonnees().albumVu !== date) modifier({ albumVu: date });
 }
 
-/** Partie contre le bot en cours (null : aucune), avec ce qu'elle coûterait si elle était abandonnée maintenant. */
-export function noterPartieEnCours(partie: PartieEnCours | null): void {
+/** Partie contre le bot en cours, avec ce qu'elle coûterait si elle était abandonnée maintenant. */
+export function noterPartieEnCours(partie: PartieEnCours): void {
   const actuelle = obtenirDonnees().partieEnCours;
   const identique =
-    actuelle === partie ||
-    (actuelle &&
-      partie &&
-      actuelle.jeton.id === partie.jeton.id &&
-      actuelle.perdues === partie.perdues &&
-      actuelle.adversesVivantes === partie.adversesVivantes);
+    actuelle?.jeton.id === partie.jeton.id &&
+    actuelle.perdues === partie.perdues &&
+    actuelle.adversesVivantes === partie.adversesVivantes;
   if (!identique) modifier({ partieEnCours: partie });
+}
+
+/** La partie du jeton est finie ou quittée ; celle d'un autre onglet n'est pas touchée. */
+export function oublierPartie(jeton: string): void {
+  if (obtenirDonnees().partieEnCours?.jeton.id === jeton) modifier({ partieEnCours: null });
 }
 
 /** Partie guidée faite ou passée (`false` : la rejouer au prochain lancement). */
@@ -347,10 +411,34 @@ export function curiosites(d: DonneesJoueur = obtenirDonnees()): { prenom: boole
 
 // --- Import et effacement ---
 
-/** Remplace toutes les données (import) : tout ou rien ; les préférences de l'appareil repartent à zéro. */
-export function remplacerDonnees(d: DonneesExportees): void {
+/** Préférences et progression annexe, telles qu'elles s'exportent. */
+export function preferencesDe(d: DonneesJoueur = obtenirDonnees()): Preferences {
+  const { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu } = d;
+  return { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu };
+}
+
+/**
+ * Remplace toutes les données (import) : tout ou rien. Fichier d'avant la version 9 (`preferences` null) :
+ * les decks, objets et son de cet appareil restent, comme ses décorations si le fichier contient leur achat.
+ */
+export function remplacerDonnees(d: DonneesExportees & { preferences: Preferences | null }): void {
+  const ici = obtenirDonnees();
+  const achete = (id: string | null) => (id !== null && d.achats.some((a) => a.article === id) ? id : null);
+  const p: Partial<Preferences> = d.preferences ?? {
+    decks: ici.decks,
+    deckActif: ici.deckActif,
+    objetsChoisis: ici.objetsChoisis,
+    skinPack: achete(ici.skinPack),
+    fondSite: achete(ici.fondSite),
+    sons: ici.sons,
+    guideVu: ici.guideVu || d.victoires.length + d.defaites.length > 0,
+  };
+  // L'import remplace une sauvegarde illisible en connaissance de cause.
+  if (illisible === 'bloquee') illisible = null;
   ecrireDonnees({
     ...DONNEES_INITIALES,
+    ...p,
+    objetsChoisis: lireObjets(p.objetsChoisis),
     profil: { prenom: d.profil.prenom, theme: d.profil.theme },
     packs: d.packs,
     ouvertures: d.ouvertures,
@@ -361,13 +449,13 @@ export function remplacerDonnees(d: DonneesExportees): void {
     defaites: d.defaites,
     niveaux: d.niveaux,
     succes: d.succes,
-    guideVu: d.victoires.length + d.defaites.length > 0,
   });
 }
 
 /** Efface tout : le joueur repart comme un nouveau joueur. */
 export function effacerDonnees(): void {
   instantane = DONNEES_INITIALES;
+  illisible = null;
   stockage()?.removeItem(CLE_STOCKAGE);
-  notifier();
+  supprimerCopiesIllisibles();
 }

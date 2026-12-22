@@ -223,12 +223,32 @@
   color: var(--texte-doux);
 }
 
+/* Téléphone : l'illustration passe au-dessus, « Campagne solo » a toute la largeur de sa tuile. */
+@media (max-width: 480px) {
+  .mode {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    padding: 0.7rem 0.6rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .iconeMode {
+    grid-row: auto;
+  }
+
+  .mode small {
+    grid-column: 1;
+  }
+}
+
 .mode[aria-checked='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, var(--fond-creux));
 }
 
-/* Objets emportés : cartes gris clair, comme dans l'album. */
+/* Objets emportés. */
 .titreObjets {
   margin: 0 0 0.25rem;
 }
@@ -257,7 +277,7 @@
   display: grid;
 }
 
-/* Au repos : carte éteinte. Emportée : carte claire, bandeau plein et coche. */
+/* Au repos : carte éteinte. Emportée : teinte d'accent, bandeau plein et coche. */
 .objets button {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -281,8 +301,7 @@
 
 .objets button[aria-pressed='true'] {
   border-color: var(--accent);
-  background: linear-gradient(170deg, #eceff3, #d3d8df);
-  color: #2b313b;
+  background: color-mix(in srgb, var(--accent) 16%, var(--fond-creux));
   box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 55%, #000);
   transform: translateY(-3px);
 }
@@ -318,8 +337,4 @@
 .objets small {
   color: var(--texte-doux);
   line-height: 1.25;
-}
-
-.objets [aria-pressed='true'] small {
-  color: #4a5361;
 }

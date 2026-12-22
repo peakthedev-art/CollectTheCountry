@@ -4,6 +4,8 @@
  * ni du moment où il est disponible. Sans mémoire, il relit à chaque demande l'historique signé
  * que le navigateur lui renvoie (recyclages, achats, récompenses, victoires, défaites, niveaux, succès).
  *
+ * Les cartes gagnées dépendent seulement de l'état signé : la même demande redonne le même résultat.
+ *
  * GET                                   vérification de mise en production
  * POST { action, …données }             réponse : les données de l'action et `heure`,
  *                                       ou { erreur, code, heure } avec le statut HTTP du refus
@@ -11,8 +13,8 @@
  * nouveau                               réserve pleine signée pour un nouveau joueur
  * ouvrir       packs                    pack gratuit : ouverture signée + nouvel état de la réserve
  * recycler     lot: [{ carte, preuve }] revente de doublons, un ou plusieurs (prix selon la rareté)
- * acheter      article, historique      achat au Marché : solde vérifié (+ ouverture du pack)
- * recompense   recompenses              récompense du jour (minuit à Paris) : pièces ou pack
+ * acheter      article, packs, historique  achat au Marché : solde vérifié (+ ouverture du pack)
+ * recompense   packs, recompenses       récompense du jour (minuit à Paris) : pièces ou pack
  * partie                                jeton signé de début de partie contre le bot
  * victoire     partie, survivantes, battues, victoires, defaites
  *                                       super pack, pièces et trophées (un résultat par jeton)
@@ -20,9 +22,9 @@
  *                                       trophées perdus (un résultat par jeton)
  * niveau-debut niveau, niveaux          jeton d'un niveau de campagne (le précédent réussi)
  * niveau       partie, etoiles, niveaux victoire de campagne : récompense ou record d'étoiles
- * succes       categorie, palier, curiosites, ouvertures, historique
+ * succes       categorie, palier, curiosites, packs, ouvertures, historique
  *                                       badge de succès : objectif recalculé, pièces ou pack
- * exporter     profil, packs, ouvertures, historique
+ * exporter     profil, packs, ouvertures, historique, preferences
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
  */

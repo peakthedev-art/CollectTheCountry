@@ -68,7 +68,7 @@ export function PageMarche() {
       enregistrer('achats', r.achat, r.ouverture);
       if (obtenirDonnees().sons) sonPieces();
       if (article.type === 'pack' && r.ouverture) {
-        setOuverture({ numero, article, cartes: cartesTirees(r.ouverture.cartes, avant), mutation: r.mutation });
+        setOuverture({ numero, article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
       } else {
         setMessage({ type: 'succes', texte: article.type === 'fond' ? `Fond « ${article.nom} » acheté.` : `Décoration « ${article.nom} » achetée.` });
       }
@@ -89,6 +89,9 @@ export function PageMarche() {
         className={styles.acheter}
         disabled={manque > 0 || enCours || !enLigne}
         onClick={() => setAConfirmer(article)}
+        aria-label={`Acheter ${article.nom}${libelle ? ` (${libelle})` : ''}, ${nombre(article.prix)} pièces${
+          manque > 0 ? `, il manque ${nombre(manque)} pièces` : ''
+        }`}
         title={manque > 0 ? `Il manque ${nombre(manque)} pièces` : undefined}
       >
         {libelle && <span className={styles.option}>{libelle}</span>}
@@ -144,15 +147,21 @@ export function PageMarche() {
         </p>
       )}
       {message && (
-        <p className={message.type === 'erreur' ? styles.alerte : styles.succes} role={message.type === 'erreur' ? 'alert' : 'status'}>
-          {message.texte}
-          {message.type === 'succes' && (
-            <>
-              {' '}
-              <Link to="/parametres">L’utiliser dans les paramètres</Link>
-            </>
-          )}
-        </p>
+        // Fixé en bas de la fenêtre : visible où que soit le joueur dans la page.
+        <div className={`${styles.message} ${message.type === 'erreur' ? styles.alerte : styles.succes}`} role={message.type === 'erreur' ? 'alert' : 'status'}>
+          <p>
+            {message.texte}
+            {message.type === 'succes' && (
+              <>
+                {' '}
+                <Link to="/parametres">L’utiliser dans les paramètres</Link>
+              </>
+            )}
+          </p>
+          <button type="button" onClick={() => setMessage(null)}>
+            Fermer
+          </button>
+        </div>
       )}
 
       <RecompenseDuJour />

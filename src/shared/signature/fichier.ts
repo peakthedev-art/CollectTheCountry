@@ -1,7 +1,7 @@
 /**
  * Fichier d'export : écrit octet pour octet par une seule fonction, partagée avec api/.
  * La signature couvre l'empreinte SHA-256 du fichier écrit avec une signature vide :
- * changer un seul caractère, espaces compris, rend le fichier « corrompu ».
+ * changer un seul caractère, espaces compris, fait refuser le fichier.
  */
 import { empreinte } from './index.js';
 import {
@@ -19,7 +19,8 @@ import {
   type Historique,
   type OuvertureSignee,
 } from '../evenements.js';
-import { etatValide, type EtatPacksSigne } from '../packs.js';
+import { etatValide, recopierEtat, type EtatPacksSigne } from '../packs.js';
+import { lirePreferences, type Preferences } from '../preferences.js';
 
 export const APPLICATION = 'collect-the-country';
 
@@ -37,7 +38,9 @@ const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: num
   { cle: 'niveaux', forme: NIVEAU as Forme<never>, depuis: 7 },
   { cle: 'succes', forme: SUCCES as Forme<never>, depuis: 8 },
 ];
-export const VERSION_FICHIER = 8;
+/** 9 : preferences (decks, objets, décorations, son, progression annexe) et origine des tirages dans packs. */
+export const VERSION_FICHIER = 9;
+const VERSION_PREFERENCES = 9;
 
 export type ContenuFichier = Historique & {
   application: string;
@@ -46,6 +49,8 @@ export type ContenuFichier = Historique & {
   profil: { prenom: string; theme: 'sombre' | 'clair' };
   packs: EtatPacksSigne;
   ouvertures: OuvertureSignee[];
+  /** null : fichier d'avant la version 9. */
+  preferences: Preferences | null;
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -55,12 +60,13 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
     version: c.version,
     exporteLe: c.exporteLe,
     profil: { prenom: c.profil.prenom, theme: c.profil.theme },
-    packs: { reserve: c.packs.reserve, depuis: c.packs.depuis, sig: c.packs.sig },
+    packs: { ...recopierEtat(c.packs), sig: c.packs.sig },
     ouvertures: c.ouvertures.map((o) => recopier(OUVERTURE, o)),
   };
   for (const { cle, forme, depuis } of LISTES) {
     if (c.version >= depuis) fichier[cle] = c[cle].map((e) => recopier(forme, e as never));
   }
+  if (c.version >= VERSION_PREFERENCES) fichier.preferences = c.preferences;
   fichier.signature = signature;
   return JSON.stringify(fichier, null, 2) + '\n';
 }
@@ -91,6 +97,8 @@ function lireContenu(c: Record<string, unknown>): ContenuFichier | null {
   ) {
     return null;
   }
+  const preferences = version >= VERSION_PREFERENCES ? lirePreferences(c.preferences) : null;
+  if (version >= VERSION_PREFERENCES && !preferences) return null;
   const historique: Partial<Historique> = {};
   for (const { cle, forme, depuis } of LISTES) {
     const liste = version >= depuis ? lireListeSignee(forme, c[cle]) : c[cle] === undefined ? [] : null;
@@ -102,8 +110,9 @@ function lireContenu(c: Record<string, unknown>): ContenuFichier | null {
     version,
     exporteLe: c.exporteLe,
     profil: { prenom: profil.prenom, theme: profil.theme },
-    packs: { reserve: packs.reserve, depuis: packs.depuis, sig },
+    packs: { ...recopierEtat(packs), sig },
     ouvertures,
+    preferences,
     ...(historique as Historique),
   };
 }
@@ -112,15 +121,19 @@ type LectureFichier =
   | { ok: true; contenu: ContenuFichier; signature: string; empreinte: string }
   | { ok: false; raison: string };
 
+/** Fichier du jeu dont le contenu ne correspond plus à sa signature. */
+export const FICHIER_MODIFIE = 'Import refusé : ce fichier a été modifié. Vos données actuelles n’ont pas changé.';
+
 /** Relit un fichier : il doit être exactement celui que ecrireFichier produirait. */
 export async function lireFichier(texte: string): Promise<LectureFichier> {
   const etranger = { ok: false, raison: 'Ce fichier n’est pas un export de Collect The Country.' } as const;
-  const corrompu = { ok: false, raison: 'Fichier corrompu.' } as const;
+  const modifie = { ok: false, raison: FICHIER_MODIFIE } as const;
   let brut: unknown;
   try {
     brut = JSON.parse(texte);
   } catch {
-    return etranger;
+    // Un export du jeu abîmé à la main n'est plus du JSON : le dire, plutôt que « pas un export ».
+    return texte.includes(`"${APPLICATION}"`) ? modifie : etranger;
   }
   const objet = brut as Record<string, unknown> | null;
   if (typeof objet !== 'object' || objet === null || objet.application !== APPLICATION) return etranger;
@@ -129,6 +142,6 @@ export async function lireFichier(texte: string): Promise<LectureFichier> {
   }
   const { signature, ...reste } = objet;
   const contenu = lireContenu(reste);
-  if (typeof signature !== 'string' || !contenu || ecrireFichier(contenu, signature) !== texte) return corrompu;
+  if (typeof signature !== 'string' || !contenu || ecrireFichier(contenu, signature) !== texte) return modifie;
   return { ok: true, contenu, signature, empreinte: await empreinteFichier(contenu) };
 }

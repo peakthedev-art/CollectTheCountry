@@ -13,15 +13,17 @@ import {
   prixCarte,
   RARETES,
   rareteCarte,
+  scoresCombat,
   type Carte as CarteDuJeu,
   type Rarete,
 } from '@/entities/pays';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
-import { demanderRecyclage, ErreurJeu, type Exemplaire } from '@/entities/joueur/api';
+import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
+import { lotsDeRecyclage } from '@/entities/joueur/recyclage';
 import { enregistrerRecyclages, obtenirDonnees } from '@/entities/joueur/store';
 import { Confirmation } from '@/shared/Confirmation';
-import { cleCarte, RECYCLAGES_PAR_DEMANDE, type RecyclageSigne } from '@/shared/evenements';
+import { cleCarte, type RecyclageSigne } from '@/shared/evenements';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './PageCartes.module.css';
 
@@ -63,9 +65,10 @@ const RANG_RARETE = new Map<Rarete | 'continent' | 'objet', number>([
 type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent' | 'objet'; prix: number };
 
 /** Un continent n'a pas d'attaque ; un objet n'a ni scores ni continent : il se trie avec les plus faibles, continent vide. */
-const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : estContinent(c) ? { pouvoir: 0, defense: c.defense } : c);
+const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : estContinent(c) ? { pouvoir: 0, defense: c.defense } : scoresCombat(c));
 const continentDe = (c: CarteDuJeu) => (estObjet(c) ? '' : c.continent);
-const pourcent = (c: CarteDuJeu) => pourcentageScores(scores(c).pouvoir, scores(c).defense);
+const pourcent = (c: CarteDuJeu) =>
+  estObjet(c) ? 0 : pourcentageScores(estContinent(c) ? 0 : c.pouvoir, c.defense);
 
 function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   const parDate = (a: Carte, b: Carte) => a.date.localeCompare(b.date) || a.cle.localeCompare(b.cle);
@@ -89,30 +92,6 @@ function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
     case 'continent':
       return (a, b) => parNom(continentDe(a.pays), continentDe(b.pays)) || parNom(a.pays.nom, b.pays.nom) || parDate(a, b);
   }
-}
-
-/**
- * Demandes de recyclage : chaque doublon avec sa preuve, le premier exemplaire de son pays
- * (jamais un doublon, il reste dans la collection). Découpées pour le serveur.
- */
-function lotsDeRecyclage(cartes: readonly Carte[]): { carte: Exemplaire; preuve: Exemplaire }[][] {
-  const { ouvertures, recyclages } = obtenirDonnees();
-  const parId = new Map(ouvertures.map((o) => [o.id, o]));
-  const premiers = new Map(
-    cartesObtenues(ouvertures, recyclages)
-      .filter((c) => c.exemplaire === 1)
-      .map((c) => [c.paysId, c]),
-  );
-  const lot = cartes.flatMap((c) => {
-    const ouverture = parId.get(c.ouverture);
-    const premier = premiers.get(c.paysId);
-    const ouverturePreuve = premier && parId.get(premier.ouverture);
-    if (!c.doublon || !ouverture || !premier || !ouverturePreuve) return [];
-    return [{ carte: { ouverture, index: c.index }, preuve: { ouverture: ouverturePreuve, index: premier.index } }];
-  });
-  const lots = [];
-  for (let i = 0; i < lot.length; i += RECYCLAGES_PAR_DEMANDE) lots.push(lot.slice(i, i + RECYCLAGES_PAR_DEMANDE));
-  return lots;
 }
 
 const totalPrix = (cartes: readonly Carte[]): number => cartes.reduce((s, c) => s + c.prix, 0);

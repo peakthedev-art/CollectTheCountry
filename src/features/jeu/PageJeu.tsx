@@ -6,8 +6,11 @@ import { CARTES_OBJET, COUT_OBJET, estContinent, OBJETS_PAR_PARTIE, rareteCarte,
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
+import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
+import { partieActive } from '@/entities/joueur/partieActive';
+import { textePerteTrophees } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, imageCarte, nomTypeCarte, type CarteDeck } from '@/entities/joueur/deck';
+import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
 import { OBJETS_ENTRAINEMENT } from './bot';
 import { adversaireDuNiveau } from './campagne';
@@ -35,6 +38,8 @@ export function PageJeu() {
     niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
   const [lancement, setLancement] = useState(false);
+  /** Pourquoi la partie classée n'a pas été lancée. */
+  const [empechement, setEmpechement] = useState<string | null>(null);
 
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const cartesDe = (i: number) =>
@@ -107,6 +112,21 @@ export function PageJeu() {
       return;
     }
     setLancement(true);
+    // Une partie à la fois, et la précédente soldée d'abord : sinon sa défaite serait oubliée.
+    let refusLancement: string | null = null;
+    if (await partieActive()) {
+      refusLancement = 'Une partie est déjà en cours dans un autre onglet : finissez-la d’abord.';
+    } else {
+      const perte = await solderPartieAbandonnee();
+      if (perte) {
+        refusLancement = `Votre partie précédente, interrompue, a été comptée comme perdue : ${textePerteTrophees(perte.trophees, perte.avant)}. Vous pouvez relancer.`;
+      }
+    }
+    setEmpechement(refusLancement);
+    if (refusLancement) {
+      setLancement(false);
+      return;
+    }
     let jeton: JetonPartie | null;
     try {
       jeton = (await demanderPartie()).partie;
@@ -199,7 +219,7 @@ export function PageJeu() {
                   {nomTypeCarte(p)} · {coutCarte(p)} ⚡
                 </span>
                 <span>
-                  {!estContinent(p) && `⚔ ${p.pouvoir} · `}🛡 {p.defense}
+                  {!estContinent(p) && `⚔ ${pouvoirCarte(p)} · `}🛡 {defenseCarte(p)}
                 </span>
               </li>
             );
@@ -245,6 +265,11 @@ export function PageJeu() {
         ) : (
           <p className={styles.invalide} role="status">
             Impossible de lancer une partie : {bilan.raison} <a href="#titre-mes-decks">Composer mes decks</a>
+          </p>
+        )}
+        {empechement && !campagne && (
+          <p className={styles.invalide} role="alert">
+            {empechement}
           </p>
         )}
         {!campagne && valide && !guideVu && (

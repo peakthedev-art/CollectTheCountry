@@ -6,7 +6,7 @@
  */
 import { etoilesValides, niveauValide, piecesNiveau, recompenseNiveau } from '../../src/entities/marche/campagne.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire } from './tirage.js';
+import { hasardDe, identifiantAleatoire } from './tirage.js';
 import {
   controlerDuree,
   dureeDe,
@@ -57,10 +57,12 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
   if (etoiles <= record) return refus(409, 'deja', 'Pas mieux que votre record.');
 
   const recompense = recompenseNiveau(jeton.niveau, etoiles, record);
-  const pack = recompense.pack ? await ouvrirPack(contexte, recompense.pack) : AUCUN_PACK;
+  const hasard = await hasardDe(cle, ['niveau', jeton.id]);
+  const id = identifiantAleatoire(hasard);
+  const pack = recompense.pack ? await ouvrirPack(contexte, recompense.pack, hasard) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
   const niveau: Niveau = {
-    id: identifiantAleatoire(),
+    id,
     date: heure,
     partie: jeton.id,
     debut: jeton.date,

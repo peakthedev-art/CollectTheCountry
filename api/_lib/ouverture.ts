@@ -7,7 +7,7 @@ import { articleParId, CARTES_MAX } from '../../src/entities/marche/catalogue.js
 import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
-import { identifiantAleatoire, tirerPack, type Tirage } from './tirage.js';
+import { identifiantAleatoire, tirerPack, type Hasard } from './tirage.js';
 import { incoherent, lireListe, refus, type Contexte, type Json, type Refus, type Sorte } from './commun.js';
 import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
@@ -45,16 +45,18 @@ export async function lireOuvertures(cle: string, corps: Json): Promise<{ ok: tr
 export type PackOuvert = { ouverture: OuvertureSignee; mutation: RareteMutation | null };
 export const AUCUN_PACK = { ouverture: null, mutation: null } as const;
 
-export async function signerOuverture(cle: string, heure: string, tirage: Tirage): Promise<PackOuvert> {
-  const contenu: Ouverture = { id: identifiantAleatoire(), date: heure, cartes: tirage.cartes };
+export async function signerOuverture(cle: string, heure: string, n: number, hasard: Hasard, options: Parameters<typeof tirerPack>[1] = {}): Promise<PackOuvert> {
+  const id = identifiantAleatoire(hasard);
+  const tirage = tirerPack(n, { ...options, hasard });
+  const contenu: Ouverture = { id, date: heure, cartes: tirage.cartes };
   return { ouverture: { ...contenu, sig: await signer(cle, 'ouverture', contenu) }, mutation: tirage.mutation };
 }
 
 /** Tire et signe un pack du catalogue (acheté ou gagné) ; null si l'article n'est pas un pack. */
-export async function ouvrirPack({ cle, heure }: Contexte, idArticle: string): Promise<PackOuvert | null> {
+export async function ouvrirPack({ cle, heure }: Contexte, idArticle: string, hasard: Hasard): Promise<PackOuvert | null> {
   const article = articleParId(idArticle);
   if (article?.type !== 'pack') return null;
-  return signerOuverture(cle, heure, tirerPack(article.cartes, { rarete: article.rarete, continent: article.continent === true }));
+  return signerOuverture(cle, heure, article.cartes, hasard, { rarete: article.rarete, continent: article.continent === true });
 }
 
 /**

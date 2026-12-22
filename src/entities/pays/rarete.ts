@@ -31,6 +31,16 @@ export function rareteDe(pouvoir: number, defense: number): Rarete {
   return trouvee ? trouvee.id : 'ultime';
 }
 
+/** Scores minimum en combat, donc sur les cartes : un pays à 0 (Tuvalu) serait inutilisable. */
+export const POUVOIR_MIN = 1;
+export const DEFENSE_MIN = 20;
+
+/** Scores montrés et joués ; la rareté et le prix, eux, viennent des scores bruts. */
+export const scoresCombat = (p: { pouvoir: number; defense: number }): { pouvoir: number; defense: number } => ({
+  pouvoir: Math.max(POUVOIR_MIN, p.pouvoir),
+  defense: Math.max(DEFENSE_MIN, p.defense),
+});
+
 export function nomRarete(r: Rarete): string {
   return RARETES.find((x) => x.id === r)?.nom ?? r;
 }

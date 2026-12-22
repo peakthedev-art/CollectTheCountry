@@ -1,0 +1,96 @@
+.aide {
+  width: min(100vw - 1.5rem, 560px);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+  color: var(--texte);
+}
+
+.aide::backdrop {
+  background: rgba(14, 19, 16, 0.75);
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.entete h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.entete button {
+  min-height: 40px;
+  padding: 0.3rem 1rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: var(--sur-accent);
+  cursor: pointer;
+}
+
+.aide h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.aide p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.tours {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tours > li {
+  padding: 0.4rem 0.7rem;
+  border-left: 3px solid var(--accent);
+  background: var(--fond-creux);
+}
+
+.tours > li[data-camp='bot'] {
+  border-left-color: #c94a35;
+}
+
+.tours ul,
+.bonus {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.bonus {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.couts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.15rem 1.2rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.couts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.couts dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}

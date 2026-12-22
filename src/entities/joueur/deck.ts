@@ -12,6 +12,7 @@ import {
   estObjet,
   nomRarete,
   rareteDe,
+  scoresCombat,
   type CarteContinent,
   type Pays,
 } from '@/entities/pays';
@@ -36,7 +37,8 @@ export function carteDeDeck(id: string): CarteDeck | undefined {
 
 export const coutCarte = (c: CarteDeck): number =>
   estContinent(c) ? COUT_CONTINENT : COUT_ECLAIRS[rareteDe(c.pouvoir, c.defense)];
-export const pouvoirCarte = (c: CarteDeck): number => (estContinent(c) ? 0 : c.pouvoir);
+export const pouvoirCarte = (c: CarteDeck): number => (estContinent(c) ? 0 : scoresCombat(c).pouvoir);
+export const defenseCarte = (c: CarteDeck): number => (estContinent(c) ? c.defense : scoresCombat(c).defense);
 /** Drapeau du pays, ou carte du continent. */
 export const imageCarte = (c: CarteDeck): string =>
   estContinent(c) ? `/continents/${c.continent}.svg` : `/drapeaux/${c.code}.svg`;

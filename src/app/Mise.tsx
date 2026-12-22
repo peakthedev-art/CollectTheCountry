@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { preparerSons } from '@/shared/sons';
+import { Avis } from './Avis';
 import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
 import { useFond } from './useFond';
@@ -18,10 +18,6 @@ export function Mise() {
   useTheme();
   const fond = useFond();
   useReferencement();
-  // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite.
-  useEffect(() => {
-    solderPartieAbandonnee();
-  }, []);
   useEffect(() => {
     return preparerSons();
   }, []);
@@ -39,6 +35,7 @@ export function Mise() {
       </a>
       <EnTete />
       <main id="contenu" className={styles.contenu} tabIndex={-1}>
+        <Avis />
         <Outlet />
       </main>
       <footer className={styles.pied}>

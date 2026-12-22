@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { RARETES, nomRarete, rareteDe, SCORE_MAX } from './rarete';
+import { RARETES, nomRarete, rareteDe, SCORE_MAX, scoresCombat } from './rarete';
 import type { Pays } from './types';
 import styles from './CartePays.module.css';
 
@@ -18,6 +18,7 @@ type Props = {
  */
 export function CartePays({ pays, badge, className, onSelection }: Props) {
   const rarete = rareteDe(pays.pouvoir, pays.defense);
+  const { pouvoir, defense } = scoresCombat(pays);
   const rang = RARETES.findIndex((r) => r.id === rarete) + 1;
   return (
     <article
@@ -37,8 +38,8 @@ export function CartePays({ pays, badge, className, onSelection }: Props) {
         <h3 className={styles.nom}>{pays.nom}</h3>
         <p className={styles.capitale}>{pays.capitale}</p>
         <dl className={styles.jauges}>
-          <Jauge sigle="ATQ" titre="Pouvoir (attaque)" valeur={pays.pouvoir} />
-          <Jauge sigle="DEF" titre="Défense" valeur={pays.defense} />
+          <Jauge sigle="ATQ" titre="Pouvoir (attaque)" valeur={pouvoir} />
+          <Jauge sigle="DEF" titre="Défense" valeur={defense} />
         </dl>
         <p className={styles.pied}>
           <span className={styles.rarete}>
