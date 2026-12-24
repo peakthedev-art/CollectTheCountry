@@ -13,7 +13,7 @@ import { signer } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
 import { incoherent, lireAuthentique, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
 import { RECYCLAGE } from './evenements.js';
-import { cleCarte, RECYCLAGES_PAR_DEMANDE, type Ouverture, type Recyclage, type Signe } from '../../src/shared/evenements.js';
+import { cleCarte, RECYCLAGES_PAR_DEMANDE, type Amelioration, type Ouverture, type Recyclage, type Signe } from '../../src/shared/evenements.js';
 import { carteConnue, OUVERTURE } from './ouverture.js';
 
 const PAYS = new Map((paysJson as { id: string; pouvoir: number; defense: number }[]).map((p) => [p.id, p]));
@@ -83,16 +83,22 @@ export async function recycler({ cle, corps, heure }: Contexte): Promise<Reponse
 
 /**
  * Contrôle à l'export : carte existante et déjà ouverte, jamais deux fois la même carte,
- * jamais le dernier exemplaire d'un pays. Le prix n'est pas recalculé : il est dans le recyclage signé, et le
+ * jamais le dernier exemplaire d'un pays, ni un doublon sacrifié pour une étoile. Le prix n'est pas recalculé : il est dans le recyclage signé, et le
  * barème change avec les raretés (une vente passée garde son prix).
  */
-export function controlerRecyclages(recyclages: readonly Signe<Recyclage>[], ouvertures: readonly Ouverture[]): Refus | null {
+export function controlerRecyclages(
+  recyclages: readonly Signe<Recyclage>[],
+  ouvertures: readonly Ouverture[],
+  ameliorations: readonly Amelioration[],
+): Refus | null {
   const parId = new Map(ouvertures.map((o) => [o.id, o]));
   const exemplaires = new Map<string, number>();
   for (const o of ouvertures) for (const c of o.cartes) exemplaires.set(c, (exemplaires.get(c) ?? 0) + 1);
   const ids = new Set<string>();
-  const cartes = new Set<string>();
+  const cartes = new Set(ameliorations.flatMap((a) => a.cartes));
+  // Exemplaires partis : les doublons sacrifiés comptent comme les recyclés.
   const recyclesParPays = new Map<string, number>();
+  for (const a of ameliorations) recyclesParPays.set(a.objet, (recyclesParPays.get(a.objet) ?? 0) + a.cartes.length);
   for (const r of recyclages) {
     const ouverture = parId.get(r.ouverture);
     if (!ouverture || ouverture.cartes[r.index] !== r.pays || r.date < ouverture.date) {

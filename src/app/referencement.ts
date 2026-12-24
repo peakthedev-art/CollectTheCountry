@@ -40,6 +40,11 @@ export const PAGES: readonly PageReferencee[] = [
       'Dépensez les pièces gagnées en jouant : packs classiques, packs de rareté, packs continent, décorations et fonds du site. Aucun achat en argent réel.',
   },
   {
+    chemin: '/quetes',
+    titre: 'Quêtes du jour',
+    description: 'Trois quêtes par jour, de la plus facile à la plus difficile, avec des pièces et des packs à gagner dans Collect The Country.',
+  },
+  {
     chemin: '/succes',
     titre: 'Succès et récompenses',
     description: 'Tous les succès de Collect The Country, leurs défis et les récompenses à débloquer en collectionnant les pays du monde.',

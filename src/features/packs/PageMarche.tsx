@@ -74,6 +74,8 @@ export function PageMarche() {
     const miennes = paysPossedes(joueur.ouvertures);
     return PIECES_NOEL.filter((p) => miennes.has(p.id)).length;
   }, [joueur.ouvertures]);
+  // Puzzle terminé : l'offre disparaît, une fois refermé le pack qui l'a complété.
+  const offreNoel = pieces < PIECES_NOEL.length || ouverture?.article.puzzle !== undefined;
   const [message, setMessage] = useState<{ type: 'erreur' | 'succes'; texte: string } | null>(null);
 
   async function acheter(article: Article) {
@@ -199,39 +201,41 @@ export function PageMarche() {
 
       <RecompenseDuJour />
 
-      <section className={styles.rayon} aria-labelledby="titre-evenement">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-evenement">Évènement de Noël</h2>
-          <p>
-            Un puzzle de {PIECES_NOEL.length} pièces à réunir dans l’<Link to="/album?livre=puzzles">album puzzle</Link>. Terminé,
-            il donne une carte spéciale à jouer en combat.
-          </p>
-        </header>
-        <div className={`${styles.continent} ${styles.noel}`}>
-          <div className={styles.sceneContinent}>
-            <div className={styles.visuelContinent}>
-              <Pack noel cartes={PACK_NOEL.cartes} />
+      {offreNoel && (
+        <section className={styles.rayon} aria-labelledby="titre-evenement">
+          <header className={styles.enteteRayon}>
+            <h2 id="titre-evenement">Évènement de Noël</h2>
+            <p>
+              Un puzzle de {PIECES_NOEL.length} pièces à réunir dans l’<Link to="/album?livre=puzzles">album puzzle</Link>. Terminé,
+              il donne une carte spéciale à jouer en combat.
+            </p>
+          </header>
+          <div className={`${styles.continent} ${styles.noel}`}>
+            <div className={styles.sceneContinent}>
+              <div className={styles.visuelContinent}>
+                <Pack noel cartes={PACK_NOEL.cartes} />
+              </div>
+            </div>
+            <div className={styles.corpsContinent}>
+              <h3>{PACK_NOEL.nom}</h3>
+              <p className={styles.texteNoel}>
+                {PACK_NOEL.cartes} pièces différentes dans chaque pack, toutes avec la même chance. Une pièce que vous avez déjà
+                se recycle contre des pièces de monnaie.
+              </p>
+              <p className={styles.avancee}>
+                <strong>
+                  {pieces} / {PIECES_NOEL.length}
+                </strong>{' '}
+                pièces trouvées
+                <span className={styles.jauge} aria-hidden="true">
+                  <span style={{ transform: `scaleX(${pieces / PIECES_NOEL.length})` }} />
+                </span>
+              </p>
+              {bouton(PACK_NOEL)}
             </div>
           </div>
-          <div className={styles.corpsContinent}>
-            <h3>{PACK_NOEL.nom}</h3>
-            <p className={styles.texteNoel}>
-              {PACK_NOEL.cartes} pièces différentes dans chaque pack, toutes avec la même chance. Une pièce que vous avez déjà
-              se recycle contre des pièces de monnaie.
-            </p>
-            <p className={styles.avancee}>
-              <strong>
-                {pieces} / {PIECES_NOEL.length}
-              </strong>{' '}
-              pièces trouvées
-              <span className={styles.jauge} aria-hidden="true">
-                <span style={{ transform: `scaleX(${pieces / PIECES_NOEL.length})` }} />
-              </span>
-            </p>
-            {bouton(PACK_NOEL)}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className={styles.rayon} aria-labelledby="titre-classiques">
         <header className={styles.enteteRayon}>

@@ -49,7 +49,7 @@ export function PageAlbum() {
 }
 
 function Album() {
-  const { ouvertures, recyclages } = useJoueur();
+  const { ouvertures, recyclages, ameliorations } = useJoueur();
   const double = useMediaQuery('(min-width: 900px)');
   const vues = useMemo(() => construireVues(double), [double]);
   const [params] = useSearchParams();
@@ -90,7 +90,7 @@ function Album() {
   }, [derniere]);
 
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
-  const infos = useMemo(() => possessions(ouvertures, recyclages), [ouvertures, recyclages]);
+  const infos = useMemo(() => possessions(ouvertures, recyclages, ameliorations), [ouvertures, recyclages, ameliorations]);
 
   const courant = Math.max(0, vues.findIndex((v) => v.some((p) => cleDePage(p) === ancre)));
 

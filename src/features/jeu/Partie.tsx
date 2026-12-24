@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { coutUtilisation, placesDe, SymboleObjet, utilisableParId, type IdUtilisable } from '@/entities/pays';
+import { coutUtilisation, effetDe, estCarteObjet, EtoilesObjet, placesDe, SymboleObjet, utilisableParId, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
 import { textePerteTrophees, tropheesDefaite, tropheesJoueur } from '@/entities/marche';
 import { COUT_PLACEMENT_MAX, type CarteDeck } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
@@ -11,6 +11,7 @@ import { Confirmation } from '@/shared/Confirmation';
 import { decrireAction, jouerAction, type ActionBot } from './actionsBot';
 import {
   deckEntrainement,
+  etoilesBot,
   objetsBot,
   prochaineAction,
   STRATEGIE_ENTRAINEMENT,
@@ -47,6 +48,7 @@ import {
   DEFENSEURS_MAX,
   DUREE_TOUR,
   estMortSubite,
+  etoilesDans,
   finirTour,
   historiqueTours,
   obstacleObjet,
@@ -158,6 +160,7 @@ export type PartieCampagne = {
 export function Partie({
   deck,
   objets,
+  etoiles,
   jeton,
   campagne,
   classe,
@@ -166,6 +169,8 @@ export function Partie({
   deck: readonly CarteDeck[];
   /** Objets emportés par le joueur (en campagne, le bot en reçoit autant). */
   objets: readonly IdUtilisable[];
+  /** Étoiles des objets du joueur. */
+  etoiles: EtoilesObjets;
   /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */
   jeton: JetonPartie | null;
   /** Niveau de campagne (absent : partie classée contre le bot). */
@@ -178,10 +183,16 @@ export function Partie({
   const strategie = campagne?.adversaire.strategie ?? classe?.strategie ?? STRATEGIE_ENTRAINEMENT;
   const [partie, setPartie] = useState<EtatPartie>(() => {
     if (campagne) {
-      const { deck: deckBot, eclairs } = campagne.adversaire;
-      return creerPartie(deck, deckBot, eclairs, { joueur: objets, bot: objetsBot(objets.reduce((s, o) => s + placesDe(o), 0), strategie) });
+      const { deck: deckBot, eclairs, etoilesObjets } = campagne.adversaire;
+      return creerPartie(
+        deck,
+        deckBot,
+        eclairs,
+        { joueur: objets, bot: objetsBot(objets.reduce((s, o) => s + placesDe(o), 0), strategie) },
+        { joueur: etoiles, bot: etoilesBot(etoilesObjets) },
+      );
     }
-    return creerPartie(deck, classe?.deck ?? deckEntrainement(), 0, { joueur: objets, bot: classe?.objets ?? [] });
+    return creerPartie(deck, classe?.deck ?? deckEntrainement(), 0, { joueur: objets, bot: classe?.objets ?? [] }, { joueur: etoiles, bot: etoilesBot(classe?.etoilesObjets ?? 0) });
   });
   useSonsCombat(partie);
   const [mode, setMode] = useState<Mode>(null);
@@ -575,7 +586,12 @@ export function Partie({
               <p className={styles.intention}>
                 <span className={styles.texteIntention}>{intentionActive.texte}</span>
                 {intentionActive.action.type === 'objet' && (
-                  <small className={styles.effetBot}>{utilisableParId(intentionActive.action.objet).description}</small>
+                  <small className={styles.effetBot}>
+                    {estCarteObjet(intentionActive.action.objet) && (
+                      <EtoilesObjet etoiles={etoilesDans(bot, intentionActive.action.objet)} className={styles.etoiles} />
+                    )}
+                    {effetDe(intentionActive.action.objet, etoilesDans(bot, intentionActive.action.objet))}
+                  </small>
                 )}
               </p>
             </>
@@ -605,7 +621,8 @@ export function Partie({
                   <strong>
                     {utilisableParId(id).nom} · {coutUtilisation(id)} ⚡
                   </strong>
-                  <small>{utilisableParId(id).description}</small>
+                  {estCarteObjet(id) && <EtoilesObjet etoiles={etoilesDans(moi, id)} className={styles.etoiles} />}
+                  <small>{effetDe(id, etoilesDans(moi, id))}</small>
                 </span>
               </button>
             ))}
@@ -639,7 +656,7 @@ export function Partie({
               </>
             )}
           </p>
-          <p className={styles.effetObjet}>{infos.description}</p>
+          <p className={styles.effetObjet}>{effetDe(objet, etoilesDans(moi, objet))}</p>
           <div className={styles.boutons}>
             {aPoser &&
               (['defenseur', 'attaquant'] as const).map((role) => (

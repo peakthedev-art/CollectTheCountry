@@ -11,7 +11,6 @@ export type CarteObjet = {
   /** Numéro dans l'album (O : objet). */
   id: IdObjet;
   nom: string;
-  description: string;
 };
 
 /** Chance (en %) qu'une carte d'un pack non muté soit un objet. */
@@ -26,37 +25,62 @@ export const COUT_OBJET = 2;
 /** Objets emportés en combat, au plus. */
 export const OBJETS_PAR_PARTIE = 2;
 
-/** Réglages des effets, repris par le moteur et par les descriptions. */
-export const BONUS_BOUCLIER = 100;
-export const BONUS_TANK = 100;
-export const DEGATS_MISSILE = 80;
-export const DEGATS_RAFALES = 30;
+/**
+ * Étoiles d'un objet, de 0 à 5 : plus il en a, plus il est fort. Elles s'achètent sur la page de l'objet
+ * (doublons sacrifiés et pièces, voir AMELIORATIONS). Les doublons, eux, n'ont pas d'étoile.
+ */
+export const ETOILES_OBJET_MAX = 5;
+
+/** Étoiles de chaque objet amélioré (absent : 0). */
+export type EtoilesObjets = Partial<Record<IdObjet, number>>;
+
+/** Coût pour passer à 1, 2… 5 étoiles : la carte elle-même reste, `doublons` sont sacrifiés. */
+export const AMELIORATIONS: readonly { pieces: number; doublons: number }[] = [
+  { pieces: 1000, doublons: 2 },
+  { pieces: 2500, doublons: 4 },
+  { pieces: 4500, doublons: 6 },
+  { pieces: 6000, doublons: 8 },
+  { pieces: 7500, doublons: 10 },
+];
+
+/** Force de chaque objet à 0, 1… 5 étoiles, reprise par le moteur et par les descriptions (points, ou % pour O6, O7 et O9). */
+const PUISSANCES: Record<IdObjet, readonly [number, number, number, number, number, number]> = {
+  O1: [20, 40, 60, 80, 100, 120],
+  O2: [20, 40, 60, 80, 100, 120],
+  O3: [20, 35, 50, 65, 80, 100],
+  O4: [10, 15, 20, 25, 30, 40],
+  O5: [30, 50, 75, 100, 150, 200],
+  O6: [20, 35, 50, 65, 80, 100],
+  O7: [50, 60, 70, 80, 90, 100],
+  O8: [0, 5, 10, 15, 20, 30],
+  O9: [20, 35, 50, 65, 80, 100],
+};
+
+export const puissance = (id: IdObjet, etoiles = 0): number => PUISSANCES[id][Math.min(ETOILES_OBJET_MAX, Math.max(0, etoiles))]!;
+
+const DESCRIPTIONS: Record<IdObjet, (force: number) => string> = {
+  O1: (n) => `Ajoute ${n} de défense à une de vos cartes posées.`,
+  O2: (n) => `Ajoute ${n} d’attaque à une de vos cartes posées.`,
+  O3: (n) => `Inflige ${n} de dégâts à une carte adverse au choix, en défense ou en attaque.`,
+  O4: (n) => `Inflige ${n} de dégâts à toutes les cartes adverses du plateau.`,
+  O5: (n) => `Déplace jusqu’à ${n} dégâts d’une de vos cartes vers une autre de vos cartes.`,
+  O6: (n) => `Échange votre main avec votre défausse. Les cartes reprises ont ${n} % de leur défense.`,
+  O7: (n) => `Échange une de vos cartes du plateau avec une carte adverse, qui arrive avec ${n} % de la défense qu’il lui reste.`,
+  O8: (n) =>
+    `Inverse les défenseurs et les attaquants adverses${n > 0 ? ` et leur inflige ${n} de dégâts` : ''}. Inefficace s’il y a plus de 2 attaquants.`,
+  O9: (n) => `Prend une carte de votre défausse et la pose sur le plateau avec ${n} % de sa défense.`,
+};
 
 export const CARTES_OBJET: readonly CarteObjet[] = [
-  { type: 'objet', id: 'O1', nom: 'Bouclier', description: `Ajoute ${BONUS_BOUCLIER} de défense à une de vos cartes posées.` },
-  { type: 'objet', id: 'O2', nom: 'Tank', description: `Ajoute ${BONUS_TANK} d’attaque à une de vos cartes posées.` },
-  {
-    type: 'objet',
-    id: 'O3',
-    nom: 'Missile',
-    description: `Inflige ${DEGATS_MISSILE} de dégâts à une carte adverse au choix, en défense ou en attaque.`,
-  },
-  {
-    type: 'objet',
-    id: 'O4',
-    nom: 'Rafales',
-    description: `Inflige ${DEGATS_RAFALES} de dégâts à toutes les cartes adverses du plateau.`,
-  },
-  { type: 'objet', id: 'O5', nom: 'ONU', description: 'Retire tous les dégâts d’une de vos cartes pour les mettre sur une autre de vos cartes.' },
-  { type: 'objet', id: 'O6', nom: 'Appel', description: 'Échange les cartes de votre main avec celles de votre défausse.' },
-  { type: 'objet', id: 'O7', nom: 'Libre échange', description: 'Échange une de vos cartes du plateau avec une carte adverse du plateau.' },
-  {
-    type: 'objet',
-    id: 'O8',
-    nom: 'Gaz hallucinogène',
-    description: 'Inverse les défenseurs et les attaquants adverses. Inefficace si l’adversaire a plus de 2 attaquants.',
-  },
-  { type: 'objet', id: 'O9', nom: 'Troupes médicales', description: 'Prend une carte de votre défausse et la pose sur le plateau.' },
+  { type: 'objet', id: 'O1', nom: 'Bouclier' },
+  { type: 'objet', id: 'O2', nom: 'Tank' },
+  { type: 'objet', id: 'O3', nom: 'Missile' },
+  { type: 'objet', id: 'O4', nom: 'Rafales' },
+  { type: 'objet', id: 'O5', nom: 'ONU' },
+  { type: 'objet', id: 'O6', nom: 'Appel' },
+  { type: 'objet', id: 'O7', nom: 'Libre échange' },
+  { type: 'objet', id: 'O8', nom: 'Gaz hallucinogène' },
+  { type: 'objet', id: 'O9', nom: 'Troupes médicales' },
 ];
 
 /**
@@ -114,6 +138,9 @@ export const estCarteObjet = (id: string): id is IdObjet => PAR_ID.has(id);
 /** Objet ou carte spéciale. */
 export const utilisableParId = (id: IdUtilisable): CarteObjet | CarteSpeciale => (PAR_ID.get(id) ?? SPECIALE_PAR_ID.get(id))!;
 export const estUtilisable = (id: string): id is IdUtilisable => PAR_ID.has(id) || SPECIALE_PAR_ID.has(id);
+/** Effet d'un objet à ce nombre d'étoiles, ou d'une carte spéciale (elle n'a pas d'étoiles). */
+export const effetDe = (id: IdUtilisable, etoiles = 0): string =>
+  estCarteObjet(id) ? DESCRIPTIONS[id](puissance(id, etoiles)) : SPECIALE_PAR_ID.get(id)!.description;
 /** Coût en éclairs pour utiliser un objet ou une carte spéciale. */
 export const coutUtilisation = (id: IdUtilisable): number => SPECIALE_PAR_ID.get(id)?.cout ?? COUT_OBJET;
 /** Places prises parmi celles des objets. */

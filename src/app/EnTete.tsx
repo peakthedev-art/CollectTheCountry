@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { soldePieces } from '@/entities/joueur/collection';
+import { quetesAReclamer, useQuetes } from '@/entities/joueur/quetes';
 import { badgesAReclamer } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { nombre } from '@/shared/format';
@@ -22,8 +23,10 @@ const classeOnglet = ({ isActive }: { isActive: boolean }) => (isActive ? `${sty
 export function EnTete() {
   const joueur = useJoueur();
   const pieces = soldePieces(joueur);
-  const aReclamer = badgesAReclamer(joueur);
-  // Menu burger (Succès, Profil, Paramètres ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
+  const badges = badgesAReclamer(joueur);
+  const quetes = quetesAReclamer(useQuetes());
+  const aReclamer = badges + quetes;
+  // Menu burger (Quêtes, Succès, Profil, Paramètres ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
   const { pathname } = useLocation();
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const menuOuvert = ouvertSur === pathname;
@@ -38,11 +41,11 @@ export function EnTete() {
     };
   }, [menuOuvert]);
 
-  const pastille =
-    aReclamer > 0 ? (
+  const pastille = (nombre: number, attente: string) =>
+    nombre > 0 ? (
       <span className={styles.pastille}>
-        {aReclamer}
-        <span className="visuellement-cache"> badge{aReclamer > 1 ? 's' : ''} à débloquer</span>
+        {nombre}
+        <span className="visuellement-cache"> {attente}</span>
       </span>
     ) : null;
 
@@ -88,7 +91,7 @@ export function EnTete() {
               className={styles.burger}
               aria-expanded={menuOuvert}
               aria-controls="menu"
-              aria-label={menuOuvert ? 'Fermer le menu' : aReclamer > 0 ? 'Ouvrir le menu, badges à débloquer' : 'Ouvrir le menu'}
+              aria-label={menuOuvert ? 'Fermer le menu' : aReclamer > 0 ? 'Ouvrir le menu, récompenses à récupérer' : 'Ouvrir le menu'}
               onClick={() => setOuvertSur(menuOuvert ? null : pathname)}
             >
               <span className={styles.traits} data-ouvert={menuOuvert || undefined} aria-hidden="true">
@@ -107,8 +110,13 @@ export function EnTete() {
             <div className={styles.menuOnglets}>{onglets}</div>
             <ul className={styles.menuOutils}>
               <li>
+                <NavLink to="/quetes" className={classeOnglet}>
+                  Quêtes {pastille(quetes, 'à récupérer')}
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/succes" className={classeOnglet}>
-                  Succès {pastille}
+                  Succès {pastille(badges, 'à débloquer')}
                 </NavLink>
               </li>
               <li>

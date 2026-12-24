@@ -4,6 +4,7 @@ import {
   CONTINENTS,
   COUT_CONTINENT,
   COUT_OBJET,
+  effetDe,
   estContinent,
   estObjet,
   estPays,
@@ -20,7 +21,10 @@ import {
 } from '@/entities/pays';
 import { Piece } from '@/shared/Piece';
 import { pluriel } from '@/shared/format';
+import { AmeliorationObjet } from './AmeliorationObjet';
 import type { InfoPossession } from './collection';
+import { etoilesDe, etoilesObjets } from './etoiles';
+import { useJoueur } from './useJoueur';
 import styles from './CarteAgrandie.module.css';
 
 type Props = {
@@ -35,13 +39,14 @@ type Props = {
 
 const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'long' });
 
-/** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons. */
+/** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons ; pour un objet, ses étoiles. */
 export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Props) {
   const continent = estContinent(carte) ? carte : null;
   const objet = estObjet(carte) ? carte : null;
   const paysCarte = estPays(carte) ? carte : null;
   const speciale = 'type' in carte && carte.type === 'speciale' ? carte : null;
   const piece = 'type' in carte && carte.type === 'piece' ? carte : null;
+  const etoiles = etoilesDe(etoilesObjets(useJoueur().ameliorations), carte.id);
   const dialogue = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -72,7 +77,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
     >
       <div className={styles.contenu}>
         <div className={styles.carte}>
-          <CarteJeu carte={carte} />
+          <CarteJeu carte={carte} etoiles={etoiles} />
         </div>
         <dl className={styles.details}>
           {continent ? (
@@ -111,7 +116,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               </div>
               <div>
                 <dt>Effet</dt>
-                <dd>{objet.description}</dd>
+                <dd>{effetDe(objet.id, etoiles)}</dd>
               </div>
               <div>
                 <dt>Coût en combat</dt>
@@ -209,6 +214,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
         {paysCarte?.estime && (
           <p className={styles.estime}>Un des scores de ce pays est estimé à la main, faute de donnée publiée.</p>
         )}
+        {objet && info && <AmeliorationObjet objet={objet} etoiles={etoiles} doublons={doublons} />}
         <div className={styles.actions}>
           {action}
           <button type="button" className={styles.fermer} onClick={onFermer} autoFocus>

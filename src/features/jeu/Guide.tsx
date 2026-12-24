@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { COUT_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
-import { BONUS_BOUCLIER, DEGATS_MISSILE } from '@/entities/pays/objets';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, gainDuTour, GAIN_MAX, type Partie } from './moteur';
+import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, forceObjet, gainDuTour, GAIN_MAX, type Partie } from './moteur';
 import type { Mode } from './Partie';
 import styles from './Guide.module.css';
 
@@ -156,7 +155,7 @@ const ETAPES: readonly Etape[] = [
     texte: (c) => {
       if (c.mode?.action !== 'objet') return 'Touchez « Utiliser un objet » pour choisir.';
       if (c.mode.objet === null)
-        return `Le Missile inflige ${DEGATS_MISSILE} de dégâts à une carte adverse, le Bouclier ajoute ${BONUS_BOUCLIER} de défense à une des vôtres. Lequel ?`;
+        return `Le Missile inflige ${forceObjet(c.partie.cotes.joueur, 'O3')} de dégâts à une carte adverse, le Bouclier ajoute ${forceObjet(c.partie.cotes.joueur, 'O1')} de défense à une des vôtres. Lequel ?`;
       return c.mode.objet === 'O3'
         ? 'Touchez la carte du bot à viser : le Missile atteint aussi un attaquant, même derrière un défenseur.'
         : 'Touchez votre carte à protéger, en défense ou en attaque.';

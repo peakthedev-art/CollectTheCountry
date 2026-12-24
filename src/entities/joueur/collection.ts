@@ -1,4 +1,4 @@
-import { cleCarte, parDate, type AchatSigne, type Historique, type OuvertureSignee, type RecyclageSigne } from '@/shared/evenements';
+import { cleCarte, parDate, type AchatSigne, type AmeliorationSignee, type Historique, type OuvertureSignee, type RecyclageSigne } from '@/shared/evenements';
 import { PUZZLES, puzzleTermine } from '@/entities/pays/puzzles';
 import { solde } from '@/shared/solde';
 
@@ -18,21 +18,22 @@ export type CarteObtenue = {
 };
 
 /**
- * Cartes possédées : toutes celles des ouvertures, moins les doublons recyclés,
+ * Cartes possédées : toutes celles des ouvertures, moins les doublons recyclés ou sacrifiés pour une étoile,
  * de la plus ancienne à la plus récente, doublons marqués.
  */
 export function cartesObtenues(
   ouvertures: readonly OuvertureSignee[],
   recyclages: readonly RecyclageSigne[] = [],
+  ameliorations: readonly AmeliorationSignee[] = [],
 ): CarteObtenue[] {
-  const recyclees = new Set(recyclages.map((r) => cleCarte(r.ouverture, r.index)));
+  const parties = new Set([...recyclages.map((r) => cleCarte(r.ouverture, r.index)), ...ameliorations.flatMap((a) => a.cartes)]);
   const compte = new Map<string, number>();
   const triees = [...ouvertures].sort(parDate);
   const cartes: CarteObtenue[] = [];
   for (const o of triees) {
     o.cartes.forEach((paysId, index) => {
       const cle = cleCarte(o.id, index);
-      if (recyclees.has(cle)) return;
+      if (parties.has(cle)) return;
       const exemplaire = (compte.get(paysId) ?? 0) + 1;
       compte.set(paysId, exemplaire);
       cartes.push({ cle, ouverture: o.id, index, paysId, date: o.date, exemplaire, total: 0, doublon: exemplaire > 1 });
@@ -64,9 +65,10 @@ export type InfoPossession = { premiereDate: string; exemplaires: number };
 export function possessions(
   ouvertures: readonly OuvertureSignee[],
   recyclages: readonly RecyclageSigne[] = [],
+  ameliorations: readonly AmeliorationSignee[] = [],
 ): Map<string, InfoPossession> {
   const infos = new Map<string, InfoPossession>();
-  for (const c of cartesObtenues(ouvertures, recyclages)) {
+  for (const c of cartesObtenues(ouvertures, recyclages, ameliorations)) {
     const info = infos.get(c.paysId);
     if (info) info.exemplaires += 1;
     else infos.set(c.paysId, { premiereDate: c.date, exemplaires: 1 });

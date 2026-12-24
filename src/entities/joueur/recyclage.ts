@@ -11,10 +11,10 @@ import { obtenirDonnees } from './store';
 export function lotsDeRecyclage(
   cartes: readonly Pick<CarteObtenue, 'ouverture' | 'index' | 'paysId' | 'doublon'>[],
 ): { carte: Exemplaire; preuve: Exemplaire }[][] {
-  const { ouvertures, recyclages } = obtenirDonnees();
+  const { ouvertures, recyclages, ameliorations } = obtenirDonnees();
   const parId = new Map(ouvertures.map((o) => [o.id, o]));
   const premiers = new Map(
-    cartesObtenues(ouvertures, recyclages)
+    cartesObtenues(ouvertures, recyclages, ameliorations)
       .filter((c) => c.exemplaire === 1)
       .map((c) => [c.paysId, c]),
   );
@@ -32,6 +32,6 @@ export function lotsDeRecyclage(
 
 /** Doublons encore présents d'une ouverture de pack. */
 export function doublonsDe(ouverture: string): CarteObtenue[] {
-  const { ouvertures, recyclages } = obtenirDonnees();
-  return cartesObtenues(ouvertures, recyclages).filter((c) => c.ouverture === ouverture && c.doublon);
+  const { ouvertures, recyclages, ameliorations } = obtenirDonnees();
+  return cartesObtenues(ouvertures, recyclages, ameliorations).filter((c) => c.ouverture === ouverture && c.doublon);
 }

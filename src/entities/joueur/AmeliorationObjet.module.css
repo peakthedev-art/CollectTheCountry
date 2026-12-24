@@ -1,0 +1,136 @@
+.amelioration {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.amelioration h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+/* Un niveau par ligne, avec le liseré de sa couleur de carte. */
+.niveaux {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.niveaux li {
+  --couleur: #ffffff;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--bordure);
+  border-left: 6px solid var(--couleur);
+  border-radius: var(--rayon-petit);
+  color: var(--texte-doux);
+}
+
+.niveaux li[data-etoiles='1'] {
+  --couleur: #8d95a1;
+}
+
+.niveaux li[data-etoiles='2'] {
+  --couleur: #85552f;
+}
+
+.niveaux li[data-etoiles='3'] {
+  --couleur: #b3352b;
+}
+
+.niveaux li[data-etoiles='4'] {
+  --couleur: #dba827;
+}
+
+.niveaux li[data-etoiles='5'] {
+  --couleur: #7a45b5;
+}
+
+.niveaux li[data-etat='actuel'] {
+  border-color: var(--accent);
+  border-left-color: var(--couleur);
+  background: var(--fond-eleve);
+  color: var(--texte);
+}
+
+.niveaux li[data-etat='passe'] {
+  opacity: 0.6;
+}
+
+.niveaux strong {
+  color: var(--accent-fort);
+}
+
+.etoiles {
+  display: block;
+  width: 100%;
+}
+
+.suivante {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.suivante p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+}
+
+.suivante span {
+  font-weight: 700;
+}
+
+.suivante span[data-manque] {
+  color: var(--texte-doux);
+}
+
+.suivante small {
+  font-weight: 500;
+}
+
+.ameliorer {
+  min-height: 44px;
+  padding: 0.5rem 1.4rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ameliorer:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.maximum,
+.succes,
+.erreur {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+}
+
+.maximum,
+.succes {
+  color: var(--accent-fort);
+}
+
+.erreur {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #c25a45;
+  border-radius: 8px;
+  background: color-mix(in srgb, #c25a45 12%, transparent);
+  font-weight: 500;
+}

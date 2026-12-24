@@ -1,6 +1,7 @@
 /**
  * Bot d'une partie classée, réglé sur les trophées du joueur : à 0, un petit deck, des erreurs et aucun objet ;
  * à partir de 1 000, un bon deck, plus aucune erreur et toujours 2 objets ; à 3 000, les meilleurs decks.
+ * Ses objets gagnent des étoiles, de 0 (moins de 600 trophées) à 5 (3 000).
  * Il réfléchit aussi de mieux en mieux : réflexes simples, puis son tour (400), la riposte (1 000), et à fond (2 000).
  */
 import { CARTES_CONTINENT, CONTINENTS, estContinent, OBJETS_PAR_PARTIE, RENFORT_CONTINENT, PAYS, type IdObjet, type Pays } from '@/entities/pays';
@@ -19,7 +20,10 @@ const PREMIERS_OBJETS = 300;
 /** Objets que le bot sait presque toujours placer : les seuls des adversaires forts. */
 const OBJETS_FORTS: readonly IdObjet[] = ['O1', 'O2', 'O3', 'O4', 'O7', 'O9'];
 
-export type AdversaireClasse = { deck: CarteDeck[]; strategie: Strategie; objets: IdObjet[] };
+/** Trophées à partir desquels les objets du bot ont 1, 2… 5 étoiles. */
+const ETOILES = [600, PLEINE_FORCE, 1500, 2250, FIN_ROUTE] as const;
+
+export type AdversaireClasse = { deck: CarteDeck[]; strategie: Strategie; objets: IdObjet[]; /** Étoiles de ses objets. */ etoilesObjets: number };
 
 function strategiePour(trophees: number): Strategie {
   const calcul = CALCUL.filter((t) => trophees >= t).length as Strategie['calcul'];
@@ -92,5 +96,5 @@ function objetsPour(trophees: number, strategie: Strategie, alea: () => number):
 
 export function adversaireClasse(trophees: number, alea: () => number = Math.random): AdversaireClasse {
   const strategie = strategiePour(trophees);
-  return { deck: deckPour(trophees, alea), strategie, objets: objetsPour(trophees, strategie, alea) };
+  return { deck: deckPour(trophees, alea), strategie, objets: objetsPour(trophees, strategie, alea), etoilesObjets: ETOILES.filter((t) => trophees >= t).length };
 }

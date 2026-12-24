@@ -3,8 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { nombre } from '@/shared/format';
-import { CARTES_OBJET, CARTES_SPECIALES, COUT_OBJET, coutUtilisation, estContinent, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type IdUtilisable } from '@/entities/pays';
+import { CARTES_OBJET, CARTES_SPECIALES, COUT_OBJET, coutUtilisation, effetDe, estContinent, EtoilesObjet, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
+import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
@@ -20,7 +21,7 @@ import {
   progressionCampagne,
   tropheesJoueur,
 } from '@/entities/marche';
-import { OBJETS_ENTRAINEMENT } from './bot';
+import { ETOILES_ENTRAINEMENT, OBJETS_ENTRAINEMENT } from './bot';
 import { adversaireClasse, type AdversaireClasse } from './adversaireClasse';
 import { adversaireDuNiveau } from './campagne';
 import { EditeurDecks } from './EditeurDecks';
@@ -34,7 +35,7 @@ const nouveauNumero = () => Date.now();
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis, ameliorations } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
@@ -44,6 +45,8 @@ export function PageJeu() {
     deck: CarteDeck[];
     /** Objets emportés. */
     objets: IdUtilisable[];
+    /** Étoiles de ses objets. */
+    etoiles: EtoilesObjets;
     jeton: JetonPartie | null;
     /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (premier combat). */
     classe?: AdversaireClasse;
@@ -61,6 +64,7 @@ export function PageJeu() {
       .map((id) => carteDeDeck(id))
       .filter((p) => p !== undefined);
   const objetsPossedes = [...CARTES_OBJET, ...CARTES_SPECIALES].filter((o) => possedes.has(o.id));
+  const etoiles = etoilesObjets(ameliorations);
   const objets = objetsChoisis.filter((id) => possedes.has(id));
   const deck = cartesDe(deckActif);
   const bilan = bilanDeck(deck);
@@ -73,6 +77,7 @@ export function PageJeu() {
         key={enPartie.numero}
         deck={enPartie.deck}
         objets={enPartie.objets}
+        etoiles={enPartie.etoiles}
         jeton={enPartie.jeton}
         classe={enPartie.classe}
         campagne={
@@ -114,14 +119,14 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: nouveauNumero(), deck, objets, jeton: null, niveau: { numero, jeton, dejaFini, record } });
+    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
   async function lancer() {
     // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
     if (!obtenirDonnees().guideVu) {
-      setEnPartie({ numero: nouveauNumero(), deck, objets: [...OBJETS_ENTRAINEMENT], jeton: null });
+      setEnPartie({ numero: nouveauNumero(), deck, objets: [...OBJETS_ENTRAINEMENT], etoiles: ETOILES_ENTRAINEMENT, jeton: null });
       return;
     }
     setLancement(true);
@@ -148,7 +153,7 @@ export function PageJeu() {
     }
     setLancement(false);
     const d = obtenirDonnees();
-    setEnPartie({ numero: nouveauNumero(), deck, objets, jeton, classe: adversaireClasse(tropheesJoueur(d.victoires, d.defaites)) });
+    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton, classe: adversaireClasse(tropheesJoueur(d.victoires, d.defaites)) });
   }
 
   return (
@@ -251,7 +256,7 @@ export function PageJeu() {
         ) : (
           <>
             <p className={styles.aideObjets}>
-              Emportez-en 0, 1 ou {OBJETS_PAR_PARTIE}, en plus de vos {CARTES_PAR_DECK} cartes. Chacun coûte {COUT_OBJET} ⚡ et sert une fois par combat.
+              Emportez-en 0, 1 ou {OBJETS_PAR_PARTIE}, en plus de vos {CARTES_PAR_DECK} cartes. Chacun coûte {COUT_OBJET} ⚡ et sert une fois par combat. Touchez un objet dans l’album pour gagner des étoiles.
               {objetsPossedes.some((o) => o.type === 'speciale') && ` Une carte spéciale prend les ${OBJETS_PAR_PARTIE} places à elle seule.`}
             </p>
             <ul className={styles.objets}>
@@ -261,7 +266,8 @@ export function PageJeu() {
                     <SymboleObjet id={o.id} />
                     <span>
                       <strong>{o.nom}</strong>
-                      <small>{o.description}</small>
+                      {o.type === 'objet' && <EtoilesObjet etoiles={etoilesDe(etoiles, o.id)} className={styles.etoiles} />}
+                      <small>{effetDe(o.id, etoilesDe(etoiles, o.id))}</small>
                       {o.type === 'speciale' && (
                         <small>
                           Carte spéciale · {coutUtilisation(o.id)} ⚡ · {placesDe(o.id)} places

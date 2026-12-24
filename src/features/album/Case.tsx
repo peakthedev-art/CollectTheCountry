@@ -1,4 +1,6 @@
 import { CarteJeu, CartePays, SymboleObjet, type CarteObjet, type CarteSpeciale, type Pays } from '@/entities/pays';
+import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './Album.module.css';
 
 type Props = {
@@ -42,6 +44,7 @@ export function CaseObjet({
   pose,
   onAgrandir,
 }: Omit<Props, 'pays' | 'onAgrandir'> & { objet: CarteObjet; onAgrandir: (objet: CarteObjet) => void }) {
+  const { ameliorations } = useJoueur();
   if (!obtenu) {
     return (
       <div className={styles.caseVide} role="img" aria-label={`Case ${objet.id}, objet non obtenu`}>
@@ -54,7 +57,12 @@ export function CaseObjet({
   }
   return (
     <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
-      <CarteJeu carte={objet} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(objet)} />
+      <CarteJeu
+        carte={objet}
+        etoiles={etoilesDe(etoilesObjets(ameliorations), objet.id)}
+        badge={nouveau ? 'Nouveau' : undefined}
+        onSelection={() => onAgrandir(objet)}
+      />
     </div>
   );
 }

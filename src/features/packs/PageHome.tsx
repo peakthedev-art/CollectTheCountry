@@ -11,6 +11,7 @@ import { useEnLigne } from '@/shared/useEnLigne';
 import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
+import { ApercuQuetes } from './ApercuQuetes';
 import { RouteTrophees } from './RouteTrophees';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
@@ -90,6 +91,8 @@ export function PageHome() {
       <p className={page.intro}>
         Un pack de 3 cartes toutes les 10 minutes, {RESERVE_MAX} packs en réserve au plus.
       </p>
+
+      <ApercuQuetes />
 
       <section className={page.encart} aria-labelledby="titre-reserve">
         <div className={styles.enteteReserve}>

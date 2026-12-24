@@ -5,6 +5,7 @@
 import type { RareteMutation } from '@/entities/pays';
 import type {
   AchatSigne,
+  AmeliorationSignee,
   DefaiteSignee,
   Historique,
   JetonNiveau as Niveau,
@@ -12,6 +13,7 @@ import type {
   NiveauSigne,
   OuvertureSignee,
   PalierSigne,
+  QueteSignee,
   RecompenseSignee,
   RecyclageSigne,
   Signe,
@@ -76,8 +78,8 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
 
 /** L'historique signé du joueur, que le serveur relit pour décider. */
 function historique(): Historique {
-  const { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route } = obtenirDonnees();
-  return { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route };
+  const { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route, ameliorations, quetes } = obtenirDonnees();
+  return { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route, ameliorations, quetes };
 }
 
 export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
@@ -113,6 +115,18 @@ export async function demanderSucces(categorie: string, palier: number): Promise
 /** Récupère un palier de la route des trophées : le serveur recalcule le record. */
 export async function demanderPalier(seuil: number): Promise<PackOuvert & { palier: PalierSigne }> {
   return appeler({ action: 'route', seuil, packs: await packsDuJoueur(), ...historique() });
+}
+
+/** Une étoile de plus pour un objet : le serveur choisit les doublons sacrifiés et vérifie le solde. */
+export async function demanderAmelioration(objet: string): Promise<{ amelioration: AmeliorationSignee }> {
+  const packs = await packsDuJoueur();
+  return appeler({ action: 'ameliorer', objet, packs, ouvertures: obtenirDonnees().ouvertures, ...historique() });
+}
+
+/** Récompense d'une quête du jour : le serveur recompte ce qui a été fait aujourd'hui. */
+export async function demanderQuete(quete: string): Promise<PackOuvert & { quete: QueteSignee }> {
+  const packs = await packsDuJoueur();
+  return appeler({ action: 'quete', quete, packs, ouvertures: obtenirDonnees().ouvertures, ...historique() });
 }
 
 /** Carte secrète : le serveur vérifie les badges. */

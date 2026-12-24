@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { COUT_CONTINENT, COUT_OBJET, OBJETS_PAR_PARTIE, RENFORT_CONTINENT } from '@/entities/pays';
+import { COUT_CONTINENT, COUT_OBJET, ETOILES_OBJET_MAX, OBJETS_PAR_PARTIE, RENFORT_CONTINENT } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK, noterGuide } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -84,7 +84,8 @@ const FICHES: readonly Fiche[] = [
       <>
         Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; en campagne, le bot en reçoit autant, sauf aux premiers niveaux de la
         campagne. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
-        sortir. Une carte détruite perd ses bonus d’objets.
+        sortir. Une carte détruite perd ses bonus d’objets. De 0 à {ETOILES_OBJET_MAX} étoiles, un objet devient de plus en
+        plus fort : améliorez-le sur sa page, dans l’album, avec des pièces et des doublons.
       </>
     ),
   },

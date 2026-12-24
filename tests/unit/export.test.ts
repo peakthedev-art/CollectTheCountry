@@ -5,13 +5,26 @@ import { lireFichier } from '@/shared/signature/fichier';
 import { rejouerHistorique } from '@/shared/packs';
 
 const CLE = 'cle-de-test';
-const T0 = Date.parse('2026-12-18T10:00:00.000Z');
+// Après DEBUT_CONTROLE_RYTHME : avant cette date, le rythme des packs n'est pas contrôlé.
+const T0 = Date.parse('2026-12-28T10:00:00.000Z');
 const MIN = 60_000;
 const iso = (t: number) => new Date(t).toISOString();
 
+const PREFERENCES = {
+  decks: [[], [], []],
+  deckActif: 0,
+  objetsChoisis: [],
+  skinPack: null,
+  fondSite: null,
+  sons: true,
+  albumVu: null,
+  decouvertes: { apropos: false, decor: false, themes: [] },
+  guideVu: false,
+};
+
 async function appel(corps: Record<string, unknown>, maintenant: number) {
   const r = await traiter(
-    new Request('http://localhost/api/jeu', { method: 'POST', body: JSON.stringify(corps) }),
+    new Request('http://localhost/api/jeu', { method: 'POST', body: JSON.stringify({ preferences: PREFERENCES, ...corps }) }),
     CLE,
     () => maintenant,
   );

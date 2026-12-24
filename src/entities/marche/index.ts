@@ -7,3 +7,4 @@ export * from './campagne';
 export * from './succes';
 export { cartesTirees } from './cartesTirees';
 export { OuverturePack, type CarteTiree } from './OuverturePack';
+export * from './quetes';

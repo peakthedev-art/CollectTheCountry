@@ -6,10 +6,12 @@
 import { empreinte } from './index.js';
 import {
   ACHAT,
+  AMELIORATION,
   DEFAITE,
   lireListeSignee,
   NIVEAU,
   OUVERTURE,
+  QUETE,
   recopier,
   RECOMPENSE,
   RECYCLAGE,
@@ -28,7 +30,7 @@ export const APPLICATION = 'collect-the-country';
 /**
  * Listes de l'historique, dans leur ordre d'écriture, et la version qui les a ajoutées :
  * 2 recyclages, 3 achats du Marché, 4 récompenses du jour, 5 victoires contre le bot,
- * 6 défaites (trophées), 7 campagne solo, 8 succès, 10 route des trophées. Les versions précédentes restent lisibles.
+ * 6 défaites (trophées), 7 campagne solo, 8 succès, 10 route des trophées, 11 étoiles des objets et quêtes. Les versions précédentes restent lisibles.
  */
 const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: number }[] = [
   { cle: 'recyclages', forme: RECYCLAGE as Forme<never>, depuis: 2 },
@@ -39,8 +41,10 @@ const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: num
   { cle: 'niveaux', forme: NIVEAU as Forme<never>, depuis: 7 },
   { cle: 'succes', forme: SUCCES as Forme<never>, depuis: 8 },
   { cle: 'route', forme: ROUTE as Forme<never>, depuis: 10 },
+  { cle: 'ameliorations', forme: AMELIORATION as Forme<never>, depuis: 11 },
+  { cle: 'quetes', forme: QUETE as Forme<never>, depuis: 11 },
 ];
-export const VERSION_FICHIER = 10;
+export const VERSION_FICHIER = 11;
 /** 9 : preferences (decks, objets, décorations, son, progression annexe) et origine des tirages dans packs. */
 const VERSION_PREFERENCES = 9;
 

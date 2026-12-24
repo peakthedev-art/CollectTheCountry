@@ -3,8 +3,7 @@
  * Débutant, il suit quelques réflexes simples (ce fichier) et se trompe souvent. Plus le joueur a de trophées,
  * ou avance dans la campagne, plus il calcule : voir `recherche.ts`.
  */
-import { CARTES_OBJET, COUT_OBJET, PAYS, type IdObjet, type IdUtilisable, type Pays } from '@/entities/pays';
-import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
+import { CARTES_OBJET, COUT_OBJET, PAYS, type EtoilesObjets, type IdObjet, type IdUtilisable, type Pays } from '@/entities/pays';
 import type { ActionBot } from './actionsBot';
 import { chercherAction, type NiveauCalcul } from './recherche';
 import {
@@ -16,6 +15,7 @@ import {
   COUT_SOIN,
   DEFENSEURS_MAX,
   degatsMin,
+  forceObjet,
   gainDuTour,
   obstacleObjet,
   peutAttaquer,
@@ -67,6 +67,9 @@ export function deckEntrainement(): Pays[] {
 /** Objets prêtés au joueur pour l'entraînement : un pour ses cartes, un contre celles du bot. */
 export const OBJETS_ENTRAINEMENT: readonly IdObjet[] = ['O1', 'O3'];
 
+/** Leurs étoiles : assez pour que leur effet se voie bien. */
+export const ETOILES_ENTRAINEMENT: EtoilesObjets = { O1: 4, O3: 4 };
+
 export const STRATEGIE_COMPLETE: Strategie = {
   hasard: 0,
   paresse: 0,
@@ -85,6 +88,9 @@ export function objetsBot(nombre: number, strategie: Strategie, alea: () => numb
   const restants = [...reserve];
   return Array.from({ length: Math.min(nombre, restants.length) }, () => restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
 }
+
+/** Le même nombre d'étoiles à tous les objets du bot. */
+export const etoilesBot = (n: number): EtoilesObjets => Object.fromEntries(CARTES_OBJET.map((o) => [o.id, n]));
 
 /** Premier objet qui vaut le coup maintenant, avec ses cibles (null : le bot les garde). */
 function objetUtile(partie: Partie): ActionBot | null {
@@ -106,12 +112,12 @@ function objetUtile(partie: Partie): ActionBot | null {
         return c && cote.eclairs >= COUT_OBJET + COUT_ATTAQUE ? { carte: c.uid } : null;
       }
       case 'O3': {
-        const c = meilleure(surPlateau(adverse).filter((x) => x.defense <= DEGATS_MISSILE), valeur);
+        const c = meilleure(surPlateau(adverse).filter((x) => x.defense <= forceObjet(cote, 'O3')), valeur);
         return c && valeur(c) >= 100 ? { carte: c.uid } : null;
       }
       case 'O4': {
         const visees = surPlateau(adverse);
-        return visees.length >= 2 || visees.some((x) => x.defense <= DEGATS_RAFALES) ? {} : null;
+        return visees.length >= 2 || visees.some((x) => x.defense <= forceObjet(cote, 'O4')) ? {} : null;
       }
       case 'O5': {
         const c = meilleure(surPlateau(cote).filter((x) => x.defenseMax - x.defense >= 40), (x) => x.defenseMax - x.defense);

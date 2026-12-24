@@ -283,7 +283,11 @@ export function PageProbabilites() {
             .
           </li>
           <li>
-            <strong>Route des trophées</strong> et <strong>succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).
+            <strong>Quêtes du jour</strong> : une facile, une moyenne et une difficile, les mêmes pour tous les joueurs. Chaque
+            liste passe en entier avant de se répéter.
+          </li>
+          <li>
+            <strong>Route des trophées</strong>, <strong>quêtes</strong> et <strong>succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).
           </li>
         </ul>
       </section>
@@ -314,6 +318,11 @@ export function PageProbabilites() {
             chacun de ses 2 emplacements, et toujours 2 objets dès 1 000. En campagne : autant que vous en emportez, sauf aux
             premiers niveaux. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 6 plus utiles dès
             1 000 trophées).
+          </li>
+          <li>
+            <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 600 trophées, puis 1 ; 2 dès 1 000, 3 dès
+            1 500, 4 dès 2 250 et 5 dès 3 000. En campagne, une de plus tous les 10 niveaux à partir du 11, et encore une pour
+            un boss.
           </li>
           <li>
             <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 50 % du temps et finit

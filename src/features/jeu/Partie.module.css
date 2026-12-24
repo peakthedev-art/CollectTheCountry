@@ -1396,6 +1396,14 @@ button.carte:hover {
   height: 42px;
 }
 
+/* Étoiles sous le nom d'un objet. */
+.etoiles,
+.objet svg.etoiles {
+  display: block;
+  width: 70px;
+  height: 14px;
+}
+
 .objetBot svg {
   width: 40px;
   height: 40px;

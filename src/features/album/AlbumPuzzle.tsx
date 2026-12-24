@@ -12,9 +12,9 @@ import styles from './AlbumPuzzle.module.css';
 
 /** Album puzzle : chaque pièce trouvée prend sa place ; terminé, un puzzle donne sa carte spéciale. */
 export function AlbumPuzzle() {
-  const { ouvertures, recyclages } = useJoueur();
+  const { ouvertures, recyclages, ameliorations } = useJoueur();
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
-  const infos = useMemo(() => possessions(ouvertures, recyclages), [ouvertures, recyclages]);
+  const infos = useMemo(() => possessions(ouvertures, recyclages, ameliorations), [ouvertures, recyclages, ameliorations]);
   const [agrandie, setAgrandie] = useState<Carte | null>(null);
   return (
     <>

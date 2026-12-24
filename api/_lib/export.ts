@@ -10,6 +10,8 @@ import { controlerRecompenses } from './recompense.js';
 import { controlerParties } from './victoire.js';
 import { controlerNiveaux } from './campagne.js';
 import { controlerRoute } from './route.js';
+import { controlerAmeliorations } from './amelioration.js';
+import { controlerQuetes } from './quetes.js';
 import { controlerSecrete } from './secrete.js';
 import { controlerSucces } from './succes.js';
 import { solde } from '../../src/shared/solde.js';
@@ -56,7 +58,9 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     controlerRoute(h, parId, reliees) ??
     controlerSucces(ouvertures, h, parId, reliees) ??
     controlerSecrete(ouvertures, h, reliees) ??
-    controlerRecyclages(h.recyclages, ouvertures);
+    controlerQuetes(ouvertures, h, parId, reliees) ??
+    controlerAmeliorations(h.ameliorations, parId) ??
+    controlerRecyclages(h.recyclages, ouvertures, h.ameliorations);
   if (probleme) return probleme;
   // Le solde final seulement : chaque achat a déjà été accepté, et un gain récupéré de nouveau porte une date plus récente.
   if (solde(h) < 0) return incoherent('Des achats dépassent les pièces gagnées.');

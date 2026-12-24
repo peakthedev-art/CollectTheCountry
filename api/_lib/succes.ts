@@ -77,6 +77,8 @@ function jusqua(date: string, ouvertures: readonly Ouverture[], h: Historique): 
       niveaux: avant(h.niveaux),
       succes: avant(h.succes),
       route: avant(h.route),
+      ameliorations: avant(h.ameliorations),
+      quetes: avant(h.quetes),
     },
   ];
 }

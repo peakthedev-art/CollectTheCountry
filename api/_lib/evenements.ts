@@ -4,7 +4,9 @@
  */
 import { etoilesValides, niveauValide } from '../../src/entities/marche/campagne.js';
 import { palierRoute } from '../../src/entities/marche/route.js';
+import { queteParId } from '../../src/entities/marche/quetes.js';
 import { categorieParId, palierValide } from '../../src/entities/marche/succes.js';
+import { AMELIORATIONS, estCarteObjet } from '../../src/entities/pays/objets.js';
 import * as F from '../../src/shared/evenements.js';
 import { lireListe, type Json, type Refus, type Sorte } from './commun.js';
 
@@ -51,6 +53,22 @@ export const ROUTE: Sorte<F.PalierObtenu> = {
   invalides: 'Paliers de trophées invalides.',
   modifie: 'Un palier de trophées a été modifié.',
 };
+export const AMELIORATION: Sorte<F.Amelioration> = {
+  type: 'amelioration',
+  forme: {
+    ...F.AMELIORATION,
+    objet: (v) => typeof v === 'string' && estCarteObjet(v),
+    etoiles: (v) => Number.isInteger(v) && AMELIORATIONS[(v as number) - 1] !== undefined,
+  },
+  invalides: 'Améliorations invalides.',
+  modifie: 'Une amélioration a été modifiée.',
+};
+export const QUETE: Sorte<F.QueteFinie> = {
+  type: 'quete',
+  forme: { ...F.QUETE, quete: (v) => typeof v === 'string' && queteParId(v) !== undefined },
+  invalides: 'Quêtes invalides.',
+  modifie: 'Une quête a été modifiée.',
+};
 export const JETON_PARTIE: Sorte<F.JetonPartie> = {
   type: 'partie',
   forme: F.JETON_PARTIE,
@@ -82,6 +100,10 @@ export async function lireHistorique(cle: string, corps: Json): Promise<{ ok: tr
   if (!succes.ok) return succes;
   const route = await lireListe(cle, ROUTE, corps.route);
   if (!route.ok) return route;
+  const ameliorations = await lireListe(cle, AMELIORATION, corps.ameliorations);
+  if (!ameliorations.ok) return ameliorations;
+  const quetes = await lireListe(cle, QUETE, corps.quetes);
+  if (!quetes.ok) return quetes;
   return {
     ok: true,
     historique: {
@@ -93,6 +115,8 @@ export async function lireHistorique(cle: string, corps: Json): Promise<{ ok: tr
       niveaux: niveaux.liste,
       succes: succes.liste,
       route: route.liste,
+      ameliorations: ameliorations.liste,
+      quetes: quetes.liste,
     },
   };
 }

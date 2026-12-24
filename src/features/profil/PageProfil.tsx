@@ -42,7 +42,7 @@ function messageExport(e: unknown): string {
 
 export function PageProfil() {
   const joueur = useJoueur();
-  const { profil, ouvertures, recyclages, victoires, defaites, niveaux } = joueur;
+  const { profil, ouvertures, recyclages, ameliorations, victoires, defaites, niveaux } = joueur;
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
   const boutonImporter = useRef<HTMLButtonElement>(null);
@@ -54,7 +54,7 @@ export function PageProfil() {
   const [aSupprimer, setASupprimer] = useState(false);
 
   const stats = useMemo(() => {
-    const cartes = cartesObtenues(ouvertures, recyclages);
+    const cartes = cartesObtenues(ouvertures, recyclages, ameliorations);
     const possedes = new Set(cartes.map((c) => c.paysId));
     const compter = (id: string, nom: string, cartes: readonly { id: string }[]) => ({
       id,
@@ -80,7 +80,7 @@ export function PageProfil() {
       recyclees: recyclages.length,
       parRarete,
     };
-  }, [joueur, ouvertures, recyclages, victoires, defaites, niveaux]);
+  }, [joueur, ouvertures, recyclages, ameliorations, victoires, defaites, niveaux]);
 
   async function exporter() {
     setOccupe(true);
@@ -148,7 +148,7 @@ export function PageProfil() {
     if (!aImporter) return;
     // Tout ou rien : les données actuelles sont remplacées d'un bloc.
     remplacerDonnees(aImporter);
-    const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - aImporter.recyclages.length;
+    const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - aImporter.recyclages.length - aImporter.ameliorations.reduce((n, a) => n + a.cartes.length, 0);
     setAImporter(null);
     setMessage({ type: 'info', texte: `Données importées : ${pluriel(cartes, 'carte')}.${aImporter.preferences ? ' Decks, objets et décorations restaurés.' : ''}` });
     rendreFocus();

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { duree, nombre } from '@/shared/format';
@@ -18,27 +18,16 @@ import {
   type CarteTiree,
 } from '@/entities/marche';
 import { demanderRecompense, messageErreur } from '@/entities/joueur/api';
-import { maintenantServeur } from '@/entities/joueur/horloge';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { useMaintenant } from '@/entities/joueur/useMaintenant';
 import { Coffre } from './Coffre';
 import styles from './RecompenseDuJour.module.css';
 
 const DUREE_COFFRE = 900;
 
 type Ouverture = { article: ArticlePack; cartes: CarteTiree[] | null; mutation: RareteMutation | null };
-
-function useMaintenant(): number {
-  const [maintenant, setMaintenant] = useState(maintenantServeur);
-  useEffect(() => {
-    const minuteur = window.setInterval(() => setMaintenant(maintenantServeur()), 1000);
-    return () => {
-      window.clearInterval(minuteur);
-    };
-  }, []);
-  return maintenant;
-}
 
 /**
  * Récompense gratuite du jour au Marché (minuit, heure de Paris) : un coffre tiré par le serveur.

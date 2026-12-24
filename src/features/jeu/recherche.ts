@@ -4,7 +4,7 @@
  * meilleure suite. Il réfléchit de nouveau après chaque action, une fois les vrais dégâts connus.
  * Il ne regarde jamais les cartes de la main du joueur : il ne sait que ce qu'on voit sur le plateau.
  */
-import type { IdUtilisable } from '@/entities/pays';
+import { estCarteObjet, type IdUtilisable } from '@/entities/pays';
 import type { ActionBot } from './actionsBot';
 import { jouerAction } from './actionsBot';
 import {
@@ -13,6 +13,7 @@ import {
   ciblesObjet,
   ciblesPossibles,
   DEFENSEURS_MAX,
+  etoilesDans,
   finirTour,
   gainDuTour,
   obstacleObjet,
@@ -42,8 +43,10 @@ const ALEA_PRUDENT = () => 0.4;
 const ALEA_ADVERSE = () => 0.55;
 
 const VICTOIRE = 100_000;
-/** Un objet gardé vaut ça : il ne sert que si son effet rapporte plus. */
-const OBJET_GARDE = 45;
+/** Un objet gardé vaut ça, selon ses étoiles : il ne sert que si son effet rapporte plus. */
+const SPECIALE_GARDEE = 45;
+const valeurObjets = (cote: Partie['cotes'][Camp]): number =>
+  cote.objets.reduce((s, id) => s + (estCarteObjet(id) ? 5 + 10 * etoilesDans(cote, id) : SPECIALE_GARDEE), 0);
 /** Temps de réflexion maximal, en ms : au-delà, il joue la meilleure suite déjà trouvée. */
 const REFLEXION_MAX = 200;
 
@@ -66,11 +69,11 @@ function noterCamp(partie: Partie, camp: Camp): number {
   note += 0.6 * Math.max(0, ...pouvoirs);
   if (camp === 'joueur') {
     // Sa main est cachée : seulement le nombre de cartes, à une valeur moyenne.
-    return note + cote.main.length * 70 + valeurEclairs(cote.eclairs, 12) - cote.gel * 45 + cote.objets.length * OBJET_GARDE;
+    return note + cote.main.length * 70 + valeurEclairs(cote.eclairs, 12) - cote.gel * 45 + valeurObjets(cote);
   }
   note += cote.main.reduce((s, c) => s + enMain(c), 0);
   note += cote.cimetiere.filter((c) => !c.revivee).reduce((s, c) => s + 0.08 * enJeu({ ...c, defense: c.defenseMax }), 0);
-  note += cote.objets.length * OBJET_GARDE;
+  note += valeurObjets(cote);
   // De quoi poser sa plus chère carte en plus d'une attaque ; sans carte en main, deux attaques et un soin.
   const chere = Math.max(0, ...cote.main.map((c) => c.cout));
   return note + valeurEclairs(cote.eclairs, chere > 0 ? chere + 3 : 9, chere > 0 ? 10 : 7);

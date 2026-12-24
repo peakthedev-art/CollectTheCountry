@@ -4,17 +4,20 @@
  */
 import {
   ACHAT,
+  AMELIORATION,
   DEFAITE,
   JETON_PARTIE,
   lireSigne,
   NIVEAU,
   OUVERTURE,
+  QUETE,
   RECOMPENSE,
   RECYCLAGE,
   ROUTE,
   SUCCES,
   VICTOIRE,
   cleCarte,
+  type AmeliorationSignee,
   type Forme,
   type Historique,
   type JetonPartie,
@@ -79,6 +82,8 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   niveaux: [],
   succes: [],
   route: [],
+  ameliorations: [],
+  quetes: [],
   skinPack: null,
   fondSite: null,
   decks: [[], [], []],
@@ -152,6 +157,8 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       niveaux: lisibles(NIVEAU, brut.niveaux),
       succes: lisibles(SUCCES, brut.succes),
       route: lisibles(ROUTE, brut.route),
+      ameliorations: lisibles(AMELIORATION, brut.ameliorations),
+      quetes: lisibles(QUETE, brut.quetes),
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       fondSite: typeof brut.fondSite === 'string' ? brut.fondSite : null,
       decks: lireDecks(brut.decks),
@@ -182,6 +189,8 @@ const LISTES_SIGNEES: readonly [string, Forme<never>][] = [
   ['niveaux', NIVEAU as Forme<never>],
   ['succes', SUCCES as Forme<never>],
   ['route', ROUTE as Forme<never>],
+  ['ameliorations', AMELIORATION as Forme<never>],
+  ['quetes', QUETE as Forme<never>],
 ];
 
 /** Faux si la lecture tolérante perdrait quelque chose : JSON abîmé, liste ou événement mal formé. */
@@ -381,10 +390,23 @@ export function enregistrerCarte(ouverture: OuvertureSignee): void {
   modifier({ ouvertures: [...ouvertures, ouverture] });
 }
 
-/** Enregistre des reventes signées en une seule écriture (une carte déjà recyclée est ignorée). */
+/**
+ * Enregistre l'étoile d'un objet et le sacrifice de ses doublons. `false`, sans rien changer ni dépenser, si un
+ * de ces doublons vient d'être recyclé (autre onglet) : une carte ne sert qu'une fois.
+ */
+export function enregistrerAmelioration(amelioration: AmeliorationSignee): boolean {
+  const { ameliorations, recyclages } = relire();
+  if (ameliorations.some((a) => a.id === amelioration.id)) return true;
+  const recyclees = new Set(recyclages.map((r) => cleCarte(r.ouverture, r.index)));
+  if (amelioration.cartes.some((c) => recyclees.has(c))) return false;
+  modifier({ ameliorations: [...ameliorations, amelioration] });
+  return true;
+}
+
+/** Enregistre des reventes signées en une seule écriture (une carte déjà recyclée ou sacrifiée est ignorée). */
 export function enregistrerRecyclages(recyclages: readonly RecyclageSigne[]): void {
   const actuelles = relire();
-  const vues = new Set(actuelles.recyclages.map((r) => cleCarte(r.ouverture, r.index)));
+  const vues = new Set([...actuelles.recyclages.map((r) => cleCarte(r.ouverture, r.index)), ...actuelles.ameliorations.flatMap((a) => a.cartes)]);
   const nouveaux = recyclages.filter((r) => {
     const carte = cleCarte(r.ouverture, r.index);
     if (vues.has(carte)) return false;
@@ -511,6 +533,8 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
     niveaux: d.niveaux,
     succes: d.succes,
     route: d.route,
+    ameliorations: d.ameliorations,
+    quetes: d.quetes,
   });
 }
 

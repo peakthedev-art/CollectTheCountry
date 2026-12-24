@@ -17,6 +17,7 @@ import {
   type Carte as CarteDuJeu,
   type Categorie,
 } from '@/entities/pays';
+import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
@@ -105,7 +106,7 @@ function messageRecyclage(e: unknown): string {
 }
 
 export function PageCartes() {
-  const { ouvertures, recyclages } = useJoueur();
+  const { ouvertures, recyclages, ameliorations } = useJoueur();
   const [filtre, setFiltre] = useState<Filtre>('tout');
   const [tri, setTri] = useState<CleTri>('date');
   const [ordre, setOrdre] = useState<Ordre>('desc');
@@ -133,16 +134,18 @@ export function PageCartes() {
     };
   }, []);
 
-  const infos = useMemo(() => possessions(ouvertures, recyclages), [ouvertures, recyclages]);
+  const infos = useMemo(() => possessions(ouvertures, recyclages, ameliorations), [ouvertures, recyclages, ameliorations]);
+
+  const etoiles = useMemo(() => etoilesObjets(ameliorations), [ameliorations]);
 
   const toutes = useMemo<Carte[]>(
     () =>
-      cartesObtenues(ouvertures, recyclages).flatMap((c) => {
+      cartesObtenues(ouvertures, recyclages, ameliorations).flatMap((c) => {
         const pays = carteParId(c.paysId);
         // Une carte spéciale est unique et ne se revend pas : elle n'est que dans l'album.
         return pays && rareteCarte(pays) !== 'speciale' ? [{ ...c, pays, rarete: rareteCarte(pays), prix: prixCarte(pays) }] : [];
       }),
-    [ouvertures, recyclages],
+    [ouvertures, recyclages, ameliorations],
   );
 
   const filtrees = useMemo(() => {
@@ -152,6 +155,8 @@ export function PageCartes() {
     const cmp = comparer(tri);
     return liste.sort((a, b) => (ordre === 'asc' ? cmp(a, b) : cmp(b, a)));
   }, [toutes, filtre, tri, ordre]);
+  /** Carte ouverte, à jour : un doublon a pu être sacrifié pour une étoile depuis. */
+  const choisieAJour = choisie && toutes.find((c) => c.cle === choisie.cle);
   const visibles = filtrees.slice(0, affichees);
 
   function choisirFiltre(f: Filtre) {
@@ -315,6 +320,7 @@ export function PageCartes() {
                     <div className={styles.carte}>
                       <CarteJeu
                         carte={c.pays}
+                        etoiles={c.doublon ? 0 : etoilesDe(etoiles, c.paysId)}
                         badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
                         onSelection={() => (selection ? basculer(c) : setChoisie(c))}
                       />
@@ -440,10 +446,10 @@ export function PageCartes() {
         <CarteAgrandie
           carte={choisie.pays}
           info={infos.get(choisie.paysId)}
-          exemplaire={{ rang: choisie.exemplaire, total: choisie.total, date: choisie.date }}
+          exemplaire={choisieAJour ? { rang: choisieAJour.exemplaire, total: choisieAJour.total, date: choisieAJour.date } : undefined}
           onFermer={() => setChoisie(null)}
           action={
-            choisie.doublon && !recyclees.has(choisie.cle) ? (
+            choisieAJour?.doublon && !recyclees.has(choisie.cle) ? (
               <button
                 type="button"
                 className={styles.recyclerGrand}

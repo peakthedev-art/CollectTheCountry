@@ -19,6 +19,8 @@ export type Adversaire = {
   strategie: Strategie;
   /** Éclairs de départ en plus pour le bot. */
   eclairs: number;
+  /** Étoiles de ses objets, de 0 à 5. */
+  etoilesObjets: number;
   /** Difficulté affichée, de 1 à 5 étoiles. */
   etoiles: number;
 };
@@ -98,6 +100,9 @@ function eclairsDuNiveau(niveau: number, boss: boolean): number {
   return base + (boss && niveau < 50 ? 1 : 0);
 }
 
+/** Étoiles des objets du bot : une de plus tous les 10 niveaux à partir du 11e ; +1 pour un boss. */
+const etoilesObjetsDuNiveau = (niveau: number, boss: boolean): number => Math.floor((niveau - 1) / 10) + (boss ? 1 : 0);
+
 const cache = new Map<number, Adversaire>();
 
 export function adversaireDuNiveau(niveau: number): Adversaire {
@@ -113,6 +118,7 @@ export function adversaireDuNiveau(niveau: number): Adversaire {
     deck: deckDuNiveau(niveau, monde, boss),
     strategie: strategieDuNiveau(niveau, boss),
     eclairs: eclairsDuNiveau(niveau, boss),
+    etoilesObjets: etoilesObjetsDuNiveau(niveau, boss),
     etoiles: Math.min(5, 1 + Math.floor(progression(niveau) * 5) + (boss ? 1 : 0)),
   };
   cache.set(niveau, adversaire);

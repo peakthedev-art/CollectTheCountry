@@ -3,7 +3,7 @@
  * Le serveur fixe l'heure et tire les cartes : le navigateur ne décide jamais du contenu d'un pack
  * ni du moment où il est disponible. Sans mémoire, il relit à chaque demande l'historique signé
  * que le navigateur lui renvoie (recyclages, achats, récompenses, victoires, défaites, niveaux, succès,
- * paliers de trophées).
+ * paliers de trophées, étoiles des objets, quêtes).
  *
  * Les cartes gagnées dépendent seulement de l'état signé : la même demande redonne le même résultat.
  *
@@ -27,6 +27,8 @@
  *                                       badge de succès : objectif recalculé, pièces ou pack
  * route        seuil, packs, historique palier de la route des trophées : record recalculé, pièces ou pack
  * secrete      packs, succes            carte secrète, une fois ses badges débloqués
+ * ameliorer    objet, packs, ouvertures, historique  une étoile de plus : doublons sacrifiés, solde vérifié
+ * quete        quete, packs, ouvertures, historique  quête du jour : objectif recompté, pièces ou pack
  * exporter     profil, packs, ouvertures, historique, preferences
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
@@ -41,6 +43,8 @@ import { debuterNiveau, terminerNiveau } from './_lib/campagne.js';
 import { reclamerSucces } from './_lib/succes.js';
 import { recupererPalier } from './_lib/route.js';
 import { offrirSecrete } from './_lib/secrete.js';
+import { ameliorer } from './_lib/amelioration.js';
+import { finirQuete } from './_lib/quetes.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { VERSION } from '../src/shared/version.js';
 import { APPLICATION } from '../src/shared/signature/fichier.js';
@@ -61,6 +65,8 @@ const ACTIONS: Record<string, (contexte: Contexte) => Promise<Reponse>> = {
   succes: reclamerSucces,
   route: recupererPalier,
   secrete: offrirSecrete,
+  ameliorer,
+  quete: finirQuete,
   exporter,
   verifier: verifierFichier,
 };

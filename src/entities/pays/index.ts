@@ -80,25 +80,30 @@ export {
   type CarteContinent,
 } from './cartesContinent';
 export {
+  AMELIORATIONS,
   CARTES_OBJET,
   CARTES_SPECIALES,
   CHANCE_OBJET,
   COUT_OBJET,
   coutUtilisation,
+  effetDe,
   estCarteObjet,
   estCarteSpeciale,
+  ETOILES_OBJET_MAX,
   OBJETS_PAR_PARTIE,
   placesDe,
   specialeParId,
   utilisableParId,
   type CarteObjet,
   type CarteSpeciale,
+  type EtoilesObjets,
   type IdObjet,
   type IdUtilisable,
 } from './objets';
 export { PUZZLES, piecesDe, puzzleParId, puzzleTermine, type CartePiece, type Puzzle } from './puzzles';
 export { ImagePiece } from './PiecePuzzle';
 export { RevelationSpeciale } from './RevelationSpeciale';
+export { EtoilesObjet } from './EtoilesObjet';
 export { SymboleObjet } from './SymboleObjet';
 export { CarteJeu } from './CarteJeu';
 export { CarteContinentVue } from './CarteContinent';

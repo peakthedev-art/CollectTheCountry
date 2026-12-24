@@ -20,6 +20,13 @@ export type Recompense = { id: string; date: string; jour: string; lot: string; 
 export type Succes = { id: string; date: string; succes: string; palier: number; pieces: number; ouverture: string | null };
 /** Palier de la route des trophées récupéré : des pièces et/ou un pack (`ouverture`). */
 export type PalierObtenu = { id: string; date: string; seuil: number; pieces: number; ouverture: string | null };
+/**
+ * Étoile gagnée par un objet : elle coûte `prix` pièces et des doublons de l'objet. `cartes` : les clés
+ * (cleCarte) des doublons sacrifiés, choisis par le serveur.
+ */
+export type Amelioration = { id: string; date: string; objet: string; etoiles: number; prix: number; cartes: string[] };
+/** Quête du jour (minuit à Paris) réussie : des pièces ou un pack (`ouverture`). */
+export type QueteFinie = { id: string; date: string; jour: string; quete: string; pieces: number; ouverture: string | null };
 /** Début signé d'une partie contre le bot. */
 export type JetonPartie = { id: string; date: string };
 /** Début signé d'un niveau de campagne. */
@@ -58,6 +65,8 @@ export type DefaiteSignee = Signe<Defaite>;
 export type NiveauSigne = Signe<Niveau>;
 export type SuccesSigne = Signe<Succes>;
 export type PalierSigne = Signe<PalierObtenu>;
+export type AmeliorationSignee = Signe<Amelioration>;
+export type QueteSignee = Signe<QueteFinie>;
 
 /** Tout ce que le joueur a gagné ou dépensé, hors packs ouverts. */
 export type Historique = {
@@ -70,6 +79,10 @@ export type Historique = {
   succes: SuccesSigne[];
   /** Paliers récupérés sur la route des trophées. */
   route: PalierSigne[];
+  /** Étoiles des objets. */
+  ameliorations: AmeliorationSignee[];
+  /** Quêtes du jour réussies. */
+  quetes: QueteSignee[];
 };
 
 // --- Forme ---
@@ -82,6 +95,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 export const texte: Champ = (v) => typeof v === 'string';
 export const instant: Champ = (v) => typeof v === 'string' && ISO.test(v);
 export const entier: Champ = (v) => Number.isInteger(v);
+const jourParis: Champ = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const texteOuNull: Champ = (v) => v === null || typeof v === 'string';
 export const optionnel =
   (champ: Champ): Champ =>
@@ -98,13 +112,22 @@ export const ACHAT: Forme<Achat> = { id: texte, date: instant, article: texte, p
 export const RECOMPENSE: Forme<Recompense> = {
   id: texte,
   date: instant,
-  jour: (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v),
+  jour: jourParis,
   lot: texte,
   pieces: entier,
   ouverture: texteOuNull,
 };
 export const SUCCES: Forme<Succes> = { id: texte, date: instant, succes: texte, palier: entier, pieces: entier, ouverture: texteOuNull };
 export const ROUTE: Forme<PalierObtenu> = { id: texte, date: instant, seuil: entier, pieces: entier, ouverture: texteOuNull };
+export const AMELIORATION: Forme<Amelioration> = {
+  id: texte,
+  date: instant,
+  objet: texte,
+  etoiles: entier,
+  prix: entier,
+  cartes: (v) => Array.isArray(v) && v.length > 0 && v.every((c) => typeof c === 'string' && /^[0-9a-f]{12}-\d{1,2}$/.test(c)),
+};
+export const QUETE: Forme<QueteFinie> = { id: texte, date: instant, jour: jourParis, quete: texte, pieces: entier, ouverture: texteOuNull };
 export const JETON_PARTIE: Forme<JetonPartie> = { id: texte, date: instant };
 export const JETON_NIVEAU: Forme<JetonNiveau> = { id: texte, date: instant, niveau: entier };
 export const VICTOIRE: Forme<Victoire> = {

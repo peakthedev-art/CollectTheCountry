@@ -10,17 +10,19 @@ import type { Pays } from './types';
 
 type Props = {
   carte: Pays | CarteContinent | CarteObjet | CarteSpeciale | CartePiece;
+  /** Étoiles d'un objet (0 par défaut) ; sans effet sur les autres cartes. */
+  etoiles?: number;
   badge?: string;
   className?: string;
   onSelection?: () => void;
 };
 
 /** Affiche n'importe quelle carte du jeu : pays, continent, objet, carte spéciale ou pièce de puzzle. */
-export function CarteJeu({ carte, ...reste }: Props) {
+export function CarteJeu({ carte, etoiles, ...reste }: Props) {
   if (!('type' in carte)) return <CartePays pays={carte} {...reste} />;
   switch (carte.type) {
     case 'objet':
-      return <CarteObjetVue carte={carte} {...reste} />;
+      return <CarteObjetVue carte={carte} etoiles={etoiles} {...reste} />;
     case 'continent':
       return <CarteContinentVue carte={carte} {...reste} />;
     case 'speciale':

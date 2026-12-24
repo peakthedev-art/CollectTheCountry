@@ -162,7 +162,7 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* Badges à débloquer : point rouge sur le burger fermé. */
+/* Badges ou quêtes à récupérer : point rouge sur le burger fermé. */
 .point {
   position: absolute;
   top: 6px;
