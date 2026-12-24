@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { articleParId, ETOILES_MAX, etoilesDe, recompenseNiveau } from '@/entities/marche';
+import { FOIS_BANQUE } from '@/entities/pays';
 import { demanderNiveau } from '@/entities/joueur/api';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { nombre, pluriel } from '@/shared/format';
@@ -29,6 +30,7 @@ export function FinNiveau({
   raison,
   detruites,
   campagne,
+  banque,
   onQuitter,
 }: {
   gagne: boolean;
@@ -36,6 +38,8 @@ export function FinNiveau({
   /** Mes cartes détruites à la fin : 0 → 3 étoiles, 1 → 2, plus → 1. */
   detruites: number;
   campagne: PartieCampagne;
+  /** Carte Banque utilisée : pièces doublées à la victoire. */
+  banque: boolean;
   onQuitter: () => void;
 }) {
   const { jeton, dejaFini, adversaire } = campagne;
@@ -48,14 +52,15 @@ export function FinNiveau({
   }, [gagne, etoiles]);
   const recompense = recompenseNiveau(adversaire.niveau, etoiles, campagne.record);
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
-  const compte = gagne && jeton !== null && etoiles > campagne.record;
+  const nouveauRecord = etoiles > campagne.record;
+  const compte = gagne && jeton !== null && (nouveauRecord || etoiles > campagne.recordRecent);
   const reclamation = useRecompense(compte ? jeton.id : null, async () => {
-    const r = await demanderNiveau(jeton!, etoiles);
+    const r = await demanderNiveau(jeton!, etoiles, banque);
     enregistrer('niveaux', r.niveau, r.ouverture);
     return r;
   });
   const libelleRecompense = [
-    recompense.pieces > 0 ? `${nombre(recompense.pieces)} pièces` : null,
+    recompense.pieces > 0 ? `${nombre(recompense.pieces * (banque ? FOIS_BANQUE : 1))} pièces${banque ? ' (doublées par la carte Banque)' : ''}` : null,
     article ? article.nom : null,
   ]
     .filter(Boolean)
@@ -91,7 +96,8 @@ export function FinNiveau({
 
       {compte && (
         <div className={styles.cadeau}>
-          {dejaFini && reclamation.etat !== 'refusee' && <p>Nouveau record pour ce niveau !</p>}
+          {dejaFini && nouveauRecord && reclamation.etat !== 'refusee' && <p>Nouveau record pour ce niveau !</p>}
+          {!nouveauRecord && reclamation.etat === 'recu' && <p>Rien de plus à gagner, mais vos étoiles comptent pour le succès Perfectionniste.</p>}
           {reclamation.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
           {(reclamation.etat === 'pret' || reclamation.etat === 'ouvert' || reclamation.etat === 'recu') && libelleRecompense && (
             <p>

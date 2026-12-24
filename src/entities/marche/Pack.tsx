@@ -16,9 +16,12 @@ type Props = {
   cartes?: number;
   /** Pack continent : habillage océan et bronze, prime sur le skin. */
   continent?: boolean;
-  /** Pack évènement de Noël : papier cadeau et ruban, contient des pièces de puzzle. */
-  noel?: boolean;
+  /** Pack évènement : habillage de ce puzzle, dont il contient des pièces. */
+  puzzle?: string;
 };
+
+/** Titre des packs évènement. */
+const VOEUX: Record<string, string> = { noel: 'Joyeux Noël', 'nouvel-an': 'Bonne année' };
 
 /** Visuel d'un pack scellé. */
 export function Pack({
@@ -29,7 +32,7 @@ export function Pack({
   skin,
   cartes = 3,
   continent = false,
-  noel = false,
+  puzzle,
 }: Props) {
   return (
     <div
@@ -37,8 +40,8 @@ export function Pack({
       data-dechire={dechire}
       data-mutation={mutation ?? undefined}
       data-mute={mute}
-      data-skin={continent || noel ? undefined : skin}
-      data-noel={noel || undefined}
+      data-skin={continent || puzzle ? undefined : skin}
+      data-puzzle={puzzle}
       data-continent={continent || undefined}
       aria-hidden="true"
     >
@@ -51,9 +54,9 @@ export function Pack({
         }}
       >
         <Embleme className={styles.embleme} />
-        <span className={styles.titre}>{noel ? 'Joyeux Noël' : continent ? 'Continent' : 'Collect The Country'}</span>
+        <span className={styles.titre}>{puzzle ? (VOEUX[puzzle] ?? 'Puzzle') : continent ? 'Continent' : 'Collect The Country'}</span>
         <span className={styles.contenu}>
-          {cartes} {noel ? 'pièces' : cartes > 1 ? 'cartes' : 'carte'}
+          {cartes} {puzzle ? 'pièces' : cartes > 1 ? 'cartes' : 'carte'}
         </span>
       </div>
       <div className={styles.reflet} />

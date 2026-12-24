@@ -525,8 +525,9 @@ button.carte:hover {
   transition: width 0.4s ease-out;
 }
 
-/* Camp privé de gain d'éclairs (carte Nerd originel). */
-.gel {
+/* Camp privé de gain d'éclairs (carte Nerd originel), ou pièces doublées (carte Banque). */
+.gel,
+.banque {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: #2f5d73;
@@ -534,6 +535,11 @@ button.carte:hover {
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.banque {
+  background: #e9bd4a;
+  color: #2a1a00;
 }
 
 .degats {

@@ -152,6 +152,8 @@ export type PartieCampagne = {
   dejaFini: boolean;
   /** Meilleur nombre d'étoiles déjà obtenu à ce niveau (0 s'il n'est pas réussi). */
   record: number;
+  /** Le même depuis DEBUT_SUCCES_140 : le battre compte pour le succès Perfectionniste. */
+  recordRecent: number;
   onSuivant: (() => void) | null;
   onRejouer: () => void;
 };
@@ -904,6 +906,7 @@ export function Partie({
           Détruites {moi.cimetiere.length}
           {moi.objets.length > 0 && ` · Objets ${moi.objets.length}`}
         </span>
+        {moi.banque && <span className={styles.banque}>Pièces ×2</span>}
         <button type="button" className={styles.aideBouton} onClick={() => setAide(true)} aria-label="Aide et historique du combat">
           Aide<span className={styles.long}> et historique</span>
         </button>
@@ -1014,6 +1017,7 @@ export function Partie({
           raison={partie.raison}
           detruites={partie.cotes.joueur.cimetiere.length}
           campagne={campagne}
+          banque={partie.cotes.joueur.banque}
           onQuitter={onQuitter}
         />
       )}
@@ -1029,6 +1033,7 @@ export function Partie({
           battues={partie.cotes.bot.cimetiere.length}
           perdues={partie.cotes.joueur.cimetiere.length}
           adversesVivantes={survivantes(partie.cotes.bot)}
+          banque={partie.cotes.joueur.banque}
           onQuitter={onQuitter}
         />
       )}

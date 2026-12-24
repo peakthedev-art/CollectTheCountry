@@ -2,9 +2,12 @@
  * Campagne solo : le serveur signe le début d'un niveau (seulement si le précédent est réussi) puis
  * la victoire et ses étoiles. Chaque étoile n'est payée qu'une fois : la première victoire rapporte les
  * pièces de ses étoiles (et le pack éventuel), une victoire rejouée n'est signée que si elle bat le
- * record, et ne rapporte que les étoiles nouvelles.
+ * record, et ne rapporte que les étoiles nouvelles. Exception : une victoire qui bat seulement le record
+ * depuis DEBUT_SUCCES_140 est signée sans rien rapporter, pour le succès Perfectionniste.
  */
 import { etoilesValides, niveauValide, piecesNiveau, recompenseNiveau } from '../../src/entities/marche/campagne.js';
+import { DEBUT_SUCCES_140 } from '../../src/entities/marche/succes.js';
+import { FOIS_BANQUE } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
 import { hasardDe, identifiantAleatoire } from './tirage.js';
 import {
@@ -20,6 +23,7 @@ import {
 } from './commun.js';
 import { JETON_NIVEAU, NIVEAU } from './evenements.js';
 import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
+import { lireBanque } from './secrete.js';
 import type { JetonNiveau, Niveau, Ouverture, Signe } from '../../src/shared/evenements.js';
 
 /** Une victoire de niveau n'est acceptée qu'après ce délai depuis le début de la partie. */
@@ -52,9 +56,14 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
   if (!lus.ok) return lus;
   if (lus.liste.some((n) => n.partie === jeton.id)) return refus(409, 'deja', 'Cette partie est déjà enregistrée.');
 
-  const record = Math.max(0, ...lus.liste.filter((n) => n.niveau === jeton.niveau).map(etoilesDe));
+  const reussites = lus.liste.filter((n) => n.niveau === jeton.niveau);
+  const record = Math.max(0, ...reussites.map(etoilesDe));
+  const recordRecent = Math.max(0, ...reussites.filter((n) => n.date >= DEBUT_SUCCES_140).map(etoilesDe));
   if (record === 0 && jeton.niveau > 1 && !lus.liste.some((n) => n.niveau === jeton.niveau - 1)) return verrouille();
-  if (etoiles <= record) return refus(409, 'deja', 'Pas mieux que votre record.');
+  if (etoiles <= record && (heure < DEBUT_SUCCES_140 || etoiles <= recordRecent)) return refus(409, 'deja', 'Pas mieux que votre record.');
+
+  const jouee = await lireBanque(cle, corps.banque, jeton.date);
+  if (!jouee.ok) return jouee;
 
   const recompense = recompenseNiveau(jeton.niveau, etoiles, record);
   const hasard = await hasardDe(cle, ['niveau', jeton.id]);
@@ -67,16 +76,18 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
     partie: jeton.id,
     debut: jeton.date,
     niveau: jeton.niveau,
-    pieces: recompense.pieces,
+    pieces: recompense.pieces * (jouee.banque ? FOIS_BANQUE : 1),
     ouverture: pack.ouverture?.id ?? null,
     etoiles,
+    ...(jouee.banque && { banque: true as const }),
   };
   return { ok: true, niveau: { ...niveau, sig: await signer(cle, NIVEAU.type, niveau) }, ...pack };
 }
 
 /**
  * Contrôle à l'export : une partie enregistrée une fois, délai minimal, niveaux réussis dans l'ordre,
- * chaque victoire bat le record et ne paie que les étoiles nouvelles, pack relié à la première.
+ * chaque victoire bat le record et ne paie que les étoiles nouvelles, pack relié à la première ;
+ * celles qui ne battent que le record depuis DEBUT_SUCCES_140 ne rapportent rien.
  * Victoires d'avant le paiement par étoile acceptées : première au tarif 1 ★, records sans pièces.
  */
 export function controlerNiveaux(
@@ -87,17 +98,25 @@ export function controlerNiveaux(
   const parties = new Set<string>();
   const premieres = new Map<number, Niveau>();
   const records = new Map<number, number>();
+  const recordsRecents = new Map<number, number>();
   for (const n of niveaux) {
     if (parties.has(n.partie)) return incoherent('Une partie de campagne est enregistrée deux fois.');
     parties.add(n.partie);
     if (dureeDe(n) < DUREE_MIN) return incoherent('Niveau fini trop vite.');
     const record = records.get(n.niveau) ?? 0;
     const etoiles = etoilesDe(n);
-    if (etoiles <= record) return incoherent('Un niveau est récompensé deux fois.');
+    const recente = n.date >= DEBUT_SUCCES_140;
+    const batRecent = recente && etoiles > (recordsRecents.get(n.niveau) ?? 0);
+    if (batRecent) recordsRecents.set(n.niveau, etoiles);
+    if (etoiles <= record) {
+      if (!batRecent || n.pieces !== 0 || n.ouverture !== null) return incoherent('Un niveau est récompensé deux fois.');
+      continue;
+    }
     records.set(n.niveau, etoiles);
     const attendu = recompenseNiveau(n.niveau, etoiles, record);
     const ancienTarif = record === 0 ? piecesNiveau(n.niveau, 1) : 0;
-    if (n.pieces !== attendu.pieces && n.pieces !== ancienTarif) return incoherent('Récompense de niveau incorrecte.');
+    const juste = n.banque ? n.pieces === attendu.pieces * FOIS_BANQUE : n.pieces === attendu.pieces || n.pieces === ancienTarif;
+    if (!juste) return incoherent('Récompense de niveau incorrecte.');
     if (record > 0) {
       if (n.ouverture !== null) return incoherent('Un niveau est récompensé deux fois.');
       continue;

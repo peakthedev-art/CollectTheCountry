@@ -19,7 +19,7 @@ export type Puzzle = {
 
 export type CartePiece = {
   type: 'piece';
-  /** Numéro de la pièce, de gauche à droite puis de haut en bas (N01 à N25). */
+  /** Numéro de la pièce, de gauche à droite puis de haut en bas (N01 à N25, A01 à A49). */
   id: string;
   nom: string;
   puzzle: string;
@@ -39,7 +39,17 @@ export const PUZZLE_NOEL: Puzzle = {
   carte: 'S1',
 };
 
-export const PUZZLES: readonly Puzzle[] = [PUZZLE_NOEL];
+export const PUZZLE_NOUVEL_AN: Puzzle = {
+  id: 'nouvel-an',
+  nom: 'Puzzle du Nouvel An',
+  prefixe: 'A',
+  image: '/puzzles/nouvel-an.svg',
+  cote: 7,
+  carte: 'S3',
+};
+
+/** Dans l'ordre des pages de l'album puzzle : les nouveaux à la fin. */
+export const PUZZLES: readonly Puzzle[] = [PUZZLE_NOEL, PUZZLE_NOUVEL_AN];
 
 export const piecesDe = (p: Puzzle): CartePiece[] =>
   Array.from({ length: p.cote * p.cote }, (_, i) => ({

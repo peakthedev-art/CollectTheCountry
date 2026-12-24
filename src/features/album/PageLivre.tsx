@@ -24,7 +24,7 @@ const nomContinent = (id: Continent) => CONTINENTS.find((c) => c.id === id)?.nom
 /** Cartes à réunir pour un continent : ses pays et sa carte continent. */
 const cartesDuContinent = (id: Continent) => [...PAYS, ...CARTES_CONTINENT].filter((c) => c.continent === id);
 
-function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
+export function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
   return (
     <div className={styles.progression}>
       <p>

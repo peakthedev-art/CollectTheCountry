@@ -17,16 +17,17 @@
  * acheter      article, packs, historique  achat au Marché : solde vérifié (+ ouverture du pack)
  * recompense   packs, recompenses       récompense du jour (minuit à Paris) : pièces ou pack
  * partie                                jeton signé de début de partie contre le bot
- * victoire     partie, survivantes, battues, victoires, defaites
+ * victoire     partie, survivantes, battues, victoires, defaites, banque
  *                                       super pack, pièces et trophées (un résultat par jeton)
+ *                                       `banque` : ouverture signée de la carte Banque, si elle a servi (pièces doublées)
  * defaite      partie, perdues, adversesVivantes, victoires, defaites
  *                                       trophées perdus (un résultat par jeton)
  * niveau-debut niveau, niveaux          jeton d'un niveau de campagne (le précédent réussi)
- * niveau       partie, etoiles, niveaux victoire de campagne : récompense ou record d'étoiles
+ * niveau       partie, etoiles, niveaux, banque victoire de campagne : récompense ou record d'étoiles
  * succes       categorie, palier, curiosites, packs, ouvertures, historique
  *                                       badge de succès : objectif recalculé, pièces ou pack
  * route        seuil, packs, historique palier de la route des trophées : record recalculé, pièces ou pack
- * secrete      packs, succes            carte secrète, une fois ses badges débloqués
+ * secrete      carte, packs, succes     carte secrète : Nerd originel (badges vérifiés) ou Banque
  * ameliorer    objet, packs, ouvertures, historique  une étoile de plus : doublons sacrifiés, solde vérifié
  * quete        quete, packs, ouvertures, historique  quête du jour : objectif recompté, pièces ou pack
  * exporter     profil, packs, ouvertures, historique, preferences

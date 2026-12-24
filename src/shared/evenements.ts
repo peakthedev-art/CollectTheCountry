@@ -40,6 +40,8 @@ export type Victoire = {
   ouverture: string;
   pieces: number;
   trophees?: number;
+  /** Carte Banque utilisée : pièces doublées. */
+  banque?: true;
 };
 /** Défaite contre le bot : trophées perdus (nombre négatif). */
 export type Defaite = { id: string; date: string; partie: string; debut: string; trophees: number };
@@ -54,6 +56,8 @@ export type Niveau = {
   ouverture: string | null;
   /** 1 à 3 (absent des niveaux réussis avant les étoiles : 1). */
   etoiles?: number;
+  /** Carte Banque utilisée : pièces doublées. */
+  banque?: true;
 };
 
 export type OuvertureSignee = Signe<Ouverture>;
@@ -96,6 +100,7 @@ export const texte: Champ = (v) => typeof v === 'string';
 export const instant: Champ = (v) => typeof v === 'string' && ISO.test(v);
 export const entier: Champ = (v) => Number.isInteger(v);
 const jourParis: Champ = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const vrai: Champ = (v) => v === true;
 const texteOuNull: Champ = (v) => v === null || typeof v === 'string';
 export const optionnel =
   (champ: Champ): Champ =>
@@ -138,6 +143,7 @@ export const VICTOIRE: Forme<Victoire> = {
   ouverture: texte,
   pieces: entier,
   trophees: optionnel(entier),
+  banque: optionnel(vrai),
 };
 export const DEFAITE: Forme<Defaite> = { id: texte, date: instant, partie: texte, debut: instant, trophees: entier };
 export const NIVEAU: Forme<Niveau> = {
@@ -149,6 +155,7 @@ export const NIVEAU: Forme<Niveau> = {
   pieces: entier,
   ouverture: texteOuNull,
   etoiles: optionnel(entier),
+  banque: optionnel(vrai),
 };
 
 /** Recopie les champs de la forme dans son ordre (un champ optionnel absent reste absent), signature en dernier. */

@@ -28,7 +28,7 @@
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
 import { coutUtilisation, DEFENSE_MIN, estCarteSpeciale, estContinent, utilisableParId, rareteDe, RENFORT_CONTINENT, type EtoilesObjets, type IdObjet, type IdUtilisable, type Rarete } from '@/entities/pays';
-import { BONUS_REVEILLON, estCarteObjet, puissance, TOURS_SANS_ECLAIRS } from '@/entities/pays/objets';
+import { BONUS_NOUVEL_AN, BONUS_REVEILLON, estCarteObjet, puissance, TOURS_SANS_ECLAIRS } from '@/entities/pays/objets';
 import { BONUS_CONTINENT, continentsBonus, coutCarte, COUT_PLACEMENT_MAX, defenseCarte, imageCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 
 export type Camp = 'joueur' | 'bot';
@@ -95,6 +95,8 @@ type Cote = {
   tours: number;
   /** Prochains tours sans gain d'éclairs (carte Nerd originel de l'adversaire). */
   gel: number;
+  /** Carte Banque utilisée : la victoire rapporte deux fois plus de pièces. */
+  banque: boolean;
   /** Objets et carte spéciale pas encore utilisés. */
   objets: IdUtilisable[];
   /** Objets utilisés, morts dans la défausse jusqu'à la fin de la partie. */
@@ -316,6 +318,7 @@ export function creerPartie(
     cimetiere: [],
     tours: 0,
     gel: 0,
+    banque: false,
     objets: [...objets[camp]],
     objetsMorts: [],
     etoiles: etoiles[camp],
@@ -647,7 +650,7 @@ export const forceObjet = (cote: Pick<Cote, 'etoiles'>, id: IdObjet): number => 
 const defenseRendue = (max: number, pourcent: number): number => Math.max(1, Math.round((max * pourcent) / 100));
 
 /** Nombre de cartes à choisir avant qu'un objet agisse. */
-export const CARTES_A_CHOISIR: Record<IdUtilisable, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1, S1: 0, S2: 0 };
+export const CARTES_A_CHOISIR: Record<IdUtilisable, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1, S1: 0, S2: 0, S3: 0, S4: 0 };
 
 /** Cartes qu'un objet peut viser : la première à choisir, ou la seconde si `premiere` l'est déjà. */
 export function ciblesObjet(partie: Partie, camp: Camp, objet: IdUtilisable, premiere: string | null = null): CarteEnJeu[] {
@@ -727,7 +730,10 @@ export function obstacleObjet(partie: Partie, camp: Camp, objet: IdUtilisable): 
       return cote.cimetiere.length > 0 ? null : 'Votre défausse est vide.';
     case 'S1':
       return surPlateau(cote).length > 0 ? null : 'Vous n’avez aucune carte sur le plateau.';
+    case 'S3':
+      return surPlateau(cote).some((c) => c.rarete !== 'continent') ? null : 'Aucune de vos cartes du plateau ne peut attaquer.';
     case 'S2':
+    case 'S4':
       return null;
     default:
       return ciblesObjet(partie, camp, objet).length > 0 ? null : 'Aucune carte à viser.';
@@ -868,6 +874,18 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdUtilisable, c
         effet(camp, c.uid, 'soin', BONUS_REVEILLON);
       }
       detail = `+${BONUS_REVEILLON} 🛡 à toutes ${camp === 'joueur' ? 'vos cartes' : 'les cartes du bot'} du plateau`;
+      break;
+    case 'S3':
+      // Une carte continent n'attaque jamais : rien à lui ajouter.
+      for (const c of surPlateau(cote).filter((x) => x.rarete !== 'continent')) {
+        c.pouvoir += BONUS_NOUVEL_AN;
+        effet(camp, c.uid, 'soin', BONUS_NOUVEL_AN);
+      }
+      detail = `+${BONUS_NOUVEL_AN} ⚔ à toutes ${camp === 'joueur' ? 'vos cartes' : 'les cartes du bot'} du plateau`;
+      break;
+    case 'S4':
+      cote.banque = true;
+      detail = 'pièces doublées en cas de victoire';
       break;
     case 'S2':
       adverse.gel = TOURS_SANS_ECLAIRS;

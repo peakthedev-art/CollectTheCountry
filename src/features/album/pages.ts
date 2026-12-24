@@ -49,17 +49,9 @@ export function vueDeCarte(vues: Vue[], paysId: string): number {
   return Math.max(0, i);
 }
 
-export function vueDeContinent(vues: Vue[], continent: Continent): number {
+function vueDeContinent(vues: Vue[], continent: Continent): number {
   const i = vues.findIndex((v) => v.some((p) => p.type === 'intro' && p.continent === continent));
   return Math.max(0, i);
-}
-
-export function vueDesObjets(vues: Vue[]): number {
-  return Math.max(0, vues.findIndex((v) => v.some((p) => p.type === 'introObjets')));
-}
-
-export function vueDesSpeciales(vues: Vue[]): number {
-  return Math.max(0, vues.findIndex((v) => v.some((p) => p.type === 'introSpeciales')));
 }
 
 /** Section de l'album (onglet actif) à laquelle appartient une vue. */

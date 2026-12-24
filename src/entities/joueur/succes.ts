@@ -1,9 +1,9 @@
 /** Succès du joueur : mesures recalculées comme le serveur les calcule, et badges prêts à débloquer. */
-import { TOTAL_PAYS } from '../pays';
+import { PAYS } from '../pays';
 import { atteint, CATEGORIES_SUCCES, mesurer, paliersObtenus, PALIERS, type Mesures } from '../marche/succes';
 import { curiosites, type DonneesJoueur } from './store';
 
-export const mesuresJoueur = (d: DonneesJoueur): Mesures => mesurer(d.ouvertures, d, curiosites(d), TOTAL_PAYS);
+export const mesuresJoueur = (d: DonneesJoueur): Mesures => mesurer(d.ouvertures, d, curiosites(d), PAYS);
 
 /** Catégories dont le prochain badge est atteint mais pas encore débloqué. */
 export function badgesAReclamer(d: DonneesJoueur, mesures: Mesures = mesuresJoueur(d)): number {

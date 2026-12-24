@@ -14,7 +14,7 @@ import type { Rarete } from '../pays/rarete.js';
 import type { Continent } from '../pays/types.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
-import { articleParId, PIECES_PAR_SURVIVANTE, SURVIVANTES_MAX } from './catalogue.js';
+import { articleParId, SURVIVANTES_MAX, survivantesDe } from './catalogue.js';
 import { jourDe } from './recompenses.js';
 import { TROPHEES_PAR_CARTE_EN_VIE } from './trophees.js';
 
@@ -230,7 +230,7 @@ export function mesurerQuetes(
   const victoires = duJour(h.victoires);
   const exemplaires = new Map<string, number>();
   for (const id of cartes) if (infosDe(id)) exemplaires.set(id, (exemplaires.get(id) ?? 0) + 1);
-  const enVie = victoires.map((v) => Math.min(SURVIVANTES_MAX, Math.floor(v.pieces / PIECES_PAR_SURVIVANTE)));
+  const enVie = victoires.map(survivantesDe);
 
   let serie = 0;
   let suite = 0;

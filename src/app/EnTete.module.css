@@ -276,6 +276,10 @@
   margin-left: auto;
 }
 
+.zonePieces {
+  position: relative;
+}
+
 .pieces {
   display: inline-flex;
   align-items: center;
@@ -283,9 +287,12 @@
   padding: 0.25rem 0.5rem;
   border-radius: var(--rayon-petit);
   color: var(--texte);
+  border: 0;
+  background: transparent;
+  font: inherit;
   font-family: var(--police-titre);
   font-weight: 800;
-  text-decoration: none;
+  cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
 
@@ -304,6 +311,58 @@
   from {
     transform: scale(1.25);
   }
+}
+
+/* La pièce tremble sous les clics, de plus en plus fort. */
+.secousse {
+  display: inline-flex;
+  animation: secousse 0.35s ease-out;
+}
+
+@keyframes secousse {
+  20%,
+  60% {
+    transform: translateX(calc(-1 * var(--force))) rotate(-12deg);
+  }
+  40%,
+  80% {
+    transform: translateX(var(--force)) rotate(12deg);
+  }
+}
+
+/* Ce que répondent les pièces : bulle sous le bouton. */
+.bulle {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 12;
+  width: max-content;
+  max-width: min(260px, 70vw);
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  animation: deroule 0.18s ease-out;
+}
+
+.bulle::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 24px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--bordure);
+  border-right: 0;
+  border-bottom: 0;
+  background: inherit;
+  transform: rotate(45deg);
 }
 
 /* Nombre de badges prêts à débloquer. */
@@ -331,6 +390,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .solde,
+  .secousse,
+  .bulle,
   .menu {
     animation: none;
   }

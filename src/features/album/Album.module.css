@@ -1,5 +1,9 @@
 /* ---------- Mise en page : onglets, livre, navigation ---------- */
 .scene {
+  --reliure: #672726;
+  --reliure-claire: #6f2b29;
+  --reliure-sombre: #5c2221;
+  --reliure-bord: #4a1f1e;
   display: grid;
   grid-template-areas: 'onglets' 'livre' 'navigation';
   gap: 1rem;
@@ -19,6 +23,25 @@
   overflow-x: auto;
   max-width: 100%;
   padding-bottom: 0.25rem;
+}
+
+/* Album puzzle : reliure bleu de Prusse, pages bleutées. */
+.scene[data-couleur='puzzles'] {
+  --reliure: #20506e;
+  --reliure-claire: #27607f;
+  --reliure-sombre: #1a4260;
+  --reliure-bord: #12304a;
+  --page: #2a3a46;
+  --accent: #8cc4e2;
+  --accent-fort: #b5dcf0;
+  --sur-accent: #0f2431;
+}
+
+:global([data-theme='clair']) .scene[data-couleur='puzzles'] {
+  --page: #e6eef0;
+  --accent: #27607f;
+  --accent-fort: #1a4260;
+  --sur-accent: #ffffff;
 }
 
 /* Sur ordinateur : onglets sur la tranche du livre. */
@@ -111,7 +134,7 @@
   display: flex;
   perspective: 2400px;
   border-radius: 6px;
-  box-shadow: 0 0 0 6px #4a1f1e, 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 6px var(--reliure-bord), 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 .cote {
@@ -262,8 +285,8 @@
   border-radius: 4px 10px 10px 4px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
-    linear-gradient(160deg, #6f2b29, #5c2221 70%);
-  background-color: #672726;
+    linear-gradient(160deg, var(--reliure-claire), var(--reliure-sombre) 70%);
+  background-color: var(--reliure);
   box-shadow:
     inset 10px 0 12px -6px rgba(0, 0, 0, 0.6),
     0 16px 40px rgba(0, 0, 0, 0.5);
@@ -274,7 +297,7 @@
   position: absolute;
   inset: 0;
   border-radius: 10px 4px 4px 10px;
-  background: linear-gradient(90deg, #5c2221, #6f2b29);
+  background: linear-gradient(90deg, var(--reliure-sombre), var(--reliure-claire));
   box-shadow: inset -10px 0 14px -6px rgba(0, 0, 0, 0.6);
   transform: rotateY(180deg);
 }
@@ -394,7 +417,7 @@
   z-index: 1;
   border: 2px solid #e2c98f;
   border-radius: 6px;
-  box-shadow: inset 0 0 0 6px #672726, inset 0 0 0 7px rgba(226, 201, 143, 0.6);
+  box-shadow: inset 0 0 0 6px var(--reliure), inset 0 0 0 7px rgba(226, 201, 143, 0.6);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -432,7 +455,7 @@
   border: 0;
   border-radius: var(--rayon-petit);
   background: #e2c98f;
-  color: #3a1514;
+  color: var(--reliure-bord);
   font-weight: 700;
   cursor: pointer;
 }

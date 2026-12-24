@@ -16,4 +16,10 @@ export type NomIcone =
   | 'cible'
   | 'crane'
   | 'pose'
-  | 'etoile';
+  | 'etoile'
+  | 'parchemin'
+  | 'calendrier'
+  | 'bouclier'
+  | 'recyclage'
+  | 'enclume'
+  | 'avion';

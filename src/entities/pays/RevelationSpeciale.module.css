@@ -20,6 +20,15 @@
   background: radial-gradient(circle at 50% 45%, #174a33, #06120c 75%);
 }
 
+.scene[data-speciale='S3'] {
+  background: radial-gradient(circle at 50% 45%, #2b5468, #0d1826 75%);
+}
+
+.scene[data-speciale='S4'] {
+  --lueur: #f7d873;
+  background: radial-gradient(circle at 50% 45%, #6b4a1c, #1a1208 75%);
+}
+
 .scene[open] {
   display: flex;
   flex-direction: column;

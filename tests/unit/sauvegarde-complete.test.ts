@@ -65,7 +65,8 @@ async function jouerUneJournee(combats: number) {
     avancer(MIN);
     if (i === 0) store.enregistrer('defaites', (await api.demanderDefaite(partie, { perdues: 3, adversesVivantes: 1 })).defaite);
     else {
-      const r = await api.demanderVictoire(partie, { survivantes: 5, battues: 5 });
+      const r = await api.demanderVictoire(partie, { survivantes: 5, battues: 5, banque: i % 2 === 1 });
+      expect(r.victoire.pieces).toBe(i % 2 === 1 ? 3000 : 1500);
       store.enregistrer('victoires', r.victoire, r.ouverture);
     }
   }
@@ -81,6 +82,10 @@ async function jouerUneJournee(combats: number) {
 async function toutFaire() {
   store.definirPacks((await api.demanderNouveauJoueur()).packs);
   store.modifierProfil({ prenom: 'Zoé "🌍" \\', theme: 'clair' });
+  store.enregistrerCarte((await api.demanderSecrete('S4')).ouverture);
+  store.enregistrerCarte((await api.demanderSecrete('S4')).ouverture);
+  expect(store.obtenirDonnees().ouvertures).toHaveLength(1);
+  avancer(1000);
   for (let jour = 0; jour < 10; jour++) {
     await jouerUneJournee(30);
     vi.setSystemTime(Date.parse(jourDe(Date.now())) + 32 * 60 * MIN);
@@ -89,7 +94,7 @@ async function toutFaire() {
     for (const etoiles of n === 1 ? [1, 3] : [2]) {
       const { partie } = await api.demanderDebutNiveau(n);
       avancer(MIN);
-      const r = await api.demanderNiveau(partie, etoiles);
+      const r = await api.demanderNiveau(partie, etoiles, n % 2 === 0);
       store.enregistrer('niveaux', r.niveau, r.ouverture);
     }
   }
@@ -109,6 +114,7 @@ async function toutFaire() {
   store.enregistrer('achats', { ...cadeau, sig: await signer(CLE, 'achat', cadeau) });
   expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 15_000);
   await acheter('pack-noel');
+  await acheter('pack-nouvel-an');
   await acheter('pack-continent');
   while (soldePieces(store.obtenirDonnees()) > 60_000) await acheter('mega-pack');
 
@@ -151,7 +157,7 @@ async function toutFaire() {
     }
   }
   avancer(1000);
-  await tenter(async () => store.enregistrerCarte((await api.demanderSecrete()).ouverture));
+  await tenter(async () => store.enregistrerCarte((await api.demanderSecrete('S2')).ouverture));
 
   // Préférences : toutes différentes des valeurs de départ.
   store.choisirSkinPack(SKINS.find((s) => s.prix > 0)!.id);

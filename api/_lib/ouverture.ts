@@ -6,7 +6,7 @@ import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { articleParId, CARTES_MAX, type ArticlePack } from '../../src/entities/marche/catalogue.js';
 import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, estCarteSpeciale } from '../../src/entities/pays/objets.js';
-import { estCartePiece } from '../../src/entities/pays/puzzles.js';
+import { estCartePiece, pieceParId } from '../../src/entities/pays/puzzles.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire, tirerPack, type Hasard } from './tirage.js';
 import { incoherent, lireListe, refus, type Contexte, type Json, type Refus, type Sorte } from './commun.js';
@@ -79,7 +79,7 @@ export function relierPack(
   if (article?.type !== 'pack' || !o || o.date !== date || !tailleConnue(article, o.cartes.length) || reliees.has(o.id)) {
     return false;
   }
-  if (o.cartes.some(estCarteSpeciale) || o.cartes.every(estCartePiece) !== (article.puzzle !== undefined)) {
+  if (o.cartes.some(estCarteSpeciale) || o.cartes.some((c) => pieceParId(c)?.puzzle !== article.puzzle)) {
     return false;
   }
   reliees.add(o.id);

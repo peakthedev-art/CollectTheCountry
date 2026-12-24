@@ -1,9 +1,10 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { Piece } from '@/shared/Piece';
 import { CarteSpecialeVue } from './CarteSpeciale';
 import type { CarteSpeciale } from './objets';
 import styles from './RevelationSpeciale.module.css';
 
-/** Pluie de chiffres (carte secrète) ou de neige (Noël) : colonnes fixes, seul leur départ varie. */
+/** Pluie de chiffres (Nerd originel), de neige (Noël), d'étincelles (Nouvel An) ou de pièces (Banque) : colonnes fixes, seul leur départ varie. */
 const COLONNES = Array.from({ length: 18 }, (_, i) => ({
   place: (i * 100) / 18 + ((i * 37) % 5),
   retard: ((i * 53) % 30) / 10,
@@ -38,7 +39,7 @@ export function RevelationSpeciale({ carte, texte, onFermer }: { carte: CarteSpe
             key={i}
             style={{ '--place': `${c.place}%`, '--retard': `${c.retard}s`, '--duree': `${c.duree}s` } as CSSProperties}
           >
-            {carte.id === 'S2' ? CHIFFRES.slice(i % 12, (i % 12) + 14) : '❄'}
+            {carte.id === 'S2' ? CHIFFRES.slice(i % 12, (i % 12) + 14) : carte.id === 'S4' ? <Piece taille="1.8em" /> : carte.id === 'S3' ? '✦' : '❄'}
           </span>
         ))}
       </div>

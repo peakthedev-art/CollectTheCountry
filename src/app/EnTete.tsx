@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { soldePieces } from '@/entities/joueur/collection';
 import { quetesAReclamer, useQuetes } from '@/entities/joueur/quetes';
 import { badgesAReclamer } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { nombre } from '@/shared/format';
 import { Logo } from '@/shared/Logo';
-import { Piece } from '@/shared/Piece';
+import { BoutonPieces } from './BoutonPieces';
 import styles from './EnTete.module.css';
 
 /** Les 5 espaces du jeu : onglets sur ordinateur, dans le menu burger sur téléphone. */
@@ -22,7 +20,6 @@ const classeOnglet = ({ isActive }: { isActive: boolean }) => (isActive ? `${sty
 
 export function EnTete() {
   const joueur = useJoueur();
-  const pieces = soldePieces(joueur);
   const badges = badgesAReclamer(joueur);
   const quetes = quetesAReclamer(useQuetes());
   const aReclamer = badges + quetes;
@@ -78,14 +75,7 @@ export function EnTete() {
           </nav>
 
           <div className={styles.outils}>
-            <Link to="/marche" className={styles.pieces} title="Vos pièces : à dépenser au Marché">
-              {/* La clé relance la petite animation à chaque changement. */}
-              <span key={pieces} className={styles.solde}>
-                <Piece taille="1.25em" />
-                {nombre(pieces)}
-              </span>
-              <span className="visuellement-cache"> pièces</span>
-            </Link>
+            <BoutonPieces />
             <button
               type="button"
               className={styles.burger}

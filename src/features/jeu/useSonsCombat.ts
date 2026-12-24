@@ -28,6 +28,8 @@ const SONS_OBJETS: Record<IdUtilisable, SonObjet> = {
   O9: 'medecins',
   S1: 'reveillon',
   S2: 'nerd',
+  S3: 'nouvelan',
+  S4: 'banque',
 };
 
 /** Moment où une carte détruite se brise dans l'animation `detruite` (Partie.module.css), en secondes. */

@@ -251,6 +251,104 @@ const DESSINS: Record<NomIcone, ReactNode> = {
       <path d="M22 26.5l-9 .6" stroke="#fffbe6" strokeWidth="2.4" strokeLinecap="round" />
     </>
   ),
+  parchemin: (
+    <>
+      <path d="M13 9h36v40a7 7 0 0 1-7 7H18a5 5 0 0 1-5-5z" fill="#f3e6c4" {...trait} />
+      <path d="M43 10.3h4.8V49a6 6 0 0 1-6 5.7H34c7-8 10-24 9-44.4z" fill="#cdb57f" />
+      <path d="M13 9c-6-4-11 0-9 5 1 3 5 3 9 3zM22 56c-6 6-15 2-14-5h34c-1 6 2 8 6 5-1 4-3 5-6 5H19" fill="#e0c88f" {...trait} />
+      {[19, 29, 39].map((y, i) => (
+        <g key={y}>
+          <rect x="18" y={y - 3.5} width="7.5" height="7.5" rx="1.5" fill="#fbf6e6" stroke={ENCRE} strokeWidth="1.7" />
+          {i < 2 && <path d={`M19 ${y}l2.5 3 5.5-7`} fill="none" stroke="#2f8a5f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
+          <path d={`M30 ${y}h11`} stroke="#8a5a35" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M48 44l-4 15 6-3 5 4-1-15z" fill="#93301f" {...trait} strokeWidth="1.8" />
+      <circle cx="50" cy="41" r="8.5" fill="#d6492f" {...trait} />
+      <path d={etoile(50, 41.3, 4.8)} fill="#f7d873" />
+    </>
+  ),
+  calendrier: (
+    <>
+      <rect x="7" y="11" width="50" height="48" rx="5" fill="#fbf6e6" {...trait} />
+      <path d="M50 26h5.7v28a3.7 3.7 0 0 1-3.7 3.7H18C36 55 47 45 50 26z" fill="#d8caa6" />
+      <path d="M12 11h40a5 5 0 0 1 5 5v10H7V16a5 5 0 0 1 5-5z" fill="#d6492f" {...trait} />
+      <path d="M47 12.2h5a3.8 3.8 0 0 1 3.8 3.8v8.8H40c4-3 6.5-7 7-12.6z" fill="#93301f" />
+      <path d="M11 18c0-2 1-3 3-3" fill="none" stroke="#f5a48f" strokeWidth="2.2" strokeLinecap="round" />
+      {[19, 45].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 6v11`} stroke={ENCRE} strokeWidth="6.5" strokeLinecap="round" />
+          <path d={`M${x} 6v11`} stroke="#dfe6ea" strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      ))}
+      {[[13, 32], [23, 32], [33, 32], [43, 32], [13, 43], [23, 43]].map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="7" height="7" rx="1.5" fill="#5a9a87" stroke={ENCRE} strokeWidth="1.4" />
+      ))}
+      <circle cx="43" cy="47" r="10" fill="#e9bd4a" {...trait} />
+      <path d="M38 47l4 4 7-8" fill="none" stroke={ENCRE} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  bouclier: (
+    <>
+      <path d="M32 3c8 5 16 7 25 7 1 24-6 41-25 51C13 51 6 34 7 10c9 0 17-2 25-7z" fill="#e9bd4a" {...trait} />
+      <path d="M32 9c6.5 3.8 13 5.5 19.8 5.9C52 34 46 47.5 32 55.5 18 47.5 12 34 12.2 14.9 19 14.5 25.5 12.8 32 9z" fill="#3f7fae" stroke={ENCRE} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M32 9c6.5 3.8 13 5.5 19.8 5.9C52 34 46 47.5 32 55.5z" fill="#29587d" />
+      <path d="M16 18.5c4.5-.5 8-1.5 11-3" fill="none" stroke="#a9d0ea" strokeWidth="2.6" strokeLinecap="round" />
+      <path d={etoile(32, 32, 13)} fill="#fbf6e6" {...trait} strokeWidth="2" />
+      <path d="M32 19v13l7.6 10.5L32 38.2zM32 32l12.4-4-7.5 6z" fill="#d8caa6" />
+      {[[32, 6], [10, 13], [54, 13], [14, 37], [50, 37], [32, 58]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="#8f6416" />
+      ))}
+    </>
+  ),
+  recyclage: (
+    <>
+      <rect x="20" y="16" width="24" height="33" rx="3" fill="#fbf6e6" transform="rotate(-9 32 32)" {...trait} />
+      <rect x="21" y="16" width="24" height="33" rx="3" fill="#f3e6c4" transform="rotate(7 32 32)" {...trait} />
+      <circle cx="32.5" cy="32" r="8" fill="#e9bd4a" {...trait} strokeWidth="1.9" />
+      <path d={etoile(32.5, 32.3, 4.8)} fill="#8f6416" />
+      {[0, 180].map((angle) => (
+        <g key={angle} transform={`rotate(${angle} 32 32)`}>
+          <path d="M7 36C5 19 17 7 33 7c6 0 10 1.5 14 4" fill="none" stroke={ENCRE} strokeWidth="10" strokeLinecap="round" />
+          <path d="M42 20l16-1L55 3z" fill="#2f8a5f" {...trait} />
+          <path d="M7 36C5 19 17 7 33 7c6 0 10 1.5 14 4" fill="none" stroke="#2f8a5f" strokeWidth="5.6" strokeLinecap="round" />
+          <path d="M6.5 29C8 16 19 7.5 32 6.5" fill="none" stroke="#8fd0a0" strokeWidth="1.9" strokeLinecap="round" />
+        </g>
+      ))}
+    </>
+  ),
+  enclume: (
+    <>
+      <path d="M15 52h34l5 9H10z" fill="#8a5a35" {...trait} />
+      <path d="M44 53h4.3l3.5 6.7H40z" fill="#5f3b21" />
+      <path d="M3 30h54c0 7-7 11-15 12 0 5 2 8 6 11H18c4-3 6-6 6-11C13 41 5 37 3 30z" fill="#7d8f98" {...trait} />
+      <path d="M55.5 31.2c-1.5 5-7 8.5-14.7 9.6 0 5 1 8 4 11H34c-3-8 4-13 21.5-20.6z" fill="#4c5d66" />
+      <path d="M8 32.5h38" stroke="#dfe6ea" strokeWidth="2.2" strokeLinecap="round" />
+      <g transform="translate(5 4.5) rotate(28 36 16) scale(.92)">
+        <path d="M34 14h26" stroke={ENCRE} strokeWidth="7.5" strokeLinecap="round" />
+        <path d="M34 14h26" stroke="#b27c4d" strokeWidth="3.4" strokeLinecap="round" />
+        <path d="M20 3h15v22H20l-3-4V7z" fill="#dfe6ea" {...trait} />
+        <path d="M29 4.2h4.8v19.6H26c2-5 3-12 3-19.6z" fill="#8f9da5" />
+      </g>
+      <path d="M12 26L5 21M16 21l-4-8M9 29l-7-1" stroke="#f2b72f" strokeWidth="3" strokeLinecap="round" />
+      <path d={etoile(8, 10, 5)} fill="#f7d873" stroke={ENCRE} strokeWidth="1.5" strokeLinejoin="round" />
+    </>
+  ),
+  avion: (
+    <>
+      <g transform="translate(30 36)">
+        <PetitGlobe r={24} contour={ENCRE} />
+      </g>
+      <path d="M5 50C16 66 46 62 55 30" fill="none" stroke={ENCRE} strokeWidth="5" strokeLinecap="round" />
+      <path d="M5 50C16 66 46 62 55 30" fill="none" stroke="#fbf6e6" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="4 5" />
+      <g transform="translate(51 16) rotate(24)" {...trait}>
+        <path d="M-3 0L-17 8v4L-3 8zM3 0l14 8v4L3 8z" fill="#c8452f" />
+        <path d="M-2 14l-7 5v3l7-2zM2 14l7 5v3l-7-2z" fill="#c8452f" />
+        <path d="M0-15c3.5 3 4 8 4 13 0 8-1.5 16-4 23-2.5-7-4-15-4-23 0-5 .5-10 4-13z" fill="#fbf6e6" />
+      </g>
+      <path d="M51 5l-4 9" stroke="#79aed1" strokeWidth="2.6" strokeLinecap="round" />
+    </>
+  ),
 };
 
 /** Icône décorative (le texte à côté dit toujours la même chose), à la taille du texte par défaut. */

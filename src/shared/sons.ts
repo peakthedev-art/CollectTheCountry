@@ -296,7 +296,9 @@ export type SonObjet =
   | 'gaz'
   | 'medecins'
   | 'reveillon'
-  | 'nerd';
+  | 'nerd'
+  | 'nouvelan'
+  | 'banque';
 
 /** Moment où l'attaquant touche sa cible, en secondes. */
 const IMPACT = 0.28;
@@ -421,6 +423,20 @@ export const sonObjet = (type: SonObjet): void =>
         for (let i = 0; i < 10; i++) frottement(ctx, { a: i * 0.055 + hasard(0, 0.02), duree: 0.018, f: hasard(2200, 3400), volume: 0.35 });
         choc(ctx, 0.75, 0.6);
         frappe(ctx, { a: 0.75, f: 180, modes: METAL, duree: 0.5, volume: 0.15 });
+        break;
+      case 'nouvelan':
+        // Une fusée siffle, éclate et crépite, puis deux verres trinquent.
+        for (let i = 0; i < 6; i++) frottement(ctx, { a: i * 0.07, duree: 0.09, f: 900 + i * 420, q: 6, volume: 0.12 });
+        choc(ctx, 0.5, 0.7);
+        papier(ctx, { a: 0.56, duree: 0.6, grains: 26, f: 4200, volume: 0.35 });
+        frappe(ctx, { a: 1.05, f: 1975, modes: CLOCHE, duree: 0.9, volume: 0.06 });
+        frappe(ctx, { a: 1.08, f: 2217, modes: CLOCHE, duree: 0.8, volume: 0.05 });
+        break;
+      case 'banque':
+        // Porte de coffre qui se déverrouille, puis une pluie de pièces.
+        choc(ctx, 0, 0.45);
+        frappe(ctx, { a: 0.02, f: 140, modes: METAL, duree: 0.4, volume: 0.14 });
+        for (let i = 0; i < 12; i++) frappe(ctx, { a: 0.3 + i * 0.07 + hasard(0, 0.03), f: hasard(2300, 3600), modes: METAL, duree: 0.2, volume: 0.05 });
         break;
     }
   });

@@ -16,6 +16,7 @@ import {
   tropheesVictoire,
   TROPHEES_PAR_CARTE_EN_VIE,
 } from '../../src/entities/marche/trophees.js';
+import { FOIS_BANQUE } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
 import { hasardDe, identifiantAleatoire } from './tirage.js';
 import {
@@ -31,6 +32,7 @@ import {
 } from './commun.js';
 import { DEFAITE, JETON_PARTIE, lireHistorique, VICTOIRE } from './evenements.js';
 import { ouvrirPack, relierPack } from './ouverture.js';
+import { lireBanque } from './secrete.js';
 import type { Defaite, JetonPartie, Ouverture, Victoire, Signe } from '../../src/shared/evenements.js';
 
 /** Une victoire n'est offerte qu'après ce délai depuis le début de la partie. */
@@ -66,6 +68,9 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
   const partie = await partieEnCours(contexte, DUREE_MIN);
   if (!partie.ok) return partie;
 
+  const jouee = await lireBanque(cle, corps.banque, partie.jeton.date);
+  if (!jouee.ok) return jouee;
+
   // Une partie donne toujours les mêmes cartes, même redemandée.
   const hasard = await hasardDe(cle, ['victoire', partie.jeton.id]);
   const id = identifiantAleatoire(hasard);
@@ -77,8 +82,9 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
     partie: partie.jeton.id,
     debut: partie.jeton.date,
     ouverture: pack.ouverture.id,
-    pieces: survivantes * PIECES_PAR_SURVIVANTE,
+    pieces: survivantes * PIECES_PAR_SURVIVANTE * (jouee.banque ? FOIS_BANQUE : 1),
     trophees: tropheesVictoire(battues, survivantes),
+    ...(jouee.banque && { banque: true as const }),
   };
   return { ok: true, victoire: { ...victoire, sig: await signer(cle, VICTOIRE.type, victoire) }, ...pack };
 }
@@ -119,7 +125,7 @@ export function controlerParties(
     // Cartes en vie déduites des pièces (barème actuel ou d'avant), trophées cohérents avec elles
     // et 0 à 5 cartes battues.
     const coherente = [PIECES_PAR_SURVIVANTE, PIECES_PAR_SURVIVANTE_AVANT].some((parCarte) => {
-      const enVie = v.pieces / parCarte;
+      const enVie = v.pieces / parCarte / (v.banque ? FOIS_BANQUE : 1);
       return (
         entierEntre(enVie, 1, SURVIVANTES_MAX) &&
         (v.trophees === undefined ||

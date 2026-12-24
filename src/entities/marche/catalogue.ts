@@ -2,6 +2,7 @@
  * Catalogue du Marché, partagé entre le site et api/ (imports avec extension .js).
  * Le serveur ne fait confiance qu'à ce fichier pour les prix et le contenu des packs.
  */
+import { FOIS_BANQUE } from '../pays/objets.js';
 import type { RareteMutation } from '../pays/probabilites.js';
 
 /** Rareté imposée à toutes les cartes d'un pack : celles d'une mutation, ou Ultime (packs de succès). */
@@ -109,10 +110,23 @@ export const PACK_NOEL: ArticlePack = {
   puzzle: 'noel',
 };
 
+/** Pack évènement : des pièces du puzzle du Nouvel An. */
+export const PACK_NOUVEL_AN: ArticlePack = {
+  type: 'pack',
+  id: 'pack-nouvel-an',
+  nom: 'Pack Nouvel An',
+  description: '2 pièces de puzzle',
+  prix: 1000,
+  cartes: 2,
+  rarete: null,
+  puzzle: 'nouvel-an',
+};
+
 const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
   PACK_CONTINENT,
   PACK_NOEL,
+  PACK_NOUVEL_AN,
   ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),
 ];
 
@@ -186,3 +200,8 @@ export const PIECES_PAR_SURVIVANTE = 300;
 /** Pièces par survivante avant leur revalorisation : encore acceptées dans l'historique. */
 export const PIECES_PAR_SURVIVANTE_AVANT = 200;
 export const SURVIVANTES_MAX = 5;
+/** Cartes en vie d'une victoire, déduites de ses pièces (barème actuel ou d'avant, doublées ou non par la carte Banque). */
+export function survivantesDe(v: { pieces: number; banque?: true }): number {
+  const base = v.pieces / (v.banque ? FOIS_BANQUE : 1);
+  return Math.min(SURVIVANTES_MAX, base % PIECES_PAR_SURVIVANTE === 0 ? base / PIECES_PAR_SURVIVANTE : Math.floor(base / PIECES_PAR_SURVIVANTE_AVANT));
+}

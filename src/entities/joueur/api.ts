@@ -129,9 +129,9 @@ export async function demanderQuete(quete: string): Promise<PackOuvert & { quete
   return appeler({ action: 'quete', quete, packs, ouvertures: obtenirDonnees().ouvertures, ...historique() });
 }
 
-/** Carte secrète : le serveur vérifie les badges. */
-export async function demanderSecrete(): Promise<{ ouverture: OuvertureSignee }> {
-  return appeler({ action: 'secrete', packs: await packsDuJoueur(), succes: obtenirDonnees().succes });
+/** Carte secrète : Nerd originel (le serveur vérifie les badges) ou Banque. */
+export async function demanderSecrete(carte: 'S2' | 'S4'): Promise<{ ouverture: OuvertureSignee }> {
+  return appeler({ action: 'secrete', carte, packs: await packsDuJoueur(), succes: obtenirDonnees().succes });
 }
 
 /** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */
@@ -165,15 +165,20 @@ export function demanderPartie(): Promise<{ partie: JetonPartie }> {
   return appeler({ action: 'partie' });
 }
 
+/** Ouverture signée de la carte Banque, à montrer au serveur quand elle a servi. */
+const preuveBanque = (utilisee: boolean): OuvertureSignee | undefined =>
+  utilisee ? obtenirDonnees().ouvertures.find((o) => o.cartes.includes('S4')) : undefined;
+
 /**
  * Super pack, pièces et trophées pour une partie gagnée : `survivantes` cartes encore en vie
- * (200 pièces et 2 trophées chacune), `battues` cartes adverses détruites (1 trophée chacune).
+ * (300 pièces et 2 trophées chacune), `battues` cartes adverses détruites (1 trophée chacune), `banque` : carte
+ * Banque utilisée, pièces doublées.
  */
 export function demanderVictoire(
   partie: JetonPartie,
-  resultat: { survivantes: number; battues: number },
+  { survivantes, battues, banque = false }: { survivantes: number; battues: number; banque?: boolean },
 ): Promise<PackOuvert<OuvertureSignee> & { victoire: VictoireSignee }> {
-  return appeler({ action: 'victoire', partie, ...resultat, ...historique() });
+  return appeler({ action: 'victoire', partie, survivantes, battues, banque: preuveBanque(banque), ...historique() });
 }
 
 /**
@@ -193,6 +198,6 @@ export function demanderDebutNiveau(niveau: number): Promise<{ partie: JetonNive
 }
 
 /** Victoire à un niveau de campagne : récompense (la première fois) ou record d'étoiles. */
-export function demanderNiveau(partie: JetonNiveau, etoiles: number): Promise<PackOuvert & { niveau: NiveauSigne }> {
-  return appeler({ action: 'niveau', partie, etoiles, ...historique() });
+export function demanderNiveau(partie: JetonNiveau, etoiles: number, banque = false): Promise<PackOuvert & { niveau: NiveauSigne }> {
+  return appeler({ action: 'niveau', partie, etoiles, banque: preuveBanque(banque), ...historique() });
 }

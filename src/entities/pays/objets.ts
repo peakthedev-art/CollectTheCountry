@@ -88,7 +88,7 @@ export const CARTES_OBJET: readonly CarteObjet[] = [
  * seules les 2 places d'objets. Elles ont leur page dans l'album et ne comptent pas dans sa progression.
  * Pour en ajouter une : une ligne ici, son dessin (SymboleObjet) et son effet (features/jeu/moteur).
  */
-export type IdSpeciale = 'S1' | 'S2';
+export type IdSpeciale = 'S1' | 'S2' | 'S3' | 'S4';
 
 /** Tout ce qui s'utilise en combat : objets et cartes spéciales. */
 export type IdUtilisable = IdObjet | IdSpeciale;
@@ -107,6 +107,9 @@ export type CarteSpeciale = {
 
 export const BONUS_REVEILLON = 50;
 export const TOURS_SANS_ECLAIRS = 2;
+export const BONUS_NOUVEL_AN = 50;
+/** Pièces de fin de partie multipliées par la carte Banque. */
+export const FOIS_BANQUE = 2;
 
 export const CARTES_SPECIALES: readonly CarteSpeciale[] = [
   {
@@ -123,6 +126,22 @@ export const CARTES_SPECIALES: readonly CarteSpeciale[] = [
     nom: 'Nerd originel',
     description: `L’adversaire ne gagne aucun éclair pendant ses ${TOURS_SANS_ECLAIRS} prochains tours.`,
     cout: 6,
+    obtention: null,
+  },
+  {
+    type: 'speciale',
+    id: 'S3',
+    nom: 'Le nouvel an',
+    description: `Ajoute ${BONUS_NOUVEL_AN} d’attaque à toutes vos cartes du plateau.`,
+    cout: 4,
+    obtention: 'Terminez le puzzle du Nouvel An',
+  },
+  {
+    type: 'speciale',
+    id: 'S4',
+    nom: 'Banque',
+    description: `Si vous gagnez ce combat, il vous rapporte ${FOIS_BANQUE} fois plus de pièces.`,
+    cout: 4,
     obtention: null,
   },
 ];

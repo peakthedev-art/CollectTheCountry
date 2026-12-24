@@ -15,6 +15,7 @@ import { demanderVictoire, type JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { FOIS_BANQUE } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
@@ -33,6 +34,7 @@ export function FinDePartie({
   battues,
   perdues,
   adversesVivantes,
+  banque,
   onQuitter,
 }: {
   gagne: boolean;
@@ -47,12 +49,14 @@ export function FinDePartie({
   perdues: number;
   /** Cartes du bot encore en vie : −2 trophées chacune à la défaite. */
   adversesVivantes: number;
+  /** Carte Banque utilisée : pièces doublées à la victoire. */
+  banque: boolean;
   onQuitter: () => void;
 }) {
-  const pieces = survivantes * PIECES_PAR_SURVIVANTE;
+  const pieces = survivantes * PIECES_PAR_SURVIVANTE * (banque ? FOIS_BANQUE : 1);
   const trophees = gagne ? tropheesVictoire(battues, survivantes) : tropheesDefaite(perdues, adversesVivantes);
   const recompense = useRecompense(gagne && jeton ? jeton.id : null, async () => {
-    const r = await demanderVictoire(jeton!, { survivantes, battues });
+    const r = await demanderVictoire(jeton!, { survivantes, battues, banque });
     enregistrer('victoires', r.victoire, r.ouverture);
     return r;
   });
@@ -102,6 +106,7 @@ export function FinDePartie({
               <strong>
                 {nombre(pieces)} <Piece />
               </strong>
+              {banque && ' (doublées par la carte Banque)'}
             </p>
           )}
           {recompense.etat === 'recu' && aRecuperer > 0 && (

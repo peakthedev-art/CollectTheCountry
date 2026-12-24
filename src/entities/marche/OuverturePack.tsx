@@ -23,8 +23,8 @@ type Props = {
   rarete?: RareteImposee | null;
   /** Pack continent : son propre habillage. */
   continent?: boolean;
-  /** Pack évènement de Noël : des pièces de puzzle. */
-  noel?: boolean;
+  /** Pack évènement : des pièces de ce puzzle. */
+  puzzle?: string;
   /** Décoration du pack. */
   skin?: string;
   onFermer: () => void;
@@ -91,7 +91,7 @@ export function OuverturePack({
   nombreCartes = 3,
   rarete = null,
   continent = false,
-  noel = false,
+  puzzle,
   skin,
   onFermer,
   onSuivant,
@@ -205,7 +205,7 @@ export function OuverturePack({
               : 'Le pack réagit…'
             : bilanVisible
               ? 'Votre pack'
-              : noel
+              : puzzle
                 ? 'Retournez vos pièces'
                 : 'Retournez vos cartes'}
       </h2>
@@ -228,7 +228,7 @@ export function OuverturePack({
               skin={skin}
               cartes={nombreCartes}
               continent={continent}
-              noel={noel}
+              puzzle={puzzle}
             />
           </span>
           <span className={styles.attente} aria-live="polite">
@@ -299,10 +299,10 @@ export function OuverturePack({
               <>
                 <p className={styles.bilan} role="status">
                   {nouvelles > 0
-                    ? noel
+                    ? puzzle
                       ? pluriel(nouvelles, 'nouvelle pièce', 'nouvelles pièces')
                       : pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes')
-                    : `Aucune nouvelle ${noel ? 'pièce' : 'carte'}`}
+                    : `Aucune nouvelle ${puzzle ? 'pièce' : 'carte'}`}
                   {cartes.length - nouvelles > 0 && `, ${pluriel(cartes.length - nouvelles, 'doublon')}`}
                 </p>
                 {nouvelles < cartes.length && <RecyclerDoublons ouverture={cartes[0]!.ouverture} />}

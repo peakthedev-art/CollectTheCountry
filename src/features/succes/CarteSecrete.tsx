@@ -27,7 +27,7 @@ export function CarteSecrete() {
 
   useEffect(() => {
     if (!pret) return;
-    demanderSecrete()
+    demanderSecrete('S2')
       .then(({ ouverture }) => {
         // Demandée deux fois de suite : la première réponse a déjà tout fait.
         if (obtenirDonnees().ouvertures.some((o) => o.id === ouverture.id)) return;

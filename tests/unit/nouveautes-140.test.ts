@@ -1,0 +1,151 @@
+/** Nouveautés de la 1.4.0 : cartes Nouvel An et Banque en combat, puzzle, mesures des nouveaux succès. */
+import { expect, it } from 'vitest';
+import { creerPartie, utiliserObjet, type Partie } from '@/features/jeu/moteur';
+import { controlerSecrete } from '../../api/_lib/secrete';
+import { relierPack } from '../../api/_lib/ouverture';
+import { CARTES_CONTINENT, PAYS, piecesDe, PUZZLES } from '@/entities/pays';
+import { CATEGORIES_SUCCES, mesurer } from '@/entities/marche/succes';
+import { articleParId, survivantesDe } from '@/entities/marche/catalogue';
+import { signer } from '../../api/_lib/hmac';
+import { controlerNiveaux, terminerNiveau } from '../../api/_lib/campagne';
+import { badgesAReclamer } from '@/entities/joueur/succes';
+import { DONNEES_INITIALES } from '@/entities/joueur/store';
+import type { Historique, Niveau } from '@/shared/evenements';
+
+const VIDE: Historique = {
+  recyclages: [], achats: [], recompenses: [], victoires: [], defaites: [], niveaux: [], succes: [], route: [], ameliorations: [], quetes: [],
+};
+const CURIEUX = { prenom: false, apropos: false, themes: false, decor: false };
+const date = '2026-12-25T12:00:00.000Z';
+const AVANT = '2026-12-24T12:00:00.000Z';
+
+function enJeu(objet: 'S3' | 'S4'): Partie {
+  // Une carte continent d'ailleurs : elle ne renforce pas ces pays.
+  const ailleurs = CARTES_CONTINENT.find((c) => ![PAYS[0]!.continent, PAYS[1]!.continent].includes(c.continent))!;
+  const p = creerPartie([PAYS[0]!, PAYS[1]!, ailleurs], [PAYS[2]!, PAYS[3]!], 0, { joueur: [objet], bot: [] });
+  const cote = p.cotes.joueur;
+  const [a, b, continent] = cote.main;
+  return {
+    ...p,
+    phase: 'jeu',
+    cotes: { ...p.cotes, joueur: { ...cote, eclairs: 10, main: [b!], attaquants: [a!], defenseurs: [continent!] } },
+  };
+}
+
+it('Nouvel An : +50 d’attaque aux cartes du plateau, ni à la main ni aux continents', () => {
+  const avant = enJeu('S3');
+  const { joueur } = utiliserObjet(avant, 'joueur', 'S3').cotes;
+  expect(joueur.attaquants[0]!.pouvoir).toBe(avant.cotes.joueur.attaquants[0]!.pouvoir + 50);
+  expect(joueur.main[0]!.pouvoir).toBe(avant.cotes.joueur.main[0]!.pouvoir);
+  expect(joueur.defenseurs[0]!.pouvoir).toBe(0);
+  expect(joueur.eclairs).toBe(6);
+});
+
+it('Banque : retenue pour la fin du combat', () => {
+  const avant = enJeu('S4');
+  expect(avant.cotes.joueur.banque).toBe(false);
+  expect(utiliserObjet(avant, 'joueur', 'S4').cotes.joueur.banque).toBe(true);
+});
+
+it('puzzles : 25 et 49 pièces, numéros tous différents, un pack ne passe pas pour l’autre', () => {
+  expect(PUZZLES.map((p) => piecesDe(p).length).sort()).toEqual([25, 49]);
+  expect(new Set(PUZZLES.flatMap(piecesDe).map((p) => p.id)).size).toBe(74);
+  expect(articleParId('pack-nouvel-an')).toMatchObject({ prix: 1000, cartes: 2 });
+  const o = { id: 'x', date, cartes: ['N01', 'N02'] };
+  const relier = (pack: string) => relierPack(pack, 'x', date, new Map([['x', o]]), new Set());
+  expect(relier('pack-noel')).toBe(true);
+  expect(relier('pack-nouvel-an')).toBe(false);
+  expect(relier('super-pack')).toBe(false);
+});
+
+it('cartes en vie déduites des pièces, doublées ou d’ancien barème', () => {
+  expect(survivantesDe({ pieces: 1500 })).toBe(5);
+  expect(survivantesDe({ pieces: 600, banque: true })).toBe(1);
+  expect(survivantesDe({ pieces: 3000, banque: true })).toBe(5);
+  expect(survivantesDe({ pieces: 1000 })).toBe(5);
+  expect(survivantesDe({ pieces: 800 })).toBe(4);
+});
+
+it('Tour du monde : tous les pays d’un continent, et sa carte continent', () => {
+  const oceanie = PAYS.filter((p) => p.continent === 'oceanie').map((p) => p.id);
+  const tours = (cartes: string[]) => mesurer([{ id: 'x', date, cartes }], VIDE, CURIEUX, PAYS).tours;
+  expect(tours(oceanie)).toBe(0);
+  expect(tours([...oceanie.slice(1), 'continent-oceanie'])).toBe(0);
+  expect(tours([...oceanie, 'continent-oceanie'])).toBe(1);
+  expect(tours([...PAYS.map((p) => p.id), ...CARTES_CONTINENT.map((c) => c.id)])).toBe(6);
+});
+
+it('16 succès, dont les packs existent tous', () => {
+  expect(CATEGORIES_SUCCES).toHaveLength(16);
+  for (const p of CATEGORIES_SUCCES.flatMap((c) => c.paliers)) if (p.gain.pack) expect(articleParId(p.gain.pack)?.type).toBe('pack');
+});
+
+it('export : Banque une seule fois, et seulement après l’avoir obtenue', () => {
+  const carte = (id: string) => ({ id, date, cartes: ['S4'] });
+  const niveau = (debut: string) => ({ id: 'n', date: debut, partie: 'p', debut, niveau: 1, pieces: 2, ouverture: null, banque: true as const, sig: '' });
+  const controle = (o: ReturnType<typeof carte>[], debut: string) => controlerSecrete(o, { ...VIDE, niveaux: [niveau(debut)] }, new Set());
+  expect(controle([carte('a')], '2026-12-25T13:00:00.000Z')).toBeNull();
+  expect(controle([carte('a')], '2026-12-25T11:00:00.000Z')).not.toBeNull();
+  expect(controle([], '2026-12-25T13:00:00.000Z')).not.toBeNull();
+  expect(controle([carte('a'), carte('b')], '2026-12-25T13:00:00.000Z')).not.toBeNull();
+});
+
+/** Historique d'un joueur qui a déjà tout fait, à cette date. */
+function toutFait(quand: string): Historique {
+  const e = (id: string) => ({ id, date: quand, sig: '' });
+  const suite = (n: number) => Array.from({ length: n }, (_, i) => i);
+  return {
+    ...VIDE,
+    recyclages: suite(4000).map((i) => ({ ...e(`r${i}`), ouverture: `o${i}`, index: 0, pays: '001', pieces: 1 })),
+    recompenses: suite(365).map((i) => ({ ...e(`j${i}`), jour: `jour-${i}`, lot: 'x', pieces: 1, ouverture: null })),
+    victoires: suite(100).map((i) => ({ ...e(`v${i}`), partie: `p${i}`, debut: quand, ouverture: 'x', pieces: 1500 })),
+    niveaux: suite(50).map((i) => ({ ...e(`n${i}`), partie: `c${i}`, debut: quand, niveau: i + 1, pieces: 1, ouverture: null, etoiles: 3 })),
+    ameliorations: suite(45).map((i) => ({ ...e(`a${i}`), objet: `O${(i % 9) + 1}`, etoiles: Math.floor(i / 9) + 1, prix: 0, cartes: [] })),
+    quetes: suite(200).map((i) => ({ ...e(`q${i}`), jour: `jour-${i}`, quete: 'x', pieces: 1, ouverture: null })),
+  };
+}
+const TOUTES = [...PAYS, ...CARTES_CONTINENT].map((c) => c.id);
+const NOUVEAUX = CATEGORIES_SUCCES.filter((c) => c.depuis140);
+
+it('les 7 nouveaux succès partent de zéro : rien à débloquer avec ce qui a été fait avant', () => {
+  expect(NOUVEAUX.map((c) => c.id)).toEqual(['assidu', 'fidele', 'perfectionniste', 'intouchable', 'recycleur', 'forgeron', 'tour-du-monde']);
+  const avant = mesurer([{ id: 'x', date: AVANT, cartes: TOUTES }], toutFait(AVANT), CURIEUX, PAYS);
+  const apres = mesurer([{ id: 'x', date, cartes: TOUTES }], toutFait(date), CURIEUX, PAYS);
+  for (const c of NOUVEAUX) {
+    expect(avant[c.paliers[0].mesure], c.id).toBe(0);
+    expect(apres[c.paliers[3].mesure], c.id).toBeGreaterThanOrEqual(c.paliers[3].seuil);
+  }
+  // Et pas de pastille : seuls les anciens succès peuvent être à réclamer.
+  const anciens = CATEGORIES_SUCCES.filter((c) => !c.depuis140);
+  const joueur = { ...DONNEES_INITIALES, ...toutFait(AVANT), ouvertures: [{ id: 'x', date: AVANT, cartes: TOUTES, sig: '' }] };
+  expect(badgesAReclamer(joueur)).toBe(anciens.filter((c) => avant[c.paliers[0].mesure] >= c.paliers[0].seuil).length);
+});
+
+it('nouveaux succès encore possibles à qui avait commencé : continent fini après, dernière étoile d’objet', () => {
+  const oceanie = PAYS.filter((p) => p.continent === 'oceanie').map((p) => p.id);
+  const debut = { id: 'x', date: AVANT, cartes: oceanie };
+  expect(mesurer([debut, { id: 'y', date, cartes: ['continent-oceanie'] }], VIDE, CURIEUX, PAYS).tours).toBe(1);
+  const h = toutFait(AVANT);
+  const derniere = { ...h.ameliorations.at(-1)!, date };
+  expect(mesurer([], { ...h, ameliorations: [...h.ameliorations.slice(0, -1), derniere] }, CURIEUX, PAYS).etoilesObjets).toBe(45);
+  expect(mesurer([], { ...h, ameliorations: [...h.ameliorations.slice(1, -1), derniere] }, CURIEUX, PAYS).etoilesObjets).toBe(1);
+});
+
+it('niveau déjà à 3 étoiles rejoué : signé une fois, sans rien rapporter, et accepté à l’export', async () => {
+  const CLE = 'cle-de-test-suffisamment-longue-pour-hmac';
+  const ancien: Niveau = { id: 'a', date: AVANT, partie: 'p0', debut: '2026-12-24T11:00:00.000Z', niveau: 1, pieces: 175, ouverture: null, etoiles: 3 };
+  const niveaux = [{ ...ancien, sig: await signer(CLE, 'niveau', ancien) }];
+  const jouer = async (partie: string, etoiles: number) => {
+    const jeton = { id: partie, date: '2026-12-25T11:50:00.000Z', niveau: 1 };
+    const corps = { partie: { ...jeton, sig: await signer(CLE, 'niveau-partie', jeton) }, etoiles, niveaux };
+    return terminerNiveau({ cle: CLE, corps, maintenant: Date.parse(date), heure: date });
+  };
+  const r = (await jouer('p1', 3)) as unknown as { ok: boolean; niveau: Historique['niveaux'][number] };
+  expect(r).toMatchObject({ ok: true, niveau: { pieces: 0, ouverture: null, etoiles: 3 } });
+  niveaux.push(r.niveau);
+  expect(mesurer([], { ...VIDE, niveaux }, CURIEUX, PAYS).etoiles).toBe(3);
+  expect(controlerNiveaux(niveaux, new Map(), new Set())).toBeNull();
+  expect(controlerNiveaux([niveaux[0]!, { ...r.niveau, pieces: 175 }], new Map(), new Set())).not.toBeNull();
+  expect(controlerNiveaux([...niveaux, { ...r.niveau, partie: 'p2' }], new Map(), new Set())).not.toBeNull();
+  expect(await jouer('p3', 3)).toMatchObject({ ok: false });
+});

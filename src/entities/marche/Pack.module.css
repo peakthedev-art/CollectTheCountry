@@ -124,7 +124,7 @@
 }
 
 /* Pack de Noël : papier sapin à flocons, ruban rouge croisé. */
-.pack[data-noel='true'] {
+.pack[data-puzzle='noel'] {
   --pack-fond:
     linear-gradient(90deg, transparent 43%, #8f2a20 43% 45%, #c4402f 45% 55%, #8f2a20 55% 57%, transparent 57%),
     radial-gradient(circle, rgba(246, 239, 220, 0.75) 0 1.1cqw, transparent 1.4cqw) 0 0 / 16cqw 16cqw,
@@ -135,15 +135,38 @@
   --pack-halo: rgba(233, 189, 74, 0.5);
 }
 
-.pack[data-noel='true'] .halo {
+.pack[data-puzzle='noel'] .halo {
   opacity: 1;
 }
 
-.pack[data-noel='true'] .titre,
-.pack[data-noel='true'] .contenu {
+.pack[data-puzzle='noel'] .titre,
+.pack[data-puzzle='noel'] .contenu {
   padding: 0.5cqw 4cqw;
   border-radius: 2cqw;
   background: #1d4636;
+}
+
+/* Pack Nouvel An : nuit de fête, gerbes d'or et confettis. */
+.pack[data-puzzle='nouvel-an'] {
+  --pack-fond:
+    repeating-conic-gradient(from 4deg at 50% 38%, rgba(247, 216, 115, 0.5) 0 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle, rgba(246, 239, 220, 0.8) 0 0.9cqw, transparent 1.2cqw) 0 0 / 19cqw 23cqw,
+    radial-gradient(circle, rgba(214, 73, 47, 0.95) 0 1.2cqw, transparent 1.5cqw) 7cqw 11cqw / 23cqw 19cqw,
+    linear-gradient(170deg, #14283c, #1f4a5a 70%, #8a5a35);
+  --pack-lisere: #f7d873;
+  --pack-texte: #fff3cf;
+  --pack-halo: rgba(247, 216, 115, 0.55);
+}
+
+.pack[data-puzzle='nouvel-an'] .halo {
+  opacity: 1;
+}
+
+.pack[data-puzzle='nouvel-an'] .titre,
+.pack[data-puzzle='nouvel-an'] .contenu {
+  padding: 0.5cqw 4cqw;
+  border-radius: 2cqw;
+  background: #14283c;
 }
 
 /* Packs mutés : couleur de leur rareté (prime sur le skin). */

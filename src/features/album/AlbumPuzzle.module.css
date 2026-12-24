@@ -24,17 +24,16 @@
   color: var(--sur-accent);
 }
 
-.puzzle {
-  display: grid;
-  gap: 1.5rem;
-  align-items: start;
+.titre {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  color: var(--accent-fort);
 }
 
-@media (min-width: 900px) {
-  .puzzle {
-    grid-template-columns: minmax(0, 620px) minmax(280px, 1fr);
-    gap: 2rem;
-  }
+/* Le plateau prend la largeur de la page. */
+.pagePlateau {
+  justify-content: space-evenly;
 }
 
 /* Cadre de bois et table de feutre. */
@@ -72,58 +71,10 @@
 .place[data-trouvee] {
   z-index: 1;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-  animation: placer 0.45s ease-out calc(var(--rang) * 35ms) both;
 }
 
 .cadre[data-termine] .place {
   filter: none;
-}
-
-@keyframes placer {
-  from {
-    transform: translateY(-14px) rotate(-5deg) scale(1.12);
-    opacity: 0;
-  }
-}
-
-.fiche {
-  padding: 1.25rem;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  background: var(--fond-eleve);
-  box-shadow: var(--ombre);
-}
-
-.fiche h2 {
-  margin: 0 0 0.5rem;
-}
-
-.fiche h3 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.05rem;
-}
-
-.compte {
-  margin: 0 0 0.4rem;
-}
-
-.compte strong {
-  font-size: 1.6rem;
-  color: var(--accent-fort);
-}
-
-.barre {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--fond-creux);
-  overflow: hidden;
-}
-
-.barre span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
 }
 
 .note {
@@ -131,19 +82,31 @@
   font-size: 0.9rem;
 }
 
-.recompense {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 1rem;
+.fiche {
   align-items: center;
+  /* « safe » : si la page déborde, elle défile depuis le haut au lieu d'être coupée. */
+  justify-content: safe center;
+  overflow-y: auto;
+  text-align: center;
 }
 
-.recompense[data-obtenue] {
-  grid-template-columns: 150px 1fr;
+.fiche p {
+  max-width: 38ch;
+  margin: 0;
 }
 
-.recompense p {
-  margin: 0.35rem 0 0;
+.fiche > * {
+  flex: none;
+}
+
+.carte {
+  width: min(48%, 230px);
+}
+
+@media (max-width: 899px) {
+  .carte {
+    width: 36%;
+  }
 }
 
 .mystere {
@@ -161,17 +124,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  margin-top: 1.25rem;
   padding: 0.6rem 1.2rem;
   border-radius: var(--rayon-petit);
   background: var(--accent);
   color: var(--sur-accent);
   font-weight: 700;
   text-decoration: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .place[data-trouvee] {
-    animation: none;
-  }
 }

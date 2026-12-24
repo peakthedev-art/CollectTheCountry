@@ -19,6 +19,10 @@
   --fond-carte: linear-gradient(170deg, #17382b, #0c1d16);
 }
 
+.carte[data-speciale='S4'] {
+  --fond-carte: linear-gradient(170deg, #4d3616, #241808);
+}
+
 .piece {
   --bord: linear-gradient(150deg, #d9b98a, #8a6238 40%, #caa36d 60%, #7a5530);
   --fond-carte: linear-gradient(170deg, #f7efdc, #e2d2b0);

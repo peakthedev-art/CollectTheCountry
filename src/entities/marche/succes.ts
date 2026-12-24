@@ -1,16 +1,17 @@
 /**
- * Succès : 9 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
+ * Succès : 16 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
  * Partagé avec api/ (imports en .js) : le serveur ne fait confiance qu'à ce fichier pour les objectifs
  * et les récompenses, et recalcule les mesures depuis l'historique signé. Les curiosités (prénom,
  * page À propos, thèmes) ne laissent aucune trace signée : le serveur croit le navigateur sur parole.
  */
-import { estCarteContinent } from '../pays/cartesContinent.js';
-import { CARTES_OBJET, estCarteObjet, estCarteSpeciale } from '../pays/objets.js';
+import { estCarteContinent, idCarteContinent } from '../pays/cartesContinent.js';
+import { CARTES_OBJET, ETOILES_OBJET_MAX, estCarteObjet, estCarteSpeciale } from '../pays/objets.js';
 import { estCartePiece } from '../pays/puzzles.js';
 import { CONTINENTS } from '../pays/types.js';
-import { articleParId } from './catalogue.js';
+import { totalEtoiles } from './campagne.js';
+import { articleParId, SURVIVANTES_MAX, survivantesDe } from './catalogue.js';
 import { recordTrophees } from './trophees.js';
-import type { Historique, Ouverture } from '../../shared/evenements.js';
+import { cleCarte, type Historique, type Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
 import { soldeMaximum } from '../../shared/solde.js';
 
@@ -22,6 +23,12 @@ export const BADGES = [
 ] as const;
 
 export const PALIERS = BADGES.length;
+
+/**
+ * Les 7 succès de la 1.4.0 partent de zéro pour tout le monde : seul compte ce qui est fait à partir de cet
+ * instant (sa mise en ligne), pour que personne n'ait des badges à débloquer le jour même.
+ */
+export const DEBUT_SUCCES_140 = '2026-12-24T15:00:00.000Z';
 
 /** Gestes du joueur sans trace signée, notés par le navigateur. */
 export type Curiosites = { prenom: boolean; apropos: boolean; themes: boolean; decor: boolean };
@@ -46,13 +53,35 @@ export type Mesures = {
   apropos: number;
   themes: number;
   decor: number;
+  // Les suivantes ne comptent que depuis DEBUT_SUCCES_140.
+  /** Quêtes du jour réussies. */
+  quetes: number;
+  /** Jours où la récompense du jour a été ouverte. */
+  jours: number;
+  /** Étoiles de campagne : la meilleure note de chaque niveau (un niveau déjà réussi avant peut être rejoué). */
+  etoiles: number;
+  /** Victoires contre le bot avec les 5 cartes en vie. */
+  parfaites: number;
+  /** Doublons recyclés. */
+  recycles: number;
+  /** Étoiles gagnées par les objets ; toutes comptent dès que la dernière possible est gagnée. */
+  etoilesObjets: number;
+  /** Continents complétés (tous leurs pays et leur carte continent) ; déjà complets avant, ils sont à réunir de nouveau. */
+  tours: number;
 };
 
 type Gain = { pieces: number; pack: string | null };
 /** Ancienne version d'un palier (seuil et gain), encore acceptée pour les badges déjà débloqués. */
 type Version = { seuil: number; gain: Gain };
 type Palier = { mesure: keyof Mesures; seuil: number; objectif: string; gain: Gain; anciennes: readonly Version[] };
-export type CategorieSucces = { id: string; nom: string; icone: NomIcone; paliers: readonly [Palier, Palier, Palier, Palier] };
+export type CategorieSucces = {
+  id: string;
+  nom: string;
+  icone: NomIcone;
+  /** Compté seulement depuis DEBUT_SUCCES_140. */
+  depuis140?: true;
+  paliers: readonly [Palier, Palier, Palier, Palier];
+};
 
 const pieces = (n: number): Gain => ({ pieces: n, pack: null });
 const pack = (id: string): Gain => ({ pieces: 0, pack: id });
@@ -76,7 +105,7 @@ function seuils(
 const n = (x: number) => x.toLocaleString('fr-FR');
 
 /**
- * Récompenses toutes différentes, à la mesure du temps qu'il faut pour les obtenir
+ * Récompenses à la mesure du temps qu'il faut pour les obtenir
  * (un pack de 3 cartes vaut 400 pièces, un Pack Mythique 15 000). Aucun pack Ultime.
  * La route des trophées rapporte à elle seule plus de 100 000 pièces : Banquier et Dépensier en tiennent compte.
  */
@@ -264,6 +293,98 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     ),
   },
   {
+    id: 'assidu',
+    nom: 'Assidu',
+    icone: 'parchemin',
+    depuis140: true,
+    paliers: seuils('quetes', (s) => `Réussir ${n(s)} quêtes du jour`, [
+      [5, pieces(1_500)],
+      [25, pack('super-pack-epic')],
+      [75, pieces(10_000)],
+      [200, pack('super-pack-mythique')],
+    ]),
+  },
+  {
+    id: 'fidele',
+    nom: 'Fidèle',
+    icone: 'calendrier',
+    depuis140: true,
+    paliers: seuils('jours', (s) => `Ouvrir la récompense du jour ${n(s)} fois (pas forcément d’affilée)`, [
+      [7, pack('super-pack')],
+      [30, pieces(4_000)],
+      [100, pack('pack-legendaire')],
+      [365, pieces(30_000)],
+    ]),
+  },
+  {
+    id: 'perfectionniste',
+    nom: 'Perfectionniste',
+    icone: 'etoile',
+    depuis140: true,
+    paliers: seuils('etoiles', (s) => `Gagner ${n(s)} étoiles dans la campagne solo`, [
+      [30, pieces(2_000)],
+      [75, pack('mega-pack')],
+      [120, pieces(8_000)],
+      [150, pack('pack-mythique')],
+    ]),
+  },
+  {
+    id: 'intouchable',
+    nom: 'Intouchable',
+    icone: 'bouclier',
+    depuis140: true,
+    paliers: seuils(
+      'parfaites',
+      (s) => `Gagner ${s > 1 ? `${n(s)} parties` : 'une partie'} contre le bot avec vos 5 cartes en vie (hors campagne)`,
+      [
+        [1, pieces(750)],
+        [10, pack('super-pack-rare')],
+        [40, pieces(7_000)],
+        [100, pack('super-pack-legendaire')],
+      ],
+    ),
+  },
+  {
+    id: 'recycleur',
+    nom: 'Recycleur',
+    icone: 'recyclage',
+    depuis140: true,
+    paliers: seuils('recycles', (s) => `Recycler ${n(s)} doublons`, [
+      [100, pieces(1_000)],
+      [500, pack('pack-epic')],
+      [1500, pieces(7_500)],
+      [4000, pack('super-pack-legendaire')],
+    ]),
+  },
+  {
+    id: 'forgeron',
+    nom: 'Forgeron',
+    icone: 'enclume',
+    depuis140: true,
+    paliers: seuils('etoilesObjets', (s) => `Gagner ${n(s)} étoiles d’objets`, [
+      [3, pieces(1_500)],
+      [10, pack('pack-continent')],
+      [25, pieces(9_000)],
+      [45, pack('double-pack-mythique')],
+    ]),
+  },
+  {
+    id: 'tour-du-monde',
+    nom: 'Tour du monde',
+    icone: 'avion',
+    depuis140: true,
+    paliers: seuils(
+      'tours',
+      (s) => `Compléter ${s > 1 ? `${n(s)} continents` : 'un continent'} : tous les pays et la carte continent`,
+      [
+        [1, pieces(2_500)],
+        [2, pack('super-pack-epic')],
+        [4, pieces(10_000)],
+        [6, pack('super-pack-mythique')],
+      ],
+    ),
+  },
+  {
     id: 'nerd',
     nom: 'Nerd originel',
     icone: 'lunettes',
@@ -309,18 +430,35 @@ export const paliersObtenus = (obtenus: readonly { succes: string; palier: numbe
   Math.max(0, ...obtenus.filter((o) => o.succes === id).map((o) => o.palier));
 
 /** Mesures à partir des ouvertures et de l'historique signés (et des curiosités du navigateur). */
-export function mesurer(toutes: readonly Ouverture[], h: Historique, curiosites: Curiosites, totalPays: number): Mesures {
+export function mesurer(
+  toutes: readonly Ouverture[],
+  h: Historique,
+  curiosites: Curiosites,
+  tousLesPays: readonly { id: string; continent: string }[],
+): Mesures {
   // Une carte spéciale offerte n'est pas un pack ; les pièces de puzzle ne sont pas des cartes de l'album.
   const ouvertures = toutes.filter((o) => !o.cartes.some(estCarteSpeciale));
   const tirees = ouvertures.flatMap((o) => o.cartes).filter((c) => !estCartePiece(c));
   const cartes = new Set(tirees);
   const pays = [...cartes].filter((c) => !estCarteContinent(c) && !estCarteObjet(c));
-  const totalCartes = totalPays + CONTINENTS.length + CARTES_OBJET.length;
+  const totalCartes = tousLesPays.length + CONTINENTS.length + CARTES_OBJET.length;
   const achats = new Map(h.achats.map((a) => [a.id, a]));
   const skinAchete = [...achats.values()].some((a) => articleParId(a.article)?.type === 'skin');
+  const recents = <T extends { date: string }>(l: readonly T[]) => l.filter((e) => e.date >= DEBUT_SUCCES_140);
+  const complets = (liste: readonly Ouverture[]) => {
+    const reunies = new Set(liste.flatMap((o) => o.cartes));
+    const incomplets = new Set(tousLesPays.filter((p) => !reunies.has(p.id)).map((p) => p.continent));
+    return new Set(CONTINENTS.map((c) => c.id).filter((id) => !incomplets.has(id) && reunies.has(idCarteContinent(id))));
+  };
+  const completsAvant = complets(ouvertures.filter((o) => o.date < DEBUT_SUCCES_140));
+  const tours = new Set([...complets(recents(ouvertures)), ...[...complets(ouvertures)].filter((id) => !completsAvant.has(id))]);
+  const etoilesObjets = (l: Historique['ameliorations']) => new Set(l.map((a) => `${a.objet}-${a.etoiles}`)).size;
+  const nouvellesEtoiles = etoilesObjets(recents(h.ameliorations));
+  const toutesEtoiles = etoilesObjets(h.ameliorations);
+  const objetsAuMaximum = nouvellesEtoiles > 0 && toutesEtoiles === CARTES_OBJET.length * ETOILES_OBJET_MAX;
   return {
     album: Math.floor((100 * cartes.size) / totalCartes),
-    albumPays: Math.floor((100 * pays.length) / totalPays),
+    albumPays: Math.floor((100 * pays.length) / tousLesPays.length),
     packs: ouvertures.length,
     cartes: tirees.length,
     victoires: new Set(h.victoires.map((v) => v.partie)).size,
@@ -333,6 +471,13 @@ export function mesurer(toutes: readonly Ouverture[], h: Historique, curiosites:
     themes: curiosites.themes ? 1 : 0,
     // Changer de décoration suppose d'en avoir acheté une : c'est vérifiable.
     decor: curiosites.decor && skinAchete ? 1 : 0,
+    quetes: new Set(recents(h.quetes).map((q) => `${q.jour}-${q.quete}`)).size,
+    jours: new Set(recents(h.recompenses).map((r) => r.jour)).size,
+    etoiles: totalEtoiles(recents(h.niveaux)),
+    parfaites: new Set(recents(h.victoires).filter((v) => survivantesDe(v) === SURVIVANTES_MAX).map((v) => v.partie)).size,
+    recycles: new Set(recents(h.recyclages).map((r) => cleCarte(r.ouverture, r.index))).size,
+    etoilesObjets: objetsAuMaximum ? toutesEtoiles : nouvellesEtoiles,
+    tours: tours.size,
   };
 }
 

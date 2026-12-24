@@ -315,6 +315,59 @@ const DESSINS: Record<IdUtilisable, ReactNode> = {
       <path d="M18 80l9-11M61 80l9-11" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
     </>
   ),
+  // Le nouvel an : deux flûtes qui trinquent sous un feu d'artifice.
+  S3: (
+    <>
+      <g strokeLinecap="round" fill="none">
+        <path d="M48 4v9M31 9l5 8M65 9l-5 8M19 21l9 5M77 21l-9 5" stroke="#e9bd4a" strokeWidth="4" />
+        <path d="M39 5l3 8M57 5l-3 8M24 14l7 6M72 14l-7 6" stroke="#d6492f" strokeWidth="3" />
+      </g>
+      <path d={etoile(48, 24, 8)} fill="#f7d873" stroke={ENCRE} strokeWidth="2" strokeLinejoin="round" />
+      {[1, -1].map((sens) => (
+        <g key={sens} transform={`translate(48 0) scale(${sens} 1) rotate(14 -20 60)`} strokeLinejoin="round">
+          <path d="M-20 66v18" stroke={ENCRE} strokeWidth="6.5" />
+          <path d="M-20 66v18" stroke="#d7eff0" strokeWidth="2.4" />
+          <path d="M-32 88c2-5 22-5 24 0z" fill="#d7eff0" stroke={ENCRE} strokeWidth="2.6" />
+          <path d="M-31 28h22c1 18 0 38-11 39-11-1-12-21-11-39z" fill="#e4f1f6" stroke={ENCRE} strokeWidth="3" />
+          <path d="M-29.6 38h19.2c0 14-1.5 26-9.6 27-8.1-1-9.6-13-9.6-27z" fill="#f2b72f" />
+          <path d="M-14 38h3.6c0 14-1.5 26-9.6 27 5-5 6-15 6-27z" fill="#b07f22" />
+          <path d="M-29.6 38h19.2" stroke="#fff4c9" strokeWidth="2.6" />
+          <path d="M-26.5 32v18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="-21" cy="46" r="1.8" fill="#fff4c9" />
+          <circle cx="-18" cy="54" r="1.5" fill="#fff4c9" />
+          <circle cx="-22" cy="58" r="1.2" fill="#fff4c9" />
+        </g>
+      ))}
+      <path d="M6 44l5 3M90 46l-5 3M10 70l4-4M87 72l-5-3" stroke="#2f8a5f" strokeWidth="3.6" strokeLinecap="round" />
+    </>
+  ),
+  // Banque : coffre-fort entrouvert qui déborde de pièces.
+  S4: (
+    <>
+      <path d="M14 78h12v10H14zM60 78h12v10H60z" fill="#2c3632" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <rect x="8" y="10" width="68" height="70" rx="6" fill="#5d7480" stroke={ENCRE} strokeWidth="3" />
+      <path d="M70 11.5a5 5 0 0 1 4.5 5V74a5 5 0 0 1-5 4.5H14z" fill="#3f535d" opacity=".55" />
+      <rect x="16" y="18" width="52" height="54" rx="3" fill="#1c2724" stroke={ENCRE} strokeWidth="2.6" />
+      <g stroke={ENCRE} strokeWidth="2">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <ellipse key={i} cx="52" cy={66 - i * 5.5} rx="11" ry="4" fill={i % 2 ? '#c8922b' : '#e9bd4a'} />
+        ))}
+        {[0, 1, 2].map((i) => (
+          <ellipse key={i} cx="62" cy={70 - i * 5.5} rx="11" ry="4" fill={i % 2 ? '#e9bd4a' : '#c8922b'} />
+        ))}
+      </g>
+      <path d="M16 18l26 7v44l-26 3z" fill="#8aa1ab" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M36 23.5l6 1.5v44l-6 .7z" fill="#56707c" />
+      <path d="M20 25l12 3" stroke="#e8f1f4" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="28" cy="47" r="9.5" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2.6" />
+      <circle cx="28" cy="47" r="3.5" fill="#8f6416" />
+      <path d="M28 34v6M28 54v6M15.5 47h6M34.5 47h6" stroke={ENCRE} strokeWidth="3.6" strokeLinecap="round" />
+      <circle cx="78" cy="78" r="13" fill="#e9bd4a" stroke={ENCRE} strokeWidth="3" />
+      <path d="M86 68.5a13 13 0 0 1-17 18.5 15 15 0 0 0 17-18.5z" fill="#b07f22" />
+      <path d="M69.5 74l6 8M75.5 74l-6 8M79 75.5c1-3 7-2.5 6 1.2-.7 2.3-4.5 3.8-6 6.3h6.5" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={etoile(85, 22, 7)} fill="#f7d873" stroke={ENCRE} strokeWidth="1.8" strokeLinejoin="round" />
+    </>
+  ),
 };
 
 /** Illustration d'un objet ou d'une carte spéciale, en couleurs. */
