@@ -10,6 +10,9 @@ import { signer } from '../../api/_lib/hmac';
 import { controlerNiveaux, terminerNiveau } from '../../api/_lib/campagne';
 import { badgesAReclamer } from '@/entities/joueur/succes';
 import { DONNEES_INITIALES } from '@/entities/joueur/store';
+import { piecesNiveau, recompenseNiveau } from '@/entities/marche/campagne';
+import { adversaireClasse } from '@/features/jeu/adversaireClasse';
+import { adversaireDuNiveau } from '@/features/jeu/campagne';
 import type { Historique, Niveau } from '@/shared/evenements';
 
 const VIDE: Historique = {
@@ -59,11 +62,12 @@ it('puzzles : 25 et 49 pièces, numéros tous différents, un pack ne passe pas 
 });
 
 it('cartes en vie déduites des pièces, doublées ou d’ancien barème', () => {
-  expect(survivantesDe({ pieces: 1500 })).toBe(5);
-  expect(survivantesDe({ pieces: 600, banque: true })).toBe(1);
-  expect(survivantesDe({ pieces: 3000, banque: true })).toBe(5);
-  expect(survivantesDe({ pieces: 1000 })).toBe(5);
-  expect(survivantesDe({ pieces: 800 })).toBe(4);
+  expect([1, 2, 3, 4, 5].map((n) => survivantesDe({ date, pieces: 240 * n }))).toEqual([1, 2, 3, 4, 5]);
+  expect([1, 2, 3, 4, 5].map((n) => survivantesDe({ date, pieces: 480 * n, banque: true }))).toEqual([1, 2, 3, 4, 5]);
+  expect([1, 2, 3, 4, 5].map((n) => survivantesDe({ date: AVANT, pieces: 300 * n }))).toEqual([1, 2, 3, 4, 5]);
+  expect(survivantesDe({ date: AVANT, pieces: 3000, banque: true })).toBe(5);
+  expect(survivantesDe({ date: AVANT, pieces: 1000 })).toBe(5);
+  expect(survivantesDe({ date: AVANT, pieces: 800 })).toBe(4);
 });
 
 it('Tour du monde : tous les pays d’un continent, et sa carte continent', () => {
@@ -98,7 +102,7 @@ function toutFait(quand: string): Historique {
     ...VIDE,
     recyclages: suite(4000).map((i) => ({ ...e(`r${i}`), ouverture: `o${i}`, index: 0, pays: '001', pieces: 1 })),
     recompenses: suite(365).map((i) => ({ ...e(`j${i}`), jour: `jour-${i}`, lot: 'x', pieces: 1, ouverture: null })),
-    victoires: suite(100).map((i) => ({ ...e(`v${i}`), partie: `p${i}`, debut: quand, ouverture: 'x', pieces: 1500 })),
+    victoires: suite(100).map((i) => ({ ...e(`v${i}`), partie: `p${i}`, debut: quand, ouverture: 'x', pieces: quand < date ? 1500 : 1200 })),
     niveaux: suite(50).map((i) => ({ ...e(`n${i}`), partie: `c${i}`, debut: quand, niveau: i + 1, pieces: 1, ouverture: null, etoiles: 3 })),
     ameliorations: suite(45).map((i) => ({ ...e(`a${i}`), objet: `O${(i % 9) + 1}`, etoiles: Math.floor(i / 9) + 1, prix: 0, cartes: [] })),
     quetes: suite(200).map((i) => ({ ...e(`q${i}`), jour: `jour-${i}`, quete: 'x', pieces: 1, ouverture: null })),
@@ -107,14 +111,16 @@ function toutFait(quand: string): Historique {
 const TOUTES = [...PAYS, ...CARTES_CONTINENT].map((c) => c.id);
 const NOUVEAUX = CATEGORIES_SUCCES.filter((c) => c.depuis140);
 
-it('les 7 nouveaux succès partent de zéro : rien à débloquer avec ce qui a été fait avant', () => {
-  expect(NOUVEAUX.map((c) => c.id)).toEqual(['assidu', 'fidele', 'perfectionniste', 'intouchable', 'recycleur', 'forgeron', 'tour-du-monde']);
+it('les nouveaux succès, sauf Perfectionniste, partent de zéro : rien à débloquer avec ce qui a été fait avant', () => {
+  expect(NOUVEAUX.map((c) => c.id)).toEqual(['assidu', 'fidele', 'intouchable', 'recycleur', 'forgeron', 'tour-du-monde']);
   const avant = mesurer([{ id: 'x', date: AVANT, cartes: TOUTES }], toutFait(AVANT), CURIEUX, PAYS);
   const apres = mesurer([{ id: 'x', date, cartes: TOUTES }], toutFait(date), CURIEUX, PAYS);
   for (const c of NOUVEAUX) {
     expect(avant[c.paliers[0].mesure], c.id).toBe(0);
     expect(apres[c.paliers[3].mesure], c.id).toBeGreaterThanOrEqual(c.paliers[3].seuil);
   }
+  // Les étoiles de campagne déjà gagnées comptent.
+  expect(avant.etoiles).toBe(150);
   // Et pas de pastille : seuls les anciens succès peuvent être à réclamer.
   const anciens = CATEGORIES_SUCCES.filter((c) => !c.depuis140);
   const joueur = { ...DONNEES_INITIALES, ...toutFait(AVANT), ouvertures: [{ id: 'x', date: AVANT, cartes: TOUTES, sig: '' }] };
@@ -131,7 +137,7 @@ it('nouveaux succès encore possibles à qui avait commencé : continent fini ap
   expect(mesurer([], { ...h, ameliorations: [...h.ameliorations.slice(1, -1), derniere] }, CURIEUX, PAYS).etoilesObjets).toBe(1);
 });
 
-it('niveau déjà à 3 étoiles rejoué : signé une fois, sans rien rapporter, et accepté à l’export', async () => {
+it('campagne : niveau à 3 étoiles rejoué refusé, anciennes victoires (tarif d’avant, rejouées en 1.4.0) acceptées à l’export', async () => {
   const CLE = 'cle-de-test-suffisamment-longue-pour-hmac';
   const ancien: Niveau = { id: 'a', date: AVANT, partie: 'p0', debut: '2026-12-24T11:00:00.000Z', niveau: 1, pieces: 175, ouverture: null, etoiles: 3 };
   const niveaux = [{ ...ancien, sig: await signer(CLE, 'niveau', ancien) }];
@@ -140,12 +146,25 @@ it('niveau déjà à 3 étoiles rejoué : signé une fois, sans rien rapporter, 
     const corps = { partie: { ...jeton, sig: await signer(CLE, 'niveau-partie', jeton) }, etoiles, niveaux };
     return terminerNiveau({ cle: CLE, corps, maintenant: Date.parse(date), heure: date });
   };
-  const r = (await jouer('p1', 3)) as unknown as { ok: boolean; niveau: Historique['niveaux'][number] };
-  expect(r).toMatchObject({ ok: true, niveau: { pieces: 0, ouverture: null, etoiles: 3 } });
-  niveaux.push(r.niveau);
+  expect(await jouer('p3', 3)).toMatchObject({ ok: false });
+  const rejouee = { ...niveaux[0]!, id: 'b', date, partie: 'p1', debut: '2026-12-25T11:50:00.000Z', pieces: 0 };
+  niveaux.push(rejouee);
   expect(mesurer([], { ...VIDE, niveaux }, CURIEUX, PAYS).etoiles).toBe(3);
   expect(controlerNiveaux(niveaux, new Map(), new Set())).toBeNull();
-  expect(controlerNiveaux([niveaux[0]!, { ...r.niveau, pieces: 175 }], new Map(), new Set())).not.toBeNull();
-  expect(controlerNiveaux([...niveaux, { ...r.niveau, partie: 'p2' }], new Map(), new Set())).not.toBeNull();
-  expect(await jouer('p3', 3)).toMatchObject({ ok: false });
+  expect(controlerNiveaux([niveaux[0]!, { ...rejouee, pieces: 175 }], new Map(), new Set())).not.toBeNull();
+  expect(controlerNiveaux([...niveaux, { ...rejouee, partie: 'p2' }], new Map(), new Set())).not.toBeNull();
+  // Une étoile gagnée avant, les autres au nouveau tarif.
+  const [un, trois] = [
+    { ...niveaux[0]!, etoiles: 1, pieces: 115 },
+    { ...rejouee, etoiles: 3, pieces: recompenseNiveau(1, 3, 1).pieces },
+  ];
+  expect(controlerNiveaux([un, trois], new Map(), new Set())).toBeNull();
+  expect(controlerNiveaux([un, { ...trois, pieces: trois.pieces + 5 }], new Map(), new Set())).not.toBeNull();
+  expect(piecesNiveau(1, 1)).toBe(140);
+  expect(piecesNiveau(50, 3)).toBe(2295);
+});
+
+it('objets des bots : de plus en plus d’étoiles', () => {
+  expect([0, 300, 600, 1000, 1500, 2250, 5000].map((t) => adversaireClasse(t).etoilesObjets)).toEqual([0, 1, 2, 3, 4, 5, 5]);
+  expect([1, 5, 6, 10, 16, 26, 36, 46, 50].map((n) => adversaireDuNiveau(n).etoilesObjets)).toEqual([0, 0, 1, 2, 2, 3, 4, 5, 5]);
 });

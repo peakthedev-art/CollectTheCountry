@@ -25,7 +25,7 @@ export const BADGES = [
 export const PALIERS = BADGES.length;
 
 /**
- * Les 7 succès de la 1.4.0 partent de zéro pour tout le monde : seul compte ce qui est fait à partir de cet
+ * Six des succès de la 1.4.0 partent de zéro pour tout le monde (Perfectionniste, lui, compte toutes les étoiles) : seul compte ce qui est fait à partir de cet
  * instant (sa mise en ligne), pour que personne n'ait des badges à débloquer le jour même.
  */
 export const DEBUT_SUCCES_140 = '2026-12-24T15:00:00.000Z';
@@ -53,13 +53,13 @@ export type Mesures = {
   apropos: number;
   themes: number;
   decor: number;
+  /** Étoiles de campagne : la meilleure note de chaque niveau. */
+  etoiles: number;
   // Les suivantes ne comptent que depuis DEBUT_SUCCES_140.
   /** Quêtes du jour réussies. */
   quetes: number;
   /** Jours où la récompense du jour a été ouverte. */
   jours: number;
-  /** Étoiles de campagne : la meilleure note de chaque niveau (un niveau déjà réussi avant peut être rejoué). */
-  etoiles: number;
   /** Victoires contre le bot avec les 5 cartes en vie. */
   parfaites: number;
   /** Doublons recyclés. */
@@ -320,7 +320,6 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'perfectionniste',
     nom: 'Perfectionniste',
     icone: 'etoile',
-    depuis140: true,
     paliers: seuils('etoiles', (s) => `Gagner ${n(s)} étoiles dans la campagne solo`, [
       [30, pieces(2_000)],
       [75, pack('mega-pack')],
@@ -473,7 +472,7 @@ export function mesurer(
     decor: curiosites.decor && skinAchete ? 1 : 0,
     quetes: new Set(recents(h.quetes).map((q) => `${q.jour}-${q.quete}`)).size,
     jours: new Set(recents(h.recompenses).map((r) => r.jour)).size,
-    etoiles: totalEtoiles(recents(h.niveaux)),
+    etoiles: totalEtoiles(h.niveaux),
     parfaites: new Set(recents(h.victoires).filter((v) => survivantesDe(v) === SURVIVANTES_MAX).map((v) => v.partie)).size,
     recycles: new Set(recents(h.recyclages).map((r) => cleCarte(r.ouverture, r.index))).size,
     etoilesObjets: objetsAuMaximum ? toutesEtoiles : nouvellesEtoiles,

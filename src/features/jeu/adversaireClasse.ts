@@ -1,7 +1,7 @@
 /**
  * Bot d'une partie classée, réglé sur les trophées du joueur : à 0, un petit deck, des erreurs et aucun objet ;
  * à partir de 1 000, un bon deck, plus aucune erreur et toujours 2 objets ; à 3 000, les meilleurs decks.
- * Ses objets gagnent des étoiles, de 0 (moins de 600 trophées) à 5 (3 000).
+ * Ses objets gagnent des étoiles, de 0 (moins de 300 trophées) à 5 (2 250).
  * Il réfléchit aussi de mieux en mieux : réflexes simples, puis son tour (400), la riposte (1 000), et à fond (2 000).
  */
 import { CARTES_CONTINENT, CONTINENTS, estContinent, OBJETS_PAR_PARTIE, RENFORT_CONTINENT, PAYS, type IdObjet, type Pays } from '@/entities/pays';
@@ -21,7 +21,7 @@ const PREMIERS_OBJETS = 300;
 const OBJETS_FORTS: readonly IdObjet[] = ['O1', 'O2', 'O3', 'O4', 'O7', 'O9'];
 
 /** Trophées à partir desquels les objets du bot ont 1, 2… 5 étoiles. */
-const ETOILES = [600, PLEINE_FORCE, 1500, 2250, FIN_ROUTE] as const;
+const ETOILES = [PREMIERS_OBJETS, 600, PLEINE_FORCE, 1500, 2250] as const;
 
 export type AdversaireClasse = { deck: CarteDeck[]; strategie: Strategie; objets: IdObjet[]; /** Étoiles de ses objets. */ etoilesObjets: number };
 

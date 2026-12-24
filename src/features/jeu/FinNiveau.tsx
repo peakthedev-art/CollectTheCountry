@@ -52,8 +52,7 @@ export function FinNiveau({
   }, [gagne, etoiles]);
   const recompense = recompenseNiveau(adversaire.niveau, etoiles, campagne.record);
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
-  const nouveauRecord = etoiles > campagne.record;
-  const compte = gagne && jeton !== null && (nouveauRecord || etoiles > campagne.recordRecent);
+  const compte = gagne && jeton !== null && etoiles > campagne.record;
   const reclamation = useRecompense(compte ? jeton.id : null, async () => {
     const r = await demanderNiveau(jeton!, etoiles, banque);
     enregistrer('niveaux', r.niveau, r.ouverture);
@@ -96,8 +95,7 @@ export function FinNiveau({
 
       {compte && (
         <div className={styles.cadeau}>
-          {dejaFini && nouveauRecord && reclamation.etat !== 'refusee' && <p>Nouveau record pour ce niveau !</p>}
-          {!nouveauRecord && reclamation.etat === 'recu' && <p>Rien de plus à gagner, mais vos étoiles comptent pour le succès Perfectionniste.</p>}
+          {dejaFini && reclamation.etat !== 'refusee' && <p>Nouveau record pour ce niveau !</p>}
           {reclamation.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
           {(reclamation.etat === 'pret' || reclamation.etat === 'ouvert' || reclamation.etat === 'recu') && libelleRecompense && (
             <p>

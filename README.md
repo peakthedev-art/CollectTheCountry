@@ -80,3 +80,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.3.0 : étoiles des objets (0 à 5), quêtes du jour, pack de Noël retiré du Marché une fois le puzzle fini
 - [x] Version 1.3.1 : une page qui n'a pas pu se charger se répare seule, 54 quêtes possibles
 - [x] Version 1.4.0 : pack et puzzle du Nouvel An, 7 nouveaux succès, carte secrète Banque, album puzzle relié
+- [x] Version 1.4.1 : objets des bots plus étoilés, −20 % de pièces contre le bot et +20 % en campagne

@@ -152,8 +152,6 @@ export type PartieCampagne = {
   dejaFini: boolean;
   /** Meilleur nombre d'étoiles déjà obtenu à ce niveau (0 s'il n'est pas réussi). */
   record: number;
-  /** Le même depuis DEBUT_SUCCES_140 : le battre compte pour le succès Perfectionniste. */
-  recordRecent: number;
   onSuivant: (() => void) | null;
   onRejouer: () => void;
 };
@@ -848,7 +846,7 @@ export function Partie({
         <span className={styles.eclairs}>{bot.eclairs} <Icone nom="eclair" /></span>
         <span className={styles.compte}>
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
-          {bot.objets.length > 0 && ` · Objets ${bot.objets.length}`}
+          {bot.objets.length > 0 && ` · Objets ${bot.objets.length}${etoilesDans(bot, bot.objets[0]!) > 0 ? ` (${etoilesDans(bot, bot.objets[0]!)} ★)` : ''}`}
         </span>
         {bot.gel > 0 && <span className={styles.gel}>Sans ⚡ : {pluriel(bot.gel, 'tour')}</span>}
         {enPlacement && <span className={`${styles.compte} ${styles.long}`}>prépare son placement…</span>}

@@ -321,9 +321,9 @@ export function PageProbabilites() {
             1 000 trophées).
           </li>
           <li>
-            <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 600 trophées, puis 1 ; 2 dès 1 000, 3 dès
-            1 500, 4 dès 2 250 et 5 dès 3 000. En campagne, une de plus tous les 10 niveaux à partir du 11, et encore une pour
-            un boss.
+            <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 300 trophées, puis 1 ; 2 dès 600, 3 dès
+            1 000, 4 dès 1 500 et 5 dès 2 250. En campagne, 1 dès le niveau 6, puis une de plus tous les 10 niveaux, et encore
+            une pour un boss (5 au plus).
           </li>
           <li>
             <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 50 % du temps et finit

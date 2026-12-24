@@ -31,7 +31,7 @@ export type QueteFinie = { id: string; date: string; jour: string; quete: string
 export type JetonPartie = { id: string; date: string };
 /** Début signé d'un niveau de campagne. */
 export type JetonNiveau = JetonPartie & { niveau: number };
-/** Victoire contre le bot : un super pack, 200 pièces par carte en vie, des trophées (absents des plus anciennes). */
+/** Victoire contre le bot : un super pack, des pièces par carte en vie, des trophées (absents des plus anciennes). */
 export type Victoire = {
   id: string;
   date: string;

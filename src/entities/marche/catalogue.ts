@@ -196,12 +196,19 @@ export const CARTES_MAX = Math.max(...[...PACKS_MARCHE, ...PACKS_SUCCES].map((p)
 
 /** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie (5 au plus). */
 export const PACK_VICTOIRE = 'super-pack';
-export const PIECES_PAR_SURVIVANTE = 300;
-/** Pièces par survivante avant leur revalorisation : encore acceptées dans l'historique. */
-export const PIECES_PAR_SURVIVANTE_AVANT = 200;
-export const SURVIVANTES_MAX = 5;
-/** Cartes en vie d'une victoire, déduites de ses pièces (barème actuel ou d'avant, doublées ou non par la carte Banque). */
-export function survivantesDe(v: { pieces: number; banque?: true }): number {
-  const base = v.pieces / (v.banque ? FOIS_BANQUE : 1);
-  return Math.min(SURVIVANTES_MAX, base % PIECES_PAR_SURVIVANTE === 0 ? base / PIECES_PAR_SURVIVANTE : Math.floor(base / PIECES_PAR_SURVIVANTE_AVANT));
+export const PIECES_PAR_SURVIVANTE = 240;
+/** Barèmes d'avant la 1.4.1, du plus récent au plus ancien : encore reconnus dans l'historique. */
+const BAREMES_AVANT = [300, 200] as const;
+/** Début du barème actuel : 1 200 pièces valaient 4 cartes en vie, elles en valent 5. */
+const DEBUT_BAREME = '2026-12-24T14:50:00.000Z';
+type Gain = { date: string; pieces: number; banque?: true };
+/** Nombres de cartes en vie qui expliquent les pièces d'une victoire, le plus vraisemblable d'abord (vide : pièces fausses). */
+export function survivantesPossibles({ date, pieces, banque }: Gain): number[] {
+  const baremes = date >= DEBUT_BAREME ? [PIECES_PAR_SURVIVANTE, ...BAREMES_AVANT] : BAREMES_AVANT;
+  return baremes
+    .map((parCarte) => pieces / parCarte / (banque ? FOIS_BANQUE : 1))
+    .filter((enVie) => Number.isInteger(enVie) && enVie >= 1 && enVie <= SURVIVANTES_MAX);
 }
+export const SURVIVANTES_MAX = 5;
+/** Cartes en vie d'une victoire, déduites de ses pièces (barème de sa date, doublées ou non par la carte Banque). */
+export const survivantesDe = (v: Gain): number => survivantesPossibles(v)[0] ?? 0;

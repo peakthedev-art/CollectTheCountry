@@ -274,6 +274,7 @@ function Fiche({
         {'🔥'.repeat(adversaire.etoiles)}
         <span>{'🔥'.repeat(5 - adversaire.etoiles)}</span>
         {adversaire.eclairs > 0 && <small> · le bot commence avec +{adversaire.eclairs} ⚡</small>}
+        {adversaire.etoilesObjets > 0 && <small> · ses objets ont {adversaire.etoilesObjets} ★</small>}
       </p>
 
       <h4>Votre record</h4>

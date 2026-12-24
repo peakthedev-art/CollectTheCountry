@@ -66,7 +66,7 @@ async function jouerUneJournee(combats: number) {
     if (i === 0) store.enregistrer('defaites', (await api.demanderDefaite(partie, { perdues: 3, adversesVivantes: 1 })).defaite);
     else {
       const r = await api.demanderVictoire(partie, { survivantes: 5, battues: 5, banque: i % 2 === 1 });
-      expect(r.victoire.pieces).toBe(i % 2 === 1 ? 3000 : 1500);
+      expect(r.victoire.pieces).toBe(i % 2 === 1 ? 2400 : 1200);
       store.enregistrer('victoires', r.victoire, r.ouverture);
     }
   }

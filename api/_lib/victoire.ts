@@ -1,14 +1,14 @@
 /**
  * Parties contre le bot. Elles se jouent dans le navigateur : le serveur signe leur début (jeton) puis
- * leur résultat, un seul par jeton. Victoire : un super pack, 200 pièces par carte encore en vie
+ * leur résultat, un seul par jeton. Victoire : un super pack, PIECES_PAR_SURVIVANTE pièces par carte encore en vie
  * (nombre annoncé par le navigateur) et des trophées, au plus tôt DUREE_MIN après le début.
  * Défaite : des trophées perdus. Le serveur ne peut pas vérifier le déroulé de la partie elle-même.
  */
 import {
   PACK_VICTOIRE,
   PIECES_PAR_SURVIVANTE,
-  PIECES_PAR_SURVIVANTE_AVANT,
   SURVIVANTES_MAX,
+  survivantesPossibles,
 } from '../../src/entities/marche/catalogue.js';
 import {
   CARTES_MAX_PARTIE,
@@ -124,14 +124,12 @@ export function controlerParties(
     if (dureeDe(v) < DUREE_MIN) return incoherent('Victoire trop rapide.');
     // Cartes en vie déduites des pièces (barème actuel ou d'avant), trophées cohérents avec elles
     // et 0 à 5 cartes battues.
-    const coherente = [PIECES_PAR_SURVIVANTE, PIECES_PAR_SURVIVANTE_AVANT].some((parCarte) => {
-      const enVie = v.pieces / parCarte / (v.banque ? FOIS_BANQUE : 1);
-      return (
-        entierEntre(enVie, 1, SURVIVANTES_MAX) &&
-        (v.trophees === undefined ||
-          (v.trophees >= enVie * TROPHEES_PAR_CARTE_EN_VIE && v.trophees <= tropheesVictoire(CARTES_MAX_PARTIE, enVie)))
-      );
-    });
+    const { trophees } = v;
+    const coherente = survivantesPossibles(v).some(
+      (enVie) =>
+        trophees === undefined ||
+        (trophees >= enVie * TROPHEES_PAR_CARTE_EN_VIE && trophees <= tropheesVictoire(CARTES_MAX_PARTIE, enVie)),
+    );
     if (!coherente) return incoherent('Pièces ou trophées de victoire incorrects.');
     if (!relierPack(PACK_VICTOIRE, v.ouverture, v.date, ouvertures, reliees)) {
       return incoherent('Un pack de victoire ne correspond à aucune ouverture.');

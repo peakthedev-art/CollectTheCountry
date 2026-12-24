@@ -4,7 +4,7 @@
  * Niveau 1 : 5 Communs faibles et un bot qui joue au hasard. Niveau 50 : le meilleur deck à 25 ⚡ de
  * l'Europe, le bot complet et 3 éclairs d'avance. Le dernier niveau de chaque monde est un boss, plus dur.
  */
-import { PAYS, type Pays } from '@/entities/pays';
+import { ETOILES_OBJET_MAX, PAYS, type Pays } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK } from '@/entities/joueur/store';
 import { estBoss, mondeDe, NIVEAUX_CAMPAGNE, type Monde } from '@/entities/marche';
@@ -100,8 +100,9 @@ function eclairsDuNiveau(niveau: number, boss: boolean): number {
   return base + (boss && niveau < 50 ? 1 : 0);
 }
 
-/** Étoiles des objets du bot : une de plus tous les 10 niveaux à partir du 11e ; +1 pour un boss. */
-const etoilesObjetsDuNiveau = (niveau: number, boss: boolean): number => Math.floor((niveau - 1) / 10) + (boss ? 1 : 0);
+/** Étoiles des objets du bot : 1 dès le niveau 6, puis une de plus tous les 10 niveaux (5 dès le 46e) ; +1 pour un boss. */
+const etoilesObjetsDuNiveau = (niveau: number, boss: boolean): number =>
+  Math.min(ETOILES_OBJET_MAX, Math.floor((niveau + 4) / 10) + (boss ? 1 : 0));
 
 const cache = new Map<number, Adversaire>();
 

@@ -2,10 +2,9 @@
  * Campagne solo : le serveur signe le début d'un niveau (seulement si le précédent est réussi) puis
  * la victoire et ses étoiles. Chaque étoile n'est payée qu'une fois : la première victoire rapporte les
  * pièces de ses étoiles (et le pack éventuel), une victoire rejouée n'est signée que si elle bat le
- * record, et ne rapporte que les étoiles nouvelles. Exception : une victoire qui bat seulement le record
- * depuis DEBUT_SUCCES_140 est signée sans rien rapporter, pour le succès Perfectionniste.
+ * record, et ne rapporte que les étoiles nouvelles.
  */
-import { etoilesValides, niveauValide, piecesNiveau, recompenseNiveau } from '../../src/entities/marche/campagne.js';
+import { etoilesValides, niveauValide, piecesNiveau, recompenseNiveau, TARIF_AVANT } from '../../src/entities/marche/campagne.js';
 import { DEBUT_SUCCES_140 } from '../../src/entities/marche/succes.js';
 import { FOIS_BANQUE } from '../../src/entities/pays/objets.js';
 import { signer } from './hmac.js';
@@ -56,11 +55,9 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
   if (!lus.ok) return lus;
   if (lus.liste.some((n) => n.partie === jeton.id)) return refus(409, 'deja', 'Cette partie est déjà enregistrée.');
 
-  const reussites = lus.liste.filter((n) => n.niveau === jeton.niveau);
-  const record = Math.max(0, ...reussites.map(etoilesDe));
-  const recordRecent = Math.max(0, ...reussites.filter((n) => n.date >= DEBUT_SUCCES_140).map(etoilesDe));
+  const record = Math.max(0, ...lus.liste.filter((n) => n.niveau === jeton.niveau).map(etoilesDe));
   if (record === 0 && jeton.niveau > 1 && !lus.liste.some((n) => n.niveau === jeton.niveau - 1)) return verrouille();
-  if (etoiles <= record && (heure < DEBUT_SUCCES_140 || etoiles <= recordRecent)) return refus(409, 'deja', 'Pas mieux que votre record.');
+  if (etoiles <= record) return refus(409, 'deja', 'Pas mieux que votre record.');
 
   const jouee = await lireBanque(cle, corps.banque, jeton.date);
   if (!jouee.ok) return jouee;
@@ -87,7 +84,8 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
 /**
  * Contrôle à l'export : une partie enregistrée une fois, délai minimal, niveaux réussis dans l'ordre,
  * chaque victoire bat le record et ne paie que les étoiles nouvelles, pack relié à la première ;
- * celles qui ne battent que le record depuis DEBUT_SUCCES_140 ne rapportent rien.
+ * celles qui ne battent que le record depuis DEBUT_SUCCES_140 (signées par la seule 1.4.0) ne rapportent rien.
+ * Tarif d'avant la 1.4.1 accepté.
  * Victoires d'avant le paiement par étoile acceptées : première au tarif 1 ★, records sans pièces.
  */
 export function controlerNiveaux(
@@ -114,8 +112,9 @@ export function controlerNiveaux(
     }
     records.set(n.niveau, etoiles);
     const attendu = recompenseNiveau(n.niveau, etoiles, record);
-    const ancienTarif = record === 0 ? piecesNiveau(n.niveau, 1) : 0;
-    const juste = n.banque ? n.pieces === attendu.pieces * FOIS_BANQUE : n.pieces === attendu.pieces || n.pieces === ancienTarif;
+    const avant = recompenseNiveau(n.niveau, etoiles, record, TARIF_AVANT);
+    const sansEtoiles = record === 0 ? piecesNiveau(n.niveau, 1, TARIF_AVANT) : 0;
+    const juste = [attendu, avant].some((r) => n.pieces === r.pieces * (n.banque ? FOIS_BANQUE : 1)) || (!n.banque && n.pieces === sansEtoiles);
     if (!juste) return incoherent('Récompense de niveau incorrecte.');
     if (record > 0) {
       if (n.ouverture !== null) return incoherent('Un niveau est récompensé deux fois.');

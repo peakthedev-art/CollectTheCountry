@@ -41,7 +41,7 @@ export function FinDePartie({
   raison: string | null;
   /** null : partie lancée hors ligne, sans récompense. */
   jeton: JetonPartie | null;
-  /** Cartes du joueur encore en vie : 300 pièces et 2 trophées chacune à la victoire. */
+  /** Cartes du joueur encore en vie : PIECES_PAR_SURVIVANTE pièces et 2 trophées chacune à la victoire. */
   survivantes: number;
   /** Cartes du bot détruites : 1 trophée chacune à la victoire. */
   battues: number;

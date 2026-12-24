@@ -46,12 +46,16 @@ export const ETOILES_MAX = 3;
 /** Part de la récompense complète selon les étoiles : 1 ★ = base, 2 ★ = +25 %, 3 ★ = +50 %. */
 const MULTIPLICATEUR_ETOILES = [0, 1, 1.25, 1.5] as const;
 
+/** +20 % depuis la 1.4.1 ; l'ancien tarif reste reconnu dans l'historique. */
+const TARIF = 1.2;
+export const TARIF_AVANT = 1;
+
 /**
- * Pièces cumulées d'un niveau quand on y atteint `etoiles` étoiles. Base à 1 ★ : 115 pièces au niveau 1,
- * 850 au niveau 50, +50 % pour un boss ; 3 ★ au niveau 1 : 175 pièces, au boss final : 1 915.
+ * Pièces cumulées d'un niveau quand on y atteint `etoiles` étoiles. Base à 1 ★ : 140 pièces au niveau 1,
+ * 1 020 au niveau 50, +50 % pour un boss ; 3 ★ au niveau 1 : 210 pièces, au boss final : 2 295.
  */
-export function piecesNiveau(n: number, etoiles: number): number {
-  const base = (100 + 15 * n) * (estBoss(n) ? 1.5 : 1);
+export function piecesNiveau(n: number, etoiles: number, tarif = TARIF): number {
+  const base = tarif * (100 + 15 * n) * (estBoss(n) ? 1.5 : 1);
   return Math.round((base * (MULTIPLICATEUR_ETOILES[etoiles] ?? 0)) / 5) * 5;
 }
 
@@ -61,9 +65,9 @@ type RecompenseNiveau = { pieces: number; pack: string | null };
  * Ce que rapporte une victoire à `etoiles` étoiles quand le record du niveau est `record`
  * (0 : première victoire) : seulement les étoiles nouvelles, et le pack la première fois.
  */
-export function recompenseNiveau(n: number, etoiles: number, record = 0): RecompenseNiveau {
+export function recompenseNiveau(n: number, etoiles: number, record = 0, tarif = TARIF): RecompenseNiveau {
   return {
-    pieces: Math.max(0, piecesNiveau(n, etoiles) - piecesNiveau(n, record)),
+    pieces: Math.max(0, piecesNiveau(n, etoiles, tarif) - piecesNiveau(n, record, tarif)),
     pack: record === 0 ? (PACKS_NIVEAU[n] ?? null) : null,
   };
 }

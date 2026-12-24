@@ -14,7 +14,6 @@ import { textePerteTrophees } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import {
-  DEBUT_SUCCES_140,
   etoilesParNiveau,
   ligueDe,
   NIVEAUX_CAMPAGNE,
@@ -52,7 +51,7 @@ export function PageJeu() {
     /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (premier combat). */
     classe?: AdversaireClasse;
     /** Niveau de campagne joué (absent : partie classée). */
-    niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number; recordRecent: number };
+    niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
   const [lancement, setLancement] = useState(false);
   /** Pourquoi la partie classée n'a pas été lancée. */
@@ -87,7 +86,6 @@ export function PageJeu() {
             jeton: niveau.jeton,
             dejaFini: niveau.dejaFini,
             record: niveau.record,
-            recordRecent: niveau.recordRecent,
             onSuivant: niveau.numero < NIVEAUX_CAMPAGNE ? () => void lancerNiveau(niveau.numero + 1) : null,
             onRejouer: () => void lancerNiveau(niveau.numero),
           }
@@ -113,7 +111,6 @@ export function PageJeu() {
     }
     const dejaFini = finis.has(numero);
     const record = etoilesParNiveau(d.niveaux).get(numero) ?? 0;
-    const recordRecent = etoilesParNiveau(d.niveaux.filter((n) => n.date >= DEBUT_SUCCES_140)).get(numero) ?? 0;
     setLancement(true);
     let jeton: JetonNiveau | null;
     try {
@@ -122,7 +119,7 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton: null, niveau: { numero, jeton, dejaFini, record, recordRecent } });
+    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
