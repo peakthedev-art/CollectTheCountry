@@ -82,4 +82,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.0 : pack et puzzle du Nouvel An, 7 nouveaux succès, carte secrète Banque, album puzzle relié
 - [x] Version 1.4.1 : objets des bots plus étoilés, −20 % de pièces contre le bot et +20 % en campagne
 - [x] Version 1.4.2 : bot de plus en plus fort jusqu’à 2 500 trophées, une seule fenêtre de victoire
-- [x] Menu de campagne simplifié : un monde à la fois, objets repliés (publié sous le numéro 1.4.1, après la 1.4.2)
+- [x] Version 1.4.3 : menu de campagne simplifié, un monde à la fois, objets repliés
