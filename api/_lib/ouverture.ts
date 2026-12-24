@@ -3,7 +3,7 @@
  * Un pack acheté ou gagné est relié à son ouverture : même date, bon nombre de cartes, une seule fois.
  */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
-import { articleParId, CARTES_MAX } from '../../src/entities/marche/catalogue.js';
+import { articleParId, CARTES_MAX, type ArticlePack } from '../../src/entities/marche/catalogue.js';
 import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, estCarteSpeciale } from '../../src/entities/pays/objets.js';
 import { estCartePiece } from '../../src/entities/pays/puzzles.js';
@@ -60,6 +60,9 @@ export async function ouvrirPack({ cle, heure }: Contexte, idArticle: string, ha
   return signerOuverture(cle, heure, article.cartes, hasard, { rarete: article.rarete, continent: article.continent === true, puzzle: article.puzzle });
 }
 
+/** Nombre de cartes actuel du pack, ou celui d'une ancienne version. */
+const tailleConnue = (article: ArticlePack, n: number): boolean => n === article.cartes || article.anciennesTailles?.includes(n) === true;
+
 /**
  * Relie, à l'export, un pack acheté ou gagné à son ouverture : elle existe, porte la même date,
  * a le nombre et le genre de cartes du pack et n'est pas déjà reliée (ajoutée alors à `reliees`).
@@ -73,7 +76,7 @@ export function relierPack(
 ): boolean {
   const article = articleParId(idArticle);
   const o = idOuverture === null ? undefined : ouvertures.get(idOuverture);
-  if (article?.type !== 'pack' || !o || o.date !== date || o.cartes.length !== article.cartes || reliees.has(o.id)) {
+  if (article?.type !== 'pack' || !o || o.date !== date || !tailleConnue(article, o.cartes.length) || reliees.has(o.id)) {
     return false;
   }
   if (o.cartes.some(estCarteSpeciale) || o.cartes.every(estCartePiece) !== (article.puzzle !== undefined)) {

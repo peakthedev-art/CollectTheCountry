@@ -22,6 +22,8 @@ export type ArticlePack = {
   puzzle?: string;
   /** Anciens prix, encore acceptés pour les achats déjà faits. */
   anciensPrix?: readonly number[];
+  /** Anciens nombres de cartes, encore acceptés pour les packs déjà ouverts. */
+  anciennesTailles?: readonly number[];
 };
 
 type ArticleSkin = {
@@ -96,9 +98,10 @@ export const PACK_NOEL: ArticlePack = {
   type: 'pack',
   id: 'pack-noel',
   nom: 'Pack de Noël',
-  description: '5 pièces de puzzle',
+  description: '2 pièces de puzzle',
   prix: 1500,
-  cartes: 5,
+  cartes: 2,
+  anciennesTailles: [5],
   rarete: null,
   puzzle: 'noel',
 };

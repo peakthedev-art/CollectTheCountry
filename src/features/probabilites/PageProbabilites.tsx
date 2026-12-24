@@ -229,8 +229,8 @@ export function PageProbabilites() {
             {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
           </li>
           <li>
-            <strong>Pack de Noël</strong> : 5 pièces différentes parmi les 25 du puzzle, toutes avec la même chance ; il faut
-            environ 18 packs en moyenne pour le terminer. Il ne mute pas et ne contient aucune carte.
+            <strong>Pack de Noël</strong> : 2 pièces différentes parmi les 25 du puzzle, toutes avec la même chance ; il faut
+            environ 47 packs en moyenne pour le terminer. Il ne mute pas et ne contient aucune carte.
           </li>
           <li>
             <strong>Packs de succès et de la route des trophées</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.
