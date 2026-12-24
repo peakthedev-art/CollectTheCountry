@@ -1,9 +1,16 @@
 /* Fond du site acheté au Marché : derrière tout, immobile quand la page défile. */
 .fond {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Hauteur de l'écran sans la barre d'adresse : quand elle se replie, le dessin ne change pas de taille. */
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
+  /* Son propre calque : la page glisse dessus sans le redessiner. */
+  transform: translateZ(0);
 }
 
 .contenu {

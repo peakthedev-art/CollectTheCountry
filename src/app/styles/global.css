@@ -74,6 +74,14 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Souris ou pavé tactile : pas de rebond en haut et en bas de page, qui entraînerait le fond.
+   Au doigt, on le garde : il sert à tirer pour recharger. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
