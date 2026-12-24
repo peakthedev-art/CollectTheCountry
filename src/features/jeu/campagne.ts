@@ -88,6 +88,7 @@ function strategieDuNiveau(niveau: number, boss: boolean): Strategie {
     soigne: n >= 11,
     revit: n >= 16,
     economise: n >= 21 ? 2 : 0,
+    calcul: n >= 41 ? 3 : n >= 31 ? 2 : n >= 21 ? 1 : 0,
   };
 }
 

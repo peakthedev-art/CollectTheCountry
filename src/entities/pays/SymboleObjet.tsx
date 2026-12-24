@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { etoile } from '@/shared/etoile';
 import { Laurier } from '@/shared/ornements';
-import type { IdObjet } from './objets';
+import type { IdUtilisable } from './objets';
 
 const ENCRE = '#26302b';
 
@@ -30,7 +30,7 @@ const BOUFFEES = [
   { x: 54, y: 41, r: 14 },
 ];
 
-const DESSINS: Record<IdObjet, ReactNode> = {
+const DESSINS: Record<IdUtilisable, ReactNode> = {
   // Bouclier : écu écartelé, bord d'acier riveté, umbo d'or
   O1: (
     <>
@@ -280,10 +280,45 @@ const DESSINS: Record<IdObjet, ReactNode> = {
       <path d="M13 80h12M71 80h6" stroke="#7c2317" strokeWidth="2" strokeDasharray="3 2.5" />
     </>
   ),
+  // Le réveillon : boule de Noël et sa branche de sapin.
+  S1: (
+    <>
+      <path d="M8 22C26 8 58 4 90 16" fill="none" stroke="#5b3b28" strokeWidth="5" strokeLinecap="round" />
+      <path
+        d="M14 19l-6 14M24 14l-6 17M35 11l-4 18M61 9l5 18M72 11l8 16M83 14l7 13M20 16l12 9M66 9l-9 10"
+        fill="none"
+        stroke="#2f694c"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path d="M48 12v14" stroke="#e9bd4a" strokeWidth="3" />
+      <rect x="41" y="25" width="14" height="10" rx="2" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2.6" />
+      <circle cx="48" cy="61" r="27" fill="#c4402f" stroke={ENCRE} strokeWidth="3" />
+      <path d="M66 42a27 27 0 0 1-32 42 30 30 0 0 0 32-42z" fill="#8f2a20" />
+      <path d="M22 56c9 7 17-5 26 1s17-6 26 1v9c-9-6-17 5-26 0s-17 6-26-1z" fill="#fbf6e6" stroke={ENCRE} strokeWidth="2" />
+      <path d={etoile(48, 77, 6)} fill="#e9bd4a" />
+      <path d="M30 47c3-6 7-9 12-10" fill="none" stroke="#f5a48f" strokeWidth="3.4" strokeLinecap="round" />
+    </>
+  ),
+  // Nerd originel : grosses lunettes rafistolées devant un écran de terminal.
+  S2: (
+    <>
+      <rect x="10" y="8" width="76" height="54" rx="6" fill="#39443f" stroke={ENCRE} strokeWidth="3" />
+      <rect x="16" y="14" width="64" height="42" rx="3" fill="#0f2a1e" />
+      <path d="M22 22l6 4-6 4M32 31h12M22 39h20M48 39h14M22 47h9M36 47h24M66 22h8M50 22h10" fill="none" stroke="#7be0a4" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M40 62h16l3 9H37z" fill="#2c3632" stroke={ENCRE} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M5 66l8 3M91 66l-8 3" stroke={ENCRE} strokeWidth="5" strokeLinecap="round" />
+      <rect x="11" y="63" width="31" height="24" rx="7" fill="#d7eff0" fillOpacity="0.88" stroke={ENCRE} strokeWidth="5" />
+      <rect x="54" y="63" width="31" height="24" rx="7" fill="#d7eff0" fillOpacity="0.88" stroke={ENCRE} strokeWidth="5" />
+      <path d="M42 72q6-5 12 0" fill="none" stroke={ENCRE} strokeWidth="5" />
+      <path d="M44 66l9 1-1 9-9-1z" fill="#fbf6e6" stroke={ENCRE} strokeWidth="1.6" />
+      <path d="M18 80l9-11M61 80l9-11" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
+    </>
+  ),
 };
 
-/** Illustration d'une carte objet, en couleurs. */
-export function SymboleObjet({ id, className }: { id: IdObjet; className?: string }) {
+/** Illustration d'un objet ou d'une carte spéciale, en couleurs. */
+export function SymboleObjet({ id, className }: { id: IdUtilisable; className?: string }) {
   return (
     <svg viewBox="0 0 96 96" className={className} aria-hidden="true">
       {DESSINS[id]}

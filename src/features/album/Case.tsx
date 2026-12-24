@@ -1,4 +1,4 @@
-import { CarteJeu, CartePays, SymboleObjet, type CarteObjet, type Pays } from '@/entities/pays';
+import { CarteJeu, CartePays, SymboleObjet, type CarteObjet, type CarteSpeciale, type Pays } from '@/entities/pays';
 import styles from './Album.module.css';
 
 type Props = {
@@ -55,6 +55,34 @@ export function CaseObjet({
   return (
     <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
       <CarteJeu carte={objet} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(objet)} />
+    </div>
+  );
+}
+
+/** Case d'une carte spéciale : comment l'obtenir, ou un point d'interrogation si elle est secrète. */
+export function CaseSpeciale({
+  carte,
+  obtenu,
+  nouveau,
+  pose,
+  onAgrandir,
+}: Omit<Props, 'pays' | 'onAgrandir'> & { carte: CarteSpeciale; onAgrandir: (carte: CarteSpeciale) => void }) {
+  if (!obtenu) {
+    return (
+      <div className={`${styles.caseVide} ${styles.caseSpeciale}`}>
+        <p>
+          <strong aria-hidden="true">{carte.obtention ? '✦' : '?'}</strong>
+          {carte.obtention ?? 'Carte secrète'}
+        </p>
+        <span className={styles.numeroVide} aria-hidden="true">
+          {carte.id}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
+      <CarteJeu carte={carte} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(carte)} />
     </div>
   );
 }

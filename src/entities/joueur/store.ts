@@ -22,7 +22,7 @@ import {
   type RecyclageSigne,
   type Signe,
 } from '@/shared/evenements';
-import { estCarteObjet, OBJETS_PAR_PARTIE, type IdObjet } from '@/entities/pays/objets';
+import { emporter, estUtilisable, type IdUtilisable } from '@/entities/pays/objets';
 import { etatValide, type EtatPacksSigne } from '@/shared/packs';
 import { PRENOM_MAX } from '@/shared/format';
 import { CARTES_PAR_DECK, NOMBRE_DECKS, type Preferences } from '@/shared/preferences';
@@ -49,8 +49,8 @@ export type DonneesJoueur = DonneesExportees & {
   /** 3 decks de 5 cartes (identifiants) pour jouer, et celui utilisé. */
   decks: string[][];
   deckActif: number;
-  /** Objets emportés en combat (2 au plus). */
-  objetsChoisis: IdObjet[];
+  /** Emportés en combat : 2 objets au plus, ou une carte spéciale. */
+  objetsChoisis: IdUtilisable[];
   /** Sons du jeu. */
   sons: boolean;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album. */
@@ -123,9 +123,9 @@ function lireDecks(v: unknown): string[][] {
   });
 }
 
-function lireObjets(v: unknown): IdObjet[] {
+function lireObjets(v: unknown): IdUtilisable[] {
   const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  return [...new Set(ids.filter(estCarteObjet))].slice(0, OBJETS_PAR_PARTIE);
+  return [...new Set(ids.filter(estUtilisable))].reduce<IdUtilisable[]>(emporter, []);
 }
 
 /** Lecture tolérante : une donnée illisible retombe sur les valeurs par défaut. */
@@ -325,6 +325,13 @@ export function enregistrer<K extends keyof Historique>(
   });
 }
 
+/** Enregistre une carte offerte hors de tout pack (carte secrète) : une seule fois. */
+export function enregistrerCarte(ouverture: OuvertureSignee): void {
+  const { ouvertures } = obtenirDonnees();
+  if (ouvertures.some((o) => o.id === ouverture.id)) return;
+  modifier({ ouvertures: [...ouvertures, ouverture] });
+}
+
 /** Enregistre des reventes signées en une seule écriture (une carte déjà recyclée est ignorée). */
 export function enregistrerRecyclages(recyclages: readonly RecyclageSigne[]): void {
   const actuelles = obtenirDonnees();
@@ -354,10 +361,10 @@ export function choisirDeck(index: number): void {
   if (index >= 0 && index < NOMBRE_DECKS) modifier({ deckActif: index });
 }
 
-/** Ajoute ou retire un objet emporté ; au-delà du maximum, il remplace le plus ancien. */
-export function basculerObjet(id: IdObjet): void {
+/** Ajoute ou retire un objet ou une carte spéciale à emporter ; sans place libre, il remplace les plus anciens. */
+export function basculerObjet(id: IdUtilisable): void {
   const actuels = obtenirDonnees().objetsChoisis;
-  modifier({ objetsChoisis: actuels.includes(id) ? actuels.filter((o) => o !== id) : [...actuels, id].slice(-OBJETS_PAR_PARTIE) });
+  modifier({ objetsChoisis: actuels.includes(id) ? actuels.filter((o) => o !== id) : emporter(actuels, id) });
 }
 
 export const activerSons = (sons: boolean): void => modifier({ sons });

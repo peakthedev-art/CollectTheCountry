@@ -18,6 +18,8 @@ export type ArticlePack = {
   rarete: RareteImposee | null;
   /** Pack continent : une carte continent tirée au hasard (chaque continent à chance égale). */
   continent?: true;
+  /** Pack évènement : des pièces de ce puzzle, au lieu de cartes. */
+  puzzle?: string;
   /** Anciens prix, encore acceptés pour les achats déjà faits. */
   anciensPrix?: readonly number[];
 };
@@ -89,9 +91,22 @@ export const PACK_CONTINENT: ArticlePack = {
   continent: true,
 };
 
+/** Pack évènement : des pièces du puzzle de Noël, toutes différentes dans un même pack. */
+export const PACK_NOEL: ArticlePack = {
+  type: 'pack',
+  id: 'pack-noel',
+  nom: 'Pack de Noël',
+  description: '5 pièces de puzzle',
+  prix: 1500,
+  cartes: 5,
+  rarete: null,
+  puzzle: 'noel',
+};
+
 const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
   PACK_CONTINENT,
+  PACK_NOEL,
   ...PACKS_RARETES.flatMap((p) => [p.unite, p.super]),
 ];
 

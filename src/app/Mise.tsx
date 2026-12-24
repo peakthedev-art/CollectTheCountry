@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { noterPage } from '@/entities/joueur/chemin';
 import { preparerSons } from '@/shared/sons';
 import { Avis } from './Avis';
 import { EnTete } from './EnTete';
@@ -11,13 +12,17 @@ import styles from './Mise.module.css';
 /** Chargé seulement pour qui a choisi un fond acheté. */
 const Fond = lazy(() => import('@/entities/marche/Fond').then((m) => ({ default: m.Fond })));
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 /** Mise en page commune : en-tête + page courante. */
 export function Mise() {
   useTheme();
   const fond = useFond();
   useReferencement();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    noterPage(pathname);
+  }, [pathname]);
   useEffect(() => {
     return preparerSons();
   }, []);

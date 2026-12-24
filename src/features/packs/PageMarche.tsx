@@ -5,14 +5,26 @@ import { Confirmation } from '@/shared/Confirmation';
 import { Coche } from '@/shared/Marques';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
-import { sonPieces } from '@/shared/sons';
+import { sonCarte, sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
-import { CARTES_CONTINENT, PROBABILITES, RENFORT_CONTINENT, type RareteMutation } from '@/entities/pays';
+import {
+  CARTES_CONTINENT,
+  piecesDe,
+  PROBABILITES,
+  puzzleParId,
+  puzzleTermine,
+  RENFORT_CONTINENT,
+  RevelationSpeciale,
+  specialeParId,
+  type CarteSpeciale,
+  type RareteMutation,
+} from '@/entities/pays';
 import {
   cartesTirees,
   OuverturePack,
   Pack,
   PACK_CONTINENT,
+  PACK_NOEL,
   PACKS_CLASSIQUES,
   PACKS_RARETES,
   SKIN_DEFAUT,
@@ -31,11 +43,15 @@ import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
+const PIECES_NOEL = piecesDe(puzzleParId('noel')!);
+
 type Ouverture = {
   numero: number;
   article: ArticlePack;
   cartes: CarteTiree[] | null;
   mutation: RareteMutation | null;
+  /** Carte spéciale gagnée avec la dernière pièce d'un puzzle, montrée une fois le pack fermé. */
+  gagnee?: CarteSpeciale;
 };
 
 /**
@@ -53,6 +69,11 @@ export function PageMarche() {
   const [aConfirmer, setAConfirmer] = useState<Article | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [ouverture, setOuverture] = useState<Ouverture | null>(null);
+  const [revelee, setRevelee] = useState<CarteSpeciale | null>(null);
+  const pieces = useMemo(() => {
+    const miennes = paysPossedes(joueur.ouvertures);
+    return PIECES_NOEL.filter((p) => miennes.has(p.id)).length;
+  }, [joueur.ouvertures]);
   const [message, setMessage] = useState<{ type: 'erreur' | 'succes'; texte: string } | null>(null);
 
   async function acheter(article: Article) {
@@ -62,13 +83,22 @@ export function PageMarche() {
     const numero = (ouverture?.numero ?? 0) + 1;
     if (article.type === 'pack') setOuverture({ numero, article, cartes: null, mutation: null });
     const avant = paysPossedes(obtenirDonnees().ouvertures);
+    const puzzle = article.type === 'pack' && article.puzzle ? puzzleParId(article.puzzle) : undefined;
+    const dejaTermine = puzzle !== undefined && puzzleTermine(puzzle, avant);
     try {
       const r = await demanderAchat(article.id);
       // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
       enregistrer('achats', r.achat, r.ouverture);
       if (obtenirDonnees().sons) sonPieces();
       if (article.type === 'pack' && r.ouverture) {
-        setOuverture({ numero, article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
+        const termine = puzzle && !dejaTermine && puzzleTermine(puzzle, paysPossedes(obtenirDonnees().ouvertures));
+        setOuverture({
+          numero,
+          article,
+          cartes: cartesTirees(r.ouverture, avant),
+          mutation: r.mutation,
+          gagnee: termine ? specialeParId(puzzle.carte) : undefined,
+        });
       } else {
         setMessage({ type: 'succes', texte: article.type === 'fond' ? `Fond « ${article.nom} » acheté.` : `Décoration « ${article.nom} » achetée.` });
       }
@@ -165,6 +195,40 @@ export function PageMarche() {
       )}
 
       <RecompenseDuJour />
+
+      <section className={styles.rayon} aria-labelledby="titre-evenement">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-evenement">Évènement de Noël</h2>
+          <p>
+            Un puzzle de {PIECES_NOEL.length} pièces à réunir dans l’<Link to="/album?livre=puzzles">album puzzle</Link>. Terminé,
+            il donne une carte spéciale à jouer en combat.
+          </p>
+        </header>
+        <div className={`${styles.continent} ${styles.noel}`}>
+          <div className={styles.sceneContinent}>
+            <div className={styles.visuelContinent}>
+              <Pack noel cartes={PACK_NOEL.cartes} />
+            </div>
+          </div>
+          <div className={styles.corpsContinent}>
+            <h3>{PACK_NOEL.nom}</h3>
+            <p className={styles.texteNoel}>
+              {PACK_NOEL.cartes} pièces différentes dans chaque pack, toutes avec la même chance. Une pièce que vous avez déjà
+              se recycle contre des pièces de monnaie.
+            </p>
+            <p className={styles.avancee}>
+              <strong>
+                {pieces} / {PIECES_NOEL.length}
+              </strong>{' '}
+              pièces trouvées
+              <span className={styles.jauge} aria-hidden="true">
+                <span style={{ transform: `scaleX(${pieces / PIECES_NOEL.length})` }} />
+              </span>
+            </p>
+            {bouton(PACK_NOEL)}
+          </div>
+        </div>
+      </section>
 
       <section className={styles.rayon} aria-labelledby="titre-classiques">
         <header className={styles.enteteRayon}>
@@ -338,8 +402,22 @@ export function PageMarche() {
           nombreCartes={ouverture.article.cartes}
           rarete={ouverture.article.rarete}
           continent={ouverture.article.continent === true}
+          noel={ouverture.article.puzzle !== undefined}
           skin={skin}
-          onFermer={() => setOuverture(null)}
+          onFermer={() => {
+            setOuverture(null);
+            if (!ouverture.gagnee) return;
+            setRevelee(ouverture.gagnee);
+            if (obtenirDonnees().sons) sonCarte('ultime');
+          }}
+        />
+      )}
+
+      {revelee && (
+        <RevelationSpeciale
+          carte={revelee}
+          texte="Puzzle terminé ! Emportez cette carte en combat à la place de vos 2 objets. Elle a sa page dans l’album."
+          onFermer={() => setRevelee(null)}
         />
       )}
     </>

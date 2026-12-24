@@ -8,6 +8,7 @@ import { RARETES, rareteDe, type Rarete } from '../../src/entities/pays/rarete.j
 import { PROBABILITES, RARETES_MUTATION, type Probabilites, type RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { idCarteContinent } from '../../src/entities/pays/cartesContinent.js';
 import { CARTES_OBJET } from '../../src/entities/pays/objets.js';
+import { piecesDe, puzzleParId } from '../../src/entities/pays/puzzles.js';
 import { CONTINENTS } from '../../src/entities/pays/types.js';
 import { deriver } from './hmac.js';
 import type { ValeurSignable } from '../../src/shared/signature/index.js';
@@ -120,13 +121,19 @@ export type Tirage = { cartes: string[]; mutation: RareteMutation | null };
 /**
  * Pack normal : peut muter ; chaque carte selon les chances (pays ou objet). Pack muté : que des pays de sa rareté.
  * `rarete` : rareté imposée (pack acheté ou gagné), qui ne mute plus. `continent` : cartes continent.
+ * `puzzle` : pièces de ce puzzle, toutes différentes dans le pack.
  */
 export function tirerPack(
   n: number,
-  options: { rarete?: Rarete | null; continent?: boolean; hasard?: Hasard } = {},
+  options: { rarete?: Rarete | null; continent?: boolean; puzzle?: string; hasard?: Hasard } = {},
 ): Tirage {
   const hasard = options.hasard ?? hasardLibre;
   const cartes = (tirer: () => string) => Array.from({ length: n }, tirer);
+  const puzzle = options.puzzle === undefined ? undefined : puzzleParId(options.puzzle);
+  if (puzzle) {
+    const restantes = piecesDe(puzzle).map((p) => p.id);
+    return { cartes: cartes(() => restantes.splice(entierAleatoire(restantes.length, hasard), 1)[0]!), mutation: null };
+  }
   if (options.continent) {
     return { cartes: cartes(() => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length, hasard)]!.id)), mutation: null };
   }

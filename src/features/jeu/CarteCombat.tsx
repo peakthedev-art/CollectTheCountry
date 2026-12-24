@@ -1,4 +1,4 @@
-import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import { useEffect, useState, type AnimationEvent, type CSSProperties } from 'react';
 import { RENFORT_CONTINENT } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
@@ -26,6 +26,9 @@ type Props = {
   libelle?: string;
 };
 
+/** Durée d'affichage du chiffre d'un effet, en ms (voir .degats dans le CSS). */
+const DUREE_EFFET = 1100;
+
 /** Carte compacte du plateau : drapeau, nom, pouvoir, défense restante. */
 export function CarteCombat({
   carte,
@@ -43,6 +46,16 @@ export function CarteCombat({
   // Une animation d'action ne se joue qu'une fois : finie, on retire l'attribut pour qu'aucun changement
   // de style ne la relance. Une carte détruite (fantôme) disparaît alors pour de bon.
   const [finie, setFinie] = useState(false);
+  // Le chiffre (+100, −45…) s'affiche une fois : devenir cliquable change l'élément et relancerait son animation.
+  const [effetVu, setEffetVu] = useState<number | null>(null);
+  const idEffet = effet?.id ?? null;
+  useEffect(() => {
+    if (idEffet === null) return;
+    const minuteur = window.setTimeout(() => setEffetVu(idEffet), DUREE_EFFET);
+    return () => {
+      window.clearTimeout(minuteur);
+    };
+  }, [idEffet]);
   if (finie && anim === 'detruite') return null;
   const surFin = (e: AnimationEvent) => {
     if (e.target === e.currentTarget && !e.pseudoElement && anim) setFinie(true);
@@ -100,7 +113,7 @@ export function CarteCombat({
       <span className={styles.vie} aria-hidden="true">
         <span style={{ '--vie': carte.defense / carte.defenseMax } as CSSProperties} />
       </span>
-      {effet && (
+      {effet && effet.id !== effetVu && (
         <span key={effet.id} className={styles.degats} data-type={effet.type} aria-hidden="true">
           {effet.type === 'soin' ? '+' : '−'}
           {effet.valeur}

@@ -65,9 +65,9 @@ export function nomGainRoute({ pieces, pack }: PalierRoute): string {
 /** Bots rencontrés selon les trophées du moment (réglés dans features/jeu/adversaireClasse). */
 export const LIGUES = [
   { depuis: 0, nom: 'Débutants', adversaires: 'Petits decks, bots maladroits, aucun objet.' },
-  { depuis: 300, nom: 'Confirmés', adversaires: 'Decks de plus en plus solides, bots qui visent et se soignent, 1 ou 2 objets de temps en temps.' },
-  { depuis: 1000, nom: 'Experts', adversaires: 'Bons decks, bots à pleine force et 2 objets à chaque combat.' },
-  { depuis: 2000, nom: 'Maîtres', adversaires: 'Les meilleurs decks, bots à pleine force et 2 objets à chaque combat.' },
+  { depuis: 300, nom: 'Confirmés', adversaires: 'Decks de plus en plus solides, bots qui visent, se soignent puis calculent leur tour, 1 ou 2 objets de temps en temps.' },
+  { depuis: 1000, nom: 'Experts', adversaires: 'Bons decks et cartes continent, bots qui prévoient votre riposte, 2 objets à chaque combat.' },
+  { depuis: 2000, nom: 'Maîtres', adversaires: 'Les meilleurs decks, bots stratèges qui économisent et anticipent, 2 objets à chaque combat.' },
 ] as const;
 
 export const ligueDe = (trophees: number): (typeof LIGUES)[number] => LIGUES.findLast((l) => trophees >= l.depuis) ?? LIGUES[0];

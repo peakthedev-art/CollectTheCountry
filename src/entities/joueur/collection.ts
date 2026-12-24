@@ -1,4 +1,5 @@
 import { cleCarte, parDate, type AchatSigne, type Historique, type OuvertureSignee, type RecyclageSigne } from '@/shared/evenements';
+import { PUZZLES, puzzleTermine } from '@/entities/pays/puzzles';
 import { solde } from '@/shared/solde';
 
 export type CarteObtenue = {
@@ -41,9 +42,12 @@ export function cartesObtenues(
   return cartes;
 }
 
-/** Cartes présentes dans l'album (au moins un exemplaire) : pays, continents et objets. */
+/** Tout ce que possède le joueur : pays, continents, objets, pièces de puzzle et cartes spéciales. */
 export function paysPossedes(ouvertures: readonly OuvertureSignee[]): Set<string> {
-  return new Set(ouvertures.flatMap((o) => o.cartes));
+  const possedes = new Set(ouvertures.flatMap((o) => o.cartes));
+  // La carte d'un puzzle terminé se déduit de ses pièces, toutes signées.
+  for (const p of PUZZLES) if (puzzleTermine(p, possedes)) possedes.add(p.carte);
+  return possedes;
 }
 
 /** Pièces du joueur, calculées comme le serveur les calcule. */

@@ -89,6 +89,16 @@ const FICHES: readonly Fiche[] = [
     ),
   },
   {
+    icone: <SymboleObjet id="S1" />,
+    titre: 'Les cartes spéciales',
+    texte: (
+      <>
+        Elles ne se posent pas : elles s’utilisent comme un objet, une fois par combat, à leur propre coût en éclairs. Une
+        carte spéciale prend les {OBJETS_PAR_PARTIE} places d’objets à elle seule. Terminez un puzzle pour en gagner une.
+      </>
+    ),
+  },
+  {
     icone: <Icone nom="monde" taille="1em" />,
     titre: 'Les cartes continent',
     texte: (

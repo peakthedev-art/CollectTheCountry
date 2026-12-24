@@ -5,7 +5,8 @@
  * page À propos, thèmes) ne laissent aucune trace signée : le serveur croit le navigateur sur parole.
  */
 import { estCarteContinent } from '../pays/cartesContinent.js';
-import { CARTES_OBJET, estCarteObjet } from '../pays/objets.js';
+import { CARTES_OBJET, estCarteObjet, estCarteSpeciale } from '../pays/objets.js';
+import { estCartePiece } from '../pays/puzzles.js';
 import { CONTINENTS } from '../pays/types.js';
 import { articleParId } from './catalogue.js';
 import { recordTrophees } from './trophees.js';
@@ -308,8 +309,11 @@ export const paliersObtenus = (obtenus: readonly { succes: string; palier: numbe
   Math.max(0, ...obtenus.filter((o) => o.succes === id).map((o) => o.palier));
 
 /** Mesures à partir des ouvertures et de l'historique signés (et des curiosités du navigateur). */
-export function mesurer(ouvertures: readonly Ouverture[], h: Historique, curiosites: Curiosites, totalPays: number): Mesures {
-  const cartes = new Set(ouvertures.flatMap((o) => o.cartes));
+export function mesurer(toutes: readonly Ouverture[], h: Historique, curiosites: Curiosites, totalPays: number): Mesures {
+  // Une carte spéciale offerte n'est pas un pack ; les pièces de puzzle ne sont pas des cartes de l'album.
+  const ouvertures = toutes.filter((o) => !o.cartes.some(estCarteSpeciale));
+  const tirees = ouvertures.flatMap((o) => o.cartes).filter((c) => !estCartePiece(c));
+  const cartes = new Set(tirees);
   const pays = [...cartes].filter((c) => !estCarteContinent(c) && !estCarteObjet(c));
   const totalCartes = totalPays + CONTINENTS.length + CARTES_OBJET.length;
   const achats = new Map(h.achats.map((a) => [a.id, a]));
@@ -318,7 +322,7 @@ export function mesurer(ouvertures: readonly Ouverture[], h: Historique, curiosi
     album: Math.floor((100 * cartes.size) / totalCartes),
     albumPays: Math.floor((100 * pays.length) / totalPays),
     packs: ouvertures.length,
-    cartes: ouvertures.reduce((s, o) => s + o.cartes.length, 0),
+    cartes: tirees.length,
     victoires: new Set(h.victoires.map((v) => v.partie)).size,
     trophees: recordTrophees(h.victoires, h.defaites),
     niveaux: new Set(h.niveaux.map((x) => x.niveau)).size,

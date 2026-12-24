@@ -123,6 +123,29 @@
   opacity: 1;
 }
 
+/* Pack de Noël : papier sapin à flocons, ruban rouge croisé. */
+.pack[data-noel='true'] {
+  --pack-fond:
+    linear-gradient(90deg, transparent 43%, #8f2a20 43% 45%, #c4402f 45% 55%, #8f2a20 55% 57%, transparent 57%),
+    radial-gradient(circle, rgba(246, 239, 220, 0.75) 0 1.1cqw, transparent 1.4cqw) 0 0 / 16cqw 16cqw,
+    radial-gradient(circle, rgba(233, 189, 74, 0.7) 0 0.9cqw, transparent 1.2cqw) 8cqw 8cqw / 16cqw 16cqw,
+    linear-gradient(165deg, #347252, #1d4636);
+  --pack-lisere: #e9bd4a;
+  --pack-texte: #fff3cf;
+  --pack-halo: rgba(233, 189, 74, 0.5);
+}
+
+.pack[data-noel='true'] .halo {
+  opacity: 1;
+}
+
+.pack[data-noel='true'] .titre,
+.pack[data-noel='true'] .contenu {
+  padding: 0.5cqw 4cqw;
+  border-radius: 2cqw;
+  background: #1d4636;
+}
+
 /* Packs mutés : couleur de leur rareté (prime sur le skin). */
 .pack[data-mutation='rare'] {
   --pack-fond: linear-gradient(160deg, #3f7ca8, #1f4560 60%, #326789);

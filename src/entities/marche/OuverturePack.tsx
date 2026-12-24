@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CarteJeu, nomRarete, rareteCarte, type Carte, type RareteMutation } from '@/entities/pays';
+import { CarteJeu, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
 import type { RareteImposee } from './catalogue';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
@@ -23,6 +23,8 @@ type Props = {
   rarete?: RareteImposee | null;
   /** Pack continent : son propre habillage. */
   continent?: boolean;
+  /** Pack évènement de Noël : des pièces de puzzle. */
+  noel?: boolean;
   /** Décoration du pack. */
   skin?: string;
   onFermer: () => void;
@@ -54,10 +56,24 @@ function finDe(tirees: readonly CarteTiree[], reduit: boolean): number {
 /** Types de cartes, du son le plus discret au plus fort. */
 const ORDRE_SONS: readonly SonCarte[] = ['commun', 'rare', 'objet', 'epic', 'continent', 'legendaire', 'mythique', 'ultime'];
 
+/** Une pièce de puzzle sonne comme un objet, une carte spéciale comme une Ultime. */
+const SONS: Record<Categorie, SonCarte> = {
+  commun: 'commun',
+  rare: 'rare',
+  epic: 'epic',
+  legendaire: 'legendaire',
+  mythique: 'mythique',
+  ultime: 'ultime',
+  continent: 'continent',
+  objet: 'objet',
+  piece: 'objet',
+  speciale: 'ultime',
+};
+
 /** Son des cartes retournées : celui de la plus belle, une seule fois. */
 function sonner(cartes: readonly CarteTiree[]): void {
   if (!obtenirDonnees().sons) return;
-  const types = new Set<SonCarte>(cartes.map((c) => rareteCarte(c.pays)));
+  const types = new Set(cartes.map((c) => SONS[rareteCarte(c.pays)]));
   const meilleur = ORDRE_SONS.findLast((t) => types.has(t));
   if (meilleur) sonCarte(meilleur);
 }
@@ -75,6 +91,7 @@ export function OuverturePack({
   nombreCartes = 3,
   rarete = null,
   continent = false,
+  noel = false,
   skin,
   onFermer,
   onSuivant,
@@ -188,7 +205,9 @@ export function OuverturePack({
               : 'Le pack réagit…'
             : bilanVisible
               ? 'Votre pack'
-              : 'Retournez vos cartes'}
+              : noel
+                ? 'Retournez vos pièces'
+                : 'Retournez vos cartes'}
       </h2>
 
       {mutation && couleurMutee && (
@@ -209,6 +228,7 @@ export function OuverturePack({
               skin={skin}
               cartes={nombreCartes}
               continent={continent}
+              noel={noel}
             />
           </span>
           <span className={styles.attente} aria-live="polite">
@@ -278,7 +298,11 @@ export function OuverturePack({
             ) : bilanVisible ? (
               <>
                 <p className={styles.bilan} role="status">
-                  {nouvelles > 0 ? pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes') : 'Aucune nouvelle carte'}
+                  {nouvelles > 0
+                    ? noel
+                      ? pluriel(nouvelles, 'nouvelle pièce', 'nouvelles pièces')
+                      : pluriel(nouvelles, 'nouvelle carte', 'nouvelles cartes')
+                    : `Aucune nouvelle ${noel ? 'pièce' : 'carte'}`}
                   {cartes.length - nouvelles > 0 && `, ${pluriel(cartes.length - nouvelles, 'doublon')}`}
                 </p>
                 {nouvelles < cartes.length && <RecyclerDoublons ouverture={cartes[0]!.ouverture} />}

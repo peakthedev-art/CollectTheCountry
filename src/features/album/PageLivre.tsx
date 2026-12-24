@@ -1,7 +1,7 @@
-import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, TOTAL_CARTES, type Carte, type Continent } from '@/entities/pays';
+import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CARTES_SPECIALES, compterAlbum, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, TOTAL_CARTES, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { CarteDuContinent } from './CarteDuContinent';
-import { Case, CaseObjet } from './Case';
+import { Case, CaseObjet, CaseSpeciale } from './Case';
 import type { PageAlbum } from './pages';
 import styles from './Album.module.css';
 
@@ -13,7 +13,11 @@ type Props = {
   onAgrandir: (carte: Carte) => void;
   onAllerContinent: (c: Continent) => void;
   onAllerObjets: () => void;
+  onAllerSpeciales: () => void;
 };
+
+/** Cases de la page des cartes spéciales : celles du jeu, puis de la place pour les prochaines. */
+const CASES_SPECIALES = 9;
 
 const nomContinent = (id: Continent) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 
@@ -41,8 +45,9 @@ function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obtenus: n
 }
 
 /** Contenu d'une page du livre. */
-export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerContinent, onAllerObjets }: Props) {
+export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerContinent, onAllerObjets, onAllerSpeciales }: Props) {
   const objetsObtenus = CARTES_OBJET.filter((o) => possedes.has(o.id)).length;
+  const specialesObtenues = CARTES_SPECIALES.filter((c) => possedes.has(c.id)).length;
   switch (page.type) {
     case 'blanche':
       return <div className={styles.page} aria-hidden="true" />;
@@ -51,7 +56,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
       return (
         <section className={styles.page} aria-label="Sommaire">
           <h2 className={styles.titrePage}>Sommaire</h2>
-          <Progression obtenus={possedes.size} total={TOTAL_CARTES} libelle="Progression de l’album" />
+          <Progression obtenus={compterAlbum(possedes)} total={TOTAL_CARTES} libelle="Progression de l’album" />
           <ol className={styles.sommaire}>
             {CONTINENTS.map((c) => {
               const cartes = cartesDuContinent(c.id);
@@ -74,6 +79,15 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
                 <span className={styles.pointilles} aria-hidden="true" />
                 <span>
                   {objetsObtenus} / {CARTES_OBJET.length}
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={onAllerSpeciales}>
+                <span>Cartes spéciales</span>
+                <span className={styles.pointilles} aria-hidden="true" />
+                <span>
+                  {specialesObtenues} / {CARTES_SPECIALES.length}
                 </span>
               </button>
             </li>
@@ -146,6 +160,47 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
                 />
               </li>
             ))}
+          </ul>
+        </section>
+      );
+
+    case 'introSpeciales':
+      return (
+        <section className={`${styles.page} ${styles.intro}`} aria-label="Cartes spéciales">
+          <h2 className={styles.titreContinent}>Cartes spéciales</h2>
+          <p className={styles.texteObjets}>
+            Des coups rares, gagnés lors d’évènements ou en fouillant bien. En combat, une carte spéciale s’utilise comme un
+            objet, mais prend les {OBJETS_PAR_PARTIE} places à elle seule. Elles sont hors du compte de l’album.
+          </p>
+          <Progression obtenus={specialesObtenues} total={CARTES_SPECIALES.length} libelle="Progression : cartes spéciales" />
+        </section>
+      );
+
+    case 'speciales':
+      return (
+        <section className={styles.page} aria-label="Cases des cartes spéciales">
+          <p className={styles.entetePage} aria-hidden="true">
+            Cartes spéciales
+          </p>
+          <ul className={styles.cases}>
+            {Array.from({ length: Math.max(CASES_SPECIALES, CARTES_SPECIALES.length) }, (_, i) => {
+              const c = CARTES_SPECIALES[i];
+              return (
+                <li key={i}>
+                  {c ? (
+                    <CaseSpeciale
+                      carte={c}
+                      obtenu={possedes.has(c.id)}
+                      nouveau={nouveaux.has(c.id)}
+                      pose={pose === c.id}
+                      onAgrandir={onAgrandir}
+                    />
+                  ) : (
+                    <div className={`${styles.caseVide} ${styles.aVenir}`}>À venir</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       );

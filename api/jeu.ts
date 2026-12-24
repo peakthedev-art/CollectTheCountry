@@ -26,6 +26,7 @@
  * succes       categorie, palier, curiosites, packs, ouvertures, historique
  *                                       badge de succès : objectif recalculé, pièces ou pack
  * route        seuil, packs, historique palier de la route des trophées : record recalculé, pièces ou pack
+ * secrete      packs, succes            carte secrète, une fois ses badges débloqués
  * exporter     profil, packs, ouvertures, historique, preferences
  *                                       rejoue tout l'historique, puis renvoie le fichier signé
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
@@ -39,6 +40,7 @@ import { enregistrerDefaite, nouvellePartie, offrirVictoire } from './_lib/victo
 import { debuterNiveau, terminerNiveau } from './_lib/campagne.js';
 import { reclamerSucces } from './_lib/succes.js';
 import { recupererPalier } from './_lib/route.js';
+import { offrirSecrete } from './_lib/secrete.js';
 import { exporter, verifierFichier } from './_lib/export.js';
 import { APPLICATION } from '../src/shared/signature/fichier.js';
 
@@ -57,6 +59,7 @@ const ACTIONS: Record<string, (contexte: Contexte) => Promise<Reponse>> = {
   niveau: terminerNiveau,
   succes: reclamerSucces,
   route: recupererPalier,
+  secrete: offrirSecrete,
   exporter,
   verifier: verifierFichier,
 };

@@ -5,12 +5,14 @@ import { Embleme } from '@/shared/Logo';
 import { sonLivre, sonPage } from '@/shared/sons';
 import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
 import { marquerAlbumVu, obtenirDonnees } from '@/entities/joueur/store';
-import { cartesObtenues, possessions } from '@/entities/joueur/collection';
+import { cartesObtenues, paysPossedes, possessions } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { useMediaQuery } from '@/shared/useMediaQuery';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
+import { AlbumPuzzle } from './AlbumPuzzle';
+import { ChoixAlbum } from './ChoixAlbum';
 import { PageLivre } from './PageLivre';
-import { construireVues, sectionDeVue, vueDeCarte, vueDeContinent, vueDesObjets, type PageAlbum, type Vue } from './pages';
+import { construireVues, sectionDeVue, vueDeCarte, vueDeContinent, vueDesObjets, vueDesSpeciales, type PageAlbum, type Vue } from './pages';
 import styles from './Album.module.css';
 
 type Sens = 'suivant' | 'precedent';
@@ -20,7 +22,7 @@ type Tour = { de: number; vers: number; sens: Sens; phase: 'sortie' | 'entree' }
 function cleDePage(p: PageAlbum): string | null {
   if (p.type === 'sommaire') return 'sommaire';
   if (p.type === 'intro') return `intro:${p.continent}`;
-  if (p.type === 'introObjets' || p.type === 'objets') return p.type;
+  if (p.type === 'introObjets' || p.type === 'objets' || p.type === 'introSpeciales' || p.type === 'speciales') return p.type;
   if (p.type === 'cases') return `cases:${p.continent}:${p.rang}`;
   return null;
 }
@@ -42,7 +44,8 @@ function calculerNouveaux(): { nouveaux: Set<string>; derniere: string | null } 
  */
 export function PageAlbum() {
   const { key } = useLocation();
-  return <Album key={key} />;
+  const [params] = useSearchParams();
+  return params.get('livre') === 'puzzles' ? <AlbumPuzzle /> : <Album key={key} />;
 }
 
 function Album() {
@@ -86,7 +89,7 @@ function Album() {
     marquerAlbumVu(derniere);
   }, [derniere]);
 
-  const possedes = useMemo(() => new Set(ouvertures.flatMap((o) => o.cartes)), [ouvertures]);
+  const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const infos = useMemo(() => possessions(ouvertures, recyclages), [ouvertures, recyclages]);
 
   const courant = Math.max(0, vues.findIndex((v) => v.some((p) => cleDePage(p) === ancre)));
@@ -146,6 +149,7 @@ function Album() {
         }}
         onAllerContinent={(c: Continent) => aller(vueDeContinent(vues, c))}
         onAllerObjets={() => aller(vueDesObjets(vues))}
+        onAllerSpeciales={() => aller(vueDesSpeciales(vues))}
       />
     ) : null;
 
@@ -207,12 +211,20 @@ function Album() {
       >
         Objets
       </button>
+      <button
+        type="button"
+        aria-current={sectionActive === 'speciales' ? 'true' : undefined}
+        onClick={() => aller(vueDesSpeciales(vues))}
+      >
+        Spéciales
+      </button>
     </nav>
   );
 
   return (
     <>
       <h1 className={page.titre}>Album</h1>
+      <ChoixAlbum actif="cartes" />
 
       <div className={styles.scene} data-double={double}>
         {livre === 'ouvert' && onglets}

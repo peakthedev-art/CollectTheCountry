@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { TOTAL_CARTES, type RareteMutation } from '@/entities/pays';
+import { compterAlbum, TOTAL_CARTES, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -42,7 +42,7 @@ export function PageHome() {
   const [packRoute, setPackRoute] = useState<string | null>(null);
   const cachee = session?.ouverture ?? packRoute;
   const possedes = useMemo(
-    () => paysPossedes(ouvertures.filter((o) => o.id !== cachee)).size,
+    () => compterAlbum(paysPossedes(ouvertures.filter((o) => o.id !== cachee))),
     [ouvertures, cachee],
   );
   const [erreur, setErreur] = useState<string | null>(null);

@@ -229,6 +229,10 @@ export function PageProbabilites() {
             {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
           </li>
           <li>
+            <strong>Pack de Noël</strong> : 5 pièces différentes parmi les 25 du puzzle, toutes avec la même chance ; il faut
+            environ 18 packs en moyenne pour le terminer. Il ne mute pas et ne contient aucune carte.
+          </li>
+          <li>
             <strong>Packs de succès et de la route des trophées</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.
           </li>
         </ul>
@@ -297,7 +301,13 @@ export function PageProbabilites() {
           </li>
           <li>
             <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées, faible au départ et de plus en
-            plus fort. Il respecte les règles de deck.
+            plus fort. Il respecte les règles de deck. Dès 1 000 trophées, il peut jouer un seul continent avec sa carte
+            continent.
+          </li>
+          <li>
+            <strong>Réflexion du bot</strong> (contre le bot) : réflexes simples au départ ; dès 400 trophées, il compare les
+            suites possibles de son tour ; dès 1 000, il prévoit votre riposte ; dès 2 000, il explore bien plus de coups.
+            En campagne, ces étapes arrivent aux niveaux 21, 31 et 41. Il ne regarde jamais votre main.
           </li>
           <li>
             <strong>Objets du bot</strong> (contre le bot) : aucun sous 300 trophées, puis 20 % à 90 % de chances pour

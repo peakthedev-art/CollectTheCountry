@@ -17,6 +17,7 @@ const ACTIONS: readonly [string, string][] = [
   ['Attaquer', `${COUT_ATTAQUE} ⚡`],
   ['Soigner (+50 % de défense)', `${COUT_SOIN} ⚡`],
   ['Utiliser un objet', `${COUT_OBJET} ⚡`],
+  ['Utiliser une carte spéciale', 'son coût'],
   ['Changer de rangée', `${COUT_DEPLACEMENT} ⚡`],
   ['Faire revivre (une fois par carte)', `${COUT_REVIVRE} ⚡`],
   ...RARETES.map((r): [string, string] => [`Poser : ${r.nom}`, `${COUT_ECLAIRS[r.id]} ⚡`]),

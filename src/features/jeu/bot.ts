@@ -1,13 +1,13 @@
 /**
  * Bot : un coup à la fois, pour que le joueur voie chaque action.
- * À pleine force, il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte
- * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne et les parties classées
- * à peu de trophées l'affaiblissent (Strategie).
+ * Débutant, il suit quelques réflexes simples (ce fichier) et se trompe souvent. Plus le joueur a de trophées,
+ * ou avance dans la campagne, plus il calcule : voir `recherche.ts`.
  */
-import { CARTES_OBJET, COUT_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
+import { CARTES_OBJET, COUT_OBJET, PAYS, type IdObjet, type IdUtilisable, type Pays } from '@/entities/pays';
 import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
+import type { ActionBot } from './actionsBot';
+import { chercherAction, type NiveauCalcul } from './recherche';
 import {
-  attaquer,
   CARTES_A_CHOISIR,
   ciblesPossibles,
   COUT_ATTAQUE,
@@ -16,8 +16,6 @@ import {
   COUT_SOIN,
   DEFENSEURS_MAX,
   degatsMin,
-  deplacer,
-  finirTour,
   gainDuTour,
   obstacleObjet,
   peutAttaquer,
@@ -25,25 +23,12 @@ import {
   peutPoser,
   peutRevivre,
   peutSoigner,
-  poser,
-  revivre,
-  soigner,
   surPlateau,
-  utiliserObjet,
   type CarteEnJeu,
   type CiblesObjet,
   type Partie,
   type Role,
 } from './moteur';
-
-export type ActionBot =
-  | { type: 'poser'; uid: string; role: Role }
-  | { type: 'attaquer'; attaquant: string; cible: string }
-  | { type: 'soigner'; uid: string }
-  | { type: 'revivre'; uid: string }
-  | { type: 'deplacer'; uid: string }
-  | { type: 'objet'; objet: IdObjet; cibles: CiblesObjet }
-  | { type: 'fin'; message?: string };
 
 /** Ce que le bot sait faire : la campagne commence avec un bot maladroit et finit avec le bot complet. */
 export type Strategie = {
@@ -59,6 +44,8 @@ export type Strategie = {
   revit: boolean;
   /** Tours d'avance pendant lesquels il garde ses éclairs pour une grosse carte (0 : jamais ; 2 : souvent trop prudent). */
   economise: 0 | 1 | 2;
+  /** Profondeur de réflexion (0 : seulement les réflexes ci-dessus ; 3 : le plus fort). */
+  calcul: 0 | NiveauCalcul;
 };
 
 /** Partie d'entraînement (tuto) : un bot qui ne vise pas, ne soigne pas et finit souvent son tour trop tôt. */
@@ -69,6 +56,7 @@ export const STRATEGIE_ENTRAINEMENT: Strategie = {
   soigne: false,
   revit: false,
   economise: 0,
+  calcul: 0,
 };
 
 /** Deck du bot d'entraînement : les 5 pays les plus faibles du jeu (des Communs à 1 ⚡). */
@@ -86,6 +74,7 @@ export const STRATEGIE_COMPLETE: Strategie = {
   soigne: true,
   revit: true,
   economise: 1,
+  calcul: 3,
 };
 
 const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
@@ -105,7 +94,7 @@ function objetUtile(partie: Partie): ActionBot | null {
   const total = (l: CarteEnJeu[]) => l.reduce((s, c) => s + valeur(c), 0);
   const pouvoirTotal = (l: CarteEnJeu[]) => l.reduce((s, c) => s + c.pouvoir, 0);
 
-  const ciblesPour = (objet: IdObjet): CiblesObjet | null => {
+  const ciblesPour = (objet: IdUtilisable): CiblesObjet | null => {
     switch (objet) {
       case 'O1': {
         const c = meilleure(cote.defenseurs, (x) => x.defense);
@@ -142,6 +131,9 @@ function objetUtile(partie: Partie): ActionBot | null {
         const c = meilleure(cote.cimetiere, valeur);
         return c && valeur(c) >= 160 ? { carte: c.uid, role: cote.defenseurs.length < DEFENSEURS_MAX && c.defenseMax > c.pouvoir ? 'defenseur' : 'attaquant' } : null;
       }
+      // Les cartes spéciales sont réservées au joueur.
+      default:
+        return null;
     }
   };
   for (const objet of cote.objets) {
@@ -182,6 +174,8 @@ export function prochaineAction(
     return { type: 'fin', message: 'Le bot hésite… et s’arrête là pour ce tour.' };
   }
   if (strategie.hasard > 0 && alea() < strategie.hasard) return coupAuHasard(partie, alea);
+  const { calcul } = strategie;
+  if (calcul !== 0) return chercherAction(partie, calcul);
 
   const adverse = partie.cotes.joueur;
   const abordables = (role: Role) => cote.main.filter((c) => peutPoser(partie, 'bot', c.uid, role));
@@ -264,51 +258,4 @@ export function prochaineAction(
   const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
   if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
   return { type: 'fin' };
-}
-
-/** Joue l'action choisie par le bot. */
-export function jouerAction(partie: Partie, action: ActionBot): Partie {
-  switch (action.type) {
-    case 'poser':
-      return poser(partie, 'bot', action.uid, action.role);
-    case 'attaquer':
-      return attaquer(partie, 'bot', action.attaquant, action.cible);
-    case 'soigner':
-      return soigner(partie, 'bot', action.uid);
-    case 'revivre':
-      return revivre(partie, 'bot', action.uid);
-    case 'deplacer':
-      return deplacer(partie, 'bot', action.uid);
-    case 'objet':
-      return utiliserObjet(partie, 'bot', action.objet, action.cibles);
-    default:
-      return finirTour(partie, action.message);
-  }
-}
-
-/** Phrase qui annonce l'action du bot avant qu'il la joue. */
-export function decrireAction(partie: Partie, action: ActionBot): string {
-  const cote = partie.cotes.bot;
-  const nom = (uid: string) =>
-    [...cote.main, ...surPlateau(cote), ...cote.cimetiere, ...surPlateau(partie.cotes.joueur)].find((c) => c.uid === uid)
-      ?.nom ?? 'une carte';
-  switch (action.type) {
-    case 'poser':
-      return `Le bot pose ${nom(action.uid)} en ${action.role === 'defenseur' ? 'défense' : 'attaque'}`;
-    case 'attaquer':
-      return `Le bot attaque ${nom(action.cible)} avec ${nom(action.attaquant)}`;
-    case 'soigner':
-      return `Le bot soigne ${nom(action.uid)}`;
-    case 'revivre':
-      return `Le bot fait revivre ${nom(action.uid)}`;
-    case 'deplacer':
-      return `Le bot passe ${nom(action.uid)} en ${cote.defenseurs.some((c) => c.uid === action.uid) ? 'attaque' : 'défense'}`;
-    case 'objet': {
-      const { carte, autre } = action.cibles;
-      const cartes = [carte, autre].filter((c) => c !== undefined).map(nom).join(' et ');
-      return `Le bot utilise ${objetParId(action.objet)!.nom}${cartes ? ` : ${cartes}` : ''}`;
-    }
-    default:
-      return action.message ?? 'Le bot termine son tour';
-  }
 }

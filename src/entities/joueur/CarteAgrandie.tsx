@@ -6,7 +6,9 @@ import {
   COUT_OBJET,
   estContinent,
   estObjet,
+  estPays,
   nomRarete,
+  placesDe,
   pourcentageScores,
   prixCarte,
   rareteDe,
@@ -37,7 +39,9 @@ const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { 
 export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Props) {
   const continent = estContinent(carte) ? carte : null;
   const objet = estObjet(carte) ? carte : null;
-  const paysCarte = estContinent(carte) || estObjet(carte) ? null : carte;
+  const paysCarte = estPays(carte) ? carte : null;
+  const speciale = 'type' in carte && carte.type === 'speciale' ? carte : null;
+  const piece = 'type' in carte && carte.type === 'piece' ? carte : null;
   const dialogue = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -114,6 +118,28 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
                 <dd>{COUT_OBJET} ⚡, une fois par partie</dd>
               </div>
             </>
+          ) : speciale ? (
+            <>
+              <div>
+                <dt>Type</dt>
+                <dd>Carte spéciale, unique</dd>
+              </div>
+              <div>
+                <dt>Effet</dt>
+                <dd>{speciale.description}</dd>
+              </div>
+              <div>
+                <dt>En combat</dt>
+                <dd>
+                  {speciale.cout} ⚡, une fois par partie. Elle prend la place de vos {placesDe(speciale.id)} objets.
+                </dd>
+              </div>
+            </>
+          ) : piece ? (
+            <div>
+              <dt>Type</dt>
+              <dd>Pièce de puzzle, à retrouver dans l’album puzzle</dd>
+            </div>
           ) : paysCarte ? (
             <>
               <div>
@@ -159,17 +185,21 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               </dd>
             </div>
           )}
-          <div>
-            <dt>Doublons</dt>
-            <dd>{doublons === 0 ? 'Aucun' : pluriel(doublons, 'doublon')}</dd>
-          </div>
-          <div>
-            <dt>Prix de revente</dt>
-            <dd>
-              {prixCarte(carte)} <Piece />
-            </dd>
-          </div>
-          {(paysCarte ?? objet) && (
+          {!speciale && (
+            <>
+              <div>
+                <dt>Doublons</dt>
+                <dd>{doublons === 0 ? 'Aucun' : pluriel(doublons, 'doublon')}</dd>
+              </div>
+              <div>
+                <dt>Prix de revente</dt>
+                <dd>
+                  {prixCarte(carte)} <Piece />
+                </dd>
+              </div>
+            </>
+          )}
+          {!continent && (
             <div>
               <dt>Numéro</dt>
               <dd>{carte.id}</dd>

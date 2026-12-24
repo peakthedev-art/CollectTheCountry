@@ -8,6 +8,7 @@ import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { prixDe } from '../../src/entities/pays/prix.js';
 import { estCarteContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, PRIX_CARTE_OBJET } from '../../src/entities/pays/objets.js';
+import { estCartePiece, PRIX_PIECE } from '../../src/entities/pays/puzzles.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
 import { incoherent, lireAuthentique, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
@@ -22,8 +23,10 @@ function prixDeRevente(id: string): number | null {
   if (!carteConnue(id)) return null;
   if (estCarteContinent(id)) return PRIX_CARTE_CONTINENT;
   if (estCarteObjet(id)) return PRIX_CARTE_OBJET;
-  const p = PAYS.get(id)!;
-  return prixDe(p.pouvoir, p.defense);
+  if (estCartePiece(id)) return PRIX_PIECE;
+  // Une carte spéciale est unique : elle ne se revend pas.
+  const p = PAYS.get(id);
+  return p ? prixDe(p.pouvoir, p.defense) : null;
 }
 
 type Exemplaire = { ouverture: Ouverture; index: number };
@@ -58,6 +61,7 @@ export async function recycler({ cle, corps, heure }: Contexte): Promise<Reponse
   if (vendues.size !== ventes.length) return refus(422, 'pas-doublon', 'Une carte apparaît deux fois.');
   for (const { carte, preuve } of ventes) {
     const pays = paysDe(carte);
+    if (prixDeRevente(pays) === null) return refus(422, 'invendable', 'Cette carte ne se recycle pas.');
     if (paysDe(preuve) !== pays || vendues.has(cleDe(preuve))) return refus(422, 'pas-doublon', 'Une carte n’est pas un doublon.');
   }
 

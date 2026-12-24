@@ -8,14 +8,14 @@ import {
   CarteJeu,
   carteParId,
   estContinent,
-  estObjet,
+  estPays,
   pourcentageScores,
   prixCarte,
   RARETES,
   rareteCarte,
   scoresCombat,
   type Carte as CarteDuJeu,
-  type Rarete,
+  type Categorie,
 } from '@/entities/pays';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
@@ -30,7 +30,7 @@ import styles from './PageCartes.module.css';
 const PAR_CHARGEMENT = 50;
 const DUREE_ANIMATION_RECYCLAGE = 650;
 
-type Filtre = 'tout' | 'doublons' | Rarete | 'continent' | 'objet';
+type Filtre = 'tout' | 'doublons' | Categorie;
 type CleTri = 'date' | 'prix' | 'rarete' | 'nom' | 'pouvoir' | 'defense' | 'continent';
 type Ordre = 'desc' | 'asc';
 
@@ -40,6 +40,7 @@ const FILTRES: { id: Filtre; libelle: string }[] = [
   ...RARETES.map((r) => ({ id: r.id, libelle: r.nom })),
   { id: 'continent', libelle: 'Continents' },
   { id: 'objet', libelle: 'Objets' },
+  { id: 'piece', libelle: 'Puzzle' },
 ];
 
 const TRIS: { id: CleTri; libelle: string }[] = [
@@ -55,20 +56,21 @@ const TRIS: { id: CleTri; libelle: string }[] = [
 /** Comparaison des noms sans tenir compte des accents ni de la casse (« Égypte » avec les E). */
 const parNom = new Intl.Collator('fr', { sensitivity: 'base' }).compare;
 
-/** Les cartes continent se rangent au-dessus de toutes les raretés, les objets en dessous. */
-const RANG_RARETE = new Map<Rarete | 'continent' | 'objet', number>([
+/** Les cartes continent se rangent au-dessus de toutes les raretés, les objets et les pièces de puzzle en dessous. */
+const RANG_RARETE = new Map<Categorie, number>([
+  ['piece', -2],
   ['objet', -1],
   ...RARETES.map((r, i) => [r.id, i] as const),
   ['continent', RARETES.length],
 ]);
 
-type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Rarete | 'continent' | 'objet'; prix: number };
+type Carte = CarteObtenue & { pays: CarteDuJeu; rarete: Categorie; prix: number };
 
-/** Un continent n'a pas d'attaque ; un objet n'a ni scores ni continent : il se trie avec les plus faibles, continent vide. */
-const scores = (c: CarteDuJeu) => (estObjet(c) ? { pouvoir: 0, defense: 0 } : estContinent(c) ? { pouvoir: 0, defense: c.defense } : scoresCombat(c));
-const continentDe = (c: CarteDuJeu) => (estObjet(c) ? '' : c.continent);
+/** Un continent n'a pas d'attaque ; objets et pièces n'ont ni scores ni continent : triés avec les plus faibles, continent vide. */
+const scores = (c: CarteDuJeu) => (estPays(c) ? scoresCombat(c) : { pouvoir: 0, defense: estContinent(c) ? c.defense : 0 });
+const continentDe = (c: CarteDuJeu) => (estPays(c) || estContinent(c) ? c.continent : '');
 const pourcent = (c: CarteDuJeu) =>
-  estObjet(c) ? 0 : pourcentageScores(estContinent(c) ? 0 : c.pouvoir, c.defense);
+  estPays(c) ? pourcentageScores(c.pouvoir, c.defense) : estContinent(c) ? pourcentageScores(0, c.defense) : 0;
 
 function comparer(cle: CleTri): (a: Carte, b: Carte) => number {
   const parDate = (a: Carte, b: Carte) => a.date.localeCompare(b.date) || a.cle.localeCompare(b.cle);
@@ -137,7 +139,8 @@ export function PageCartes() {
     () =>
       cartesObtenues(ouvertures, recyclages).flatMap((c) => {
         const pays = carteParId(c.paysId);
-        return pays ? [{ ...c, pays, rarete: rareteCarte(pays), prix: prixCarte(pays) }] : [];
+        // Une carte spéciale est unique et ne se revend pas : elle n'est que dans l'album.
+        return pays && rareteCarte(pays) !== 'speciale' ? [{ ...c, pays, rarete: rareteCarte(pays), prix: prixCarte(pays) }] : [];
       }),
     [ouvertures, recyclages],
   );

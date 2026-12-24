@@ -20,14 +20,15 @@
  *   restent, et une carte qui n'a plus de défense est détruite.
  * - Objets (entities/pays/objets) : chaque camp en a jusqu'à 2, utilisables une fois chacun pendant son tour,
  *   pour 2 éclairs. Utilisé, un objet reste mort dans la défausse : rien ne peut le récupérer. Les bonus d'un objet se perdent quand la carte est détruite.
+ * - Cartes spéciales : elles s'utilisent comme un objet, à leur propre coût, et prennent les 2 places d'objets.
  * - Mort subite à partir de la 11e manche : plus de soins, dégâts des attaques doublés (une partie finit toujours).
  * - Plateau vide et aucune carte de la main abordable : la moins chère coûte les éclairs qui restent.
  * - Personne ne finit son tour plateau vide s'il peut poser : la carte la moins chère est posée d'office.
  * - Victoire : les 5 cartes adverses détruites en même temps, ou l'adversaire, après avoir perdu au moins
  *   une carte, commence son tour sans carte sur le plateau et sans rien pouvoir poser ni faire revivre.
  */
-import { COUT_OBJET, DEFENSE_MIN, estContinent, objetParId, rareteDe, RENFORT_CONTINENT, type IdObjet, type Rarete } from '@/entities/pays';
-import { BONUS_BOUCLIER, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
+import { coutUtilisation, DEFENSE_MIN, estCarteSpeciale, estContinent, utilisableParId, rareteDe, RENFORT_CONTINENT, type IdUtilisable, type Rarete } from '@/entities/pays';
+import { BONUS_BOUCLIER, BONUS_REVEILLON, BONUS_TANK, DEGATS_MISSILE, DEGATS_RAFALES, TOURS_SANS_ECLAIRS } from '@/entities/pays/objets';
 import { BONUS_CONTINENT, continentsBonus, coutCarte, COUT_PLACEMENT_MAX, defenseCarte, imageCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 
 export type Camp = 'joueur' | 'bot';
@@ -92,10 +93,12 @@ type Cote = {
   cimetiere: CarteEnJeu[];
   /** Tours déjà commencés par ce camp. */
   tours: number;
-  /** Objets pas encore utilisés. */
-  objets: IdObjet[];
+  /** Prochains tours sans gain d'éclairs (carte Nerd originel de l'adversaire). */
+  gel: number;
+  /** Objets et carte spéciale pas encore utilisés. */
+  objets: IdUtilisable[];
   /** Objets utilisés, morts dans la défausse jusqu'à la fin de la partie. */
-  objetsMorts: IdObjet[];
+  objetsMorts: IdUtilisable[];
 };
 
 /** Effet d'un objet sur une carte, pour l'animer (`camp` et `zone` : où elle était, si elle est détruite). */
@@ -172,6 +175,25 @@ function versCarte(p: CarteDeck, camp: Camp, i: number, bonus: boolean): CarteEn
   };
 }
 
+const copierCartes = (l: readonly CarteEnJeu[]): CarteEnJeu[] => l.map((c) => ({ ...c }));
+
+/**
+ * Copie d'une partie avant de la modifier. Écrite à la main, bien plus rapide que structuredClone : le bot en fait
+ * des milliers pour réfléchir. `renfort`, `journal` et `dernierCoup` sont toujours remplacés, jamais modifiés.
+ */
+function copier(partie: Partie): Partie {
+  const cote = (c: Cote): Cote => ({
+    ...c,
+    main: copierCartes(c.main),
+    defenseurs: copierCartes(c.defenseurs),
+    attaquants: copierCartes(c.attaquants),
+    cimetiere: copierCartes(c.cimetiere),
+    objets: [...c.objets],
+    objetsMorts: [...c.objetsMorts],
+  });
+  return { ...partie, cotes: { joueur: cote(partie.cotes.joueur), bot: cote(partie.cotes.bot) } };
+}
+
 const entre = (alea: Alea, min: number, max: number) => min + Math.floor(alea() * (max - min + 1));
 
 /** Cartes d'un camp encore en vie (main et plateau) : base de la récompense en pièces. */
@@ -220,17 +242,23 @@ function debutTour(partie: Partie, camp: Camp): void {
   partie.tour = camp;
   cote.tours += 1;
   partie.gain = gainDuTour(cote.tours);
+  // Le tout premier tour ne rapporte rien : il n'use pas le gel.
+  const gele = cote.gel > 0 && partie.gain > 0;
+  if (gele) {
+    cote.gel -= 1;
+    partie.gain = 0;
+  }
   cote.eclairs += partie.gain;
   noter(
     partie,
-    `${DEBUTS_TOUR[camp]}${partie.gain > 0 ? ` : +${partie.gain} ⚡` : ''}`,
+    `${DEBUTS_TOUR[camp]}${partie.gain > 0 ? ` : +${partie.gain} ⚡` : gele ? ' : aucun ⚡ (Nerd originel)' : ''}`,
   );
 
   // Des cartes continent seules ne peuvent rien attaquer : sans pays à faire revivre ni objet, c'est perdu.
   const enVie = [...surPlateau(cote), ...cote.main];
   const continentsSeuls =
     enVie.length > 0 &&
-    cote.objets.length === 0 &&
+    cote.objets.every(estCarteSpeciale) &&
     enVie.every((c) => c.rarete === 'continent') &&
     cote.cimetiere.every((c) => c.revivee || c.rarete === 'continent');
   if (continentsSeuls) {
@@ -273,7 +301,7 @@ export function creerPartie(
   deckJoueur: readonly CarteDeck[],
   deckBot: readonly CarteDeck[],
   eclairsBot = 0,
-  objets: Record<Camp, readonly IdObjet[]> = { joueur: [], bot: [] },
+  objets: Record<Camp, readonly IdUtilisable[]> = { joueur: [], bot: [] },
 ): Partie {
   const cote = (deck: readonly CarteDeck[], camp: Camp): Cote => {
     const bonus = new Set(continentsBonus(deck));
@@ -284,6 +312,7 @@ export function creerPartie(
     attaquants: [],
     cimetiere: [],
     tours: 0,
+    gel: 0,
     objets: [...objets[camp]],
     objetsMorts: [],
     };
@@ -328,7 +357,7 @@ export function commencer(partie: Partie, defenseur: string, attaquant: string, 
   ) {
     return partie;
   }
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const placer = (camp: Camp, choix: { defenseur: string; attaquant: string }) => {
     const cote = suite.cotes[camp];
     const prendre = (uid: string) => cote.main.find((c) => c.uid === uid)!;
@@ -363,7 +392,7 @@ export function peutPoser(partie: Partie, camp: Camp, uid: string, role: Role): 
 
 export function poser(partie: Partie, camp: Camp, uid: string, role: Role): Partie {
   if (!peutPoser(partie, camp, uid, role)) return partie;
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const cote = suite.cotes[camp];
   const carte = cote.main.find((c) => c.uid === uid)!;
   const cout = coutDePose(cote, carte);
@@ -469,7 +498,7 @@ export function peutAttaquer(partie: Partie, camp: Camp, attaquant: string, cibl
 
 export function attaquer(partie: Partie, camp: Camp, attaquant: string, cible: string, alea: Alea = Math.random): Partie {
   if (!peutAttaquer(partie, camp, attaquant, cible)) return partie;
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const cote = suite.cotes[camp];
   const adverse = suite.cotes[adversaire(camp)];
   const a = cote.attaquants.find((c) => c.uid === attaquant)!;
@@ -519,7 +548,7 @@ export const soinDe = (c: CarteEnJeu): number => Math.min(c.defenseMax - c.defen
 /** Rend à une carte du plateau la moitié de sa défense maximale (sans dépasser le maximum). */
 export function soigner(partie: Partie, camp: Camp, uid: string): Partie {
   if (!peutSoigner(partie, camp, uid)) return partie;
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const cote = suite.cotes[camp];
   const carte = surPlateau(cote).find((c) => c.uid === uid)!;
   const soin = soinDe(carte);
@@ -549,7 +578,7 @@ export function peutDeplacer(partie: Partie, camp: Camp, uid: string): boolean {
 /** Passe une carte posée de la défense à l'attaque, ou l'inverse. */
 export function deplacer(partie: Partie, camp: Camp, uid: string): Partie {
   if (!peutDeplacer(partie, camp, uid)) return partie;
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const cote = suite.cotes[camp];
   const carte = surPlateau(cote).find((c) => c.uid === uid)!;
   const vers: Role = cote.defenseurs.includes(carte) ? 'attaquant' : 'defenseur';
@@ -580,7 +609,7 @@ export function peutRevivre(partie: Partie, camp: Camp, uid: string): boolean {
 /** Fait revivre une carte détruite : elle revient en main, défense au maximum. */
 export function revivre(partie: Partie, camp: Camp, uid: string): Partie {
   if (!peutRevivre(partie, camp, uid)) return partie;
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const cote = suite.cotes[camp];
   const carte = cote.cimetiere.find((c) => c.uid === uid)!;
   cote.cimetiere = cote.cimetiere.filter((c) => c.uid !== uid);
@@ -607,10 +636,10 @@ export function revivre(partie: Partie, camp: Camp, uid: string): Partie {
 export type CiblesObjet = { carte?: string; autre?: string; role?: Role };
 
 /** Nombre de cartes à choisir avant qu'un objet agisse. */
-export const CARTES_A_CHOISIR: Record<IdObjet, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1 };
+export const CARTES_A_CHOISIR: Record<IdUtilisable, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1, S1: 0, S2: 0 };
 
 /** Cartes qu'un objet peut viser : la première à choisir, ou la seconde si `premiere` l'est déjà. */
-export function ciblesObjet(partie: Partie, camp: Camp, objet: IdObjet, premiere: string | null = null): CarteEnJeu[] {
+export function ciblesObjet(partie: Partie, camp: Camp, objet: IdUtilisable, premiere: string | null = null): CarteEnJeu[] {
   const cote = partie.cotes[camp];
   const adverse = partie.cotes[adversaire(camp)];
   switch (objet) {
@@ -639,7 +668,7 @@ export function ciblesObjet(partie: Partie, camp: Camp, objet: IdObjet, premiere
  */
 export type ApercuDefense = { avant: number; apres: number; max: number };
 
-export function apercuObjet(partie: Partie, objet: IdObjet, carte: CarteEnJeu, premiere: string | null): ApercuDefense | null {
+export function apercuObjet(partie: Partie, objet: IdUtilisable, carte: CarteEnJeu, premiere: string | null): ApercuDefense | null {
   const { defense: avant, defenseMax: max } = carte;
   switch (objet) {
     case 'O1':
@@ -659,12 +688,12 @@ export function apercuObjet(partie: Partie, objet: IdObjet, carte: CarteEnJeu, p
 }
 
 /** Pourquoi un objet ne peut pas servir maintenant (null : il peut). */
-export function obstacleObjet(partie: Partie, camp: Camp, objet: IdObjet): string | null {
+export function obstacleObjet(partie: Partie, camp: Camp, objet: IdUtilisable): string | null {
   const cote = partie.cotes[camp];
   const adverse = partie.cotes[adversaire(camp)];
   if (!aSonTour(partie, camp)) return 'Attendez votre tour.';
   if (!cote.objets.includes(objet)) return 'Objet déjà utilisé.';
-  if (cote.eclairs < COUT_OBJET) return 'Pas assez d’éclairs.';
+  if (cote.eclairs < coutUtilisation(objet)) return 'Pas assez d’éclairs.';
   switch (objet) {
     case 'O4':
       return surPlateau(adverse).length > 0 ? null : 'Aucune carte adverse sur le plateau.';
@@ -680,13 +709,17 @@ export function obstacleObjet(partie: Partie, camp: Camp, objet: IdObjet): strin
       return adverse.attaquants.length <= DEFENSEURS_MAX ? null : `Inefficace : plus de ${DEFENSEURS_MAX} attaquants adverses.`;
     case 'O9':
       return cote.cimetiere.length > 0 ? null : 'Votre défausse est vide.';
+    case 'S1':
+      return surPlateau(cote).length > 0 ? null : 'Vous n’avez aucune carte sur le plateau.';
+    case 'S2':
+      return null;
     default:
       return ciblesObjet(partie, camp, objet).length > 0 ? null : 'Aucune carte à viser.';
   }
 }
 
 /** Utilise un objet (rien ne change si les cibles ne conviennent pas). */
-export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles: CiblesObjet = {}): Partie {
+export function utiliserObjet(partie: Partie, camp: Camp, objet: IdUtilisable, cibles: CiblesObjet = {}): Partie {
   const autorisee = (uid: string | undefined, premiere: string | null = null) =>
     uid !== undefined && ciblesObjet(partie, camp, objet, premiere).some((c) => c.uid === uid);
   const aChoisir = CARTES_A_CHOISIR[objet];
@@ -700,11 +733,12 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
   const role: Role = cibles.role ?? 'attaquant';
   if (objet === 'O9' && role === 'defenseur' && partie.cotes[camp].defenseurs.length >= DEFENSEURS_MAX) return partie;
 
-  const suite = structuredClone(partie);
+  const suite = copier(partie);
   const campAdverse = adversaire(camp);
   const cote = suite.cotes[camp];
   const adverse = suite.cotes[campAdverse];
-  const { nom } = objetParId(objet)!;
+  const { nom } = utilisableParId(objet);
+  const cout = coutUtilisation(objet);
   const effets: EffetObjet[] = [];
   const trouver = (uid: string | undefined) =>
     [...surPlateau(cote), ...surPlateau(adverse), ...cote.cimetiere].find((c) => c.uid === uid)!;
@@ -718,7 +752,7 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     else carte.defense -= degats;
   };
 
-  cote.eclairs -= COUT_OBJET;
+  cote.eclairs -= cout;
   cote.objets = cote.objets.filter((o) => o !== objet);
   cote.objetsMorts.push(objet);
   let detail = '';
@@ -800,9 +834,21 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
       detail = `${c.nom} revient en ${role === 'defenseur' ? 'défense' : 'attaque'}`;
       break;
     }
+    case 'S1':
+      for (const c of surPlateau(cote)) {
+        c.defense += BONUS_REVEILLON;
+        c.defenseMax += BONUS_REVEILLON;
+        effet(camp, c.uid, 'soin', BONUS_REVEILLON);
+      }
+      detail = `+${BONUS_REVEILLON} 🛡 à toutes ${camp === 'joueur' ? 'vos cartes' : 'les cartes du bot'} du plateau`;
+      break;
+    case 'S2':
+      adverse.gel = TOURS_SANS_ECLAIRS;
+      detail = `aucun éclair pour ${camp === 'joueur' ? 'le bot' : 'vous'} pendant ${TOURS_SANS_ECLAIRS} tours`;
+      break;
   }
 
-  noter(suite, `${nom} : ${detail} (−${COUT_OBJET} ⚡)`);
+  noter(suite, `${nom} : ${detail} (−${cout} ⚡)`);
   effets.push(...ajusterRenforts(suite));
   suite.dernierCoup = nouveauCoup(partie, {
     camp,
@@ -810,7 +856,7 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdObjet, cibles
     source: null,
     cible: '',
     zone: 'main',
-    valeur: COUT_OBJET,
+    valeur: cout,
     detruite: false,
     effets,
   });
@@ -829,7 +875,7 @@ export function cartePoseeDOffice(partie: Partie): CarteEnJeu | null {
 /** Fin du tour (« OK » ou minute écoulée) : la main passe à l'adversaire. */
 export function finirTour(partie: Partie, message?: string): Partie {
   if (partie.phase !== 'jeu' || partie.vainqueur !== null) return partie;
-  let suite = structuredClone(partie);
+  let suite = copier(partie);
   if (message) noter(suite, message);
   // Personne ne finit son tour plateau vide s'il peut poser : sinon l'adversaire n'a rien à attaquer
   // et la partie ne finit jamais. La carte la moins chère est posée d'office en défense.

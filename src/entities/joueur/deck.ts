@@ -9,7 +9,7 @@ import {
   COUT_CONTINENT,
   COUT_ECLAIRS,
   estContinent,
-  estObjet,
+  estPays,
   nomRarete,
   rareteDe,
   scoresCombat,
@@ -32,7 +32,7 @@ export type CarteDeck = Pays | CarteContinent;
 
 export function carteDeDeck(id: string): CarteDeck | undefined {
   const c = carteParId(id);
-  return c && !estObjet(c) ? c : undefined;
+  return c && (estPays(c) || estContinent(c)) ? c : undefined;
 }
 
 export const coutCarte = (c: CarteDeck): number =>

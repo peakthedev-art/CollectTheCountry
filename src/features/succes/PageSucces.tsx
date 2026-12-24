@@ -25,6 +25,7 @@ import { paysPossedes } from '@/entities/joueur/collection';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { mesuresJoueur } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { CarteSecrete } from './CarteSecrete';
 import styles from './PageSucces.module.css';
 
 type EtatBadge = 'obtenu' | 'pret' | 'prochain' | 'cache';
@@ -94,6 +95,7 @@ export function PageSucces() {
   return (
     <>
       <h1 className={page.titre}>Succès</h1>
+      <CarteSecrete />
       <p className={page.intro}>
         Quatre badges par catégorie, à débloquer dans l’ordre : Bronze, Argent, Doré puis Diamant. Touchez un badge pour
         voir son défi et sa récompense.

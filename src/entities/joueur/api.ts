@@ -111,6 +111,11 @@ export async function demanderPalier(seuil: number): Promise<PackOuvert & { pali
   return appeler({ action: 'route', seuil, packs: await packsDuJoueur(), ...historique() });
 }
 
+/** Carte secrète : le serveur vérifie les badges. */
+export async function demanderSecrete(): Promise<{ ouverture: OuvertureSignee }> {
+  return appeler({ action: 'secrete', packs: await packsDuJoueur(), succes: obtenirDonnees().succes });
+}
+
 /** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */
 export function demanderVerification(empreinte: string, signature: string): Promise<{ valide: boolean }> {
   return appeler({ action: 'verifier', empreinte, signature });

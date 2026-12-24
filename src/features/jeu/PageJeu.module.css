@@ -303,6 +303,11 @@
   transform: translateY(-3px);
 }
 
+/* Carte spéciale : liseré doré. */
+.objets li[data-speciale] button {
+  border-color: #b98a2c;
+}
+
 .objets em {
   grid-column: 1 / -1;
   padding: 0.35rem 0.7rem;

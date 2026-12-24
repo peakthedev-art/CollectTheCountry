@@ -462,3 +462,36 @@
     transform: none;
   }
 }
+
+/* ---------- Évènement de Noël : même vitrine que le pack continent, en vert sapin ---------- */
+.noel {
+  border-color: rgba(233, 189, 74, 0.55);
+  background: linear-gradient(170deg, #2b6146, #173a2c);
+}
+
+.noel .sceneContinent {
+  background: radial-gradient(circle, rgba(233, 189, 74, 0.3), transparent 70%);
+}
+
+.texteNoel,
+.avancee {
+  max-width: 52ch;
+  margin: 0;
+}
+
+.jauge {
+  display: block;
+  height: 8px;
+  max-width: 320px;
+  margin-top: 0.4rem;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.jauge span {
+  display: block;
+  height: 100%;
+  background: #e9bd4a;
+  transform-origin: left;
+}

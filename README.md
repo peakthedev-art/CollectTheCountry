@@ -29,12 +29,12 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - `src/app/` : point d'entrée, routes, en-tête (burger sous 1080 px), thème.
 - `src/features/` : une fonctionnalité par dossier, qui n'en importe jamais une autre :
   - `packs/` : accueil (packs gratuits, route des trophées), Marché, récompense du jour ;
-  - `cartes/`, `album/` : la collection ;
-  - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`), campagne solo (`campagne.ts`, carte des niveaux), bot réglé sur les trophées (`adversaireClasse.ts`), fins de partie ;
+  - `cartes/`, `album/` : la collection (album des cartes et album puzzle) ;
+  - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`, et `recherche.ts` pour la réflexion des bots forts), campagne solo (`campagne.ts`, carte des niveaux), bot réglé sur les trophées (`adversaireClasse.ts`), fins de partie ;
   - `succes/` : badges Bronze, Argent, Doré, Diamant par catégorie ;
   - `profil/` : statistiques, export / import ; `parametres/` : thème, decks, décor des packs ; `apropos/`.
 - `src/entities/` :
-  - `pays/` : pays, raretés, cartes continent, probabilités du tirage ;
+  - `pays/` : pays, raretés, cartes continent, objets et cartes spéciales (`objets.ts`), puzzles (`puzzles.ts`, image dans `public/puzzles/`), probabilités du tirage ;
   - `marche/` : catalogue, récompense du jour, trophées, barème de la campagne, succès, ouverture animée des packs ;
   - `joueur/` : store localStorage `pays-collection`, appels à `api/jeu`, collection, decks.
 - `src/shared/` : ce qui est partagé avec `api/` (imports en `.js`) :
@@ -47,7 +47,7 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
     `tirage.ts`, `hmac.ts`, `ouverture.ts` (packs tirés et reliés) ;
   - les cartes gagnées dépendent seulement de l'état signé (`hasardDe` dans `tirage.ts`) : redemander un gain redonne
     les mêmes cartes ;
-  - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `route.ts`, `export.ts`.
+  - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `route.ts`, `secrete.ts`, `export.ts`.
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
 ## Mise en production (Vercel)
@@ -73,3 +73,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Campagne solo : 50 niveaux, étoiles
 - [x] Succès : 9 catégories de 4 badges
 - [x] Route des trophées (sur l’accueil) : 29 paliers, adversaires selon les trophées
+- [x] Version 1.2.0 : bots stratèges, puzzle de Noël, cartes spéciales

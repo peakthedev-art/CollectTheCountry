@@ -4,7 +4,7 @@ import { Confirmation } from '@/shared/Confirmation';
 import { FICHIER_MODIFIE, lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
 import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
 import { telecharger } from '@/shared/telecharger';
-import { carteParId, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
+import { carteParId, compterAlbum, estCarteSpeciale, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
 import {
   copiesIllisibles,
   effacerDonnees,
@@ -69,8 +69,8 @@ export function PageProfil() {
     ];
     return {
       cartes: cartes.length,
-      differentes: possedes.size,
-      packs: ouvertures.length,
+      differentes: compterAlbum(possedes),
+      packs: ouvertures.filter((o) => !o.cartes.some(estCarteSpeciale)).length,
       pieces: soldePieces(joueur),
       victoires: victoires.length,
       defaites: defaites.length,

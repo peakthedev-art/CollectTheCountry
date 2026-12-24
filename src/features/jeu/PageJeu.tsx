@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { nombre } from '@/shared/format';
-import { CARTES_OBJET, COUT_OBJET, estContinent, OBJETS_PAR_PARTIE, rareteCarte, SymboleObjet, type IdObjet } from '@/entities/pays';
+import { CARTES_OBJET, CARTES_SPECIALES, COUT_OBJET, coutUtilisation, estContinent, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type IdUtilisable } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
@@ -43,7 +43,7 @@ export function PageJeu() {
     numero: number;
     deck: CarteDeck[];
     /** Objets emportés. */
-    objets: IdObjet[];
+    objets: IdUtilisable[];
     jeton: JetonPartie | null;
     /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (premier combat). */
     classe?: AdversaireClasse;
@@ -60,7 +60,7 @@ export function PageJeu() {
       .filter((id) => possedes.has(id))
       .map((id) => carteDeDeck(id))
       .filter((p) => p !== undefined);
-  const objetsPossedes = CARTES_OBJET.filter((o) => possedes.has(o.id));
+  const objetsPossedes = [...CARTES_OBJET, ...CARTES_SPECIALES].filter((o) => possedes.has(o.id));
   const objets = objetsChoisis.filter((id) => possedes.has(id));
   const deck = cartesDe(deckActif);
   const bilan = bilanDeck(deck);
@@ -244,7 +244,7 @@ export function PageJeu() {
         </ul>
 
         <h3 className={styles.titreObjets}>
-          Objets <small>{objets.length} / {OBJETS_PAR_PARTIE}</small>
+          Objets <small>{objets.reduce((s, o) => s + placesDe(o), 0)} / {OBJETS_PAR_PARTIE}</small>
         </h3>
         {objetsPossedes.length === 0 ? (
           <p className={styles.aideObjets}>Facultatif. Vous n’avez pas encore d’objet : il s’en cache dans les packs.</p>
@@ -252,15 +252,21 @@ export function PageJeu() {
           <>
             <p className={styles.aideObjets}>
               Emportez-en 0, 1 ou {OBJETS_PAR_PARTIE}, en plus de vos {CARTES_PAR_DECK} cartes. Chacun coûte {COUT_OBJET} ⚡ et sert une fois par combat.
+              {objetsPossedes.some((o) => o.type === 'speciale') && ` Une carte spéciale prend les ${OBJETS_PAR_PARTIE} places à elle seule.`}
             </p>
             <ul className={styles.objets}>
               {objetsPossedes.map((o) => (
-                <li key={o.id}>
+                <li key={o.id} data-speciale={o.type === 'speciale' || undefined}>
                   <button type="button" aria-pressed={objets.includes(o.id)} onClick={() => basculerObjet(o.id)}>
                     <SymboleObjet id={o.id} />
                     <span>
                       <strong>{o.nom}</strong>
                       <small>{o.description}</small>
+                      {o.type === 'speciale' && (
+                        <small>
+                          Carte spéciale · {coutUtilisation(o.id)} ⚡ · {placesDe(o.id)} places
+                        </small>
+                      )}
                     </span>
                     <em>{objets.includes(o.id) ? '✓ Emporté' : 'Emporter'}</em>
                   </button>
