@@ -192,7 +192,7 @@ export function Partie({
         { joueur: etoiles, bot: etoilesBot(etoilesObjets) },
       );
     }
-    return creerPartie(deck, classe?.deck ?? deckEntrainement(), 0, { joueur: objets, bot: classe?.objets ?? [] }, { joueur: etoiles, bot: etoilesBot(classe?.etoilesObjets ?? 0) });
+    return creerPartie(deck, classe?.deck ?? deckEntrainement(), classe?.eclairs ?? 0, { joueur: objets, bot: classe?.objets ?? [] }, { joueur: etoiles, bot: etoilesBot(classe?.etoilesObjets ?? 0) });
   });
   useSonsCombat(partie);
   const [mode, setMode] = useState<Mode>(null);

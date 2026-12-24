@@ -305,13 +305,14 @@ export function PageProbabilites() {
             chaque valeur avec la même chance (doublé en mort subite).
           </li>
           <li>
-            <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées, faible au départ et de plus en
-            plus fort. Il respecte les règles de deck. Dès 1 000 trophées, il peut jouer un seul continent avec sa carte
+            <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées : que des Communs à 0, puis de plus en
+            plus fort jusqu’à 2 500, où il joue les meilleurs. Il respecte les règles de deck. Dès 1 000 trophées, il peut jouer un seul continent avec sa carte
             continent.
           </li>
           <li>
             <strong>Réflexion du bot</strong> (contre le bot) : réflexes simples au départ ; dès 400 trophées, il compare les
-            suites possibles de son tour ; dès 1 000, il prévoit votre riposte ; dès 2 000, il explore bien plus de coups.
+            suites possibles de son tour ; dès 1 000, il prévoit votre riposte ; dès 1 750, il explore bien plus de coups, et encore plus dès
+            2 500.
             En campagne, ces étapes arrivent aux niveaux 21, 31 et 41. Il ne regarde jamais votre main.
           </li>
           <li>
@@ -326,8 +327,12 @@ export function PageProbabilites() {
             une pour un boss (5 au plus).
           </li>
           <li>
-            <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 50 % du temps et finit
-            son tour trop tôt 35 % du temps. Ces chances baissent jusqu’à 0, à 700 et 400 trophées.
+            <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 65 % du temps et finit
+            son tour trop tôt 45 % du temps. Ces chances baissent jusqu’à 0, à 800 et 500 trophées.
+          </li>
+          <li>
+            <strong>Éclairs d’avance du bot</strong> (contre le bot) : aucun sous 1 500 trophées, puis 1 ; 2 dès 2 000 et 3 dès
+            2 500.
           </li>
           <li>
             <strong>Bot de la campagne</strong> : au niveau 1, il joue un coup au hasard 55 % du temps et finit son tour

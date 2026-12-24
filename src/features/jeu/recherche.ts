@@ -1,6 +1,6 @@
 /**
  * Réflexion du bot : il imagine des suites d'actions avec le vrai moteur, note la position obtenue à la fin
- * de son tour (après la meilleure riposte du joueur, aux niveaux 2 et 3) et joue le premier coup de la
+ * de son tour (après la meilleure riposte du joueur, à partir du niveau 2) et joue le premier coup de la
  * meilleure suite. Il réfléchit de nouveau après chaque action, une fois les vrais dégâts connus.
  * Il ne regarde jamais les cartes de la main du joueur : il ne sait que ce qu'on voit sur le plateau.
  */
@@ -28,14 +28,16 @@ import {
   type Partie,
 } from './moteur';
 
-/** 1 : voit son tour, sans penser à la suite ; 2 : prévoit la riposte ; 3 : explore bien plus de suites. */
-export type NiveauCalcul = 1 | 2 | 3;
+/** 1 : voit son tour, sans penser à la suite ; 2 : prévoit la riposte ; 3 : explore bien plus de suites ; 4 : encore plus loin. */
+export type NiveauCalcul = 1 | 2 | 3 | 4;
 
-/** `largeur` : suites gardées à chaque étape ; `profondeur` : actions prévues d'avance ; `riposte` : coups adverses imaginés. */
-const REGLAGES: Record<NiveauCalcul, { largeur: number; profondeur: number; riposte: number }> = {
-  1: { largeur: 2, profondeur: 2, riposte: 0 },
-  2: { largeur: 5, profondeur: 5, riposte: 2 },
-  3: { largeur: 9, profondeur: 7, riposte: 3 },
+/** `largeur` : suites gardées à chaque étape ; `profondeur` : actions prévues d'avance ; `riposte` : coups adverses imaginés ;
+ * `duree` : temps de réflexion maximal, en ms (au-delà, il joue la meilleure suite déjà trouvée). */
+const REGLAGES: Record<NiveauCalcul, { largeur: number; profondeur: number; riposte: number; duree: number }> = {
+  1: { largeur: 2, profondeur: 2, riposte: 0, duree: 200 },
+  2: { largeur: 5, profondeur: 5, riposte: 2, duree: 200 },
+  3: { largeur: 9, profondeur: 7, riposte: 3, duree: 200 },
+  4: { largeur: 16, profondeur: 9, riposte: 4, duree: 350 },
 };
 
 /** Tirage imaginé pour nos attaques (un peu sous la moyenne : il ne compte pas sur la chance) et pour celles du joueur. */
@@ -47,8 +49,6 @@ const VICTOIRE = 100_000;
 const SPECIALE_GARDEE = 45;
 const valeurObjets = (cote: Partie['cotes'][Camp]): number =>
   cote.objets.reduce((s, id) => s + (estCarteObjet(id) ? 5 + 10 * etoilesDans(cote, id) : SPECIALE_GARDEE), 0);
-/** Temps de réflexion maximal, en ms : au-delà, il joue la meilleure suite déjà trouvée. */
-const REFLEXION_MAX = 200;
 
 /** Valeur d'une carte pour qui la possède. */
 const enJeu = (c: CarteEnJeu) => 40 + 0.5 * c.pouvoir + 0.6 * c.defense;
@@ -158,13 +158,13 @@ const imaginer = (partie: Partie, a: ActionBot): Partie =>
 type Suite = { partie: Partie; premiere: ActionBot; note: number };
 
 export function chercherAction(reelle: Partie, niveau: NiveauCalcul): ActionBot {
-  const { largeur, profondeur, riposte } = REGLAGES[niveau];
+  const { largeur, profondeur, riposte, duree } = REGLAGES[niveau];
   // Sans journal, la position se copie bien plus vite.
   const depart: Partie = { ...reelle, journal: [], dernierCoup: null };
   // À égalité, il s'arrête : une action doit améliorer sa position.
   let meilleure: { action: ActionBot; note: number } = { action: { type: 'fin' }, note: noterFin(depart, riposte) + 1 };
   const vues = new Set([empreinte(depart)]);
-  const limite = performance.now() + REFLEXION_MAX;
+  const limite = performance.now() + duree;
   let suites: Suite[] = [{ partie: depart, premiere: { type: 'fin' }, note: 0 }];
   for (let etape = 0; etape < profondeur && suites.length > 0; etape++) {
     const nouvelles: Suite[] = [];

@@ -76,7 +76,6 @@ export function FinNiveau({
         article: article?.type === 'pack' ? article : undefined,
         tirage: reclamation.pack,
         ouvert: reclamation.etat === 'ouvert',
-        onFermer: reclamation.fermerPack,
       }}
     >
       {gagne && (

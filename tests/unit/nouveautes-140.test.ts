@@ -166,5 +166,7 @@ it('campagne : niveau à 3 étoiles rejoué refusé, anciennes victoires (tarif 
 
 it('objets des bots : de plus en plus d’étoiles', () => {
   expect([0, 300, 600, 1000, 1500, 2250, 5000].map((t) => adversaireClasse(t).etoilesObjets)).toEqual([0, 1, 2, 3, 4, 5, 5]);
+  expect([0, 1000, 1500, 2000, 2500, 5000].map((t) => adversaireClasse(t).eclairs)).toEqual([0, 0, 1, 2, 3, 3]);
+  expect([0, 400, 1000, 1750, 2500].map((t) => adversaireClasse(t).strategie.calcul)).toEqual([0, 1, 2, 3, 4]);
   expect([1, 5, 6, 10, 16, 26, 36, 46, 50].map((n) => adversaireDuNiveau(n).etoilesObjets)).toEqual([0, 0, 1, 2, 2, 3, 4, 5, 5]);
 });

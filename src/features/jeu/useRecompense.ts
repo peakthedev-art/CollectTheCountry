@@ -19,7 +19,7 @@ const demandees = new Set<string>();
 /**
  * Récompense de fin de partie, réclamée d'elle-même dès l'affichage (quitter l'écran ne la perd pas) :
  * `demande` appelle le serveur et enregistre la réponse. S'il y a un pack, il attend d'être ouvert
- * (« pret » → « ouvert » → « recu »). « refusee » : rien ne sera gagné, inutile de réessayer. `cle` : la partie ; null : rien à réclamer.
+ * (« pret » → « ouvert », puis on quitte la partie) ; sans pack, « recu ». « refusee » : rien ne sera gagné, inutile de réessayer. `cle` : la partie ; null : rien à réclamer.
  */
 export function useRecompense(cle: string | null, demande: Demande) {
   const [etat, setEtat] = useState<EtatRecompense>(cle ? 'demande' : 'aucune');
@@ -59,6 +59,5 @@ export function useRecompense(cle: string | null, demande: Demande) {
       setEssai((n) => n + 1);
     },
     ouvrirPack: () => setEtat('ouvert'),
-    fermerPack: () => setEtat('recu'),
   };
 }

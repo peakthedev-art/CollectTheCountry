@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   articleParId,
   PACK_VICTOIRE,
@@ -88,7 +87,6 @@ export function FinDePartie({
         article: ARTICLE_VICTOIRE?.type === 'pack' ? ARTICLE_VICTOIRE : undefined,
         tirage: recompense.pack,
         ouvert: recompense.etat === 'ouvert',
-        onFermer: recompense.fermerPack,
       }}
     >
       {raison && <p>{raison}</p>}
@@ -100,7 +98,7 @@ export function FinDePartie({
             </p>
           )}
           {recompense.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
-          {(recompense.etat === 'pret' || recompense.etat === 'ouvert' || recompense.etat === 'recu') && (
+          {(recompense.etat === 'pret' || recompense.etat === 'ouvert') && (
             <p>
               Gagné : <strong>Super pack</strong> et{' '}
               <strong>
@@ -109,10 +107,8 @@ export function FinDePartie({
               {banque && ' (doublées par la carte Banque)'}
             </p>
           )}
-          {recompense.etat === 'recu' && aRecuperer > 0 && (
-            <p>
-              <Link to="/">{pluriel(aRecuperer, 'récompense')} de trophées à récupérer depuis l’accueil</Link>
-            </p>
+          {recompense.etat === 'pret' && aRecuperer > 0 && (
+            <p>{pluriel(aRecuperer, 'récompense')} de trophées à récupérer depuis l’accueil</p>
           )}
           {recompense.etat === 'pret' && (
             <button type="button" className={styles.finBouton} onClick={recompense.ouvrirPack} autoFocus>

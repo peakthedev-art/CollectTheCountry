@@ -44,7 +44,7 @@ export type Strategie = {
   revit: boolean;
   /** Tours d'avance pendant lesquels il garde ses éclairs pour une grosse carte (0 : jamais ; 2 : souvent trop prudent). */
   economise: 0 | 1 | 2;
-  /** Profondeur de réflexion (0 : seulement les réflexes ci-dessus ; 3 : le plus fort). */
+  /** Profondeur de réflexion (0 : seulement les réflexes ci-dessus ; 4 : le plus fort). */
   calcul: 0 | NiveauCalcul;
 };
 

@@ -298,7 +298,7 @@ function terminer(partie: Partie, vainqueur: Camp, raison: string): void {
 }
 
 /**
- * `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne).
+ * `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne, joueurs à 1 500 trophées et plus).
  * `objets` : objets emportés par chaque camp, et `etoiles` : leurs étoiles.
  */
 export function creerPartie(
