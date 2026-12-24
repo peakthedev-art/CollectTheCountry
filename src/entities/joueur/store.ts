@@ -11,6 +11,7 @@ import {
   OUVERTURE,
   RECOMPENSE,
   RECYCLAGE,
+  ROUTE,
   SUCCES,
   VICTOIRE,
   cleCarte,
@@ -77,6 +78,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   defaites: [],
   niveaux: [],
   succes: [],
+  route: [],
   skinPack: null,
   fondSite: null,
   decks: [[], [], []],
@@ -149,6 +151,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       defaites: lisibles(DEFAITE, brut.defaites),
       niveaux: lisibles(NIVEAU, brut.niveaux),
       succes: lisibles(SUCCES, brut.succes),
+      route: lisibles(ROUTE, brut.route),
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       fondSite: typeof brut.fondSite === 'string' ? brut.fondSite : null,
       decks: lireDecks(brut.decks),
@@ -178,6 +181,7 @@ const LISTES_SIGNEES: readonly [string, Forme<never>][] = [
   ['defaites', DEFAITE as Forme<never>],
   ['niveaux', NIVEAU as Forme<never>],
   ['succes', SUCCES as Forme<never>],
+  ['route', ROUTE as Forme<never>],
 ];
 
 /** Faux si la lecture tolérante perdrait quelque chose : JSON abîmé, liste ou événement mal formé. */
@@ -449,6 +453,7 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
     defaites: d.defaites,
     niveaux: d.niveaux,
     succes: d.succes,
+    route: d.route,
   });
 }
 

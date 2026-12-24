@@ -9,6 +9,7 @@ import { controlerAchats } from './marche.js';
 import { controlerRecompenses } from './recompense.js';
 import { controlerParties } from './victoire.js';
 import { controlerNiveaux } from './campagne.js';
+import { controlerRoute } from './route.js';
 import { controlerSucces } from './succes.js';
 import { soldeJamaisNegatif } from '../../src/shared/solde.js';
 import { PRENOM_MAX } from '../../src/shared/format.js';
@@ -51,6 +52,7 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     controlerRecompenses(h.recompenses, parId, reliees) ??
     controlerParties(h.victoires, h.defaites, parId, reliees) ??
     controlerNiveaux(h.niveaux, parId, reliees) ??
+    controlerRoute(h, parId, reliees) ??
     controlerSucces(ouvertures, h, parId, reliees) ??
     controlerRecyclages(h.recyclages, ouvertures);
   if (probleme) return probleme;

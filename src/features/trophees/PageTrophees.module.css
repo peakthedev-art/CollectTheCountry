@@ -1,0 +1,317 @@
+/* ---------- Bilan ---------- */
+.bilan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  max-width: 760px;
+  margin-bottom: 1.75rem;
+  padding: 1.1rem 1.4rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+  box-shadow: var(--ombre);
+}
+
+.bilan p {
+  margin: 0;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.8rem;
+}
+
+.total strong {
+  font-family: var(--police-titre);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.total small {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.suite {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 0.45rem;
+}
+
+.ligue {
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.jauge {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fond-creux);
+}
+
+.jauge span {
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--or);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0.4rem 1.2rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- Route : une ligne horizontale à faire défiler ---------- */
+.cadre {
+  position: relative;
+}
+
+.piste {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  grid-template-rows: auto auto;
+  row-gap: 0.9rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0.25rem 0 1rem;
+  scrollbar-color: var(--or) var(--fond-creux);
+}
+
+.piste:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Flèches à droite du titre d'étape, pour la souris ; au doigt, on fait glisser. */
+.fleche {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fleche:first-child {
+  right: 52px;
+}
+
+.fleche:last-child {
+  right: 0;
+}
+
+.fleche:hover {
+  border-color: var(--accent);
+}
+
+/* Titres et cartes partagent les mêmes lignes : la route reste droite d'une étape à l'autre. */
+.etape {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+/* Le nom de l'étape reste visible pendant qu'on la traverse. */
+.etape header {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: min(100vw - 2rem, 40rem);
+  justify-self: start;
+  min-height: 3.2rem;
+  padding-right: 1.25rem;
+}
+
+.etape h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.etape h2 small {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--texte-doux);
+}
+
+.etape[data-active] h2 {
+  color: var(--accent-fort);
+}
+
+.etape header p {
+  margin: 0.15rem 0 0;
+  color: var(--texte-doux);
+}
+
+.etape ol {
+  list-style: none;
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.palier {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  flex: none;
+  gap: 0.9rem;
+  width: 168px;
+  padding: 0 6px;
+}
+
+.palier[data-grand] {
+  width: 212px;
+}
+
+/* La route passe derrière les bornes. */
+.palier::before {
+  content: '';
+  position: absolute;
+  bottom: calc(1.1rem - 3px);
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--bordure);
+}
+
+.palier:is([data-etat='obtenu'], [data-etat='pret'])::before {
+  background: var(--or);
+}
+
+.borne {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 4.4rem;
+  height: 2.2rem;
+  border: 2px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--fond-eleve);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.palier:is([data-etat='obtenu'], [data-etat='pret']) .borne {
+  border-color: var(--or);
+}
+
+.palier[data-etat='prochain'] .borne {
+  border-color: var(--accent);
+}
+
+.gain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 262px;
+  padding: 0.9rem 0.6rem 0.7rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.gain small {
+  margin-top: 0.15rem;
+  color: var(--texte-doux);
+}
+
+.palier[data-etat='pret'] .gain {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--fond-eleve));
+}
+
+.palier[data-etat='obtenu'] .gain {
+  background: var(--fond-creux);
+}
+
+.palier[data-etat='obtenu'] .visuel {
+  opacity: 0.5;
+}
+
+.palier[data-grand] .gain {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--or) 60%, var(--bordure));
+}
+
+.palier[data-grand] .gain strong {
+  font-size: 1.15rem;
+}
+
+.visuel {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 116px;
+  margin-bottom: 0.6rem;
+}
+
+.visuel > div {
+  width: 100%;
+}
+
+.pied {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+
+.succes,
+.erreur {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  color: var(--accent-fort);
+}
+
+.erreur {
+  color: #d9705a;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fleche {
+    display: grid;
+  }
+
+  .etape header {
+    padding-right: 7rem;
+  }
+}

@@ -11,6 +11,7 @@ import type {
   JetonPartie as Partie,
   NiveauSigne,
   OuvertureSignee,
+  PalierSigne,
   RecompenseSignee,
   RecyclageSigne,
   Signe,
@@ -71,8 +72,8 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
 
 /** L'historique signé du joueur, que le serveur relit pour décider. */
 function historique(): Historique {
-  const { recyclages, achats, recompenses, victoires, defaites, niveaux, succes } = obtenirDonnees();
-  return { recyclages, achats, recompenses, victoires, defaites, niveaux, succes };
+  const { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route } = obtenirDonnees();
+  return { recyclages, achats, recompenses, victoires, defaites, niveaux, succes, route };
 }
 
 export function demanderNouveauJoueur(): Promise<{ packs: EtatPacksSigne }> {
@@ -103,6 +104,11 @@ export async function demanderSucces(categorie: string, palier: number): Promise
   const packs = await packsDuJoueur();
   const { ouvertures } = obtenirDonnees();
   return appeler({ action: 'succes', categorie, palier, curiosites: curiosites(), packs, ouvertures, ...historique() });
+}
+
+/** Récupère un palier de la route des trophées : le serveur recalcule le record. */
+export async function demanderPalier(seuil: number): Promise<PackOuvert & { palier: PalierSigne }> {
+  return appeler({ action: 'route', seuil, packs: await packsDuJoueur(), ...historique() });
 }
 
 /** Le navigateur n'envoie que l'empreinte SHA-256 du fichier et sa signature. */

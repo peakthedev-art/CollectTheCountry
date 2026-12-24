@@ -37,7 +37,7 @@ function graine(n: number): () => number {
 const force = (deck: readonly Pays[]) => deck.reduce((s, p) => s + p.pouvoir + p.defense, 0);
 
 /** Un deck au hasard dans `reserve`, qui tient dans `budget` et permet le placement gratuit (null si raté). */
-function deckAuHasard(reserve: readonly Pays[], budget: number, alea: () => number): Pays[] | null {
+export function deckAuHasard(reserve: readonly Pays[], budget: number, alea: () => number): Pays[] | null {
   const restants = [...reserve];
   const deck: Pays[] = [];
   while (deck.length < CARTES_PAR_DECK && restants.length > 0) {
@@ -87,7 +87,7 @@ function strategieDuNiveau(niveau: number, boss: boolean): Strategie {
     vise: n >= 6,
     soigne: n >= 11,
     revit: n >= 16,
-    economise: n >= 21,
+    economise: n >= 21 ? 2 : 0,
   };
 }
 

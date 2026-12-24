@@ -1,13 +1,13 @@
 /**
  * Pièces du joueur, partagé avec api/ (imports en .js) : gains − achats de l'historique signé.
  * Une carte n'est revendue qu'une fois, une partie n'a qu'une victoire et une victoire de niveau
- * ne rapporte que si elle bat le record d'étoiles, un palier de succès ne paie qu'une fois :
+ * ne rapporte que si elle bat le record d'étoiles, un palier de succès ou de la route des trophées ne paie qu'une fois :
  * le site affiche exactement le solde que le serveur accepte.
  */
 import { cleCarte, parDate, type Historique } from './evenements.js';
 
 type Mouvement = { date: string; montant: number };
-type Gains = Pick<Historique, 'recyclages' | 'achats' | 'recompenses' | 'victoires' | 'niveaux' | 'succes'>;
+type Gains = Pick<Historique, 'recyclages' | 'achats' | 'recompenses' | 'victoires' | 'niveaux' | 'succes' | 'route'>;
 
 /** Garde le plus ancien événement de chaque clé. */
 function premiers<T extends { date: string; id: string }>(liste: readonly T[], clef: (e: T) => string | number): T[] {
@@ -39,6 +39,7 @@ function mouvements(h: Gains): Mouvement[] {
     ...premiers(h.victoires, (v) => v.partie).map(gain),
     ...records(h.niveaux).map(gain),
     ...premiers(h.succes, (s) => `${s.succes}-${s.palier}`).map(gain),
+    ...premiers(h.route, (r) => r.seuil).map(gain),
     ...premiers(h.achats, (a) => a.id).map((a) => ({ date: a.date, montant: -a.prix })),
   ];
 }

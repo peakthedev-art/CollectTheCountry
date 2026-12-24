@@ -1,11 +1,11 @@
 /**
  * Bot : un coup à la fois, pour que le joueur voie chaque action.
  * À pleine force, il sait économiser pour une grosse carte, soigner une carte en danger, viser une carte
- * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne l'affaiblit (Strategie).
+ * qu'il peut détruire à coup sûr et faire revivre sa meilleure carte. La campagne et les parties classées
+ * à peu de trophées l'affaiblissent (Strategie).
  */
 import { CARTES_OBJET, COUT_OBJET, objetParId, PAYS, type IdObjet, type Pays } from '@/entities/pays';
 import { DEGATS_MISSILE, DEGATS_RAFALES } from '@/entities/pays/objets';
-import { bilanDeck, coutCarte } from '@/entities/joueur/deck';
 import {
   attaquer,
   CARTES_A_CHOISIR,
@@ -57,8 +57,8 @@ export type Strategie = {
   soigne: boolean;
   /** Fait revivre ses bonnes cartes détruites. */
   revit: boolean;
-  /** Garde ses éclairs pour poser une grosse carte. */
-  economise: boolean;
+  /** Tours d'avance pendant lesquels il garde ses éclairs pour une grosse carte (0 : jamais ; 2 : souvent trop prudent). */
+  economise: 0 | 1 | 2;
 };
 
 /** Partie d'entraînement (tuto) : un bot qui ne vise pas, ne soigne pas et finit souvent son tour trop tôt. */
@@ -68,7 +68,7 @@ export const STRATEGIE_ENTRAINEMENT: Strategie = {
   vise: false,
   soigne: false,
   revit: false,
-  economise: false,
+  economise: 0,
 };
 
 /** Deck du bot d'entraînement : les 5 pays les plus faibles du jeu (des Communs à 1 ⚡). */
@@ -85,15 +85,15 @@ export const STRATEGIE_COMPLETE: Strategie = {
   vise: true,
   soigne: true,
   revit: true,
-  economise: true,
+  economise: 1,
 };
 
 const valeur = (c: CarteEnJeu) => c.pouvoir + c.defenseMax;
 
-/** Objets du bot : autant que le joueur, au hasard (aucun pour un bot trop maladroit pour viser). */
-export function objetsBot(nombre: number, strategie: Strategie, alea: () => number = Math.random): IdObjet[] {
+/** Objets du bot, au hasard parmi `reserve` (aucun pour un bot trop maladroit pour viser). */
+export function objetsBot(nombre: number, strategie: Strategie, alea: () => number = Math.random, reserve = CARTES_OBJET.map((o) => o.id) as readonly IdObjet[]): IdObjet[] {
   if (!strategie.vise) return [];
-  const restants = CARTES_OBJET.map((o) => o.id);
+  const restants = [...reserve];
   return Array.from({ length: Math.min(nombre, restants.length) }, () => restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
 }
 
@@ -228,11 +228,11 @@ export function prochaineAction(
     if (strategie.vise && solide && cote.defenseurs.length === 0 && cote.attaquants.length >= 2) return { type: 'deplacer', uid: solide.uid };
   }
 
-  // 5. Économiser pour une grosse carte (6 ⚡ et plus) posable d'ici deux tours, sauf destruction assurée.
+  // 5. Économiser pour une grosse carte (6 ⚡ et plus) bientôt posable, sauf destruction assurée ou attaque qui ne la retarde pas.
   const prochainGain = gainDuTour(cote.tours + 1);
   const grosse = strategie.economise
     ? meilleure(
-        cote.main.filter((c) => c.cout >= 6 && c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * 2),
+        cote.main.filter((c) => c.cout >= 6 && c.cout > cote.eclairs && c.cout <= cote.eclairs + prochainGain * strategie.economise),
         valeur,
       )
     : undefined;
@@ -250,7 +250,8 @@ export function prochaineAction(
     }
   }
   const coup = meilleure(choix, (x) => x.note);
-  if (coup && coup.note > 0 && (!grosse || coup.note >= 1000 || cote.eclairs - COUT_ATTAQUE >= grosse.cout)) {
+  const attendu = strategie.economise === 1 ? prochainGain : 0;
+  if (coup && coup.note > 0 && (!grosse || coup.note >= 1000 || cote.eclairs - COUT_ATTAQUE + attendu >= grosse.cout)) {
     return { type: 'attaquer', attaquant: coup.attaquant.uid, cible: coup.cible.uid };
   }
   if (grosse) return { type: 'fin', message: `Le bot économise pour poser ${grosse.nom}…` };
@@ -263,20 +264,6 @@ export function prochaineAction(
   const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
   if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
   return { type: 'fin' };
-}
-
-/** Deck du bot : 5 pays tirés au hasard parmi tous les pays, qui respectent les règles de deck. */
-export function deckBot(taille: number, alea: () => number = Math.random): Pays[] {
-  for (let essai = 0; essai < 500; essai++) {
-    const restants = [...PAYS];
-    const deck: Pays[] = [];
-    while (deck.length < taille && restants.length > 0) {
-      deck.push(restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
-    }
-    if (bilanDeck(deck).valide) return deck;
-  }
-  // Repli improbable : les 5 premiers communs.
-  return PAYS.filter((p) => coutCarte(p) === 1).slice(0, taille);
 }
 
 /** Joue l'action choisie par le bot. */

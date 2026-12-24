@@ -82,7 +82,7 @@ const FICHES: readonly Fiche[] = [
     titre: 'Les objets',
     texte: (
       <>
-        Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; le bot en reçoit autant, sauf aux premiers niveaux de la
+        Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; en campagne, le bot en reçoit autant, sauf aux premiers niveaux de la
         campagne. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
         sortir. Une carte détruite perd ses bonus d’objets.
       </>

@@ -3,7 +3,7 @@ import { RENFORT_CONTINENT } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
 import { IconeRole } from './IconeRole';
-import type { CarteEnJeu } from './moteur';
+import type { ApercuDefense, CarteEnJeu } from './moteur';
 import styles from './Partie.module.css';
 
 type Props = {
@@ -20,6 +20,8 @@ type Props = {
   effet?: { id: number; type: 'attaque' | 'soin'; valeur: number } | null;
   /** Animation jouée au montage (la clé du parent la relance). */
   anim?: 'pose' | 'attaque-haut' | 'attaque-bas' | 'touche' | 'soin' | 'revit' | 'detruite';
+  /** Soin ou objet en préparation : défense avant et après, à la place des scores. */
+  apercu?: ApercuDefense | null;
   onClick?: () => void;
   libelle?: string;
 };
@@ -34,6 +36,7 @@ export function CarteCombat({
   detruite,
   effet,
   anim,
+  apercu,
   onClick,
   libelle,
 }: Props) {
@@ -71,7 +74,17 @@ export function CarteCombat({
         )
       )}
       <span className={styles.nomCarte}>{carte.nom}</span>
-      <span className={styles.stats}>
+      {apercu && (
+        <span className={styles.apercu} data-sens={apercu.apres > apercu.avant ? 'soin' : apercu.apres < apercu.avant ? 'perte' : undefined}>
+          <span>
+            <IconeRole role="defense" className={styles.icone} />
+            {apercu.avant}
+            {apercu.apres !== apercu.avant && <strong>→{apercu.apres}</strong>}
+          </span>
+          <small>sur {apercu.max}</small>
+        </span>
+      )}
+      <span className={styles.stats} hidden={!!apercu}>
         {carte.rarete !== 'continent' && (
           <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
             <IconeRole role="attaque" className={styles.icone} />
@@ -106,7 +119,7 @@ export function CarteCombat({
     onAnimationEnd: surFin,
   };
   return onClick ? (
-    <button type="button" {...attributs} onClick={onClick} aria-label={libelle ?? carte.nom}>
+    <button type="button" {...attributs} onClick={onClick} aria-label={`${libelle ?? carte.nom}${apercu ? `, défense ${apercu.avant}${apercu.apres !== apercu.avant ? `, ${apercu.apres} après` : ''}, sur ${apercu.max}` : ''}`}>
       {contenu}
     </button>
   ) : (

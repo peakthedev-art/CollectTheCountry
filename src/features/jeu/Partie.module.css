@@ -354,6 +354,49 @@ button.carte:hover {
   margin-top: auto;
 }
 
+.stats[hidden] {
+  display: none;
+}
+
+/* Soin ou objet en préparation : défense avant → après, sur le maximum. */
+.apercu {
+  display: grid;
+  justify-items: center;
+  margin-top: auto;
+  font-size: 0.95em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.apercu > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+}
+
+.apercu small {
+  font-size: 0.75em;
+  color: var(--texte-doux);
+}
+
+.apercu[data-sens='soin'] strong {
+  color: #7fc07f;
+}
+
+.apercu[data-sens='perte'] strong {
+  color: #eb9c88;
+}
+
+:global(html[data-theme='clair']) .apercu[data-sens='soin'] strong {
+  color: #2c6b2c;
+}
+
+:global(html[data-theme='clair']) .apercu[data-sens='perte'] strong {
+  color: #b8322a;
+}
+
 /* Épée ou bouclier devant chaque chiffre, et devant le nom des rangées. */
 .pouvoir,
 .defense {
@@ -413,9 +456,18 @@ button.carte:hover {
     display: block;
   }
 
+  .apercu {
+    font-size: 11px;
+  }
+
+  .apercu small {
+    font-size: 9px;
+  }
+
   .stats {
     gap: 1px;
-    font-size: 12px;
+    font-size: 11px;
+    letter-spacing: -0.02em;
     line-height: 1.1;
   }
 
@@ -435,6 +487,7 @@ button.carte:hover {
 }
 
 @container carte (max-width: 62px) {
+  .apercu,
   .stats {
     font-size: 10px;
   }
@@ -1393,6 +1446,7 @@ button.carte:hover {
   }
 
   .qui {
+    flex-shrink: 0;
     overflow: hidden;
     max-width: 9rem;
     font-size: 0.95rem;

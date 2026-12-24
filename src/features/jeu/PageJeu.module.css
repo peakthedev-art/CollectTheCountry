@@ -1,12 +1,9 @@
-.trophees {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
+.ligue {
+  color: var(--texte-doux);
+}
+
+.ligue {
   margin: 0 0 1rem;
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, #f2c14e 16%, var(--fond-creux));
-  font-weight: 700;
 }
 
 .tropheesTotal {

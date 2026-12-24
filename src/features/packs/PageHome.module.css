@@ -140,3 +140,51 @@
   color: var(--texte-doux);
 }
 
+
+/* Accès à la route des trophées. */
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.route:hover,
+.route[data-pret] {
+  border-color: var(--or);
+}
+
+.texteRoute {
+  display: grid;
+  flex: 1 1 12rem;
+  line-height: 1.35;
+}
+
+.texteRoute strong {
+  font-family: var(--police-titre);
+  font-size: 1.2rem;
+}
+
+.texteRoute small {
+  color: var(--texte-doux);
+}
+
+.actionRoute {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  font-weight: 700;
+}
+
+.route[data-pret] .actionRoute {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--sur-accent);
+}

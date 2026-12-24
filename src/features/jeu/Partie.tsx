@@ -10,16 +10,15 @@ import { tenirPartieActive } from '@/entities/joueur/partieActive';
 import { Confirmation } from '@/shared/Confirmation';
 import {
   decrireAction,
-  deckBot,
   deckEntrainement,
   jouerAction,
   objetsBot,
   prochaineAction,
-  STRATEGIE_COMPLETE,
   STRATEGIE_ENTRAINEMENT,
   type ActionBot,
 } from './bot';
 import type { Adversaire } from './campagne';
+import type { AdversaireClasse } from './adversaireClasse';
 import { FinDePartie } from './FinDePartie';
 import { FinNiveau } from './FinNiveau';
 import { Guide } from './Guide';
@@ -32,6 +31,7 @@ import { Icone } from '@/shared/Icone';
 import { sonPileOuFace } from '@/shared/sons';
 import { IconeRole } from './IconeRole';
 import {
+  apercuObjet,
   attaquer,
   cartePoseeDOffice,
   CARTES_A_CHOISIR,
@@ -60,9 +60,11 @@ import {
   poser,
   revivre,
   soigner,
+  soinDe,
   surPlateau,
   survivantes,
   utiliserObjet,
+  type ApercuDefense,
   type Camp,
   type CarteEnJeu,
   type Partie as EtatPartie,
@@ -158,26 +160,28 @@ export function Partie({
   objets,
   jeton,
   campagne,
-  entrainement = false,
+  classe,
   onQuitter,
 }: {
   deck: readonly CarteDeck[];
-  /** Objets emportés par le joueur ; le bot en reçoit autant. */
+  /** Objets emportés par le joueur (en campagne, le bot en reçoit autant). */
   objets: readonly IdObjet[];
   /** Jeton signé du début de partie : sans lui, pas de pack à la victoire. */
   jeton: JetonPartie | null;
   /** Niveau de campagne (absent : partie classée contre le bot). */
   campagne?: PartieCampagne;
-  /** Partie d'entraînement guidée (tuto) : bot très faible, pas de minuteur, rien à gagner ni à perdre. */
-  entrainement?: boolean;
+  /** Bot d'une partie classée, selon les trophées. Sans lui ni campagne : entraînement guidé (tuto), sans minuteur ni enjeu. */
+  classe?: AdversaireClasse;
   onQuitter: () => void;
 }) {
-  const strategie = campagne?.adversaire.strategie ?? (entrainement ? STRATEGIE_ENTRAINEMENT : STRATEGIE_COMPLETE);
+  const entrainement = !campagne && !classe;
+  const strategie = campagne?.adversaire.strategie ?? classe?.strategie ?? STRATEGIE_ENTRAINEMENT;
   const [partie, setPartie] = useState<EtatPartie>(() => {
-    const emportes = { joueur: objets, bot: objetsBot(objets.length, strategie) };
-    return campagne
-      ? creerPartie(deck, campagne.adversaire.deck, campagne.adversaire.eclairs, emportes)
-      : creerPartie(deck, entrainement ? deckEntrainement() : deckBot(deck.length), 0, emportes);
+    if (campagne) {
+      const { deck: deckBot, eclairs } = campagne.adversaire;
+      return creerPartie(deck, deckBot, eclairs, { joueur: objets, bot: objetsBot(objets.length, strategie) });
+    }
+    return creerPartie(deck, classe?.deck ?? deckEntrainement(), 0, { joueur: objets, bot: classe?.objets ?? [] });
   });
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
@@ -384,6 +388,16 @@ export function Partie({
     return () => jouer(utiliserObjet(partie, 'joueur', objet, { carte: uid }));
   }
 
+  /** Défense avant → après, sur les cartes que le soin ou l'objet en préparation peut toucher. */
+  function apercuDe(c: CarteEnJeu): ApercuDefense | null {
+    // ONU : la carte libérée de ses dégâts garde son aperçu pendant le choix de la seconde.
+    if (modeObjet?.objet === 'O5' && c.uid === modeObjet.premiere) return apercuObjet(partie, 'O5', c, null);
+    if (modeObjet) return visables.has(c.uid) ? apercuObjet(partie, modeObjet.objet, c, modeObjet.premiere) : null;
+    if (!tourJoueur || mode?.action !== 'soigner') return null;
+    const soin = peutSoigner(partie, 'joueur', c.uid) ? soinDe(c) : 0;
+    return { avant: c.defense, apres: c.defense + soin, max: c.defenseMax };
+  }
+
   function effetSur(uid: string) {
     const coup = partie.dernierCoup;
     const touche = coup?.effets?.find((e) => e.uid === uid && e.valeur > 0);
@@ -437,6 +451,7 @@ export function Partie({
         cout={zone === 'main' ? coutDePose(vrai, c) : undefined}
         detruite={zone === 'cimetiere'}
         effet={effetSur(c.uid)}
+        apercu={zone === 'main' || (zone === 'cimetiere' && mode?.action === 'soigner') ? null : apercuDe(c)}
         selectionnee={choisie}
         choisissable={clic !== undefined && !choisie && !(enPlacement && zone !== 'main')}
         onClick={clic}
@@ -463,6 +478,7 @@ export function Partie({
               selectionnee={c.uid === intentionSource || cartesObjetBot.includes(c.uid)}
               ciblable={cibles.has(c.uid) || visables.has(c.uid)}
               effet={effetSur(c.uid)}
+              apercu={modeObjet ? apercuDe(c) : null}
               onClick={
                 attaquantChoisi && cibles.has(c.uid)
                   ? () => jouer(attaquer(partie, 'joueur', attaquantChoisi, c.uid))
@@ -660,7 +676,7 @@ export function Partie({
               ? `${carteAPoser.nom} : où la poser ?`
               : 'Choisissez la carte de votre main à poser.'
             : mode.action === 'soigner'
-              ? 'Choisissez la carte à soigner.'
+              ? 'Choisissez la carte à soigner : elle récupère la moitié de sa défense.'
               : mode.action === 'deplacer'
               ? 'Choisissez la carte à changer de rangée.'
               : 'Choisissez la carte détruite à faire revivre.';

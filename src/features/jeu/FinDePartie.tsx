@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   articleParId,
   PACK_VICTOIRE,
+  paliersARecuperer,
   PIECES_PAR_SURVIVANTE,
+  recordTrophees,
   textePerteTrophees,
   tropheesDefaite,
   tropheesJoueur,
@@ -11,9 +14,10 @@ import {
 import { demanderVictoire, type JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
-import { nombre } from '@/shared/format';
+import { nombre, pluriel } from '@/shared/format';
 import { FenetreFin } from './FenetreFin';
 import { useRecompense } from './useRecompense';
 import styles from './Partie.module.css';
@@ -55,6 +59,8 @@ export function FinDePartie({
   const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
   // Trophées avant cette défaite : on ne peut pas en perdre plus.
   const [tropheesAvant] = useState(() => tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites));
+  const { victoires, defaites, route } = useJoueur();
+  const aRecuperer = paliersARecuperer(recordTrophees(victoires, defaites), route).length;
   const enAttente = recompense.etat === 'demande' || recompense.etat === 'pret';
 
   useEffect(() => {
@@ -96,6 +102,11 @@ export function FinDePartie({
               <strong>
                 {nombre(pieces)} <Piece />
               </strong>
+            </p>
+          )}
+          {recompense.etat === 'recu' && aRecuperer > 0 && (
+            <p>
+              <Link to="/">{pluriel(aRecuperer, 'récompense')} de trophées à récupérer depuis l’accueil</Link>
             </p>
           )}
           {recompense.etat === 'pret' && (

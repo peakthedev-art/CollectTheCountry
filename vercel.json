@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(cartes|album|jouer|marche|succes|profil|parametres|a-propos|probabilites)",
+      "source": "/(cartes|album|jouer|marche|trophees|succes|profil|parametres|a-propos|probabilites)",
       "destination": "/index.html"
     }
   ],

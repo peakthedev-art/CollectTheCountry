@@ -513,13 +513,16 @@ export function peutSoigner(partie: Partie, camp: Camp, uid: string): boolean {
   );
 }
 
+/** Défense qu'un soin rend à une carte. */
+export const soinDe = (c: CarteEnJeu): number => Math.min(c.defenseMax - c.defense, Math.ceil(c.defenseMax * PART_SOIN));
+
 /** Rend à une carte du plateau la moitié de sa défense maximale (sans dépasser le maximum). */
 export function soigner(partie: Partie, camp: Camp, uid: string): Partie {
   if (!peutSoigner(partie, camp, uid)) return partie;
   const suite = structuredClone(partie);
   const cote = suite.cotes[camp];
   const carte = surPlateau(cote).find((c) => c.uid === uid)!;
-  const soin = Math.min(carte.defenseMax - carte.defense, Math.ceil(carte.defenseMax * PART_SOIN));
+  const soin = soinDe(carte);
   carte.defense += soin;
   cote.eclairs -= COUT_SOIN;
   suite.dernierCoup = nouveauCoup(partie, {
@@ -531,7 +534,7 @@ export function soigner(partie: Partie, camp: Camp, uid: string): Partie {
     valeur: soin,
     detruite: false,
   });
-  noter(suite, `${sujet(camp)} soigne${camp === 'joueur' ? 'z' : ''} ${carte.nom} : +${soin}`);
+  noter(suite, `${sujet(camp)} soigne${camp === 'joueur' ? 'z' : ''} ${carte.nom} : +${soin} 🛡 (${carte.defense} / ${carte.defenseMax})`);
   return suite;
 }
 
@@ -627,6 +630,31 @@ export function ciblesObjet(partie: Partie, camp: Camp, objet: IdObjet, premiere
       return cote.cimetiere;
     default:
       return [];
+  }
+}
+
+/**
+ * Défense d'une carte avant et après le soin ou l'objet en préparation, pour choisir en connaissance de cause
+ * (null : l'action ne change pas sa défense).
+ */
+export type ApercuDefense = { avant: number; apres: number; max: number };
+
+export function apercuObjet(partie: Partie, objet: IdObjet, carte: CarteEnJeu, premiere: string | null): ApercuDefense | null {
+  const { defense: avant, defenseMax: max } = carte;
+  switch (objet) {
+    case 'O1':
+      return { avant, apres: avant + BONUS_BOUCLIER, max: max + BONUS_BOUCLIER };
+    case 'O3':
+      return { avant, apres: Math.max(0, avant - DEGATS_MISSILE), max };
+    case 'O5': {
+      if (premiere === null) return { avant, apres: max, max };
+      const soignee = [...surPlateau(partie.cotes.joueur), ...surPlateau(partie.cotes.bot)].find((c) => c.uid === premiere);
+      return soignee ? { avant, apres: Math.max(0, avant - (soignee.defenseMax - soignee.defense)), max } : null;
+    }
+    case 'O9':
+      return { avant, apres: max, max };
+    default:
+      return null;
   }
 }
 

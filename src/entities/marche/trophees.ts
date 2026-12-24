@@ -24,17 +24,18 @@ export function textePerteTrophees(perte: number, actuels: number): string {
   return `−${reelle} trophée${reelle > 1 ? 's' : ''}`;
 }
 
-/** Total de trophées : les résultats dans l'ordre chronologique, jamais sous 0. */
-function totalTrophees(resultats: readonly { date: string; trophees: number }[]): number {
-  return [...resultats]
+type Resultats = [victoires: readonly { date: string; trophees?: number }[], defaites: readonly { date: string; trophees: number }[]];
+
+/** Total après chaque résultat, dans l'ordre chronologique, jamais sous 0 (les plus anciennes victoires n'en ont pas). */
+function totaux(...[victoires, defaites]: Resultats): number[] {
+  let total = 0;
+  return [...victoires.map((v) => ({ date: v.date, trophees: v.trophees ?? 0 })), ...defaites]
     .sort((a, b) => a.date.localeCompare(b.date))
-    .reduce((total, r) => Math.max(0, total + r.trophees), 0);
+    .map((r) => (total = Math.max(0, total + r.trophees)));
 }
 
-/** Trophées du joueur à partir de ses victoires (les plus anciennes n'en ont pas) et défaites signées. */
-export function tropheesJoueur(
-  victoires: readonly { date: string; trophees?: number }[],
-  defaites: readonly { date: string; trophees: number }[],
-): number {
-  return totalTrophees([...victoires.map((v) => ({ date: v.date, trophees: v.trophees ?? 0 })), ...defaites]);
-}
+/** Trophées du joueur à partir de ses victoires et défaites signées. */
+export const tropheesJoueur = (...resultats: Resultats): number => totaux(...resultats).at(-1) ?? 0;
+
+/** Plus haut total jamais atteint : il ouvre les paliers de la route des trophées. */
+export const recordTrophees = (...resultats: Resultats): number => totaux(...resultats).reduce((a, b) => Math.max(a, b), 0);

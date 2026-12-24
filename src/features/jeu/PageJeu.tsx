@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
+import { nombre } from '@/shared/format';
 import { CARTES_OBJET, COUT_OBJET, estContinent, OBJETS_PAR_PARTIE, rareteCarte, SymboleObjet, type IdObjet } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { paysPossedes } from '@/entities/joueur/collection';
@@ -11,8 +12,16 @@ import { partieActive } from '@/entities/joueur/partieActive';
 import { textePerteTrophees } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
-import { etoilesParNiveau, NIVEAUX_CAMPAGNE, PIECES_PAR_SURVIVANTE, progressionCampagne, tropheesJoueur } from '@/entities/marche';
+import {
+  etoilesParNiveau,
+  ligueDe,
+  NIVEAUX_CAMPAGNE,
+  PIECES_PAR_SURVIVANTE,
+  progressionCampagne,
+  tropheesJoueur,
+} from '@/entities/marche';
 import { OBJETS_ENTRAINEMENT } from './bot';
+import { adversaireClasse, type AdversaireClasse } from './adversaireClasse';
 import { adversaireDuNiveau } from './campagne';
 import { EditeurDecks } from './EditeurDecks';
 import { Regles } from './Regles';
@@ -20,20 +29,24 @@ import { CarteCampagne } from './CarteCampagne';
 import { Partie } from './Partie';
 import styles from './PageJeu.module.css';
 
+/** Identifiant d'une partie lancée : en changer remonte le plateau à neuf. */
+const nouveauNumero = () => Date.now();
+
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
   const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
+  const ligue = ligueDe(trophees);
   const [enPartie, setEnPartie] = useState<{
     numero: number;
     deck: CarteDeck[];
     /** Objets emportés. */
     objets: IdObjet[];
     jeton: JetonPartie | null;
-    /** Partie d'entraînement guidée (premier combat). */
-    entrainement?: boolean;
+    /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (premier combat). */
+    classe?: AdversaireClasse;
     /** Niveau de campagne joué (absent : partie classée). */
     niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
@@ -61,7 +74,7 @@ export function PageJeu() {
         deck={enPartie.deck}
         objets={enPartie.objets}
         jeton={enPartie.jeton}
-        entrainement={enPartie.entrainement}
+        classe={enPartie.classe}
         campagne={
           niveau && {
             adversaire: adversaireDuNiveau(niveau.numero),
@@ -101,14 +114,14 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: Date.now(), deck, objets, jeton: null, niveau: { numero, jeton, dejaFini, record } });
+    setEnPartie({ numero: nouveauNumero(), deck, objets, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
   async function lancer() {
     // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
     if (!obtenirDonnees().guideVu) {
-      setEnPartie({ numero: Date.now(), deck, objets: [...OBJETS_ENTRAINEMENT], jeton: null, entrainement: true });
+      setEnPartie({ numero: nouveauNumero(), deck, objets: [...OBJETS_ENTRAINEMENT], jeton: null });
       return;
     }
     setLancement(true);
@@ -134,7 +147,8 @@ export function PageJeu() {
       jeton = null;
     }
     setLancement(false);
-    setEnPartie({ numero: Date.now(), deck, objets, jeton });
+    const d = obtenirDonnees();
+    setEnPartie({ numero: nouveauNumero(), deck, objets, jeton, classe: adversaireClasse(tropheesJoueur(d.victoires, d.defaites)) });
   }
 
   return (
@@ -177,8 +191,11 @@ export function PageJeu() {
             <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
             <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
           </p>
-          <p className={styles.trophees}>
-            <span className={styles.tropheesTotal}><Icone nom="trophee" /> {trophees}</span> trophée{trophees > 1 ? 's' : ''}
+          <p className={styles.tropheesTotal}>
+            <Icone nom="trophee" /> {nombre(trophees)} {trophees > 1 ? 'trophées' : 'trophée'}
+          </p>
+          <p className={styles.ligue}>
+            Vos adversaires : <strong>{ligue.nom}</strong>. {ligue.adversaires}
           </p>
         </>
       )}

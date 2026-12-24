@@ -229,7 +229,7 @@ export function PageProbabilites() {
             {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
           </li>
           <li>
-            <strong>Packs de succès</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.
+            <strong>Packs de succès et de la route des trophées</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.
           </li>
         </ul>
       </section>
@@ -279,7 +279,7 @@ export function PageProbabilites() {
             .
           </li>
           <li>
-            <strong>Succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).
+            <strong>Route des trophées</strong> et <strong>succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).
           </li>
         </ul>
       </section>
@@ -296,11 +296,18 @@ export function PageProbabilites() {
             chaque valeur avec la même chance (doublé en mort subite).
           </li>
           <li>
-            <strong>Deck du bot</strong> (contre le bot) : 5 pays au hasard parmi tous, qui respectent les règles de deck.
+            <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées, faible au départ et de plus en
+            plus fort. Il respecte les règles de deck.
           </li>
           <li>
-            <strong>Objets du bot</strong> : autant que vous en emportez, au hasard parmi les {CARTES_OBJET.length}, tous
-            différents (aucun aux premiers niveaux de la campagne).
+            <strong>Objets du bot</strong> (contre le bot) : aucun sous 300 trophées, puis 20 % à 90 % de chances pour
+            chacun de ses 2 emplacements, et toujours 2 objets dès 1 000. En campagne : autant que vous en emportez, sauf aux
+            premiers niveaux. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 6 plus utiles dès
+            1 000 trophées).
+          </li>
+          <li>
+            <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 50 % du temps et finit
+            son tour trop tôt 35 % du temps. Ces chances baissent jusqu’à 0, à 700 et 400 trophées.
           </li>
           <li>
             <strong>Bot de la campagne</strong> : au niveau 1, il joue un coup au hasard 55 % du temps et finit son tour

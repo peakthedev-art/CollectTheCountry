@@ -1,5 +1,5 @@
 /**
- * Succès : 8 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
+ * Succès : 9 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
  * Partagé avec api/ (imports en .js) : le serveur ne fait confiance qu'à ce fichier pour les objectifs
  * et les récompenses, et recalcule les mesures depuis l'historique signé. Les curiosités (prénom,
  * page À propos, thèmes) ne laissent aucune trace signée : le serveur croit le navigateur sur parole.
@@ -8,6 +8,7 @@ import { estCarteContinent } from '../pays/cartesContinent.js';
 import { CARTES_OBJET, estCarteObjet } from '../pays/objets.js';
 import { CONTINENTS } from '../pays/types.js';
 import { articleParId } from './catalogue.js';
+import { recordTrophees } from './trophees.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
 import { soldeMaximum } from '../../shared/solde.js';
@@ -33,6 +34,8 @@ export type Mesures = {
   packs: number;
   cartes: number;
   victoires: number;
+  /** Plus haut total de trophées jamais atteint. */
+  trophees: number;
   niveaux: number;
   /** Plus haut solde de pièces atteint. */
   solde: number;
@@ -74,6 +77,7 @@ const n = (x: number) => x.toLocaleString('fr-FR');
 /**
  * Récompenses toutes différentes, à la mesure du temps qu'il faut pour les obtenir
  * (un pack de 3 cartes vaut 400 pièces, un Pack Mythique 15 000). Aucun pack Ultime.
+ * La route des trophées rapporte à elle seule plus de 100 000 pièces : Banquier et Dépensier en tiennent compte.
  */
 export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
   {
@@ -161,6 +165,17 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     ),
   },
   {
+    id: 'competiteur',
+    nom: 'Compétiteur',
+    icone: 'trophee',
+    paliers: seuils('trophees', (s) => `Atteindre ${n(s)} trophées`, [
+      [100, pieces(1_000)],
+      [500, pieces(3_500)],
+      [1500, pieces(8_000)],
+      [3000, pieces(22_000)],
+    ]),
+  },
+  {
     id: 'solo',
     nom: 'Combattant solo',
     icone: 'monde',
@@ -190,6 +205,12 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
       (s) => `Avoir ${n(s)} pièces d’un coup`,
       [
         [25_000, pieces(1_500)],
+        [75_000, pack('super-pack-rare')],
+        [150_000, pieces(6_000)],
+        [400_000, pieces(15_000)],
+      ],
+      [
+        [25_000, pieces(1_500)],
         [50_000, pack('super-pack-rare')],
         [100_000, pieces(6_000)],
         [300_000, pieces(15_000)],
@@ -215,6 +236,12 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     paliers: seuils(
       'depense',
       (s) => `Dépenser ${n(s)} pièces au Marché`,
+      [
+        [50_000, pieces(2_500)],
+        [150_000, pieces(5_000)],
+        [600_000, pieces(10_000)],
+        [1_200_000, pieces(25_000)],
+      ],
       [
         [50_000, pieces(2_500)],
         [100_000, pieces(5_000)],
@@ -293,6 +320,7 @@ export function mesurer(ouvertures: readonly Ouverture[], h: Historique, curiosi
     packs: ouvertures.length,
     cartes: ouvertures.reduce((s, o) => s + o.cartes.length, 0),
     victoires: new Set(h.victoires.map((v) => v.partie)).size,
+    trophees: recordTrophees(h.victoires, h.defaites),
     niveaux: new Set(h.niveaux.map((x) => x.niveau)).size,
     solde: soldeMaximum(h),
     depense: [...achats.values()].reduce((s, a) => s + a.prix, 0),
