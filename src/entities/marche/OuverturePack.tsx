@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CarteJeu, estObjet, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
+import { CarteJeu, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
 import type { RareteImposee } from './catalogue';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
@@ -81,9 +81,8 @@ function sonner(cartes: readonly CarteTiree[]): void {
   if (meilleur) sonCarte(meilleur);
 }
 
-/** Un objet déjà possédé dit combien on en a : ses doublons servent à gagner des étoiles. */
-const badgeDe = (c: CarteTiree): string =>
-  c.nouvelle ? 'Nouvelle !' : estObjet(c.pays) ? `Vous en avez ${c.exemplaires}` : 'Doublon';
+/** Chaque carte dit combien le joueur en a, celle-ci comprise : « Nouvelle ! ×1 », « Doublon ×3 ». */
+const badgeDe = (c: CarteTiree): string => `${c.nouvelle ? 'Nouvelle !' : 'Doublon'} ×${c.exemplaires}`;
 
 /** Instant du flash, où le pack prend sa nouvelle couleur. */
 const INSTANT_COULEUR = 700;
@@ -220,7 +219,7 @@ export function OuverturePack({
 
       {mutation && couleurMutee && (
         <p className={styles.mutation} data-rarete={mutation} role="status">
-          Pack {nomRarete(mutation)} : pays {nomRarete(mutation)} et parfois un objet
+          Pack {nomRarete(mutation)}
         </p>
       )}
 
