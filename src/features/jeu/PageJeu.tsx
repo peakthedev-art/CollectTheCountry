@@ -15,10 +15,11 @@ import { textePerteTrophees } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import {
+  BAREME_TROPHEES,
   etoilesParNiveau,
   ligueDe,
   NIVEAUX_CAMPAGNE,
-  PIECES_PAR_SURVIVANTE,
+  piecesParSurvivante,
   progressionCampagne,
   tropheesJoueur,
 } from '@/entities/marche';
@@ -41,6 +42,7 @@ export function PageJeu() {
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
   const ligue = ligueDe(trophees);
+  const prochainGain = BAREME_TROPHEES.find((b) => b.depuis > trophees);
   const [enPartie, setEnPartie] = useState<{
     numero: number;
     deck: CarteDeck[];
@@ -201,7 +203,8 @@ export function PageJeu() {
           <p className={page.intro}>
             Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un{' '}
             <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
-            <strong>{PIECES_PAR_SURVIVANTE} pièces par carte encore en vie</strong>.
+            <strong>{piecesParSurvivante(trophees)} pièces par carte encore en vie</strong>
+            {prochainGain && ` (${prochainGain.pieces} dès ${nombre(prochainGain.depuis)} trophées)`}.
           </p>
           <p className={styles.tropheesTotal}>
             <Icone nom="trophee" /> {nombre(trophees)} {trophees > 1 ? 'trophées' : 'trophée'}

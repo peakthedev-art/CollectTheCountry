@@ -85,3 +85,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.3 : menu de campagne simplifié, un monde à la fois, objets repliés
 - [x] Version 1.4.4 : objets des bots allégés en début de campagne, 7 éclairs pour le second joueur, animation des étoiles d’objets
 - [x] Version 1.4.5 : objets à 6 % par carte, packs mutés compris, nombre d’exemplaires affiché à l’ouverture
+- [x] Version 1.4.6 : plus de trophées, plus de pièces par victoire contre le bot (de 240 à 470 par carte en vie)

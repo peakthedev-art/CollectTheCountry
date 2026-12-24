@@ -13,6 +13,7 @@ import {
 } from '@/entities/pays';
 import {
   articleParId,
+  BAREME_TROPHEES,
   LOTS_RECOMPENSE,
   nomLot,
   PACK_VICTOIRE,
@@ -278,7 +279,9 @@ export function PageProbabilites() {
         <ul className={styles.liste}>
           <li>
             <strong>Victoire contre le bot</strong> : un {nomArticle(PACK_VICTOIRE)} à chaque victoire, qui peut muter
-            (voir 1 et 3).
+            (voir 1 et 3), et des pièces pour chaque carte encore en vie, de plus en plus selon vos trophées :{' '}
+            {BAREME_TROPHEES.map((b) => (b.depuis === 0 ? `${b.pieces} au départ` : `${b.pieces} dès ${FORMAT.format(b.depuis)}`)).join(', ')}
+            .
           </li>
           <li>
             <strong>Campagne</strong>, à la première victoire de certains niveaux :{' '}

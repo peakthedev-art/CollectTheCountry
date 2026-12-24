@@ -1,18 +1,20 @@
 /**
  * Parties contre le bot. Elles se jouent dans le navigateur : le serveur signe leur début (jeton) puis
- * leur résultat, un seul par jeton. Victoire : un super pack, PIECES_PAR_SURVIVANTE pièces par carte encore en vie
- * (nombre annoncé par le navigateur) et des trophées, au plus tôt DUREE_MIN après le début.
+ * leur résultat, un seul par jeton. Victoire : un super pack, des pièces par carte encore en vie
+ * (nombre annoncé par le navigateur ; tarif selon les trophées d'avant la partie) et des trophées, au plus tôt DUREE_MIN après le début.
  * Défaite : des trophées perdus. Le serveur ne peut pas vérifier le déroulé de la partie elle-même.
  */
 import {
+  explicationsGain,
   PACK_VICTOIRE,
-  PIECES_PAR_SURVIVANTE,
+  piecesParSurvivante,
   SURVIVANTES_MAX,
-  survivantesPossibles,
 } from '../../src/entities/marche/catalogue.js';
 import {
   CARTES_MAX_PARTIE,
+  recordsAvantVictoires,
   tropheesDefaite,
+  tropheesJoueur,
   tropheesVictoire,
   TROPHEES_PAR_CARTE_EN_VIE,
 } from '../../src/entities/marche/trophees.js';
@@ -43,21 +45,22 @@ export async function nouvellePartie({ cle, heure }: Contexte): Promise<Reponse>
   return { ok: true, partie: { ...jeton, sig: await signer(cle, JETON_PARTIE.type, jeton) } };
 }
 
-/** Jeton valide, encore ouvert, et partie sans résultat parmi l'historique envoyé. */
+/** Jeton valide, encore ouvert, et partie sans résultat parmi l'historique envoyé ; `trophees` : ceux d'avant la partie. */
 async function partieEnCours(
   { cle, corps, maintenant }: Contexte,
   dureeMin: number,
-): Promise<{ ok: true; jeton: Signe<JetonPartie> } | Refus> {
+): Promise<{ ok: true; jeton: Signe<JetonPartie>; trophees: number } | Refus> {
   const jeton = await lireAuthentique(cle, JETON_PARTIE, corps.partie);
   if (!jeton) return refus(403, 'signature', 'Partie inconnue.');
   const duree = controlerDuree(jeton.date, maintenant, dureeMin);
   if (duree) return duree;
   const lu = await lireHistorique(cle, { victoires: corps.victoires, defaites: corps.defaites });
   if (!lu.ok) return lu;
-  if ([...lu.historique.victoires, ...lu.historique.defaites].some((r) => r.partie === jeton.id)) {
+  const { victoires, defaites } = lu.historique;
+  if ([...victoires, ...defaites].some((r) => r.partie === jeton.id)) {
     return refus(409, 'deja', 'Le résultat de cette partie est déjà enregistré.');
   }
-  return { ok: true, jeton };
+  return { ok: true, jeton, trophees: tropheesJoueur(victoires, defaites) };
 }
 
 export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
@@ -82,7 +85,7 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
     partie: partie.jeton.id,
     debut: partie.jeton.date,
     ouverture: pack.ouverture.id,
-    pieces: survivantes * PIECES_PAR_SURVIVANTE * (jouee.banque ? FOIS_BANQUE : 1),
+    pieces: survivantes * piecesParSurvivante(partie.trophees) * (jouee.banque ? FOIS_BANQUE : 1),
     trophees: tropheesVictoire(battues, survivantes),
     ...(jouee.banque && { banque: true as const }),
   };
@@ -118,17 +121,19 @@ export function controlerParties(
   reliees: Set<string>,
 ): Refus | null {
   const parties = new Set<string>();
+  const records = recordsAvantVictoires(victoires, defaites);
   for (const v of victoires) {
     if (parties.has(v.partie)) return incoherent('Deux packs pour une même partie.');
     parties.add(v.partie);
     if (dureeDe(v) < DUREE_MIN) return incoherent('Victoire trop rapide.');
-    // Cartes en vie déduites des pièces (barème actuel ou d'avant), trophées cohérents avec elles
-    // et 0 à 5 cartes battues.
+    // Cartes en vie déduites des pièces (barème actuel ou d'avant), à un tarif que les trophées du joueur
+    // avaient déjà ouvert, trophées cohérents avec elles et 0 à 5 cartes battues.
     const { trophees } = v;
-    const coherente = survivantesPossibles(v).some(
-      (enVie) =>
-        trophees === undefined ||
-        (trophees >= enVie * TROPHEES_PAR_CARTE_EN_VIE && trophees <= tropheesVictoire(CARTES_MAX_PARTIE, enVie)),
+    const coherente = explicationsGain(v).some(
+      ({ enVie, depuis }) =>
+        (records.get(v.partie) ?? 0) >= depuis &&
+        (trophees === undefined ||
+          (trophees >= enVie * TROPHEES_PAR_CARTE_EN_VIE && trophees <= tropheesVictoire(CARTES_MAX_PARTIE, enVie))),
     );
     if (!coherente) return incoherent('Pièces ou trophées de victoire incorrects.');
     if (!relierPack(PACK_VICTOIRE, v.ouverture, v.date, ouvertures, reliees)) {

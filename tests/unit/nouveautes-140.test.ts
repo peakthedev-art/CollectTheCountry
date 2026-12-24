@@ -5,8 +5,9 @@ import { controlerSecrete } from '../../api/_lib/secrete';
 import { relierPack } from '../../api/_lib/ouverture';
 import { CARTES_CONTINENT, PAYS, piecesDe, PUZZLES } from '@/entities/pays';
 import { CATEGORIES_SUCCES, mesurer } from '@/entities/marche/succes';
-import { articleParId, survivantesDe } from '@/entities/marche/catalogue';
+import { articleParId, BAREME_TROPHEES, explicationsGain, piecesParSurvivante, survivantesDe } from '@/entities/marche/catalogue';
 import { coutCarte } from '@/entities/joueur/deck';
+import { controlerParties } from '../../api/_lib/victoire';
 import { signer } from '../../api/_lib/hmac';
 import { controlerNiveaux, terminerNiveau } from '../../api/_lib/campagne';
 import { badgesAReclamer } from '@/entities/joueur/succes';
@@ -184,4 +185,30 @@ it('éclairs de départ : 5 pour le premier, 7 pour le second', () => {
   };
   expect(eclairs(0)).toEqual([5, 7]);
   expect(eclairs(0.9)).toEqual([7, 5]);
+});
+
+it('plus de trophées, plus de pièces : chaque gain n’a qu’une explication parmi les tarifs actuels', () => {
+  expect([0, 299, 300, 999, 1000, 2499, 2500, 9000].map(piecesParSurvivante)).toEqual([240, 240, 270, 310, 350, 430, 470, 470]);
+  const gains = BAREME_TROPHEES.flatMap((b) => [1, 2, 3, 4, 5].map((n) => ({ n, depuis: b.depuis, pieces: b.pieces * n })));
+  expect(new Set(gains.map((g) => g.pieces)).size).toBe(gains.length);
+  for (const g of gains) {
+    expect(explicationsGain({ date, pieces: g.pieces })[0]).toEqual({ enVie: g.n, depuis: g.depuis });
+    expect(survivantesDe({ date, pieces: g.pieces * 2, banque: true })).toBe(g.n);
+  }
+});
+
+it('export : un tarif n’est accepté que si les trophées l’avaient ouvert', () => {
+  const jour = (i: number) => new Date(Date.parse(date) + i * 3_600_000).toISOString();
+  const partie = (i: number, pieces: number) => ({
+    id: `v${i}`, partie: `p${i}`, debut: jour(i), date: new Date(Date.parse(jour(i)) + 60_000).toISOString(), ouverture: `o${i}`, pieces, trophees: 15, sig: 'x',
+  });
+  const controle = (pieces: number[]) => {
+    const victoires = pieces.map((p, i) => partie(i, p));
+    const ouvertures = new Map(victoires.map((v) => [v.ouverture, { id: v.ouverture, date: v.date, cartes: ['FR', 'FR', 'FR', 'FR', 'FR'] }]));
+    return controlerParties(victoires, [], ouvertures, new Set());
+  };
+  const vingt = Array.from({ length: 20 }, () => 1200);
+  expect(controle([...vingt, 1350])).toBeNull();
+  expect(controle([...vingt.slice(1), 1350])).not.toBeNull();
+  expect(controle([...vingt, 1550])).not.toBeNull();
 });

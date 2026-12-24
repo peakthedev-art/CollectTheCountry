@@ -37,5 +37,25 @@ function totaux(...[victoires, defaites]: Resultats): number[] {
 /** Trophées du joueur à partir de ses victoires et défaites signées. */
 export const tropheesJoueur = (...resultats: Resultats): number => totaux(...resultats).at(-1) ?? 0;
 
+/** Pour chaque partie gagnée, plus haut total atteint avant elle. */
+export function recordsAvantVictoires(
+  victoires: readonly { partie: string; date: string; trophees?: number }[],
+  defaites: Resultats[1],
+): Map<string, number> {
+  const records = new Map<string, number>();
+  let total = 0;
+  let record = 0;
+  const resultats = [
+    ...victoires.map((v) => ({ partie: v.partie, date: v.date, trophees: v.trophees ?? 0 })),
+    ...defaites.map((d) => ({ partie: null, date: d.date, trophees: d.trophees })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  for (const r of resultats) {
+    if (r.partie !== null) records.set(r.partie, record);
+    total = Math.max(0, total + r.trophees);
+    record = Math.max(record, total);
+  }
+  return records;
+}
+
 /** Plus haut total jamais atteint : il ouvre les paliers de la route des trophées. */
 export const recordTrophees = (...resultats: Resultats): number => totaux(...resultats).reduce((a, b) => Math.max(a, b), 0);

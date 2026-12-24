@@ -171,7 +171,7 @@ const preuveBanque = (utilisee: boolean): OuvertureSignee | undefined =>
 
 /**
  * Super pack, pièces et trophées pour une partie gagnée : `survivantes` cartes encore en vie
- * (240 pièces et 2 trophées chacune), `battues` cartes adverses détruites (1 trophée chacune), `banque` : carte
+ * (2 trophées chacune, et des pièces selon les trophées d'avant le combat), `battues` cartes adverses détruites (1 trophée chacune), `banque` : carte
  * Banque utilisée, pièces doublées.
  */
 export function demanderVictoire(

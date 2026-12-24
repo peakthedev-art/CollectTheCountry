@@ -2,6 +2,8 @@
  * Sauvegarde complète : un joueur qui a tout fait (par le vrai serveur et le vrai store) exporte, efface,
  * réimporte, et retrouve tout. Puis chaque champ du fichier est falsifié : tout doit être refusé.
  */
+import { piecesParSurvivante } from '@/entities/marche/catalogue';
+import { tropheesJoueur } from '@/entities/marche/trophees';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { traiter } from '../../api/jeu';
 import { signer } from '../../api/_lib/hmac';
@@ -65,8 +67,10 @@ async function jouerUneJournee(combats: number) {
     avancer(MIN);
     if (i === 0) store.enregistrer('defaites', (await api.demanderDefaite(partie, { perdues: 3, adversesVivantes: 1 })).defaite);
     else {
+      const { victoires, defaites } = store.obtenirDonnees();
+      const tarif = piecesParSurvivante(tropheesJoueur(victoires, defaites));
       const r = await api.demanderVictoire(partie, { survivantes: 5, battues: 5, banque: i % 2 === 1 });
-      expect(r.victoire.pieces).toBe(i % 2 === 1 ? 2400 : 1200);
+      expect(r.victoire.pieces).toBe(5 * tarif * (i % 2 === 1 ? 2 : 1));
       store.enregistrer('victoires', r.victoire, r.ouverture);
     }
   }

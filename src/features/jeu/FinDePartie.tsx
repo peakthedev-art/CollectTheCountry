@@ -3,7 +3,7 @@ import {
   articleParId,
   PACK_VICTOIRE,
   paliersARecuperer,
-  PIECES_PAR_SURVIVANTE,
+  piecesParSurvivante,
   recordTrophees,
   textePerteTrophees,
   tropheesDefaite,
@@ -40,7 +40,7 @@ export function FinDePartie({
   raison: string | null;
   /** null : partie lancée hors ligne, sans récompense. */
   jeton: JetonPartie | null;
-  /** Cartes du joueur encore en vie : PIECES_PAR_SURVIVANTE pièces et 2 trophées chacune à la victoire. */
+  /** Cartes du joueur encore en vie : 2 trophées et des pièces (selon les trophées) chacune à la victoire. */
   survivantes: number;
   /** Cartes du bot détruites : 1 trophée chacune à la victoire. */
   battues: number;
@@ -52,7 +52,6 @@ export function FinDePartie({
   banque: boolean;
   onQuitter: () => void;
 }) {
-  const pieces = survivantes * PIECES_PAR_SURVIVANTE * (banque ? FOIS_BANQUE : 1);
   const trophees = gagne ? tropheesVictoire(battues, survivantes) : tropheesDefaite(perdues, adversesVivantes);
   const recompense = useRecompense(gagne && jeton ? jeton.id : null, async () => {
     const r = await demanderVictoire(jeton!, { survivantes, battues, banque });
@@ -60,8 +59,9 @@ export function FinDePartie({
     return r;
   });
   const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
-  // Trophées avant cette défaite : on ne peut pas en perdre plus.
+  // Trophées avant ce résultat : ils fixent les pièces d'une victoire, et on ne peut pas en perdre plus.
   const [tropheesAvant] = useState(() => tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites));
+  const pieces = survivantes * piecesParSurvivante(tropheesAvant) * (banque ? FOIS_BANQUE : 1);
   const { victoires, defaites, route } = useJoueur();
   const aRecuperer = paliersARecuperer(recordTrophees(victoires, defaites), route).length;
   const enAttente = recompense.etat === 'demande' || recompense.etat === 'pret';
