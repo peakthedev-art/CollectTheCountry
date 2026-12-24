@@ -48,6 +48,7 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
   - les cartes gagnées dépendent seulement de l'état signé (`hasardDe` dans `tirage.ts`) : redemander un gain redonne
     les mêmes cartes ;
   - une action par module : `packs.ts`, `recyclage.ts`, `marche.ts`, `recompense.ts`, `victoire.ts`, `campagne.ts`, `succes.ts`, `route.ts`, `amelioration.ts`, `quetes.ts`, `secrete.ts`, `export.ts`.
+- `src/data/quetes.json` : les quêtes du jour possibles, par difficulté (règles en tête de `src/entities/marche/quetes.ts`).
 - `src/data/pays.json` : 197 pays, généré par `scripts/calculer-scores.ts` (voir `donnees-sources/LISEZMOI.md`).
 
 ## Mise en production (Vercel)
@@ -77,3 +78,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.2.1 : sons de combat, carte secrète fiabilisée
 - [x] Version 1.2.2 : sauvegarde protégée entre onglets, avis de nouvelle version (`src/shared/version.ts`), écran de combat stable
 - [x] Version 1.3.0 : étoiles des objets (0 à 5), quêtes du jour, pack de Noël retiré du Marché une fois le puzzle fini
+- [x] Version 1.3.1 : une page qui n'a pas pu se charger se répare seule, 54 quêtes possibles, cadeau de 15 000 pièces au Marché

@@ -12,8 +12,8 @@ export type Ouverture = { id: string; date: string; cartes: string[] };
 export type Recyclage = { id: string; date: string; ouverture: string; index: number; pays: string; pieces: number };
 /** Doublons recyclés au plus par demande au serveur. */
 export const RECYCLAGES_PAR_DEMANDE = 500;
-/** Achat au Marché ; `ouverture` : le pack acheté (null pour un skin). */
-export type Achat = { id: string; date: string; article: string; prix: number; ouverture: string | null };
+/** Achat au Marché ; `ouverture` : le pack acheté (null pour un skin) ; `pieces` : celles d'une offre gratuite, absent sinon. */
+export type Achat = { id: string; date: string; article: string; prix: number; ouverture: string | null; pieces?: number };
 /** Récompense du jour (minuit à Paris) : des pièces ou un pack (`ouverture`). */
 export type Recompense = { id: string; date: string; jour: string; lot: string; pieces: number; ouverture: string | null };
 /** Palier de succès débloqué (1 Bronze à 4 Diamant) : des pièces ou un pack (`ouverture`). */
@@ -108,7 +108,7 @@ export const OUVERTURE: Forme<Ouverture> = {
   cartes: (v) => Array.isArray(v) && v.length > 0 && v.every(texte),
 };
 export const RECYCLAGE: Forme<Recyclage> = { id: texte, date: instant, ouverture: texte, index: entier, pays: texte, pieces: entier };
-export const ACHAT: Forme<Achat> = { id: texte, date: instant, article: texte, prix: entier, ouverture: texteOuNull };
+export const ACHAT: Forme<Achat> = { id: texte, date: instant, article: texte, prix: entier, ouverture: texteOuNull, pieces: optionnel(entier) };
 export const RECOMPENSE: Forme<Recompense> = {
   id: texte,
   date: instant,

@@ -3,11 +3,15 @@
  * une moyenne et une difficile, les mêmes pour tous les joueurs. Leur avancée se recompte depuis les événements
  * signés du jour : le serveur et le site trouvent donc toujours la même.
  *
- * Changer le seuil ou le gain d'une quête, c'est en créer une autre : nouvel identifiant, et l'ancienne va
- * dans ANCIENNES pour que les récompenses déjà obtenues restent reconnues à l'export.
+ * Les quêtes sont dans src/data/quetes.json : ce qu'on mesure (clé de MESURES), le seuil, et le gain (pièces ou pack).
+ * Une quête déjà proposée ne se modifie pas et ne se supprime pas : elle va dans ANCIENNES, pour que les récompenses
+ * déjà obtenues restent reconnues à l'export. Ajouter ou retirer une quête change la suite de la rotation : avancer
+ * alors DEBUT_ROTATION au lendemain de la mise en ligne, et noter dans PREMIER_JOUR les quêtes de la veille.
  */
+import quetesJson from '../../data/quetes.json' with { type: 'json' };
 import { estCarteObjet, estCarteSpeciale } from '../pays/objets.js';
 import type { Rarete } from '../pays/rarete.js';
+import type { Continent } from '../pays/types.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
 import { articleParId, PIECES_PAR_SURVIVANTE, SURVIVANTES_MAX } from './catalogue.js';
@@ -33,6 +37,25 @@ export type MesuresQuetes = {
   objets: number;
   /** Continents différents parmi les pays obtenus. */
   continents: number;
+  /** Pays obtenus de ce continent. */
+  afrique: number;
+  ameriqueNord: number;
+  ameriqueSud: number;
+  asie: number;
+  europe: number;
+  oceanie: number;
+  mythiques: number;
+  /** Pays différents obtenus, et plus grand nombre d'exemplaires d'un même pays. */
+  differents: number;
+  identiques: number;
+  /** Packs ouverts d'au moins 5 cartes. */
+  grandsPacks: number;
+  /** Packs de rareté achetés au Marché. */
+  packsRarete: number;
+  /** Doublons de pays Rares ou mieux recyclés. */
+  recyclesRares: number;
+  /** Cartes encore en vie, toutes victoires réunies. */
+  survivantes: number;
   victoires: number;
   /** Cartes adverses détruites dans les combats gagnés. */
   battues: number;
@@ -59,6 +82,9 @@ export type Quete = {
 
 const n = (x: number) => x.toLocaleString('fr-FR');
 
+/** Un « grand » pack compte au moins autant de cartes. */
+const GRAND_PACK = 5;
+
 const MESURES: Record<keyof MesuresQuetes, { icone: NomIcone; objectif: (seuil: number) => string }> = {
   packs: { icone: 'cadeau', objectif: (s) => `Ouvrir ${n(s)} packs` },
   achats: { icone: 'sac', objectif: (s) => `Acheter ${n(s)} packs au Marché` },
@@ -70,6 +96,19 @@ const MESURES: Record<keyof MesuresQuetes, { icone: NomIcone; objectif: (seuil: 
   legendaires: { icone: 'couronne', objectif: (s) => `Obtenir ${n(s)} pays Légendaires ou mieux` },
   objets: { icone: 'cible', objectif: (s) => `Trouver ${n(s)} cartes objets dans des packs` },
   continents: { icone: 'monde', objectif: (s) => `Obtenir au moins un pays de chacun des ${n(s)} continents` },
+  afrique: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Afrique` },
+  ameriqueNord: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Amérique du Nord et centrale` },
+  ameriqueSud: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Amérique du Sud` },
+  asie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Asie` },
+  europe: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Europe` },
+  oceanie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Océanie` },
+  mythiques: { icone: 'couronne', objectif: (s) => (s === 1 ? 'Obtenir un pays Mythique ou Ultime' : `Obtenir ${n(s)} pays Mythiques ou Ultimes`) },
+  differents: { icone: 'livre', objectif: (s) => `Obtenir ${n(s)} pays différents` },
+  identiques: { icone: 'cartes', objectif: (s) => `Obtenir ${n(s)} fois le même pays` },
+  grandsPacks: { icone: 'cadeau', objectif: (s) => `Ouvrir ${n(s)} packs d’au moins ${GRAND_PACK} cartes` },
+  packsRarete: { icone: 'sac', objectif: (s) => `Acheter ${n(s)} packs de rareté au Marché` },
+  recyclesRares: { icone: 'cartes', objectif: (s) => `Recycler ${n(s)} doublons Rares ou mieux` },
+  survivantes: { icone: 'medaille', objectif: (s) => `Garder ${n(s)} cartes en vie au total, sur vos victoires contre le bot` },
   victoires: { icone: 'epees', objectif: (s) => `Gagner ${n(s)} combats contre le bot` },
   battues: { icone: 'crane', objectif: (s) => `Détruire ${n(s)} cartes du bot dans des combats gagnés` },
   trophees: { icone: 'trophee', objectif: (s) => `Gagner ${n(s)} trophées` },
@@ -81,52 +120,22 @@ const MESURES: Record<keyof MesuresQuetes, { icone: NomIcone; objectif: (seuil: 
   serie: { icone: 'eclair', objectif: (s) => `Gagner ${n(s)} combats de suite contre le bot, sans défaite` },
 };
 
-type Definition = readonly [mesure: keyof MesuresQuetes, seuil: number, gain: number | string];
+/** Une quête de quetes.json : `pieces`, ou l'identifiant d'un `pack`. */
+type Definition = { mesure: string; seuil: number; pieces?: number; pack?: string };
 
-/** Gain : des pièces, ou l'identifiant d'un pack. De 20 minutes de jeu (facile) à une vraie soirée (difficile). */
-const RESERVES: Record<Difficulte, readonly Definition[]> = {
-  facile: [
-    ['packs', 10, 500],
-    ['victoires', 2, 900],
-    ['recyclages', 15, 600],
-    ['rares', 12, 600],
-    ['battues', 9, 900],
-    ['continents', 6, 700],
-    ['enVie', 4, 800],
-    ['depense', 2_000, 700],
-  ],
-  moyenne: [
-    ['victoires', 4, 2_000],
-    ['packs', 20, 1_300],
-    ['serie', 3, 2_500],
-    ['epics', 8, 1_400],
-    ['achats', 5, 'super-pack'],
-    ['trophees', 40, 2_000],
-    ['recyclees', 4_000, 1_600],
-    ['parfaits', 1, 2_000],
-  ],
-  difficile: [
-    ['victoires', 8, 5_000],
-    ['legendaires', 4, 4_500],
-    ['serie', 5, 'mega-pack-epic'],
-    ['packs', 40, 'super-pack-epic'],
-    ['trophees', 80, 5_500],
-    ['depense', 20_000, 5_000],
-    ['battues', 40, 5_000],
-    ['parfaits', 3, 6_000],
-    ['objets', 4, 4_000],
-  ],
+const definir = (difficulte: Difficulte, { mesure, seuil, pieces = 0, pack = null }: Omit<Definition, 'pack'> & { pack?: string | null }): Quete => {
+  if (!Object.hasOwn(MESURES, mesure) || (pack === null ? pieces <= 0 : !articleParId(pack))) throw new Error(`quetes.json : ${mesure} ${seuil}`);
+  const { objectif, icone } = MESURES[mesure as keyof MesuresQuetes];
+  return {
+    id: `${mesure}-${seuil}`,
+    difficulte,
+    mesure: mesure as keyof MesuresQuetes,
+    seuil,
+    objectif: objectif(seuil),
+    icone,
+    gain: { pieces, pack },
+  };
 };
-
-const definir = (difficulte: Difficulte, [mesure, seuil, gain]: Definition): Quete => ({
-  id: `${mesure}-${seuil}`,
-  difficulte,
-  mesure,
-  seuil,
-  objectif: MESURES[mesure].objectif(seuil),
-  icone: MESURES[mesure].icone,
-  gain: typeof gain === 'number' ? { pieces: gain, pack: null } : { pieces: 0, pack: gain },
-});
 
 export const DIFFICULTES: readonly { id: Difficulte; nom: string }[] = [
   { id: 'facile', nom: 'Facile' },
@@ -134,11 +143,8 @@ export const DIFFICULTES: readonly { id: Difficulte; nom: string }[] = [
   { id: 'difficile', nom: 'Difficile' },
 ];
 
-const QUETES: Record<Difficulte, readonly Quete[]> = {
-  facile: RESERVES.facile.map((d) => definir('facile', d)),
-  moyenne: RESERVES.moyenne.map((d) => definir('moyenne', d)),
-  difficile: RESERVES.difficile.map((d) => definir('difficile', d)),
-};
+const lire = (difficulte: Difficulte): readonly Quete[] => (quetesJson[difficulte] as Definition[]).map((d) => definir(difficulte, d));
+const QUETES: Record<Difficulte, readonly Quete[]> = { facile: lire('facile'), moyenne: lire('moyenne'), difficile: lire('difficile') };
 /** Quêtes qui ne sont plus proposées, encore reconnues dans l'historique. */
 const ANCIENNES: readonly Quete[] = [];
 
@@ -159,18 +165,38 @@ function melanger<T>(liste: readonly T[], graine: number): T[] {
   return l;
 }
 
-/** Les 3 quêtes d'un jour (AAAA-MM-JJ), jamais deux sur la même mesure. Une réserve passe en entier avant de se répéter. */
+/** Premier jour de la rotation, et quêtes proposées la veille (elles passent en dernier). */
+const DEBUT_ROTATION = '2026-12-25';
+const PREMIER_JOUR = ['depense-2000', 'recyclees-4000', 'trophees-80'].map((id) => queteParId(id)!);
+
+/** Quêtes de chaque jour depuis la veille de DEBUT_ROTATION, calculées à la demande. */
+const jours: Quete[][] = [PREMIER_JOUR];
+const cleTrio = (quetes: readonly Quete[]) => quetes.map((q) => q.id).join();
+const trios = new Set([cleTrio(PREMIER_JOUR)]);
+/** File d'attente de chaque difficulté : la quête choisie repart au bout, elle ne revient qu'après toutes les autres ou presque. */
+const files = DIFFICULTES.map(({ id }, rang) => {
+  const nouvelles = QUETES[id].filter((q) => !PREMIER_JOUR.includes(q));
+  return [...melanger(nouvelles, rang), ...QUETES[id].filter((q) => PREMIER_JOUR.includes(q))];
+});
+
+/** Les 3 quêtes d'un jour (AAAA-MM-JJ), sur trois mesures différentes entre elles et de celles de la veille ; un trio déjà vu n'est repris que s'il n'en reste pas d'autre. */
 export function quetesDuJour(jour: string): Quete[] {
-  const numero = Math.floor(Date.parse(jour) / JOUR_MS);
-  const choisies: Quete[] = [];
-  DIFFICULTES.forEach(({ id }, rang) => {
-    const reserve = QUETES[id];
-    const ordre = melanger(reserve, Math.floor(numero / reserve.length) * DIFFICULTES.length + rang);
-    const debut = numero % reserve.length;
-    const suite = [...ordre.slice(debut), ...ordre.slice(0, debut)];
-    choisies.push(suite.find((q) => choisies.every((c) => c.mesure !== q.mesure))!);
-  });
-  return choisies;
+  const rang = Math.max(0, Math.round((Date.parse(jour) - Date.parse(DEBUT_ROTATION)) / JOUR_MS) + 1);
+  while (jours.length <= rang) {
+    const veille = jours.at(-1)!;
+    const choisies: Quete[] = [];
+    for (const file of files) {
+      const possible = (q: Quete) => ![...veille, ...choisies].some((c) => c.mesure === q.mesure);
+      // Cherchée en tête de file seulement : plus loin, ce sont les quêtes vues il y a peu.
+      const inedite = file.slice(0, 9).findIndex((q) => possible(q) && !trios.has(cleTrio([...choisies, q])));
+      const [quete] = file.splice(inedite >= 0 ? inedite : file.findIndex(possible), 1) as [Quete];
+      file.push(quete);
+      choisies.push(quete);
+    }
+    trios.add(cleTrio(choisies));
+    jours.push(choisies);
+  }
+  return jours[rang]!;
 }
 
 /** Garde les événements du jour de Paris (premier tri sur la date UTC : bien plus rapide sur un long historique). */
@@ -197,10 +223,13 @@ export function mesurerQuetes(
   const packs = duJour(ouvertures).filter((o) => !o.cartes.some(estCarteSpeciale));
   const cartes = packs.flatMap((o) => o.cartes);
   const pays = cartes.map(infosDe).filter((p) => p !== undefined);
+  const deContinent = (id: Continent) => pays.filter((p) => p.continent === id).length;
   const deRarete = (...raretes: Rarete[]) => pays.filter((p) => raretes.includes(p.rarete)).length;
   const achats = duJour(h.achats);
   const recyclages = duJour(h.recyclages);
   const victoires = duJour(h.victoires);
+  const exemplaires = new Map<string, number>();
+  for (const id of cartes) if (infosDe(id)) exemplaires.set(id, (exemplaires.get(id) ?? 0) + 1);
   const enVie = victoires.map((v) => Math.min(SURVIVANTES_MAX, Math.floor(v.pieces / PIECES_PAR_SURVIVANTE)));
 
   let serie = 0;
@@ -222,6 +251,22 @@ export function mesurerQuetes(
     legendaires: deRarete('legendaire', 'mythique', 'ultime'),
     objets: cartes.filter(estCarteObjet).length,
     continents: new Set(pays.map((p) => p.continent)).size,
+    afrique: deContinent('afrique'),
+    ameriqueNord: deContinent('amerique-nord'),
+    ameriqueSud: deContinent('amerique-sud'),
+    asie: deContinent('asie'),
+    europe: deContinent('europe'),
+    oceanie: deContinent('oceanie'),
+    mythiques: deRarete('mythique', 'ultime'),
+    differents: exemplaires.size,
+    identiques: Math.max(0, ...exemplaires.values()),
+    grandsPacks: packs.filter((o) => o.cartes.length >= GRAND_PACK).length,
+    packsRarete: achats.filter((a) => {
+      const article = articleParId(a.article);
+      return article?.type === 'pack' && article.rarete !== null;
+    }).length,
+    recyclesRares: recyclages.filter((r) => (infosDe(r.pays)?.rarete ?? 'commun') !== 'commun').length,
+    survivantes: enVie.reduce((s, e) => s + e, 0),
     victoires: victoires.length,
     battues: victoires.reduce((s, v, i) => s + Math.max(0, (v.trophees ?? 0) - enVie[i]! * TROPHEES_PAR_CARTE_EN_VIE), 0),
     trophees: victoires.reduce((s, v) => s + (v.trophees ?? 0), 0),

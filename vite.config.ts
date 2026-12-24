@@ -64,6 +64,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), referencement(), apiLocale(env.CLE_SIGNATURE || undefined)],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     // 8000 de préférence ; s'il est pris (ex. serveur du quiz Disney), Vite prend le suivant libre.
+    // Pas « assets » : des navigateurs y ont gardé pour un an l'erreur 404 de fichiers absents pendant une mise en ligne.
+    build: { assetsDir: 'fichiers' },
     server: { port: 8000, strictPort: false },
     preview: { port: 8001, strictPort: true },
   };

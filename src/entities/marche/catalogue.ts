@@ -37,7 +37,10 @@ type ArticleSkin = {
 /** Fond du site, dessiné par Fond.tsx. */
 type ArticleFond = Omit<ArticleSkin, 'type'> & { type: 'fond' };
 
-export type Article = ArticlePack | ArticleSkin | ArticleFond;
+/** Offre gratuite de pièces, une seule fois par joueur. */
+type ArticleCadeau = Omit<ArticleSkin, 'type'> & { type: 'cadeau'; pieces: number };
+
+export type Article = ArticlePack | ArticleSkin | ArticleFond | ArticleCadeau;
 
 /** Super pack de rareté : 5 cartes, prix du pack de 3 au prorata (arrondi à la centaine). */
 const CARTES_SUPER = 5;
@@ -158,7 +161,17 @@ export const FONDS: readonly ArticleFond[] = [
   { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
 ];
 
-const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...FONDS].map((a) => [a.id, a]));
+/** Retirer l'offre du Marché : ne plus l'afficher, mais la garder ici pour les joueurs qui l'ont prise. */
+export const CADEAU_PIECES: ArticleCadeau = {
+  type: 'cadeau',
+  id: 'cadeau-pieces',
+  nom: 'Cadeau de pièces',
+  description: 'Offert une fois à chaque joueur',
+  prix: 0,
+  pieces: 15_000,
+};
+
+const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...FONDS, CADEAU_PIECES].map((a) => [a.id, a]));
 
 export function articleParId(id: string): Article | undefined {
   return ARTICLES.get(id);

@@ -42,7 +42,7 @@ function mouvements(h: Gains): Mouvement[] {
     ...premiers(h.route, (r) => r.seuil).map(gain),
     ...premiers(h.quetes, (q) => `${q.jour}-${q.quete}`).map(gain),
     ...premiers(h.ameliorations, (a) => a.id).map((a) => ({ date: a.date, montant: -a.prix })),
-    ...premiers(h.achats, (a) => a.id).map((a) => ({ date: a.date, montant: -a.prix })),
+    ...premiers(h.achats, (a) => a.id).map((a) => ({ date: a.date, montant: (a.pieces ?? 0) - a.prix })),
   ];
 }
 

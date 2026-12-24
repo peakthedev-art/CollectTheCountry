@@ -102,6 +102,10 @@ async function toutFaire() {
   }
   await acheter(SKINS.find((s) => s.prix > 0)!.id);
   await acheter(FONDS.find((f) => f.prix > 0)!.id);
+  const avantCadeau = soldePieces(store.obtenirDonnees());
+  await acheter('cadeau-pieces');
+  expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 15_000);
+  await expect(api.demanderAchat('cadeau-pieces')).rejects.toMatchObject({ code: 'possede' });
   await acheter('pack-noel');
   await acheter('pack-continent');
   while (soldePieces(store.obtenirDonnees()) > 60_000) await acheter('mega-pack');

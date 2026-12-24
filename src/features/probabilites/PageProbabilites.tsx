@@ -283,8 +283,8 @@ export function PageProbabilites() {
             .
           </li>
           <li>
-            <strong>Quêtes du jour</strong> : une facile, une moyenne et une difficile, les mêmes pour tous les joueurs. Chaque
-            liste passe en entier avant de se répéter.
+            <strong>Quêtes du jour</strong> : une facile, une moyenne et une difficile, les mêmes pour tous les joueurs. Une
+            quête ne revient pas avant 11 jours au moins.
           </li>
           <li>
             <strong>Route des trophées</strong>, <strong>quêtes</strong> et <strong>succès</strong> : récompenses fixes, sans hasard sur le contenu (sauf les packs qui peuvent muter).

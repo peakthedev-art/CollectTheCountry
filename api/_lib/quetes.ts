@@ -3,7 +3,7 @@
  * de ce jour, puis signe la récompense (pièces, ou pack tiré aussitôt), une fois par quête et par jour.
  */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
-import { mesurerQuetes, queteAtteinte, QUETES_PAR_JOUR, queteParId, quetesDuJour, type InfosPays } from '../../src/entities/marche/quetes.js';
+import { mesurerQuetes, queteAtteinte, QUETES_PAR_JOUR, queteParId, quetesDuJour, type InfosPays, type MesuresQuetes } from '../../src/entities/marche/quetes.js';
 import { jourDe } from '../../src/entities/marche/recompenses.js';
 import { rareteDe } from '../../src/entities/pays/rarete.js';
 import type { Historique, Ouverture, QueteFinie } from '../../src/shared/evenements.js';
@@ -21,6 +21,9 @@ const INFOS = new Map<string, InfosPays>(
   ]),
 );
 const infosDe = (id: string): InfosPays | undefined => INFOS.get(id);
+
+/** Mesures qui dépendent des raretés, donc de leurs réglages du moment. */
+const DE_RARETE = new Set<keyof MesuresQuetes>(['rares', 'epics', 'legendaires', 'mythiques', 'recyclesRares']);
 
 export async function finirQuete(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, maintenant, heure } = contexte;
@@ -83,8 +86,7 @@ export function controlerQuetes(
       { achats: avant(h.achats), recyclages: avant(h.recyclages), victoires: avant(h.victoires), defaites: avant(h.defaites) },
       infosDe,
     );
-    const reglable = quete.mesure === 'rares' || quete.mesure === 'epics' || quete.mesure === 'legendaires';
-    if (!reglable && !queteAtteinte(quete, mesures)) return incoherent('Une quête du jour a été récompensée avant d’être finie.');
+    if (!DE_RARETE.has(quete.mesure) && !queteAtteinte(quete, mesures)) return incoherent('Une quête du jour a été récompensée avant d’être finie.');
     const packValide = quete.gain.pack === null ? q.ouverture === null : relierPack(quete.gain.pack, q.ouverture, q.date, parId, reliees);
     if (q.pieces !== quete.gain.pieces || !packValide) return incoherent('Récompense de quête incorrecte.');
   }

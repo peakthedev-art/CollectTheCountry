@@ -1,6 +1,6 @@
 // Service worker : Album, Mes cartes et Profil restent consultables sans réseau.
 // /api/ n'est jamais mis en cache : ouvrir un pack, exporter et importer demandent le serveur.
-const VERSION = 'ctc-v2';
+const VERSION = 'ctc-v3';
 const COQUILLE = ['/', '/index.html', '/theme-initial.js', '/favicon.svg'];
 
 self.addEventListener('install', (evenement) => {
@@ -44,8 +44,9 @@ self.addEventListener('fetch', (evenement) => {
     return;
   }
 
-  // Fichiers versionnés (/assets/) et images : cache d'abord.
+  // Fichiers versionnés (/fichiers/) et images : cache d'abord. Absents du cache, ils viennent du réseau sans passer
+  // par le cache du navigateur, qui peut avoir gardé une erreur.
   evenement.respondWith(
-    caches.match(requete).then((enCache) => enCache ?? fetch(requete).then((reponse) => mettreEnCache(requete, reponse))),
+    caches.match(requete).then((enCache) => enCache ?? fetch(requete, { cache: 'reload' }).then((reponse) => mettreEnCache(requete, reponse))),
   );
 });

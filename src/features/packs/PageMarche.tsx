@@ -40,6 +40,7 @@ import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
 import { choisirFondSite, choisirSkinPack, depenser, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { CadeauPieces } from './CadeauPieces';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
@@ -199,6 +200,7 @@ export function PageMarche() {
         </div>
       )}
 
+      <CadeauPieces />
       <RecompenseDuJour />
 
       {offreNoel && (

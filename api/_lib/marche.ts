@@ -12,17 +12,17 @@ import { lireEtatPacks } from './packs.js';
 import type { Achat, Historique, Ouverture, Signe } from '../../src/shared/evenements.js';
 import { solde } from '../../src/shared/solde.js';
 
-/** Décorations et fonds déjà achetés : une seule fois chacun. */
-const decorsAchetes = (h: Historique): Set<string> =>
+/** Décorations, fonds et cadeau déjà pris : une seule fois chacun. */
+const dejaPris = (h: Historique): Set<string> =>
   new Set(h.achats.filter((a) => articleParId(a.article)?.type !== 'pack').map((a) => a.article));
 
 export async function acheter(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
-  if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
+  if (!article || (article.prix <= 0 && article.type !== 'cadeau')) return refus(400, 'article', 'Article inconnu.');
   const lu = await lireHistorique(cle, corps);
   if (!lu.ok) return lu;
-  if (article.type !== 'pack' && decorsAchetes(lu.historique).has(article.id)) {
+  if (article.type !== 'pack' && dejaPris(lu.historique).has(article.id)) {
     return refus(409, 'possede', 'Vous possédez déjà cet article.');
   }
   if (solde(lu.historique) < article.prix) return refus(402, 'solde', 'Pas assez de pièces.');
@@ -41,11 +41,12 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
     article: article.id,
     prix: article.prix,
     ouverture: pack.ouverture?.id ?? null,
+    ...(article.type === 'cadeau' && { pieces: article.pieces }),
   };
   return { ok: true, achat: { ...achat, sig: await signer(cle, ACHAT.type, achat) }, ...pack };
 }
 
-/** Contrôle à l'export : prix du catalogue, pack relié à son ouverture, décoration ou fond acheté une seule fois. */
+/** Contrôle à l'export : prix du catalogue, pack relié à son ouverture, décoration, fond ou cadeau pris une seule fois. */
 export function controlerAchats(
   achats: readonly Signe<Achat>[],
   ouvertures: ReadonlyMap<string, Ouverture>,
@@ -59,12 +60,13 @@ export function controlerAchats(
     const article = articleParId(a.article);
     const prixConnu = article && (article.prix === a.prix || (article.type === 'pack' && article.anciensPrix?.includes(a.prix)));
     if (!article || !prixConnu) return incoherent('Achat inconnu ou prix incorrect.');
+    if (a.pieces !== (article.type === 'cadeau' ? article.pieces : undefined)) return incoherent('Pièces offertes incorrectes.');
     if (article.type === 'pack') {
       if (!relierPack(article.id, a.ouverture, a.date, ouvertures, reliees)) {
         return incoherent('Un pack acheté ne correspond à aucune ouverture.');
       }
     } else {
-      if (a.ouverture !== null || skins.has(article.id)) return incoherent('Décoration achetée deux fois.');
+      if (a.ouverture !== null || skins.has(article.id)) return incoherent('Décoration ou cadeau pris deux fois.');
       skins.add(article.id);
     }
   }
