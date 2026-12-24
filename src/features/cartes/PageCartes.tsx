@@ -21,7 +21,7 @@ import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { demanderRecyclage, ErreurJeu } from '@/entities/joueur/api';
-import { lotsDeRecyclage } from '@/entities/joueur/recyclage';
+import { lotsDeRecyclage, recyclableEnGroupe } from '@/entities/joueur/recyclage';
 import { enregistrerRecyclages, obtenirDonnees } from '@/entities/joueur/store';
 import { Confirmation } from '@/shared/Confirmation';
 import { cleCarte, type RecyclageSigne } from '@/shared/evenements';
@@ -164,11 +164,12 @@ export function PageCartes() {
     setAffichees(PAR_CHARGEMENT);
   }
 
-  const doublons = useMemo(() => toutes.filter((c) => c.doublon && !recyclees.has(c.cle)), [toutes, recyclees]);
+  /** Doublons à recycler en groupe : tous, sauf les objets. */
+  const doublons = useMemo(() => toutes.filter((c) => recyclableEnGroupe(c) && !recyclees.has(c.cle)), [toutes, recyclees]);
   const choisies = selection ? doublons.filter((c) => selection.has(c.cle)) : [];
 
   function basculer(carte: Carte) {
-    if (!carte.doublon) return;
+    if (!recyclableEnGroupe(carte)) return;
     setSelection((s) => {
       const suite = new Set(s);
       if (!suite.delete(carte.cle)) suite.add(carte.cle);
@@ -221,7 +222,7 @@ export function PageCartes() {
     <>
       <h1 className={page.titre}>Mes cartes</h1>
       <p className={page.intro}>
-        Toutes vos cartes, doublons compris. Un doublon se recycle contre des pièces, seul, en sélection ou tous d’un coup.
+        Toutes vos cartes, doublons compris. Un doublon se recycle contre des pièces, seul, en sélection ou tous d’un coup ; un objet, seulement un par un.
       </p>
 
       {toutes.length === 0 ? (
@@ -315,7 +316,7 @@ export function PageCartes() {
                     className={styles.element}
                     data-recyclee={gain !== undefined}
                     data-choisie={selection?.has(c.cle) || undefined}
-                    data-inactive={(selection && !c.doublon) || undefined}
+                    data-inactive={(selection && !recyclableEnGroupe(c)) || undefined}
                   >
                     <div className={styles.carte}>
                       <CarteJeu
@@ -324,7 +325,7 @@ export function PageCartes() {
                         badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
                         onSelection={() => (selection ? basculer(c) : setChoisie(c))}
                       />
-                      {selection && c.doublon && (
+                      {selection && recyclableEnGroupe(c) && (
                         <span className={styles.coche} aria-hidden="true">
                           {selection.has(c.cle) ? '✓' : ''}
                         </span>
@@ -339,7 +340,7 @@ export function PageCartes() {
                       {new Date(c.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                       {!c.doublon && c.total > 1 && ` · ${pluriel(c.total - 1, 'doublon')}`}
                     </p>
-                    {c.doublon && selection && (
+                    {selection && recyclableEnGroupe(c) && (
                       <button
                         type="button"
                         className={styles.recycler}
@@ -387,7 +388,7 @@ export function PageCartes() {
           <button
             type="button"
             className={styles.filtre}
-            onClick={() => setSelection(new Set(filtrees.filter((c) => c.doublon && !recyclees.has(c.cle)).map((c) => c.cle)))}
+            onClick={() => setSelection(new Set(filtrees.filter((c) => recyclableEnGroupe(c) && !recyclees.has(c.cle)).map((c) => c.cle)))}
           >
             Tout sélectionner
           </button>
@@ -413,7 +414,7 @@ export function PageCartes() {
           }}
         >
           <p>
-            Vous gardez un exemplaire de chaque carte et gagnez{' '}
+            Vous gardez un exemplaire de chaque carte, et tous vos objets. Vous gagnez{' '}
             <strong>
               {nombre(totalPrix(doublons))} <Piece />
             </strong>

@@ -2,6 +2,7 @@
 import { RECYCLAGES_PAR_DEMANDE } from '@/shared/evenements';
 import type { Exemplaire } from './api';
 import { cartesObtenues, type CarteObtenue } from './collection';
+import { estCarteObjet } from '@/entities/pays/objets';
 import { obtenirDonnees } from './store';
 
 /**
@@ -30,8 +31,11 @@ export function lotsDeRecyclage(
   return lots;
 }
 
-/** Doublons encore présents d'une ouverture de pack. */
+/** Un doublon d'objet sert à gagner des étoiles : il ne se recycle qu'un par un, jamais en groupe. */
+export const recyclableEnGroupe = (c: Pick<CarteObtenue, 'paysId' | 'doublon'>): boolean => c.doublon && !estCarteObjet(c.paysId);
+
+/** Doublons encore présents d'une ouverture de pack, à recycler d'un coup (donc sans les objets). */
 export function doublonsDe(ouverture: string): CarteObtenue[] {
   const { ouvertures, recyclages, ameliorations } = obtenirDonnees();
-  return cartesObtenues(ouvertures, recyclages, ameliorations).filter((c) => c.ouverture === ouverture && c.doublon);
+  return cartesObtenues(ouvertures, recyclages, ameliorations).filter((c) => c.ouverture === ouverture && recyclableEnGroupe(c));
 }
