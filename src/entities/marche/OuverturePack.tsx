@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CarteJeu, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
+import { CarteJeu, estObjet, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
 import type { RareteImposee } from './catalogue';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
@@ -9,8 +9,11 @@ import { Pack } from './Pack';
 import { RecyclerDoublons } from './RecyclerDoublons';
 import styles from './OuverturePack.module.css';
 
-/** `ouverture` : identifiant du pack ouvert, pour recycler ses doublons. */
-export type CarteTiree = { pays: Carte; nouvelle: boolean; ouverture: string };
+/**
+ * `ouverture` : identifiant du pack ouvert, pour recycler ses doublons.
+ * `exemplaires` : combien le joueur en a, celui-ci compris (les suivants du même pack comptent à leur tour).
+ */
+export type CarteTiree = { pays: Carte; nouvelle: boolean; ouverture: string; exemplaires: number };
 
 type Props = {
   /** null tant que le serveur n'a pas répondu. */
@@ -77,6 +80,11 @@ function sonner(cartes: readonly CarteTiree[]): void {
   const meilleur = ORDRE_SONS.findLast((t) => types.has(t));
   if (meilleur) sonCarte(meilleur);
 }
+
+/** Un objet déjà possédé dit combien on en a : ses doublons servent à gagner des étoiles. */
+const badgeDe = (c: CarteTiree): string =>
+  c.nouvelle ? 'Nouvelle !' : estObjet(c.pays) ? `Vous en avez ${c.exemplaires}` : 'Doublon';
+
 /** Instant du flash, où le pack prend sa nouvelle couleur. */
 const INSTANT_COULEUR = 700;
 
@@ -212,7 +220,7 @@ export function OuverturePack({
 
       {mutation && couleurMutee && (
         <p className={styles.mutation} data-rarete={mutation} role="status">
-          Pack {nomRarete(mutation)} : {nombreCartes} cartes {nomRarete(mutation)}
+          Pack {nomRarete(mutation)} : pays {nomRarete(mutation)} et parfois un objet
         </p>
       )}
 
@@ -272,7 +280,7 @@ export function OuverturePack({
                       <span className="visuellement-cache">Retourner la carte {i + 1}</span>
                     </button>
                     <div className={styles.face} aria-hidden={!retournee}>
-                      <CarteJeu carte={c.pays} badge={c.nouvelle ? 'Nouvelle !' : 'Doublon'} />
+                      <CarteJeu carte={c.pays} badge={badgeDe(c)} />
                     </div>
                   </div>
                 </li>

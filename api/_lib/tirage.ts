@@ -101,12 +101,12 @@ export function tirerCarte(
   }
 }
 
-/** Une carte de pack normal : un objet (`objet` %, tous à chance égale), sinon un pays. */
-function tirerPaysOuObjet(hasard: Hasard): string {
+/** Une carte de pack normal : un objet (`objet` %, tous à chance égale), sinon un pays (de la rareté `mutation` si le pack a muté). */
+function tirerPaysOuObjet(hasard: Hasard, mutation: RareteMutation | null): string {
   if (entierAleatoire(100 * 100, hasard) < Math.round(PROBABILITES.objet * 100)) {
     return CARTES_OBJET[entierAleatoire(CARTES_OBJET.length, hasard)]!.id;
   }
-  return tirerCarte(GROUPES, PROBABILITES, hasard);
+  return mutation ? paysDe(mutation, GROUPES, hasard)! : tirerCarte(GROUPES, PROBABILITES, hasard);
 }
 
 /** Mutation : `mutation` % de chances, puis la rareté du pack selon ses poids. */
@@ -119,8 +119,8 @@ function tirerMutation(hasard: Hasard): RareteMutation | null {
 export type Tirage = { cartes: string[]; mutation: RareteMutation | null };
 
 /**
- * Pack normal : peut muter ; chaque carte selon les chances (pays ou objet). Pack muté : que des pays de sa rareté.
- * `rarete` : rareté imposée (pack acheté ou gagné), qui ne mute plus. `continent` : cartes continent.
+ * Pack normal : peut muter ; chaque carte est un objet ou un pays. Pack muté : les pays sont tous de sa rareté.
+ * `rarete` : rareté imposée (pack acheté ou gagné), sans mutation ni objet. `continent` : cartes continent.
  * `puzzle` : pièces de ce puzzle, toutes différentes dans le pack.
  */
 export function tirerPack(
@@ -137,9 +137,8 @@ export function tirerPack(
   if (options.continent) {
     return { cartes: cartes(() => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length, hasard)]!.id)), mutation: null };
   }
-  const deRarete = (r: Rarete) => cartes(() => paysDe(r, GROUPES, hasard)!);
-  if (options.rarete) return { cartes: deRarete(options.rarete), mutation: null };
+  const { rarete } = options;
+  if (rarete) return { cartes: cartes(() => paysDe(rarete, GROUPES, hasard)!), mutation: null };
   const mutation = tirerMutation(hasard);
-  if (mutation) return { cartes: deRarete(mutation), mutation };
-  return { cartes: cartes(() => tirerPaysOuObjet(hasard)), mutation: null };
+  return { cartes: cartes(() => tirerPaysOuObjet(hasard, mutation)), mutation };
 }

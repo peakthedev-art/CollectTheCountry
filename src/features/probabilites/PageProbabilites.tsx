@@ -26,7 +26,7 @@ import styles from './PageProbabilites.module.css';
 
 const somme = (valeurs: readonly number[]) => valeurs.reduce((s, v) => s + v, 0);
 
-/** Chance (0 à 1) qu'une carte d'un pack non muté soit de cette rareté. */
+/** Chance (0 à 1) qu'une carte d'un pack non muté soit de cette rareté (objet : muté ou non). */
 const totalCartes = somme(Object.values(PROBABILITES.cartes));
 const chanceObjet = PROBABILITES.objet / 100;
 const chanceCarte = (r: Rarete | 'objet') =>
@@ -47,12 +47,15 @@ for (const p of PAYS) {
   paysParRarete.set(r, (paysParRarete.get(r) ?? 0) + 1);
 }
 
-/** Au moins une carte de rareté `r` dans un pack de `n` cartes qui peut muter. */
+/** Au moins une carte de rareté `r` dans un pack de `n` cartes qui peut muter (muté : tout sauf les objets est de sa rareté). */
 const auMoinsUne = (r: Rarete | 'objet', n: number) =>
-  chanceMutationEn(r) + (1 - chanceMutation) * (1 - (1 - chanceCarte(r)) ** n);
+  r === 'objet'
+    ? 1 - (1 - chanceObjet) ** n
+    : chanceMutationEn(r) * (1 - chanceObjet ** n) + (1 - chanceMutation) * (1 - (1 - chanceCarte(r)) ** n);
 
 /** Nombre moyen de cartes de rareté `r` dans un pack de `n` cartes qui peut muter. */
-const moyenne = (r: Rarete | 'objet', n: number) => chanceMutationEn(r) * n + (1 - chanceMutation) * n * chanceCarte(r);
+const moyenne = (r: Rarete | 'objet', n: number) =>
+  r === 'objet' ? n * chanceObjet : n * (chanceMutationEn(r) * (1 - chanceObjet) + (1 - chanceMutation) * chanceCarte(r));
 
 /** Lignes du contenu des packs : chaque rareté, puis les objets. */
 const LIGNES: readonly { id: Rarete | 'objet'; nom: string }[] = [...RARETES, { id: 'objet', nom: 'Objet' }];
@@ -99,8 +102,9 @@ export function PageProbabilites() {
         <h2 id="titre-mutation">1. Le pack mute-t-il ?</h2>
         <p>
           Un pack qui peut muter (Pack, Super pack, Mega pack, packs gratuits de l’accueil, Super pack de victoire) a{' '}
-          <strong>{pourcent(chanceMutation)}</strong> de chances de muter avant d’être ouvert. Un pack muté donne{' '}
-          <strong>uniquement des pays de sa rareté</strong>, sans objet. Un pack ne mute jamais en Commun ni en Ultime.
+          <strong>{pourcent(chanceMutation)}</strong> de chances de muter avant d’être ouvert. Dans un pack
+          muté, <strong>tous les pays sont de sa rareté</strong>, et chaque carte garde {pourcent(chanceObjet)} de chances
+          d’être un objet. Un pack ne mute jamais en Commun ni en Ultime.
         </p>
         <div className={styles.tableau}>
           <table>
@@ -218,7 +222,7 @@ export function PageProbabilites() {
         <ul className={styles.liste}>
           <li>
             <strong>Cartes objets</strong> ({CARTES_OBJET[0]?.id} à {CARTES_OBJET.at(-1)?.id}) : {pourcent(chanceObjet)} de
-            chances par carte d’un pack non muté.
+            chances par carte, que le pack ait muté ou non.
           </li>
           <li>
             <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un

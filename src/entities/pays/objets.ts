@@ -1,6 +1,6 @@
 /**
  * Cartes objets, partagées entre le site et api/ (imports avec extension .js).
- * Elles se trouvent dans les packs qui peuvent muter (4 % par carte), se rangent à la dernière page de
+ * Elles se trouvent dans les packs qui peuvent muter (6 % par carte, pack muté ou non), se rangent à la dernière page de
  * l'album et servent une fois chacune par combat (effets : features/jeu/moteur). Utilisé, un objet reste
  * mort dans la défausse jusqu'à la fin du combat ; le joueur garde toujours sa carte dans sa collection.
  */
@@ -13,8 +13,8 @@ export type CarteObjet = {
   nom: string;
 };
 
-/** Chance (en %) qu'une carte d'un pack non muté soit un objet. */
-export const CHANCE_OBJET = 4;
+/** Chance (en %) qu'une carte d'un pack qui peut muter soit un objet, qu'il mute ou non. */
+export const CHANCE_OBJET = 6;
 
 /** Prix de revente d'un doublon d'objet. */
 export const PRIX_CARTE_OBJET = 200;

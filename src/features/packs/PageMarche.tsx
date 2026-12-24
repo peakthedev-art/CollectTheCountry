@@ -247,8 +247,8 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-classiques">Packs classiques</h2>
           <p>
-            Chacun a {PROBABILITES.mutation} % de chances de muter : toutes ses cartes deviennent Rare, Epic,
-            Légendaire ou Mythique. <Link to="/probabilites">Toutes les probabilités</Link>
+            Chacun a {PROBABILITES.mutation} % de chances de muter : tous ses pays deviennent Rare, Epic,
+            Légendaire ou Mythique. Chaque carte a {PROBABILITES.objet} % de chances d’être un objet. <Link to="/probabilites">Toutes les probabilités</Link>
           </p>
         </header>
         <ul className={styles.vitrine}>
@@ -276,7 +276,7 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-raretes">Packs de rareté</h2>
           <p>
-            Déjà mutés : toutes les cartes sont de la rareté, sans nouvelle mutation. En pack de 3 cartes ou en
+            Toutes les cartes sont des pays de la rareté : ni mutation, ni objet. En pack de 3 cartes ou en
             super pack de 5 cartes.
           </p>
         </header>
