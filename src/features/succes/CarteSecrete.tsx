@@ -4,47 +4,42 @@ import { paliersObtenus, PALIERS } from '@/entities/marche';
 import { demanderSecrete, messageErreur } from '@/entities/joueur/api';
 import { aSuivi } from '@/entities/joueur/chemin';
 import { enregistrerCarte, obtenirDonnees } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import { sonCarte } from '@/shared/sons';
 import styles from './PageSucces.module.css';
 
 const CARTE = specialeParId('S2')!;
 const CHEMIN = ['/probabilites', '/a-propos'];
 
-/** Secret : tous les badges Nerd originel, puis Probabilités → À propos → Succès, dévoilent une carte. */
-function secretTrouve(): boolean {
-  const { succes, ouvertures } = obtenirDonnees();
-  return (
-    aSuivi(CHEMIN, '/succes') &&
-    paliersObtenus(succes, 'nerd') >= PALIERS &&
-    !ouvertures.some((o) => o.cartes.includes(CARTE.id))
-  );
-}
-
+/**
+ * Secret : tous les badges Nerd originel, et le chemin Probabilités → À propos → Succès, dévoilent une carte.
+ * Le chemin est retenu à l'arrivée ; les badges, eux, peuvent être débloqués ensuite, sans quitter la page.
+ */
 export function CarteSecrete() {
-  const [trouve] = useState(secretTrouve);
+  const { succes, ouvertures } = useJoueur();
+  const [suivi] = useState(() => aSuivi(CHEMIN, '/succes'));
+  const badges = paliersObtenus(succes, 'nerd');
+  const obtenue = ouvertures.some((o) => o.cartes.includes(CARTE.id));
+  const pret = suivi && badges >= PALIERS && !obtenue;
   const [essai, setEssai] = useState(0);
   const [visible, setVisible] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!trouve) return;
-    let annule = false;
+    if (!pret) return;
     demanderSecrete()
       .then(({ ouverture }) => {
-        // Enregistrée avant l'animation : fermer l'onglet ne la fait pas perdre.
-        enregistrerCarte(ouverture);
-        if (annule) return;
+        // Demandée deux fois de suite : la première réponse a déjà tout fait.
+        if (obtenirDonnees().ouvertures.some((o) => o.id === ouverture.id)) return;
         setErreur(null);
         setVisible(true);
+        enregistrerCarte(ouverture);
         if (obtenirDonnees().sons) sonCarte('ultime');
       })
       .catch((e: unknown) => {
-        if (!annule) setErreur(messageErreur(e, 'Vous avez trouvé quelque chose… mais il faut une connexion pour le révéler.'));
+        setErreur(messageErreur(e, 'Vous avez trouvé quelque chose… mais il faut une connexion pour le révéler.'));
       });
-    return () => {
-      annule = true;
-    };
-  }, [trouve, essai]);
+  }, [pret, essai]);
 
   if (visible) {
     return (
@@ -55,7 +50,15 @@ export function CarteSecrete() {
       />
     );
   }
-  if (!erreur) return null;
+  // Bon chemin, mais badges incomplets : le dire, sinon rien ne distingue ce cas d'une mauvaise piste.
+  if (suivi && !obtenue && badges < PALIERS) {
+    return (
+      <p className={styles.gain} role="status">
+        Quelque chose se cache ici… Il vous manque des badges Nerd originel : {badges} / {PALIERS}.
+      </p>
+    );
+  }
+  if (!erreur || !pret) return null;
   return (
     <p className={styles.erreur} role="alert">
       {erreur}{' '}

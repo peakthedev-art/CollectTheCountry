@@ -292,7 +292,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
       {
         mesure: 'decor',
         seuil: 1,
-        objectif: 'Changer la décoration des packs',
+        objectif: 'Acheter une décoration de pack au Marché et l’utiliser',
         gain: pack('pack-normal'),
         anciennes: [{ seuil: 1, gain: pack('mega-pack-epic') }],
       },
