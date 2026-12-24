@@ -103,9 +103,11 @@ async function toutFaire() {
   await acheter(SKINS.find((s) => s.prix > 0)!.id);
   await acheter(FONDS.find((f) => f.prix > 0)!.id);
   const avantCadeau = soldePieces(store.obtenirDonnees());
-  await acheter('cadeau-pieces');
+  // Offre retirée du Marché : refusée aux autres, mais toujours reconnue chez ceux qui l'ont prise.
+  await expect(api.demanderAchat('cadeau-pieces')).rejects.toMatchObject({ code: 'article' });
+  const cadeau = { id: 'abcdefabcdef', date: new Date().toISOString(), article: 'cadeau-pieces', prix: 0, ouverture: null, pieces: 15_000 };
+  store.enregistrer('achats', { ...cadeau, sig: await signer(CLE, 'achat', cadeau) });
   expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 15_000);
-  await expect(api.demanderAchat('cadeau-pieces')).rejects.toMatchObject({ code: 'possede' });
   await acheter('pack-noel');
   await acheter('pack-continent');
   while (soldePieces(store.obtenirDonnees()) > 60_000) await acheter('mega-pack');

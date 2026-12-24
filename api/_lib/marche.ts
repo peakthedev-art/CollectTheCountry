@@ -12,14 +12,14 @@ import { lireEtatPacks } from './packs.js';
 import type { Achat, Historique, Ouverture, Signe } from '../../src/shared/evenements.js';
 import { solde } from '../../src/shared/solde.js';
 
-/** Décorations, fonds et cadeau déjà pris : une seule fois chacun. */
+/** Décorations et fonds déjà achetés : une seule fois chacun. */
 const dejaPris = (h: Historique): Set<string> =>
   new Set(h.achats.filter((a) => articleParId(a.article)?.type !== 'pack').map((a) => a.article));
 
 export async function acheter(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
-  if (!article || (article.prix <= 0 && article.type !== 'cadeau')) return refus(400, 'article', 'Article inconnu.');
+  if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
   const lu = await lireHistorique(cle, corps);
   if (!lu.ok) return lu;
   if (article.type !== 'pack' && dejaPris(lu.historique).has(article.id)) {
@@ -41,7 +41,6 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
     article: article.id,
     prix: article.prix,
     ouverture: pack.ouverture?.id ?? null,
-    ...(article.type === 'cadeau' && { pieces: article.pieces }),
   };
   return { ok: true, achat: { ...achat, sig: await signer(cle, ACHAT.type, achat) }, ...pack };
 }

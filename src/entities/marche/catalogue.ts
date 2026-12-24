@@ -37,7 +37,7 @@ type ArticleSkin = {
 /** Fond du site, dessiné par Fond.tsx. */
 type ArticleFond = Omit<ArticleSkin, 'type'> & { type: 'fond' };
 
-/** Offre gratuite de pièces, une seule fois par joueur. */
+/** Offre gratuite de pièces, qui n'est plus proposée. */
 type ArticleCadeau = Omit<ArticleSkin, 'type'> & { type: 'cadeau'; pieces: number };
 
 export type Article = ArticlePack | ArticleSkin | ArticleFond | ArticleCadeau;
@@ -161,8 +161,8 @@ export const FONDS: readonly ArticleFond[] = [
   { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
 ];
 
-/** Retirer l'offre du Marché : ne plus l'afficher, mais la garder ici pour les joueurs qui l'ont prise. */
-export const CADEAU_PIECES: ArticleCadeau = {
+/** Offre du 24 décembre 2026, retirée : à garder ici pour les joueurs qui l'ont prise (solde, export). */
+const CADEAU_PIECES: ArticleCadeau = {
   type: 'cadeau',
   id: 'cadeau-pieces',
   nom: 'Cadeau de pièces',
