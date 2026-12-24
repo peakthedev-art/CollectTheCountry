@@ -577,7 +577,7 @@ button.carte:hover {
 /* ---------- Milieu ---------- */
 .milieu {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   justify-content: space-between;
   align-items: center;
   gap: 0.25rem 1rem;
@@ -624,11 +624,33 @@ button.carte:hover {
   color: #fff;
 }
 
+/* Toujours 3 lignes, quoi que le bot ait fait : un long récapitulatif est coupé au lieu de rétrécir le plateau. */
 .journaux {
+  --ligne: 1.25rem;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-end;
+  min-width: 0;
+  height: calc(3 * var(--ligne));
+  overflow: hidden;
+  line-height: var(--ligne);
   text-align: right;
+}
+
+.journaux > * {
+  flex: none;
+}
+
+.journal,
+.recap span,
+.texteIntention,
+.effetBot {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .journalAvant {
@@ -638,12 +660,19 @@ button.carte:hover {
   opacity: 0.7;
 }
 
-/* Tout ce que le bot a fait à son dernier tour. */
+/* Tout ce que le bot a fait à son dernier tour ; le toucher ouvre l'historique complet. */
 .recap {
+  max-width: min(80ch, 100%);
   margin: 0;
-  max-width: 80ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 0.85rem;
-  line-height: 1.3;
+  line-height: var(--ligne);
+  text-align: right;
+  cursor: pointer;
 }
 
 .recap strong {
@@ -1037,7 +1066,8 @@ button.carte:hover {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  min-height: 46px;
+  height: 80px;
+  overflow: hidden;
 }
 
 .reflexion .carte {
@@ -1053,6 +1083,7 @@ button.carte:hover {
   color: var(--texte);
   font-family: var(--police-titre);
   font-weight: 800;
+  line-height: 1.2;
   animation: intention 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -1271,7 +1302,17 @@ button.carte:hover {
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Même hauteur au tour du bot et au vôtre : les cartes ne changent pas de taille d'un tour à l'autre. */
+.partie[data-tour] .actions {
+  justify-content: center;
+  min-height: 104px;
+}
 
+@media (max-width: 900px) {
+  .partie[data-tour] .actions {
+    min-height: 142px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .annonce,
@@ -1374,7 +1415,6 @@ button.carte:hover {
 
 /* Ce que fait l'objet joué par le bot. */
 .effetBot {
-  display: block;
   color: var(--texte-doux);
   font-size: 0.8rem;
   font-weight: 500;
@@ -1611,15 +1651,13 @@ button.carte:hover {
   }
 
   .journaux {
-    flex: 1;
-    min-width: 0;
+    --ligne: 0.95rem;
   }
 
   .journal,
   .recap {
     max-width: 100%;
     font-size: 0.76rem;
-    line-height: 1.25;
   }
 
   .main {
@@ -1678,10 +1716,6 @@ button.carte:hover {
 
   .finTour small {
     font-size: 0.7rem;
-  }
-
-  .reflexion {
-    min-height: 40px;
   }
 
   .actions .carte,

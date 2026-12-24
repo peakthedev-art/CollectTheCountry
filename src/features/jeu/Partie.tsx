@@ -573,7 +573,7 @@ export function Partie({
                 </span>
               )}
               <p className={styles.intention}>
-                {intentionActive.texte}
+                <span className={styles.texteIntention}>{intentionActive.texte}</span>
                 {intentionActive.action.type === 'objet' && (
                   <small className={styles.effetBot}>{utilisableParId(intentionActive.action.objet).description}</small>
                 )}
@@ -861,9 +861,11 @@ export function Partie({
             {partie.journal[0]}
           </p>
           {recapBot.length > 0 ? (
-            <p className={styles.recap}>
-              <strong>Le bot a joué :</strong> {recapBot.join(' · ')}
-            </p>
+            <button type="button" className={styles.recap} onClick={() => setAide(true)} title="Voir tout l’historique">
+              <span>
+                <strong>Le bot a joué :</strong> {recapBot.join(' · ')}
+              </span>
+            </button>
           ) : (
             partie.journal[1] && <p className={`${styles.journalAvant} ${styles.long}`}>{partie.journal[1]}</p>
           )}

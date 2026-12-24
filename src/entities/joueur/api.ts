@@ -20,6 +20,7 @@ import type {
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
 import { noterHeureServeur } from './horloge';
+import { noterVersionServeur } from './miseAJour';
 import { curiosites, definirPacks, obtenirDonnees, preferencesDe } from './store';
 
 export type JetonPartie = Signe<Partie>;
@@ -64,8 +65,11 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
     throw new ErreurJeu('Réponse illisible du serveur.', 'reseau');
   }
   if (typeof donnees.heure === 'string') noterHeureServeur(donnees.heure);
+  const depassee = noterVersionServeur(donnees.version);
   if (!reponse.ok) {
-    throw new ErreurJeu(String(donnees.erreur ?? 'Erreur du serveur.'), String(donnees.code ?? 'serveur'), donnees);
+    // Onglet d'une ancienne version : ses règles et ses comptes ne sont plus ceux du serveur.
+    const message = depassee ? 'Le jeu a été mis à jour : rechargez la page, puis réessayez.' : String(donnees.erreur ?? 'Erreur du serveur.');
+    throw new ErreurJeu(message, String(donnees.code ?? 'serveur'), donnees);
   }
   return donnees as T;
 }

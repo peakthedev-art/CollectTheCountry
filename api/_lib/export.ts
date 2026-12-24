@@ -12,7 +12,7 @@ import { controlerNiveaux } from './campagne.js';
 import { controlerRoute } from './route.js';
 import { controlerSecrete } from './secrete.js';
 import { controlerSucces } from './succes.js';
-import { soldeJamaisNegatif } from '../../src/shared/solde.js';
+import { solde } from '../../src/shared/solde.js';
 import { PRENOM_MAX } from '../../src/shared/format.js';
 import { CARTES_PAR_PACK, calculerReserve, etatValide, recopierEtat, rejouerHistorique } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
@@ -58,7 +58,8 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     controlerSecrete(ouvertures, h, reliees) ??
     controlerRecyclages(h.recyclages, ouvertures);
   if (probleme) return probleme;
-  if (!soldeJamaisNegatif(h)) return incoherent('Des achats dépassent les pièces gagnées.');
+  // Le solde final seulement : chaque achat a déjà été accepté, et un gain récupéré de nouveau porte une date plus récente.
+  if (solde(h) < 0) return incoherent('Des achats dépassent les pièces gagnées.');
 
   const gratuites = ouvertures.filter((o) => !reliees.has(o.id));
   if (gratuites.some((o) => o.cartes.length !== CARTES_PAR_PACK)) return incoherent('Un pack gratuit n’a pas 3 cartes.');

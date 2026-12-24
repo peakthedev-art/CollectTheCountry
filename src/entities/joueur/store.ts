@@ -206,6 +206,20 @@ export function lisibleEnEntier(texte: string | null): boolean {
 type Ecouteur = () => void;
 const ecouteurs = new Set<Ecouteur>();
 let instantane: DonneesJoueur | null = null;
+/** Texte du stockage dont vient l'instantané : s'il n'est plus le même, un autre onglet a écrit depuis. */
+let texteConnu: string | null = null;
+/** Données écrites par une version plus récente du site, inconnues ici : rendues telles quelles à l'écriture. */
+let inconnues: Record<string, unknown> = {};
+
+function lireInconnues(texte: string | null): Record<string, unknown> {
+  try {
+    const brut: unknown = JSON.parse(texte ?? 'null');
+    if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return {};
+    return Object.fromEntries(Object.entries(brut).filter(([cle]) => !(cle in DONNEES_INITIALES)));
+  } catch {
+    return {};
+  }
+}
 
 function stockage(): Storage | null {
   try {
@@ -255,6 +269,8 @@ export function obtenirDonnees(): DonneesJoueur {
     const texte = stockage()?.getItem(CLE_STOCKAGE) ?? null;
     if (texte !== null && !lisibleEnEntier(texte)) mettreDeCote(texte);
     instantane = lireDonnees(texte);
+    inconnues = lireInconnues(texte);
+    texteConnu = texte;
   }
   return instantane;
 }
@@ -263,13 +279,40 @@ function notifier(): void {
   for (const ecouteur of ecouteurs) ecouteur();
 }
 
+/**
+ * Données à jour, à lire avant toute écriture : un onglet mis en veille ne reçoit pas les changements des
+ * autres, et réécrire son ancienne copie effacerait des gains ou des achats.
+ */
+export function relire(): DonneesJoueur {
+  if (instantane && illisible !== 'bloquee' && (stockage()?.getItem(CLE_STOCKAGE) ?? null) !== texteConnu) {
+    instantane = null;
+    obtenirDonnees();
+    notifier();
+  }
+  return obtenirDonnees();
+}
+
 function ecrireDonnees(donnees: DonneesJoueur): void {
   instantane = donnees;
-  if (illisible !== 'bloquee') stockage()?.setItem(CLE_STOCKAGE, JSON.stringify(donnees));
+  if (illisible !== 'bloquee') {
+    const texte = JSON.stringify({ ...inconnues, ...donnees });
+    stockage()?.setItem(CLE_STOCKAGE, texte);
+    if (stockage()) texteConnu = texte;
+  }
   notifier();
 }
 
-const modifier = (modif: Partial<DonneesJoueur>): void => ecrireDonnees({ ...obtenirDonnees(), ...modif });
+const modifier = (modif: Partial<DonneesJoueur>): void => ecrireDonnees({ ...relire(), ...modif });
+
+/** Une dépense à la fois, tous onglets confondus : deux achats ne se paient pas avec les mêmes pièces. */
+export async function depenser<T>(achat: () => Promise<T>): Promise<T> {
+  const aJour = () => {
+    relire();
+    return achat();
+  };
+  const verrous = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return verrous ? await verrous.request('pays-depense', aJour) : aJour();
+}
 
 export function abonner(ecouteur: Ecouteur): () => void {
   ecouteurs.add(ecouteur);
@@ -286,6 +329,11 @@ if (typeof window !== 'undefined') {
       notifier();
     }
   });
+  // Retour sur un onglet en veille : il a pu manquer des changements.
+  window.addEventListener('pageshow', () => relire());
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) relire();
+  });
 }
 
 // --- Événements signés reçus du serveur ---
@@ -299,7 +347,7 @@ export const definirPacks = (packs: EtatPacksSigne): void => modifier({ packs })
  * ne paie qu'un pack. Le serveur, sans mémoire, ne peut pas le voir ; l'export le refuserait.
  */
 export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPacksSigne, base: EtatPacksSigne): boolean {
-  const actuelles = obtenirDonnees();
+  const actuelles = relire();
   if (actuelles.ouvertures.some((o) => o.id === ouverture.id)) return true;
   if (actuelles.packs?.sig !== base.sig) return false;
   ecrireDonnees({ ...actuelles, packs, ouvertures: [...actuelles.ouvertures, ouverture] });
@@ -315,26 +363,27 @@ export function enregistrer<K extends keyof Historique>(
   evenement: Historique[K][number],
   ouverture: OuvertureSignee | null = null,
 ): void {
-  const actuelles = obtenirDonnees();
+  const actuelles = relire();
   const evenements = actuelles[liste] as { id: string }[];
   if (evenements.some((e) => e.id === evenement.id)) return;
   ecrireDonnees({
     ...actuelles,
     [liste]: [...evenements, evenement],
-    ouvertures: ouverture ? [...actuelles.ouvertures, ouverture] : actuelles.ouvertures,
+    // Un gain perdu puis récupéré redonne la même ouverture : elle remplace l'ancienne, sans doubler ses cartes.
+    ouvertures: ouverture ? [...actuelles.ouvertures.filter((o) => o.id !== ouverture.id), ouverture] : actuelles.ouvertures,
   });
 }
 
 /** Enregistre une carte offerte hors de tout pack (carte secrète) : une seule fois. */
 export function enregistrerCarte(ouverture: OuvertureSignee): void {
-  const { ouvertures } = obtenirDonnees();
+  const { ouvertures } = relire();
   if (ouvertures.some((o) => o.id === ouverture.id)) return;
   modifier({ ouvertures: [...ouvertures, ouverture] });
 }
 
 /** Enregistre des reventes signées en une seule écriture (une carte déjà recyclée est ignorée). */
 export function enregistrerRecyclages(recyclages: readonly RecyclageSigne[]): void {
-  const actuelles = obtenirDonnees();
+  const actuelles = relire();
   const vues = new Set(actuelles.recyclages.map((r) => cleCarte(r.ouverture, r.index)));
   const nouveaux = recyclages.filter((r) => {
     const carte = cleCarte(r.ouverture, r.index);
@@ -348,12 +397,12 @@ export function enregistrerRecyclages(recyclages: readonly RecyclageSigne[]): vo
 // --- Préférences ---
 
 export function modifierProfil(modif: Partial<Profil>): void {
-  modifier({ profil: { ...obtenirDonnees().profil, ...modif } });
+  modifier({ profil: { ...relire().profil, ...modif } });
 }
 
 /** Remplace le contenu d'un deck (5 pays différents au plus). */
 export function definirDeck(index: number, cartes: string[]): void {
-  const decks = obtenirDonnees().decks.map((d, i) => (i === index ? [...new Set(cartes)].slice(0, CARTES_PAR_DECK) : d));
+  const decks = relire().decks.map((d, i) => (i === index ? [...new Set(cartes)].slice(0, CARTES_PAR_DECK) : d));
   modifier({ decks });
 }
 
@@ -363,7 +412,7 @@ export function choisirDeck(index: number): void {
 
 /** Ajoute ou retire un objet ou une carte spéciale à emporter ; sans place libre, il remplace les plus anciens. */
 export function basculerObjet(id: IdUtilisable): void {
-  const actuels = obtenirDonnees().objetsChoisis;
+  const actuels = relire().objetsChoisis;
   modifier({ objetsChoisis: actuels.includes(id) ? actuels.filter((o) => o !== id) : emporter(actuels, id) });
 }
 
@@ -375,12 +424,12 @@ export const choisirFondSite = (fond: string): void => modifier({ fondSite: fond
 
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
 export function marquerAlbumVu(date: string | null): void {
-  if (obtenirDonnees().albumVu !== date) modifier({ albumVu: date });
+  if (relire().albumVu !== date) modifier({ albumVu: date });
 }
 
 /** Partie contre le bot en cours, avec ce qu'elle coûterait si elle était abandonnée maintenant. */
 export function noterPartieEnCours(partie: PartieEnCours): void {
-  const actuelle = obtenirDonnees().partieEnCours;
+  const actuelle = relire().partieEnCours;
   const identique =
     actuelle?.jeton.id === partie.jeton.id &&
     actuelle.perdues === partie.perdues &&
@@ -390,23 +439,23 @@ export function noterPartieEnCours(partie: PartieEnCours): void {
 
 /** La partie du jeton est finie ou quittée ; celle d'un autre onglet n'est pas touchée. */
 export function oublierPartie(jeton: string): void {
-  if (obtenirDonnees().partieEnCours?.jeton.id === jeton) modifier({ partieEnCours: null });
+  if (relire().partieEnCours?.jeton.id === jeton) modifier({ partieEnCours: null });
 }
 
 /** Partie guidée faite ou passée (`false` : la rejouer au prochain lancement). */
 export function noterGuide(vu: boolean): void {
-  if (obtenirDonnees().guideVu !== vu) modifier({ guideVu: vu });
+  if (relire().guideVu !== vu) modifier({ guideVu: vu });
 }
 
 /** Note une découverte (page À propos lue, décoration des packs changée). */
 export function noterDecouverte(nom: 'apropos' | 'decor'): void {
-  const { decouvertes } = obtenirDonnees();
+  const { decouvertes } = relire();
   if (!decouvertes[nom]) modifier({ decouvertes: { ...decouvertes, [nom]: true } });
 }
 
 /** Note un thème affiché (les deux essayés : succès). */
 export function noterTheme(theme: Theme): void {
-  const { decouvertes } = obtenirDonnees();
+  const { decouvertes } = relire();
   if (!decouvertes.themes.includes(theme)) modifier({ decouvertes: { ...decouvertes, themes: [...decouvertes.themes, theme] } });
 }
 
@@ -446,6 +495,7 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
   };
   // L'import remplace une sauvegarde illisible en connaissance de cause.
   if (illisible === 'bloquee') illisible = null;
+  inconnues = {};
   ecrireDonnees({
     ...DONNEES_INITIALES,
     ...p,
@@ -467,6 +517,8 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
 /** Efface tout : le joueur repart comme un nouveau joueur. */
 export function effacerDonnees(): void {
   instantane = DONNEES_INITIALES;
+  inconnues = {};
+  texteConnu = null;
   illisible = null;
   stockage()?.removeItem(CLE_STOCKAGE);
   supprimerCopiesIllisibles();

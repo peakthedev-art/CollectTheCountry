@@ -8,8 +8,8 @@
  * Les cartes gagnées dépendent seulement de l'état signé : la même demande redonne le même résultat.
  *
  * GET                                   vérification de mise en production
- * POST { action, …données }             réponse : les données de l'action et `heure`,
- *                                       ou { erreur, code, heure } avec le statut HTTP du refus
+ * POST { action, …données }             réponse : les données de l'action, `heure` et `version`,
+ *                                       ou { erreur, code, heure, version } avec le statut HTTP du refus
  *
  * nouveau                               réserve pleine signée pour un nouveau joueur
  * ouvrir       packs                    pack gratuit : ouverture signée + nouvel état de la réserve
@@ -42,6 +42,7 @@ import { reclamerSucces } from './_lib/succes.js';
 import { recupererPalier } from './_lib/route.js';
 import { offrirSecrete } from './_lib/secrete.js';
 import { exporter, verifierFichier } from './_lib/export.js';
+import { VERSION } from '../src/shared/version.js';
 import { APPLICATION } from '../src/shared/signature/fichier.js';
 
 const TAILLE_MAX_CORPS = 4 * 1024 * 1024; // sous la limite de 4,5 Mo de Vercel
@@ -80,7 +81,7 @@ export async function traiter(
   const maintenant = horloge();
   const heure = new Date(maintenant).toISOString();
   const erreur = (statut: number, code: string, message: string, extra: Json = {}) =>
-    json(statut, { erreur: message, code, heure, ...extra });
+    json(statut, { erreur: message, code, heure, version: VERSION, ...extra });
 
   if (!cle) return erreur(503, 'cle-absente', 'Clé de signature absente sur le serveur.');
   if (requete.method === 'GET') return json(200, { application: APPLICATION, pret: true, heure });
@@ -104,7 +105,7 @@ export async function traiter(
     const { statut, code, message, extra } = reponse as Omit<Extract<Reponse, { ok: false }>, 'ok'>;
     return erreur(statut, code, message, extra);
   }
-  return json(200, { ...reponse, heure });
+  return json(200, { ...reponse, heure, version: VERSION });
 }
 
 export function GET(requete: Request): Promise<Response> {

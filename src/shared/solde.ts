@@ -54,8 +54,5 @@ function soldesSuccessifs(h: Gains): number[] {
     .map((m) => (total += m.montant));
 }
 
-/** Le solde ne passe jamais sous zéro en rejouant l'historique. */
-export const soldeJamaisNegatif = (h: Gains): boolean => soldesSuccessifs(h).every((s) => s >= 0);
-
 /** Plus haut solde jamais atteint. */
 export const soldeMaximum = (h: Gains): number => Math.max(0, ...soldesSuccessifs(h));

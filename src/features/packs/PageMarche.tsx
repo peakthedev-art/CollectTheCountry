@@ -38,7 +38,7 @@ import {
 import { Fond } from '@/entities/marche/Fond';
 import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
-import { choisirFondSite, choisirSkinPack, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
+import { choisirFondSite, choisirSkinPack, depenser, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
@@ -86,9 +86,12 @@ export function PageMarche() {
     const puzzle = article.type === 'pack' && article.puzzle ? puzzleParId(article.puzzle) : undefined;
     const dejaTermine = puzzle !== undefined && puzzleTermine(puzzle, avant);
     try {
-      const r = await demanderAchat(article.id);
-      // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
-      enregistrer('achats', r.achat, r.ouverture);
+      const r = await depenser(async () => {
+        const recu = await demanderAchat(article.id);
+        // Enregistré avant tout affichage : une coupure ensuite ne fait rien perdre.
+        enregistrer('achats', recu.achat, recu.ouverture);
+        return recu;
+      });
       if (obtenirDonnees().sons) sonPieces();
       if (article.type === 'pack' && r.ouverture) {
         const termine = puzzle && !dejaTermine && puzzleTermine(puzzle, paysPossedes(obtenirDonnees().ouvertures));

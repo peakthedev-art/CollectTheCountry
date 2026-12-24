@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { noterPage } from '@/entities/joueur/chemin';
 import { preparerSons } from '@/shared/sons';
+import { VERSION } from '@/shared/version';
 import { Avis } from './Avis';
 import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
@@ -12,7 +13,6 @@ import styles from './Mise.module.css';
 /** Chargé seulement pour qui a choisi un fond acheté. */
 const Fond = lazy(() => import('@/entities/marche/Fond').then((m) => ({ default: m.Fond })));
 
-const VERSION = '1.2.1';
 
 /** Mise en page commune : en-tête + page courante. */
 export function Mise() {
