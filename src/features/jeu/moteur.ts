@@ -36,7 +36,7 @@ export type Role = 'defenseur' | 'attaquant';
 
 export const ECLAIRS_DEPART = 5;
 /** Éclairs en plus pour le camp qui joue en second, pour compenser l'avantage du premier. */
-export const BONUS_SECOND = 3;
+export const BONUS_SECOND = 2;
 export const DEFENSEURS_MAX = 2;
 export const COUT_ATTAQUE = 3;
 export const COUT_SOIN = 3;

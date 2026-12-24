@@ -167,7 +167,7 @@ export function Partie({
   onQuitter,
 }: {
   deck: readonly CarteDeck[];
-  /** Objets emportés par le joueur (en campagne, le bot en reçoit autant). */
+  /** Objets emportés par le joueur (en campagne, le bot en reçoit autant, dans la limite de son niveau). */
   objets: readonly IdUtilisable[];
   /** Étoiles des objets du joueur. */
   etoiles: EtoilesObjets;
@@ -183,12 +183,12 @@ export function Partie({
   const strategie = campagne?.adversaire.strategie ?? classe?.strategie ?? STRATEGIE_ENTRAINEMENT;
   const [partie, setPartie] = useState<EtatPartie>(() => {
     if (campagne) {
-      const { deck: deckBot, eclairs, etoilesObjets } = campagne.adversaire;
+      const { deck: deckBot, eclairs, objetsMax, etoilesObjets } = campagne.adversaire;
       return creerPartie(
         deck,
         deckBot,
         eclairs,
-        { joueur: objets, bot: objetsBot(objets.reduce((s, o) => s + placesDe(o), 0), strategie) },
+        { joueur: objets, bot: objetsBot(Math.min(objetsMax, objets.reduce((s, o) => s + placesDe(o), 0)), strategie) },
         { joueur: etoiles, bot: etoilesBot(etoilesObjets) },
       );
     }

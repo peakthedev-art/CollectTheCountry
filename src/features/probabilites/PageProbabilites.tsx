@@ -317,14 +317,14 @@ export function PageProbabilites() {
           </li>
           <li>
             <strong>Objets du bot</strong> (contre le bot) : aucun sous 300 trophées, puis 20 % à 90 % de chances pour
-            chacun de ses 2 emplacements, et toujours 2 objets dès 1 000. En campagne : autant que vous en emportez, sauf aux
-            premiers niveaux. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 6 plus utiles dès
+            chacun de ses 2 emplacements, et toujours 2 objets dès 1 000. En campagne : aucun dans le monde
+            1, 1 au plus dans le monde 2, puis autant que vous en emportez. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 6 plus utiles dès
             1 000 trophées).
           </li>
           <li>
             <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 300 trophées, puis 1 ; 2 dès 600, 3 dès
-            1 000, 4 dès 1 500 et 5 dès 2 250. En campagne, 1 dès le niveau 6, puis une de plus tous les 10 niveaux, et encore
-            une pour un boss (5 au plus).
+            1 000, 4 dès 1 500 et 5 dès 2 250. En campagne, aucune avant le boss du monde 2, puis 1 dès le niveau
+            21, 2 dès le 31, 3 dès le 41 et 4 dès le 46, et encore une pour un boss.
           </li>
           <li>
             <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 65 % du temps et finit

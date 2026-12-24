@@ -83,3 +83,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.1 : objets des bots plus étoilés, −20 % de pièces contre le bot et +20 % en campagne
 - [x] Version 1.4.2 : bot de plus en plus fort jusqu’à 2 500 trophées, une seule fenêtre de victoire
 - [x] Version 1.4.3 : menu de campagne simplifié, un monde à la fois, objets repliés
+- [x] Version 1.4.4 : objets des bots allégés en début de campagne, 7 éclairs pour le second joueur, animation des étoiles d’objets

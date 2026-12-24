@@ -295,7 +295,11 @@ function Fiche({
           ))}
         </ul>
         {adversaire.eclairs > 0 && <p>Il commence avec +{adversaire.eclairs} ⚡.</p>}
-        {adversaire.etoilesObjets > 0 && <p>Ses objets ont {adversaire.etoilesObjets} ★.</p>}
+        <p>
+          {adversaire.objetsMax === 0
+            ? 'Il n’a aucun objet.'
+            : `Il emporte autant d’objets que vous${adversaire.objetsMax === 1 ? ', 1 au plus' : ''}${adversaire.etoilesObjets > 0 ? `, à ${adversaire.etoilesObjets} ★` : ', sans étoile'}.`}
+        </p>
         <p>3 ★ sans carte détruite, 2 ★ avec une seule, 1 ★ sinon. Chaque étoile n’est payée qu’une fois.</p>
       </details>
     </aside>

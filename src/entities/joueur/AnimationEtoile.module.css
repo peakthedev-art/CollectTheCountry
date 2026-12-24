@@ -1,0 +1,198 @@
+/* Couleur de l'étoile atteinte, la même que le cadre de la carte. */
+.scene {
+  --couleur: #aab2be;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  overflow: hidden auto;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--couleur) 38%, #10211d), #0a1512 72%);
+  color: #fbf3da;
+  text-align: center;
+}
+
+.scene[data-etoiles='2'] {
+  --couleur: #b0713f;
+}
+
+.scene[data-etoiles='3'] {
+  --couleur: #cf4437;
+}
+
+.scene[data-etoiles='4'] {
+  --couleur: #e9b93a;
+}
+
+.scene[data-etoiles='5'] {
+  --couleur: #9560d0;
+}
+
+.scene[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1rem;
+}
+
+.titre {
+  margin: 0;
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+}
+
+.socle {
+  position: relative;
+  flex: none;
+  width: min(56vw, 34vh, 250px);
+}
+
+/* La carte attend, encaisse le choc, puis se redresse. */
+.scene[data-touchee] .carte {
+  filter: drop-shadow(0 0 26px var(--couleur));
+  animation: choc 0.6s ease-out both;
+}
+
+@keyframes choc {
+  0% {
+    transform: scale(0.88) rotate(-3deg);
+  }
+  30% {
+    transform: scale(1.12) rotate(2deg);
+  }
+  60% {
+    transform: scale(0.97) rotate(-1deg);
+  }
+}
+
+.etoile {
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  margin: auto;
+  filter: drop-shadow(0 0 16px #ffd54a);
+  animation: chute var(--impact) cubic-bezier(0.55, 0, 0.9, 0.5) both;
+}
+
+@keyframes chute {
+  from {
+    transform: translateY(-70vh) rotate(-540deg) scale(2.2);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.5);
+  }
+}
+
+.gerbe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.onde,
+.eclat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+}
+
+.onde {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 8px solid #fff3c4;
+  animation: onde 0.7s ease-out both;
+}
+
+@keyframes onde {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.eclat {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #ffd54a;
+  animation: eclat 0.9s ease-out both;
+}
+
+.eclat:nth-child(even) {
+  background: var(--couleur);
+}
+
+@keyframes eclat {
+  from {
+    transform: rotate(var(--angle)) translateX(20px) scale(1.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateX(var(--portee)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* L'ancien effet, puis le nouveau, une fois l'étoile posée. */
+.effets {
+  display: grid;
+  gap: 0.15rem;
+  max-width: 42ch;
+  margin: 0;
+}
+
+.effets span {
+  opacity: 0.7;
+}
+
+.titre,
+.effets,
+.fermer {
+  animation: apparition 0.4s ease-out calc(var(--impact) + 0.3s) both;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.fermer {
+  min-height: 48px;
+  padding: 0.7rem 1.8rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: #ffd54a;
+  color: #2a1a00;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etoile,
+  .gerbe {
+    display: none;
+  }
+
+  .titre,
+  .effets,
+  .fermer,
+  .scene[data-touchee] .carte {
+    animation: none;
+  }
+}

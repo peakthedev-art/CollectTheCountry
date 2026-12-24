@@ -4,10 +4,10 @@
  * Niveau 1 : 5 Communs faibles et un bot qui joue au hasard. Niveau 50 : le meilleur deck à 25 ⚡ de
  * l'Europe, le bot complet et 3 éclairs d'avance. Le dernier niveau de chaque monde est un boss, plus dur.
  */
-import { ETOILES_OBJET_MAX, PAYS, type Pays } from '@/entities/pays';
+import { OBJETS_PAR_PARTIE, PAYS, type Pays } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { CARTES_PAR_DECK } from '@/entities/joueur/store';
-import { estBoss, mondeDe, NIVEAUX_CAMPAGNE, type Monde } from '@/entities/marche';
+import { estBoss, mondeDe, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, type Monde } from '@/entities/marche';
 import type { Strategie } from './bot';
 
 export type Adversaire = {
@@ -19,6 +19,8 @@ export type Adversaire = {
   strategie: Strategie;
   /** Éclairs de départ en plus pour le bot. */
   eclairs: number;
+  /** Objets qu'il emporte au plus (jamais plus que le joueur). */
+  objetsMax: number;
   /** Étoiles de ses objets, de 0 à 5. */
   etoilesObjets: number;
   /** Difficulté affichée, de 1 à 5 étoiles. */
@@ -94,15 +96,19 @@ function strategieDuNiveau(niveau: number, boss: boolean): Strategie {
   };
 }
 
-/** Éclairs d'avance du bot : aucun avant le niveau 31, puis 1, 2, enfin 3 au dernier niveau ; +1 pour un boss. */
+/** Éclairs d'avance du bot : aucun avant le niveau 31, puis 1, 2, enfin 3 au dernier niveau ; +1 pour un boss, sauf le premier. */
 function eclairsDuNiveau(niveau: number, boss: boolean): number {
   const base = niveau >= 50 ? 3 : niveau >= 41 ? 2 : niveau >= 31 ? 1 : 0;
-  return base + (boss && niveau < 50 ? 1 : 0);
+  return base + (boss && niveau > NIVEAUX_PAR_MONDE && niveau < NIVEAUX_CAMPAGNE ? 1 : 0);
 }
 
-/** Étoiles des objets du bot : 1 dès le niveau 6, puis une de plus tous les 10 niveaux (5 dès le 46e) ; +1 pour un boss. */
+/** Objets du bot : aucun dans le premier monde (boss compris), 1 dans le deuxième, puis autant que le joueur. */
+const objetsMaxDuNiveau = (niveau: number): number => Math.min(OBJETS_PAR_PARTIE, Math.floor((niveau - 1) / NIVEAUX_PAR_MONDE));
+
+/** Étoiles des objets du bot : 1 dès le niveau 21, 2 dès le 31, 3 dès le 41, 4 dès le 46 ; +1 pour un boss (dès le 20). */
+const PALIERS_ETOILES = [21, 31, 41, 46] as const;
 const etoilesObjetsDuNiveau = (niveau: number, boss: boolean): number =>
-  Math.min(ETOILES_OBJET_MAX, Math.floor((niveau + 4) / 10) + (boss ? 1 : 0));
+  objetsMaxDuNiveau(niveau) === 0 ? 0 : PALIERS_ETOILES.filter((n) => niveau >= n).length + (boss ? 1 : 0);
 
 const cache = new Map<number, Adversaire>();
 
@@ -119,6 +125,7 @@ export function adversaireDuNiveau(niveau: number): Adversaire {
     deck: deckDuNiveau(niveau, monde, boss),
     strategie: strategieDuNiveau(niveau, boss),
     eclairs: eclairsDuNiveau(niveau, boss),
+    objetsMax: objetsMaxDuNiveau(niveau),
     etoilesObjets: etoilesObjetsDuNiveau(niveau, boss),
     etoiles: Math.min(5, 1 + Math.floor(progression(niveau) * 5) + (boss ? 1 : 0)),
   };

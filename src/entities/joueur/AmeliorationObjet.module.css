@@ -116,14 +116,12 @@
 }
 
 .maximum,
-.succes,
 .erreur {
   margin: 0.75rem 0 0;
   font-weight: 700;
 }
 
-.maximum,
-.succes {
+.maximum {
   color: var(--accent-fort);
 }
 

@@ -3,11 +3,11 @@ import { AMELIORATIONS, effetDe, ETOILES_OBJET_MAX, EtoilesObjet, type CarteObje
 import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
-import { sonRenfort } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
+import { AnimationEtoile } from './AnimationEtoile';
 import { demanderAmelioration, ErreurJeu, messageErreur } from './api';
 import { soldePieces } from './collection';
-import { depenser, enregistrerAmelioration, obtenirDonnees } from './store';
+import { depenser, enregistrerAmelioration } from './store';
 import { useJoueur } from './useJoueur';
 import styles from './AmeliorationObjet.module.css';
 
@@ -17,7 +17,9 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
   const enLigne = useEnLigne();
   const [aConfirmer, setAConfirmer] = useState(false);
   const [enCours, setEnCours] = useState(false);
-  const [message, setMessage] = useState<{ type: 'erreur' | 'succes'; texte: string } | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  /** Étoiles que l'objet vient d'atteindre : l'animation est à l'écran. */
+  const [atteintes, setAtteintes] = useState<number | null>(null);
 
   const cout = AMELIORATIONS[etoiles];
   const suivante = etoiles + 1;
@@ -26,7 +28,7 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
 
   async function ameliorer() {
     setAConfirmer(false);
-    setMessage(null);
+    setErreur(null);
     setEnCours(true);
     try {
       const etoilesGagnees = await depenser(async () => {
@@ -36,10 +38,9 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
         }
         return amelioration.etoiles;
       });
-      if (obtenirDonnees().sons) sonRenfort();
-      setMessage({ type: 'succes', texte: `${objet.nom} passe à ${pluriel(etoilesGagnees, 'étoile')} !` });
+      setAtteintes(etoilesGagnees);
     } catch (e) {
-      setMessage({ type: 'erreur', texte: messageErreur(e, 'Connexion impossible : améliorer demande le serveur. Rien n’a été dépensé.') });
+      setErreur(messageErreur(e, 'Connexion impossible : améliorer demande le serveur. Rien n’a été dépensé.'));
     } finally {
       setEnCours(false);
     }
@@ -85,11 +86,12 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
       ) : (
         <p className={styles.maximum}>Cet objet a toutes ses étoiles.</p>
       )}
-      {message && (
-        <p className={message.type === 'erreur' ? styles.erreur : styles.succes} role={message.type === 'erreur' ? 'alert' : 'status'}>
-          {message.texte}
+      {erreur && (
+        <p className={styles.erreur} role="alert">
+          {erreur}
         </p>
       )}
+      {atteintes !== null && <AnimationEtoile objet={objet} etoiles={atteintes} onFermer={() => setAtteintes(null)} />}
 
       {aConfirmer && cout && (
         <Confirmation

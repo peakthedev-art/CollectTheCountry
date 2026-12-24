@@ -1,11 +1,12 @@
 /** Nouveautés de la 1.4.0 : cartes Nouvel An et Banque en combat, puzzle, mesures des nouveaux succès. */
 import { expect, it } from 'vitest';
-import { creerPartie, utiliserObjet, type Partie } from '@/features/jeu/moteur';
+import { commencer, creerPartie, utiliserObjet, type Partie } from '@/features/jeu/moteur';
 import { controlerSecrete } from '../../api/_lib/secrete';
 import { relierPack } from '../../api/_lib/ouverture';
 import { CARTES_CONTINENT, PAYS, piecesDe, PUZZLES } from '@/entities/pays';
 import { CATEGORIES_SUCCES, mesurer } from '@/entities/marche/succes';
 import { articleParId, survivantesDe } from '@/entities/marche/catalogue';
+import { coutCarte } from '@/entities/joueur/deck';
 import { signer } from '../../api/_lib/hmac';
 import { controlerNiveaux, terminerNiveau } from '../../api/_lib/campagne';
 import { badgesAReclamer } from '@/entities/joueur/succes';
@@ -168,5 +169,19 @@ it('objets des bots : de plus en plus d’étoiles', () => {
   expect([0, 300, 600, 1000, 1500, 2250, 5000].map((t) => adversaireClasse(t).etoilesObjets)).toEqual([0, 1, 2, 3, 4, 5, 5]);
   expect([0, 1000, 1500, 2000, 2500, 5000].map((t) => adversaireClasse(t).eclairs)).toEqual([0, 0, 1, 2, 3, 3]);
   expect([0, 400, 1000, 1750, 2500].map((t) => adversaireClasse(t).strategie.calcul)).toEqual([0, 1, 2, 3, 4]);
-  expect([1, 5, 6, 10, 16, 26, 36, 46, 50].map((n) => adversaireDuNiveau(n).etoilesObjets)).toEqual([0, 0, 1, 2, 2, 3, 4, 5, 5]);
+  expect([1, 10, 11, 20, 21, 30, 31, 40, 41, 46, 50].map((n) => adversaireDuNiveau(n).etoilesObjets)).toEqual([0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 5]);
+  expect([1, 10, 11, 20, 21, 50].map((n) => adversaireDuNiveau(n).objetsMax)).toEqual([0, 0, 1, 1, 2, 2]);
+  expect([10, 20, 50].map((n) => adversaireDuNiveau(n).eclairs)).toEqual([0, 1, 3]);
+});
+
+it('éclairs de départ : 5 pour le premier, 7 pour le second', () => {
+  const pays = PAYS.filter((p) => coutCarte(p) <= 2).slice(0, 4);
+  const p = creerPartie(pays.slice(0, 2), pays.slice(2, 4));
+  const [d, a] = p.cotes.joueur.main;
+  const eclairs = (alea: number) => {
+    const { joueur, bot } = commencer(p, d!.uid, a!.uid, () => alea).cotes;
+    return [joueur.eclairs, bot.eclairs];
+  };
+  expect(eclairs(0)).toEqual([5, 7]);
+  expect(eclairs(0.9)).toEqual([7, 5]);
 });
