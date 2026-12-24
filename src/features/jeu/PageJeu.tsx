@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { nombre } from '@/shared/format';
-import { CARTES_OBJET, CARTES_SPECIALES, COUT_OBJET, coutUtilisation, effetDe, estContinent, EtoilesObjet, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
+import { CARTES_OBJET, CARTES_SPECIALES, coutUtilisation, effetDe, estContinent, EtoilesObjet, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { paysPossedes } from '@/entities/joueur/collection';
@@ -54,6 +55,8 @@ export function PageJeu() {
     niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
   } | null>(null);
   const [lancement, setLancement] = useState(false);
+  /** En campagne, l'éditeur de decks n'apparaît qu'à la demande. */
+  const [editeur, setEditeur] = useState(false);
   /** Pourquoi la partie classée n'a pas été lancée. */
   const [empechement, setEmpechement] = useState<string | null>(null);
 
@@ -69,6 +72,11 @@ export function PageJeu() {
   const deck = cartesDe(deckActif);
   const bilan = bilanDeck(deck);
   const valide = bilan.valide;
+
+  function montrerEditeur() {
+    flushSync(() => setEditeur(true));
+    document.getElementById('titre-mes-decks')?.scrollIntoView({ block: 'start' });
+  }
 
   if (enPartie) {
     const niveau = enPartie.niveau;
@@ -186,8 +194,7 @@ export function PageJeu() {
 
       {campagne ? (
         <p className={page.intro}>
-          {NIVEAUX_CAMPAGNE} niveaux en 5 mondes, à réussir dans l’ordre, contre des bots de plus en plus forts et rusés.
-          Chaque niveau réussi pour la première fois rapporte des pièces, et un pack tous les 5 niveaux.
+          Réussissez les niveaux dans l’ordre : des pièces à chaque étoile, et un pack tous les 5 niveaux.
         </p>
       ) : (
         <>
@@ -203,6 +210,13 @@ export function PageJeu() {
             Vos adversaires : <strong>{ligue.nom}</strong>. {ligue.adversaires}
           </p>
         </>
+      )}
+
+      {campagne && (
+        <section className={page.encart} aria-labelledby="titre-campagne">
+          <h2 id="titre-campagne">Carte de la campagne</h2>
+          <CarteCampagne niveaux={niveaux} peutJouer={valide} occupe={lancement} onJouer={(n) => void lancerNiveau(n)} />
+        </section>
       )}
 
       <section className={page.encart} aria-labelledby="titre-deck-partie">
@@ -227,7 +241,7 @@ export function PageJeu() {
           })}
         </div>
 
-        <ul className={styles.apercu}>
+        <ul className={styles.apercu} data-compact={campagne || undefined}>
           {Array.from({ length: CARTES_PAR_DECK }, (_, j) => {
             const p = deck[j];
             if (!p) {
@@ -254,32 +268,7 @@ export function PageJeu() {
         {objetsPossedes.length === 0 ? (
           <p className={styles.aideObjets}>Facultatif. Vous n’avez pas encore d’objet : il s’en cache dans les packs.</p>
         ) : (
-          <>
-            <p className={styles.aideObjets}>
-              Emportez-en 0, 1 ou {OBJETS_PAR_PARTIE}, en plus de vos {CARTES_PAR_DECK} cartes. Chacun coûte {COUT_OBJET} ⚡ et sert une fois par combat. Touchez un objet dans l’album pour gagner des étoiles.
-              {objetsPossedes.some((o) => o.type === 'speciale') && ` Une carte spéciale prend les ${OBJETS_PAR_PARTIE} places à elle seule.`}
-            </p>
-            <ul className={styles.objets}>
-              {objetsPossedes.map((o) => (
-                <li key={o.id} data-speciale={o.type === 'speciale' || undefined}>
-                  <button type="button" aria-pressed={objets.includes(o.id)} onClick={() => basculerObjet(o.id)}>
-                    <SymboleObjet id={o.id} />
-                    <span>
-                      <strong>{o.nom}</strong>
-                      {o.type === 'objet' && <EtoilesObjet etoiles={etoilesDe(etoiles, o.id)} className={styles.etoiles} />}
-                      <small>{effetDe(o.id, etoilesDe(etoiles, o.id))}</small>
-                      {o.type === 'speciale' && (
-                        <small>
-                          Carte spéciale · {coutUtilisation(o.id)} ⚡ · {placesDe(o.id)} places
-                        </small>
-                      )}
-                    </span>
-                    <em>{objets.includes(o.id) ? '✓ Emporté' : 'Emporter'}</em>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+          <ChoixObjets possedes={objetsPossedes} emportes={objets} etoiles={etoiles} />
         )}
 
         {campagne && valide ? null : valide ? (
@@ -293,7 +282,7 @@ export function PageJeu() {
           </button>
         ) : (
           <p className={styles.invalide} role="status">
-            Impossible de lancer une partie : {bilan.raison} <a href="#titre-mes-decks">Composer mes decks</a>
+            Impossible de lancer une partie : {bilan.raison} <button type="button" onClick={montrerEditeur}>Composer mes decks</button>
           </p>
         )}
         {empechement && !campagne && (
@@ -312,27 +301,77 @@ export function PageJeu() {
         </p>
         {valide && (
           <p className={styles.lienDecks}>
-            <a href="#titre-mes-decks">Modifier mes decks</a>
+            <button type="button" onClick={montrerEditeur}>Modifier mes decks</button>
           </p>
         )}
       </section>
 
-      {campagne && (
-        <section className={page.encart} aria-labelledby="titre-campagne">
-          <h2 id="titre-campagne">Carte de la campagne</h2>
-          <CarteCampagne niveaux={niveaux} peutJouer={valide} occupe={lancement} onJouer={(n) => void lancerNiveau(n)} />
+      {(!campagne || editeur) && (
+        <section className={page.encart} aria-labelledby="titre-mes-decks">
+          <h2 id="titre-mes-decks" className={styles.titreEditeur}>Mes decks</h2>
+          <EditeurDecks />
         </section>
       )}
 
-      <section className={page.encart} aria-labelledby="titre-mes-decks">
-        <h2 id="titre-mes-decks">Mes decks</h2>
-        <EditeurDecks />
-      </section>
+      {!campagne && (
+        <section className={page.encart} aria-labelledby="titre-regles">
+          <h2 id="titre-regles">Règles</h2>
+          <Regles />
+        </section>
+      )}
+    </>
+  );
+}
 
-      <section className={page.encart} aria-labelledby="titre-regles">
-        <h2 id="titre-regles">Règles</h2>
-        <Regles />
-      </section>
+/** Objets emportés, puis la liste repliée de ceux qu'on possède : seuls les emportés montrent leur effet. */
+function ChoixObjets({
+  possedes,
+  emportes,
+  etoiles,
+}: {
+  possedes: readonly { id: IdUtilisable; nom: string; type: 'objet' | 'speciale' }[];
+  emportes: readonly IdUtilisable[];
+  etoiles: EtoilesObjets;
+}) {
+  const choisis = possedes.filter((o) => emportes.includes(o.id));
+  const libres = OBJETS_PAR_PARTIE - choisis.reduce((s, o) => s + placesDe(o.id), 0);
+  return (
+    <>
+      <ul className={styles.emportes}>
+        {choisis.map((o) => (
+          <li key={o.id}>
+            <SymboleObjet id={o.id} />
+            <span>
+              <strong>
+                {o.nom} · {coutUtilisation(o.id)} ⚡
+              </strong>
+              <small>{effetDe(o.id, etoilesDe(etoiles, o.id))}</small>
+            </span>
+            <button type="button" aria-label={`Retirer ${o.nom}`} onClick={() => basculerObjet(o.id)}>
+              ✕
+            </button>
+          </li>
+        ))}
+        {Array.from({ length: Math.max(0, libres) }, (_, i) => (
+          <li key={`libre-${i}`} data-libre="true">
+            Place libre
+          </li>
+        ))}
+      </ul>
+      <details className={styles.reserve}>
+        <summary>Choisir mes objets ({possedes.length})</summary>
+        <ul className={styles.objets}>
+          {possedes.map((o) => (
+            <li key={o.id} data-speciale={o.type === 'speciale' || undefined}>
+              <button type="button" aria-pressed={emportes.includes(o.id)} title={effetDe(o.id, etoilesDe(etoiles, o.id))} onClick={() => basculerObjet(o.id)}>
+                <SymboleObjet id={o.id} />
+                <strong>{o.nom}</strong>
+                {o.type === 'objet' ? <EtoilesObjet etoiles={etoilesDe(etoiles, o.id)} className={styles.etoiles} /> : <small>{placesDe(o.id)} places</small>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   );
 }

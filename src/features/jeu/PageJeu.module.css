@@ -140,8 +140,13 @@
   color: var(--texte);
 }
 
-.invalide a,
-.lienDecks a {
+.invalide button,
+.lienDecks button {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
   color: var(--accent-fort);
   font-weight: 700;
 }
@@ -261,46 +266,98 @@
   font-size: 0.9rem;
 }
 
-.objets {
+/* Les 2 places, toujours affichées : la hauteur de la page ne saute pas quand on choisit. */
+.emportes {
   list-style: none;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.6rem;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
-.objets li {
-  display: grid;
-}
-
-/* Au repos : carte éteinte. Emportée : teinte d'accent, bandeau plein et coche. */
-.objets button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr auto;
+.emportes li {
+  display: flex;
   align-items: center;
-  gap: 0.6rem 0.7rem;
-  overflow: hidden;
+  gap: 0.7rem;
+  min-height: 60px;
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--fond-creux));
+}
+
+.emportes li[data-libre] {
+  justify-content: center;
+  border: 2px dashed var(--bordure);
+  background: none;
+  color: var(--texte-doux);
+}
+
+.emportes svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.emportes span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.emportes small {
+  color: var(--texte-doux);
+  line-height: 1.25;
+}
+
+.emportes button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.reserve {
+  margin-bottom: 1.25rem;
+}
+
+.reserve summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--accent-fort);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.objets {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 0.5rem;
+}
+
+.objets button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0.7rem 0 0;
+  height: 100%;
+  padding: 0.5rem 0.3rem;
   border: 2px solid var(--bordure);
   border-radius: 10px;
   background: var(--fond-creux);
   color: var(--texte);
-  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
-}
-
-.objets button:hover {
-  border-color: var(--texte-doux);
-}
-
-.objets button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, var(--fond-creux));
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 55%, #000);
-  transform: translateY(-3px);
 }
 
 /* Carte spéciale : liseré doré. */
@@ -308,41 +365,55 @@
   border-color: #b98a2c;
 }
 
-.objets em {
-  grid-column: 1 / -1;
-  padding: 0.35rem 0.7rem;
-  border-top: 1px solid var(--bordure);
-  color: var(--texte-doux);
-  font-size: 0.85rem;
-  font-style: normal;
-  font-weight: 700;
-  text-align: center;
-}
-
-.objets [aria-pressed='true'] em {
-  border-top-color: transparent;
-  background: var(--accent);
-  color: var(--sur-accent);
+.objets li button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--fond-creux));
 }
 
 .objets svg {
-  margin-left: 0.7rem;
-  width: 54px;
-  height: 54px;
+  width: 40px;
+  height: 40px;
 }
 
 .objets svg.etoiles {
-  margin: 0.1rem 0 0.2rem;
-  width: 80px;
-  height: 16px;
-}
-
-.objets span {
-  display: grid;
-  padding-right: 0.7rem;
+  width: 70px;
+  height: 14px;
+  margin-top: auto;
 }
 
 .objets small {
+  margin-top: auto;
   color: var(--texte-doux);
-  line-height: 1.25;
+}
+
+/* Deck en campagne : une seule ligne de 5 cartes, sans les scores. */
+.apercu[data-compact] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.apercu[data-compact] li {
+  padding: 0.3rem;
+}
+
+.apercu[data-compact] li strong {
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apercu[data-compact] li span {
+  display: none;
+}
+
+.apercu[data-compact] .vide {
+  min-height: 60px;
+}
+
+
+/* Reste sous l'en-tête du site quand on y défile. */
+.titreEditeur {
+  scroll-margin-top: 6rem;
 }

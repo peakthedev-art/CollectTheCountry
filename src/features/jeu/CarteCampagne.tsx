@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { COUT_ECLAIRS, nomRarete, rareteDe, scoresCombat } from '@/entities/pays';
+import { useRef, useState, type RefObject } from 'react';
+import { rareteDe, scoresCombat } from '@/entities/pays';
 import {
   articleParId,
   ETOILES_MAX,
   etoilesParNiveau,
+  mondeDe,
   MONDES,
   NIVEAUX_CAMPAGNE,
   NIVEAUX_PAR_MONDE,
-  piecesNiveau,
   progressionCampagne,
   recompenseNiveau,
-  totalEtoiles,
   type Monde,
 } from '@/entities/marche';
 import type { NiveauSigne } from '@/shared/evenements';
@@ -19,8 +18,8 @@ import { adversaireDuNiveau } from './campagne';
 import styles from './CarteCampagne.module.css';
 
 /** Position d'un niveau sur le chemin sinueux de son monde : x en % de la largeur, y en px depuis le bas. */
-const ESPACE = 104;
-const MARGE = 70;
+const ESPACE = 84;
+const MARGE = 64;
 const xDuChemin = (i: number) => 50 + 32 * Math.sin(i * 1.15);
 const positionDe = (i: number) => ({ x: xDuChemin(i), y: MARGE + i * ESPACE });
 const HAUTEUR_MONDE = MARGE * 2 + (NIVEAUX_PAR_MONDE - 1) * ESPACE;
@@ -70,51 +69,54 @@ type Props = {
 
 type Etat = 'fini' | 'ouvert' | 'verrouille';
 
-/** Carte de la campagne : 5 mondes de 10 niveaux reliés par un chemin, à finir dans l'ordre. */
+/**
+ * Carte de la campagne : un monde de 10 niveaux à la fois, reliés par un chemin, à finir dans l'ordre. La carte n'a pas
+ * son propre défilement : c'est la page qui défile.
+ */
 export function CarteCampagne({ niveaux, peutJouer, occupe, onJouer }: Props) {
   const { finis, prochain } = progressionCampagne(niveaux);
   const etoiles = etoilesParNiveau(niveaux);
   const [choisi, setChoisi] = useState<number>(prochain ?? NIVEAUX_CAMPAGNE);
-  const actuel = useRef<HTMLButtonElement>(null);
-  const carte = useRef<HTMLDivElement>(null);
-
-  // À l'arrivée, la carte (et elle seule, pas la page) défile jusqu'au prochain niveau à jouer.
-  useEffect(() => {
-    const c = carte.current;
-    const b = actuel.current;
-    if (!c || !b) return;
-    c.scrollTop += b.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 2;
-  }, []);
+  const fiche = useRef<HTMLElement>(null);
+  const monde = mondeDe(choisi);
 
   const etatDe = (n: number): Etat => (finis.has(n) ? 'fini' : n === prochain ? 'ouvert' : 'verrouille');
 
+  /** Autre monde : son niveau à jouer, sinon son premier. */
+  function voirMonde({ numero }: Monde) {
+    setChoisi(prochain !== null && mondeDe(prochain).numero === numero ? prochain : (numero - 1) * NIVEAUX_PAR_MONDE + 1);
+  }
+
+  function choisir(n: number) {
+    setChoisi(n);
+    // Sur téléphone, la fiche est au-dessus de la carte : elle revient à l'écran si elle en était sortie.
+    fiche.current?.scrollIntoView({ block: 'nearest' });
+  }
+
   return (
-    <div className={styles.campagne}>
-      <div className={styles.carte} ref={carte}>
-        {[...MONDES].reverse().map((monde) => (
-          <MondeCarte
-            key={monde.numero}
-            monde={monde}
-            etatDe={etatDe}
-            etoiles={etoiles}
-            choisi={choisi}
-            prochain={prochain}
-            refActuel={actuel}
-            onChoisir={setChoisi}
-          />
+    <>
+      <div className={styles.mondes} role="group" aria-label="Monde affiché">
+        {MONDES.map((m) => (
+          <button key={m.numero} type="button" aria-pressed={m.numero === monde.numero} onClick={() => voirMonde(m)}>
+            <span aria-hidden="true">{THEMES[m.numero]!.embleme}</span> {m.nom}
+          </button>
         ))}
       </div>
-      <Fiche
-        niveau={choisi}
-        etat={etatDe(choisi)}
-        record={etoiles.get(choisi) ?? 0}
-        peutJouer={peutJouer}
-        occupe={occupe}
-        finis={finis.size}
-        total={totalEtoiles(niveaux)}
-        onJouer={() => onJouer(choisi)}
-      />
-    </div>
+      <div className={styles.campagne}>
+        <Fiche
+          refFiche={fiche}
+          niveau={choisi}
+          etat={etatDe(choisi)}
+          record={etoiles.get(choisi) ?? 0}
+          peutJouer={peutJouer}
+          occupe={occupe}
+          onJouer={() => onJouer(choisi)}
+        />
+        <div className={styles.carte}>
+          <MondeCarte key={monde.numero} monde={monde} etatDe={etatDe} etoiles={etoiles} choisi={choisi} prochain={prochain} onChoisir={choisir} />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -136,7 +138,6 @@ function MondeCarte({
   etoiles,
   choisi,
   prochain,
-  refActuel,
   onChoisir,
 }: {
   monde: Monde;
@@ -144,7 +145,6 @@ function MondeCarte({
   etoiles: Map<number, number>;
   choisi: number;
   prochain: number | null;
-  refActuel: RefObject<HTMLButtonElement | null>;
   onChoisir: (n: number) => void;
 }) {
   const theme = THEMES[monde.numero]!;
@@ -204,7 +204,6 @@ function MondeCarte({
                 <span className={styles.socle} aria-hidden="true" />
                 <button
                   type="button"
-                  ref={n === prochain ? refActuel : undefined}
                   className={styles.niveau}
                   data-etat={etat}
                   data-boss={boss || undefined}
@@ -236,113 +235,69 @@ function MondeCarte({
   );
 }
 
+/** Niveau choisi : l'essentiel et le bouton pour jouer ; le reste se déplie. */
 function Fiche({
+  refFiche,
   niveau,
   etat,
   record,
   peutJouer,
   occupe,
-  finis,
-  total,
   onJouer,
 }: {
+  refFiche: RefObject<HTMLElement | null>;
   niveau: number;
   etat: Etat;
   record: number;
   peutJouer: boolean;
   occupe: boolean;
-  finis: number;
-  total: number;
   onJouer: () => void;
 }) {
   const adversaire = adversaireDuNiveau(niveau);
-  const pack = recompenseNiveau(niveau, 1).pack;
-  const article = pack ? articleParId(pack) : undefined;
+  const reste = recompenseNiveau(niveau, ETOILES_MAX, record);
+  const article = reste.pack ? articleParId(reste.pack) : undefined;
   return (
-    <aside className={styles.fiche} aria-live="polite" data-boss={adversaire.boss || undefined}>
-      <p className={styles.progression}>
-        {finis} / {NIVEAUX_CAMPAGNE} niveaux · ★ {total} / {NIVEAUX_CAMPAGNE * ETOILES_MAX}
-      </p>
+    <aside ref={refFiche} className={styles.fiche} aria-live="polite" data-boss={adversaire.boss || undefined}>
       <h3>
         Niveau {niveau}
         {adversaire.boss && <span className={styles.badgeBoss}>Boss</span>}
+        <Etoiles nombre={record} className={styles.etoilesFiche} />
       </h3>
-      <p className={styles.sousTitre}>
-        Monde {adversaire.monde.numero} · {adversaire.monde.nom} — {adversaire.nom}
-      </p>
-      <p className={styles.difficulte} aria-label={`Difficulté ${adversaire.etoiles} sur 5`}>
+      <p className={styles.difficulte} role="img" aria-label={`Difficulté ${adversaire.etoiles} sur 5`}>
         {'🔥'.repeat(adversaire.etoiles)}
         <span>{'🔥'.repeat(5 - adversaire.etoiles)}</span>
-        {adversaire.eclairs > 0 && <small> · le bot commence avec +{adversaire.eclairs} ⚡</small>}
-        {adversaire.etoilesObjets > 0 && <small> · ses objets ont {adversaire.etoilesObjets} ★</small>}
+      </p>
+      <p className={styles.recompense}>
+        {reste.pieces > 0 ? `À gagner : ${nombre(reste.pieces)} pièces${article ? ` + ${article.nom}` : ''}` : 'Tout est gagné ✓'}
       </p>
 
-      <h4>Votre record</h4>
-      <div className={styles.record}>
-        <Etoiles nombre={record} className={styles.etoilesFiche} />
-        <small>3 ★ sans carte détruite à la fin, 2 ★ avec une seule, 1 ★ sinon.</small>
-      </div>
-
-      <h4>Son deck</h4>
-      <ul className={styles.deck}>
-        {adversaire.deck.map((p) => {
-          const rarete = rareteDe(p.pouvoir, p.defense);
-          return (
-            <li key={p.id} data-rarete={rarete}>
-              <img src={`/drapeaux/${p.code}.svg`} alt="" />
-              <span>
-                <strong>{p.nom}</strong>
-                <small>
-                  {nomRarete(rarete)} · {COUT_ECLAIRS[rarete]} ⚡ · ⚔ {scoresCombat(p).pouvoir} · 🛡 {scoresCombat(p).defense}
-                </small>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <h4>Récompense</h4>
-      <ul className={styles.paliers}>
-        {Array.from({ length: ETOILES_MAX }, (_, i) => {
-          const etoiles = i + 1;
-          return (
-            <li key={etoiles} data-recu={etoiles <= record || undefined}>
-              <span aria-label={`${etoiles} étoile${etoiles > 1 ? 's' : ''}`}>{'★'.repeat(etoiles)}</span>
-              {nombre(piecesNiveau(niveau, etoiles))} pièces
-              {etoiles > 1 && (
-                <small>
-                  (ou +{nombre(piecesNiveau(niveau, etoiles) - piecesNiveau(niveau, etoiles - 1))} si vous avez déjà{' '}
-                  {etoiles - 1} étoile{etoiles > 2 ? 's' : ''})
-                </small>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {article && (
-        <p className={styles.recompense} data-fini={etat === 'fini' || undefined}>
-          + {article.nom} à la première victoire{etat === 'fini' && <small> · déjà reçu</small>}
-        </p>
-      )}
-      <small className={styles.noteRecompense}>
-        Chaque étoile n’est payée qu’une fois : rejouer ne rapporte que les étoiles qui manquent.
-      </small>
-
       {etat === 'verrouille' ? (
-        <p className={styles.verrou}>🔒 Réussissez le niveau {niveau - 1} pour débloquer celui-ci.</p>
+        <p className={styles.verrou}>🔒 Réussissez d’abord le niveau {niveau - 1}.</p>
       ) : !peutJouer ? (
-        <p className={styles.verrou}>Votre deck n’est pas prêt : complétez-le pour jouer.</p>
+        <p className={styles.verrou}>Votre deck n’est pas prêt : complétez-le plus bas.</p>
       ) : (
         <button type="button" className={styles.jouer} onClick={onJouer} disabled={occupe}>
-          {occupe
-            ? 'Préparation…'
-            : etat !== 'fini'
-              ? 'Jouer'
-              : record < ETOILES_MAX
-                ? 'Rejouer pour plus d’étoiles'
-                : 'Rejouer'}
+          {occupe ? 'Préparation…' : etat === 'fini' ? 'Rejouer' : 'Jouer'}
         </button>
       )}
+
+      <details className={styles.details}>
+        <summary>Voir l’adversaire et les étoiles</summary>
+        <ul className={styles.deck}>
+          {adversaire.deck.map((p) => (
+            <li key={p.id} data-rarete={rareteDe(p.pouvoir, p.defense)}>
+              <img src={`/drapeaux/${p.code}.svg`} alt="" />
+              <strong>{p.nom}</strong>
+              <small>
+                ⚔ {scoresCombat(p).pouvoir} · 🛡 {scoresCombat(p).defense}
+              </small>
+            </li>
+          ))}
+        </ul>
+        {adversaire.eclairs > 0 && <p>Il commence avec +{adversaire.eclairs} ⚡.</p>}
+        {adversaire.etoilesObjets > 0 && <p>Ses objets ont {adversaire.etoilesObjets} ★.</p>}
+        <p>3 ★ sans carte détruite, 2 ★ avec une seule, 1 ★ sinon. Chaque étoile n’est payée qu’une fois.</p>
+      </details>
     </aside>
   );
 }
