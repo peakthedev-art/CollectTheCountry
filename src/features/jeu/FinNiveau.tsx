@@ -1,11 +1,17 @@
+import { useEffect, useRef } from 'react';
 import { articleParId, ETOILES_MAX, etoilesDe, recompenseNiveau } from '@/entities/marche';
 import { demanderNiveau } from '@/entities/joueur/api';
-import { enregistrer } from '@/entities/joueur/store';
+import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { nombre, pluriel } from '@/shared/format';
+import { sonEtoiles } from '@/shared/sons';
 import { FenetreFin } from './FenetreFin';
 import type { PartieCampagne } from './Partie';
 import { useRecompense } from './useRecompense';
 import styles from './Partie.module.css';
+
+/** Chute des étoiles, en secondes : la première, puis l'écart entre deux. */
+const DEPART_ETOILES = 0.25;
+const ECART_ETOILES = 0.3;
 
 /** Ce qu'il fallait pour mieux faire, selon les cartes détruites. */
 function conseilEtoiles(detruites: number): string {
@@ -34,6 +40,12 @@ export function FinNiveau({
 }) {
   const { jeton, dejaFini, adversaire } = campagne;
   const etoiles = etoilesDe(detruites);
+  const etoilesSonnees = useRef(false);
+  useEffect(() => {
+    if (!gagne || etoilesSonnees.current) return;
+    etoilesSonnees.current = true;
+    if (obtenirDonnees().sons) sonEtoiles(etoiles, DEPART_ETOILES, ECART_ETOILES);
+  }, [gagne, etoiles]);
   const recompense = recompenseNiveau(adversaire.niveau, etoiles, campagne.record);
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
   const compte = gagne && jeton !== null && etoiles > campagne.record;
@@ -67,7 +79,7 @@ export function FinNiveau({
         <>
           <p className={styles.etoilesFin} aria-label={`${etoiles} étoile${etoiles > 1 ? 's' : ''} sur ${ETOILES_MAX}`}>
             {Array.from({ length: ETOILES_MAX }, (_, i) => (
-              <span key={i} data-gagnee={i < etoiles || undefined} style={{ animationDelay: `${0.25 + i * 0.3}s` }}>
+              <span key={i} data-gagnee={i < etoiles || undefined} style={{ animationDelay: `${DEPART_ETOILES + i * ECART_ETOILES}s` }}>
                 ★
               </span>
             ))}

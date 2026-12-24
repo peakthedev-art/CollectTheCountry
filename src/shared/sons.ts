@@ -282,3 +282,170 @@ export const sonLivre = (): void =>
     frottement(ctx, { a: 1.2, duree: 0.1, f: 380, volume: 0.6, montee: 0.05 });
     papier(ctx, { a: 1.25, duree: 0.3, grains: 9, f: 2400, volume: 0.14 });
   });
+
+/* ---------- Combat : `a` et les durées suivent les animations de Partie.module.css. ---------- */
+
+export type SonObjet =
+  | 'bouclier'
+  | 'tank'
+  | 'missile'
+  | 'rafales'
+  | 'onu'
+  | 'appel'
+  | 'echange'
+  | 'gaz'
+  | 'medecins'
+  | 'reveillon'
+  | 'nerd';
+
+/** Moment où l'attaquant touche sa cible, en secondes. */
+const IMPACT = 0.28;
+
+/** Choc sourd sur la table ; `force` de 0 à 1. */
+function choc(ctx: AudioContext, a: number, force: number): void {
+  frappe(ctx, { a, f: 95 - 35 * force, modes: PEAU, duree: 0.2 + 0.35 * force, volume: 0.25 + 0.35 * force });
+  frottement(ctx, { a, duree: 0.05 + 0.08 * force, f: 480, volume: 0.4 + 0.4 * force, montee: 0.04 });
+  frottement(ctx, { a, duree: 0.03, f: 2600, volume: 0.25 + 0.25 * force, montee: 0.05 });
+}
+
+/** Carte posée sur le plateau : elle tombe et rebondit un peu. */
+export const sonPose = (): void =>
+  jouer((ctx) => {
+    carteSurTable(ctx, 0.08);
+    carteSurTable(ctx, 0.26, 0.25);
+  });
+
+/** Attaque : la carte fend l'air puis cogne, plus lourdement quand elle fait plus de dégâts. */
+export const sonAttaque = (degats: number): void =>
+  jouer((ctx) => {
+    frottement(ctx, { duree: IMPACT + 0.04, f: 1300, q: 0.6, volume: 0.32, montee: 0.85 });
+    choc(ctx, IMPACT, Math.min(1, degats / 200));
+  });
+
+/** Carte détruite : le carton se déchire et les morceaux retombent, à `a` secondes. */
+export const sonDestruction = (a: number): void =>
+  jouer((ctx) => {
+    frottement(ctx, { a, duree: 0.28, f: 2300, q: 0.5, volume: 0.3, montee: 0.5 });
+    papier(ctx, { a, duree: 0.3, grains: 32, f: 2700, volume: 0.45, croissant: true });
+    papier(ctx, { a: a + 0.35, duree: 0.3, grains: 8, f: 1700, volume: 0.18 });
+  });
+
+/** Soin : un bandage déroulé, puis deux cordes douces. */
+export const sonSoin = (): void =>
+  jouer((ctx) => {
+    papier(ctx, { duree: 0.2, grains: 9, f: 2000, volume: 0.16 });
+    accord(ctx, [329.6, 493.9], 0.18, 0.3, 0.09);
+  });
+
+/** Renfort d'une carte continent sur les cartes déjà posées. */
+export const sonRenfort = (): void =>
+  jouer((ctx) => {
+    accord(ctx, [196, 293.7, 392], 0.32, 0.26, 0.06);
+  });
+
+/** Carte reprise dans la défausse : elle glisse hors du paquet, trois cordes montent. */
+export const sonRevit = (): void =>
+  jouer((ctx) => {
+    frottement(ctx, { duree: 0.35, f: 1700, volume: 0.18, montee: 0.7 });
+    accord(ctx, [220, 329.6, 440], 0.25, 0.3, 0.11);
+  });
+
+/** Carte déplacée d'une rangée à l'autre : elle glisse sur le tapis. */
+export const sonDeplacement = (): void =>
+  jouer((ctx) => {
+    frottement(ctx, { duree: 0.26, f: 1500, q: 0.6, volume: 0.22, montee: 0.6 });
+    carteSurTable(ctx, 0.18, 0.5);
+  });
+
+/** Objet ou carte spéciale utilisé en combat. */
+export const sonObjet = (type: SonObjet): void =>
+  jouer((ctx) => {
+    switch (type) {
+      case 'bouclier':
+        // Plaque de métal qu'on dresse.
+        frappe(ctx, { a: 0.05, f: 240, modes: METAL, duree: 0.7, volume: 0.24 });
+        choc(ctx, 0.05, 0.2);
+        break;
+      case 'tank':
+        // Chenilles, puis la masse qui s'arrête.
+        for (let i = 0; i < 8; i++) {
+          frappe(ctx, { a: i * 0.07, f: hasard(120, 150), modes: METAL, duree: 0.08, volume: 0.13 });
+          frottement(ctx, { a: i * 0.07, duree: 0.05, f: 300, volume: 0.3 });
+        }
+        choc(ctx, 0.6, 0.7);
+        break;
+      case 'missile':
+        frottement(ctx, { duree: IMPACT, f: 1900, q: 0.6, volume: 0.35, montee: 0.9 });
+        choc(ctx, IMPACT, 1);
+        frottement(ctx, { a: IMPACT, duree: 0.9, f: 180, q: 0.5, volume: 0.6, montee: 0.03 });
+        break;
+      case 'rafales':
+        for (let i = 0; i < 7; i++) choc(ctx, 0.1 + i * 0.085 + hasard(0, 0.02), hasard(0.1, 0.35));
+        break;
+      case 'onu':
+        // Coup de marteau de séance, puis un document qu'on fait passer.
+        for (const a of [0, 0.2]) frappe(ctx, { a, f: 420, modes: PEAU, duree: 0.12, volume: 0.35 });
+        papier(ctx, { a: 0.4, duree: 0.25, grains: 9, f: 2600, volume: 0.2 });
+        break;
+      case 'appel':
+        // Le paquet est battu : les cartes claquent l'une sur l'autre.
+        for (let i = 0; i < 12; i++) {
+          frottement(ctx, { a: i * 0.04 + hasard(0, 0.01), duree: 0.025, f: hasard(2400, 3400), volume: 0.28, montee: 0.05 });
+        }
+        carteSurTable(ctx, 0.52, 0.8);
+        break;
+      case 'echange':
+        carteSurTable(ctx);
+        carteSurTable(ctx, 0.24);
+        monnaie(ctx, 0.45, 0.1);
+        break;
+      case 'gaz':
+        // Une valve s'ouvre et le gaz s'échappe.
+        frappe(ctx, { f: 900, modes: METAL, duree: 0.1, volume: 0.12 });
+        frottement(ctx, { a: 0.05, duree: 1.2, f: 4200, q: 0.5, volume: 0.24, montee: 0.15 });
+        break;
+      case 'medecins':
+        // Fermeture de la trousse, puis la carte revient sur la table.
+        papier(ctx, { duree: 0.2, grains: 18, f: 3200, volume: 0.25, croissant: true });
+        carteSurTable(ctx, 0.28);
+        accord(ctx, [329.6, 493.9], 0.45, 0.28, 0.09);
+        break;
+      case 'reveillon':
+        // Grelots secoués, puis un accord de fête.
+        for (let i = 0; i < 9; i++) frappe(ctx, { a: i * 0.09 + hasard(0, 0.02), f: hasard(3000, 3500), modes: METAL, duree: 0.14, volume: 0.06 });
+        accord(ctx, [196, 246.9, 293.7, 392, 493.9], 0.35, 0.38, 0.06);
+        frappe(ctx, { a: 0.8, f: 587.3, modes: CLOCHE, duree: 1.6, volume: 0.06 });
+        break;
+      case 'nerd':
+        // Clavier tapé très vite, puis le disjoncteur qui saute.
+        for (let i = 0; i < 10; i++) frottement(ctx, { a: i * 0.055 + hasard(0, 0.02), duree: 0.018, f: hasard(2200, 3400), volume: 0.35 });
+        choc(ctx, 0.75, 0.6);
+        frappe(ctx, { a: 0.75, f: 180, modes: METAL, duree: 0.5, volume: 0.15 });
+        break;
+    }
+  });
+
+/** Changement de tour : petite cloche de comptoir pour le joueur, deux doigts sur la table pour le bot. */
+export const sonTour = (joueur: boolean): void =>
+  jouer((ctx) => {
+    if (joueur) frappe(ctx, { a: 0.1, f: 880, modes: CLOCHE, duree: 0.9, volume: 0.06 });
+    else for (const a of [0.1, 0.24]) frappe(ctx, { a, f: 150, modes: PEAU, duree: 0.14, volume: 0.2 });
+  });
+
+/** Fin de la partie, après la dernière animation (`a` secondes) : grand accord gagné, ou cordes graves qui descendent. */
+export const sonFinPartie = (gagne: boolean, a: number): void =>
+  jouer((ctx) => {
+    if (gagne) {
+      frappe(ctx, { a: a + 0.2, f: 70, modes: PEAU, duree: 0.8, volume: 0.4 });
+      accord(ctx, [130.8, 196, 261.6, 329.6, 392, 523.3], a + 0.2, 0.42, 0.07);
+      frappe(ctx, { a: a + 0.75, f: 523.3, modes: CLOCHE, duree: 1.8, volume: 0.06 });
+    } else {
+      accord(ctx, [220, 174.6, 146.8, 110], a + 0.2, 0.36, 0.22);
+    }
+  });
+
+/** Étoiles d'un niveau de campagne, qui tombent l'une après l'autre (mêmes délais que l'animation). */
+export const sonEtoiles = (nombre: number, depart: number, ecart: number): void =>
+  jouer((ctx) => {
+    for (let i = 0; i < nombre; i++) monnaie(ctx, depart + i * ecart + 0.12, 0.12 + i * 0.03);
+  });

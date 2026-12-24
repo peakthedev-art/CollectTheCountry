@@ -74,3 +74,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Succès : 9 catégories de 4 badges
 - [x] Route des trophées (sur l’accueil) : 29 paliers, adversaires selon les trophées
 - [x] Version 1.2.0 : bots stratèges, puzzle de Noël, cartes spéciales
+- [x] Version 1.2.1 : sons de combat, carte secrète fiabilisée

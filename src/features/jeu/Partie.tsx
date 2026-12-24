@@ -68,6 +68,7 @@ import {
   type CarteEnJeu,
   type Partie as EtatPartie,
 } from './moteur';
+import { useSonsCombat } from './useSonsCombat';
 import styles from './Partie.module.css';
 
 /** Le bot « réfléchit » avant chaque action… */
@@ -182,6 +183,7 @@ export function Partie({
     }
     return creerPartie(deck, classe?.deck ?? deckEntrainement(), 0, { joueur: objets, bot: classe?.objets ?? [] });
   });
+  useSonsCombat(partie);
   const [mode, setMode] = useState<Mode>(null);
   /** Placement gratuit avant le premier tour : défenseur et attaquant choisis dans la main. */
   const [placement, setPlacement] = useState<{ defenseur: string | null; attaquant: string | null }>({

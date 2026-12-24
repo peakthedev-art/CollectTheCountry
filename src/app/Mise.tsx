@@ -12,7 +12,7 @@ import styles from './Mise.module.css';
 /** Chargé seulement pour qui a choisi un fond acheté. */
 const Fond = lazy(() => import('@/entities/marche/Fond').then((m) => ({ default: m.Fond })));
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 /** Mise en page commune : en-tête + page courante. */
 export function Mise() {
