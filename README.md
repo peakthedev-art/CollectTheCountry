@@ -28,10 +28,9 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 
 - `src/app/` : point d'entrée, routes, en-tête (burger sous 1080 px), thème.
 - `src/features/` : une fonctionnalité par dossier, qui n'en importe jamais une autre :
-  - `packs/` : accueil (packs gratuits), Marché, récompense du jour ;
+  - `packs/` : accueil (packs gratuits, route des trophées), Marché, récompense du jour ;
   - `cartes/`, `album/` : la collection ;
   - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`), campagne solo (`campagne.ts`, carte des niveaux), bot réglé sur les trophées (`adversaireClasse.ts`), fins de partie ;
-  - `trophees/` : route des trophées (29 paliers) ;
   - `succes/` : badges Bronze, Argent, Doré, Diamant par catégorie ;
   - `profil/` : statistiques, export / import ; `parametres/` : thème, decks, décor des packs ; `apropos/`.
 - `src/entities/` :
@@ -73,4 +72,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Jeu contre le bot, trophées
 - [x] Campagne solo : 50 niveaux, étoiles
 - [x] Succès : 9 catégories de 4 badges
-- [x] Route des trophées (depuis l’accueil) : 29 paliers, adversaires selon les trophées
+- [x] Route des trophées (sur l’accueil) : 29 paliers, adversaires selon les trophées

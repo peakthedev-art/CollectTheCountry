@@ -1,19 +1,20 @@
 /* ---------- Bilan ---------- */
+.entete,
 .bilan {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.75rem;
-  max-width: 760px;
-  margin-bottom: 1.75rem;
-  padding: 1.1rem 1.4rem;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  background: var(--fond-eleve);
-  box-shadow: var(--ombre);
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
 }
 
-.bilan p {
+.bilan {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.entete h2,
+.bilan p,
+.total {
   margin: 0;
 }
 
@@ -21,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 1.8rem;
+  font-size: 1.6rem;
 }
 
 .total strong {
@@ -35,15 +36,15 @@
   color: var(--texte-doux);
 }
 
+.jouer {
+  color: var(--accent-fort);
+  font-weight: 700;
+}
+
 .suite {
   display: grid;
   flex: 1 1 280px;
   gap: 0.45rem;
-}
-
-.ligue {
-  font-size: 0.9rem;
-  color: var(--texte-doux);
 }
 
 .jauge {
@@ -94,9 +95,10 @@
   grid-auto-columns: max-content;
   grid-template-rows: auto auto;
   row-gap: 0.9rem;
+  container-type: inline-size;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 0.25rem 0 1rem;
+  padding: 0 0 1rem;
   scrollbar-color: var(--or) var(--fond-creux);
 }
 
@@ -147,25 +149,25 @@
   position: sticky;
   left: 0;
   box-sizing: border-box;
-  width: min(100vw - 2rem, 40rem);
+  width: min(100cqw, 40rem);
   justify-self: start;
   min-height: 3.2rem;
   padding-right: 1.25rem;
 }
 
-.etape h2 {
+.etape h3 {
   margin: 0;
   font-size: 1.3rem;
   font-weight: 800;
 }
 
-.etape h2 small {
+.etape h3 small {
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--texte-doux);
 }
 
-.etape[data-active] h2 {
+.etape[data-active] h3 {
   color: var(--accent-fort);
 }
 
@@ -252,8 +254,39 @@
 }
 
 .palier[data-etat='pret'] .gain {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--fond-eleve));
+  position: relative;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--fond-eleve));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.palier[data-etat='pret'] .bouton {
+  width: 100%;
+}
+
+.palier[data-etat='pret'] .borne {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.palier[data-etat='loin'] :is(.visuel, strong, small) {
+  opacity: 0.6;
+}
+
+/* Récompense à prendre : une étiquette à cheval sur le haut de la carte. */
+.etiquette {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  z-index: 1;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .palier[data-etat='obtenu'] .gain {

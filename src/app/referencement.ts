@@ -45,12 +45,6 @@ export const PAGES: readonly PageReferencee[] = [
     description: 'Tous les succès de Collect The Country, leurs défis et les récompenses à débloquer en collectionnant les pays du monde.',
   },
   {
-    chemin: '/trophees',
-    titre: 'Route des trophées : paliers et récompenses',
-    description:
-      'Gagnez des trophées en battant le bot et débloquez 29 récompenses, de 200 pièces au Pack Ultra, face à des adversaires de plus en plus forts.',
-  },
-  {
     chemin: '/probabilites',
     titre: 'Probabilités des packs et des raretés',
     description:

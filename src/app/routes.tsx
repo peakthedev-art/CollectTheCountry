@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { Mise } from './Mise';
 import { PageIntrouvable } from './PageIntrouvable';
 import { ErreurRoute } from './ErreurRoute';
@@ -10,7 +10,6 @@ const chargeurs = {
   album: () => import('@/features/album/PageAlbum').then((m) => ({ Component: m.PageAlbum })),
   jeu: () => import('@/features/jeu/PageJeu').then((m) => ({ Component: m.PageJeu })),
   succes: () => import('@/features/succes/PageSucces').then((m) => ({ Component: m.PageSucces })),
-  trophees: () => import('@/features/trophees/PageTrophees').then((m) => ({ Component: m.PageTrophees })),
   marche: () => import('@/features/packs/PageMarche').then((m) => ({ Component: m.PageMarche })),
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
   parametres: () => import('@/features/parametres/PageParametres').then((m) => ({ Component: m.PageParametres })),
@@ -34,7 +33,8 @@ export const routeur = createBrowserRouter([
       { path: '/album', lazy: chargeurs.album },
       { path: '/jouer', lazy: chargeurs.jeu },
       { path: '/marche', lazy: chargeurs.marche },
-      { path: '/trophees', lazy: chargeurs.trophees },
+      // Ancienne page de la route des trophées, désormais sur l'accueil.
+      { path: '/trophees', element: <Navigate to="/" replace /> },
       { path: '/succes', lazy: chargeurs.succes },
       { path: '/profil', lazy: chargeurs.profil },
       { path: '/parametres', lazy: chargeurs.parametres },

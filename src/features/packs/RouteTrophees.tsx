@@ -26,9 +26,9 @@ import { useJoueur } from '@/entities/joueur/useJoueur';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
-import { nombre } from '@/shared/format';
+import { nombre, pluriel } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
-import styles from './PageTrophees.module.css';
+import styles from './RouteTrophees.module.css';
 
 type Ouverture = { article: ArticlePack; cartes: CarteTiree[]; mutation: RareteMutation | null };
 
@@ -43,8 +43,11 @@ const ETAPES = LIGUES.map((ligue, i) => ({
   paliers: PALIERS_ROUTE.filter((p) => p.seuil > ligue.depuis && p.seuil <= (LIGUES[i + 1]?.depuis ?? FIN_ROUTE)),
 }));
 
-/** Route des trophées : une ligne horizontale à faire défiler, du départ à 3 000. */
-export function PageTrophees() {
+/**
+ * Route des trophées, sur l'accueil : une ligne horizontale à faire défiler, du départ à 3 000.
+ * `onPack` : ouverture affichée (null une fois refermée), pour ne pas la compter trop tôt dans la collection.
+ */
+export function RouteTrophees({ onPack }: { onPack: (ouverture: string | null) => void }) {
   const joueur = useJoueur();
   const enLigne = useEnLigne();
   const [enCours, setEnCours] = useState<number | null>(null);
@@ -84,9 +87,16 @@ export function PageTrophees() {
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     try {
       const r = await demanderPalier(p.seuil);
-      enregistrer('route', r.palier, r.ouverture);
       const article = packDe(p);
-      if (r.ouverture && article) setOuverture({ article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
+      if (r.ouverture && article) {
+        onPack(r.ouverture.id);
+        setOuverture({ article, cartes: cartesTirees(r.ouverture, avant), mutation: r.mutation });
+      }
+      enregistrer('route', r.palier, r.ouverture);
+      // La récompense suivante vient au centre, prête à être prise.
+      const reste = aRecuperer.filter((x) => x.seuil !== p.seuil);
+      const suivante = reste.find((x) => x.seuil > p.seuil) ?? reste[0];
+      if (suivante) montrer(suivante.seuil, 'smooth');
       setMessage({ texte: `Récupéré : ${nomGainRoute(p)}.`, erreur: false });
     } catch (e) {
       setMessage({
@@ -99,18 +109,15 @@ export function PageTrophees() {
   }
 
   return (
-    <>
-      <h1 className={page.titre}>Route des trophées</h1>
-      <p className={page.intro}>
-        Gagnez des trophées en battant le bot. Chaque palier paie une fois, selon votre record : perdre des trophées
-        ensuite ne vous retire aucune récompense.
-      </p>
-
-      <section className={styles.bilan} aria-label="Votre progression">
+    <section className={page.encart} aria-labelledby="titre-route">
+      <div className={styles.entete}>
+        <h2 id="titre-route">Route des trophées</h2>
         <p className={styles.total}>
           <Icone nom="trophee" /> <strong>{nombre(trophees)}</strong>
           {record > trophees && <small>record {nombre(record)}</small>}
         </p>
+      </div>
+      <div className={styles.bilan}>
         <div className={styles.suite}>
           {prochain ? (
             <>
@@ -133,20 +140,17 @@ export function PageTrophees() {
               <strong>Route terminée : {nombre(FIN_ROUTE)} trophées atteints !</strong>
             </p>
           )}
-          <p className={styles.ligue}>
-            Vos adversaires : <strong>{ligue.nom}</strong>. {ligue.adversaires}
-          </p>
         </div>
         {aRecuperer.length > 0 ? (
           <button type="button" className={styles.bouton} onClick={() => montrer(aRecuperer[0]!.seuil, 'smooth')}>
-            {aRecuperer.length} à récupérer
+            {pluriel(aRecuperer.length, 'récompense')} à récupérer
           </button>
         ) : (
-          <Link className={styles.bouton} to="/jouer">
-            Jouer
+          <Link className={styles.jouer} to="/jouer">
+            Gagner des trophées
           </Link>
         )}
-      </section>
+      </div>
 
       <div className={styles.cadre}>
         <button type="button" className={styles.fleche} onClick={() => defiler(-1)} aria-label="Voir les paliers précédents">
@@ -156,9 +160,9 @@ export function PageTrophees() {
           {ETAPES.map(({ ligue: etape, paliers }) => (
             <section key={etape.depuis} className={styles.etape} data-active={etape === ligue || undefined}>
               <header>
-                <h2>
+                <h3>
                   {etape.nom} <small>dès {nombre(etape.depuis)}</small>
-                </h2>
+                </h3>
                 <p>{etape.adversaires}</p>
               </header>
               <ol>
@@ -168,6 +172,7 @@ export function PageTrophees() {
                   return (
                     <li key={p.seuil} data-seuil={p.seuil} className={styles.palier} data-etat={etat} data-grand={p.seuil % 1000 === 0 || undefined}>
                       <div className={styles.gain}>
+                        {etat === 'pret' && <span className={styles.etiquette}>À récupérer</span>}
                         <span className={styles.visuel} aria-hidden="true">
                           {article ? (
                             <Pack
@@ -227,9 +232,12 @@ export function PageTrophees() {
           rarete={ouverture.article.rarete}
           continent={ouverture.article.continent === true}
           skin={joueur.skinPack ?? SKIN_DEFAUT}
-          onFermer={() => setOuverture(null)}
+          onFermer={() => {
+            setOuverture(null);
+            onPack(null);
+          }}
         />
       )}
-    </>
+    </section>
   );
 }

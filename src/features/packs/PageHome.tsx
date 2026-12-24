@@ -6,14 +6,12 @@ import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { RESERVE_MAX } from '@/shared/packs';
-import { duree, nombre, pluriel } from '@/shared/format';
+import { duree, nombre } from '@/shared/format';
 import { useEnLigne } from '@/shared/useEnLigne';
 import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
-import { Icone } from '@/shared/Icone';
-import { FIN_ROUTE, nomGainRoute, PALIERS_ROUTE, paliersARecuperer } from '@/entities/marche/route';
-import { recordTrophees, tropheesJoueur } from '@/entities/marche/trophees';
+import { RouteTrophees } from './RouteTrophees';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -35,17 +33,14 @@ function messageErreur(e: unknown): string {
 }
 
 export function PageHome() {
-  const { profil, packs, ouvertures, skinPack, victoires, defaites, route } = useJoueur();
-  const trophees = tropheesJoueur(victoires, defaites);
-  const record = recordTrophees(victoires, defaites);
-  const aRecuperer = paliersARecuperer(record, route).length;
-  const prochain = PALIERS_ROUTE.find((p) => p.seuil > record);
+  const { profil, packs, ouvertures, skinPack } = useJoueur();
   const skin = skinPack ?? SKIN_DEFAUT;
   const reserve = useReserve(packs);
   const [session, setSession] = useState<Session | null>(null);
   const demandeEnCours = useRef(false);
   // Le pack en cours d'ouverture ne compte qu'une fois refermé : pas de surprise gâchée.
-  const cachee = session?.ouverture ?? null;
+  const [packRoute, setPackRoute] = useState<string | null>(null);
+  const cachee = session?.ouverture ?? packRoute;
   const possedes = useMemo(
     () => paysPossedes(ouvertures.filter((o) => o.id !== cachee)).size,
     [ouvertures, cachee],
@@ -170,21 +165,7 @@ export function PageHome() {
         )}
       </section>
 
-      <Link to="/trophees" className={styles.route} data-pret={aRecuperer > 0 || undefined}>
-        <Icone nom="trophee" taille="2.6rem" />
-        <span className={styles.texteRoute}>
-          <strong>Route des trophées</strong>
-          <span>
-            {nombre(trophees)} {trophees > 1 ? 'trophées' : 'trophée'}
-          </span>
-          <small>
-            {prochain
-              ? `Prochain palier à ${nombre(prochain.seuil)} : ${nomGainRoute(prochain)}`
-              : `Route terminée : ${nombre(FIN_ROUTE)} trophées atteints`}
-          </small>
-        </span>
-        <span className={styles.actionRoute}>{aRecuperer > 0 ? `${pluriel(aRecuperer, 'récompense')} à récupérer` : 'Voir la route'}</span>
-      </Link>
+      <RouteTrophees onPack={setPackRoute} />
 
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>
