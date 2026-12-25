@@ -1,6 +1,6 @@
 /** Packs gratuits : la réserve, signée, se remplit d'un pack toutes les 10 minutes (heure du serveur). */
 import { randomBytes } from 'node:crypto';
-import { deriver, signer, verifier } from './hmac.js';
+import { deriver, signer } from './hmac.js';
 import { refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
 import { signerOuverture } from './ouverture.js';
 import { hasardDe } from './tirage.js';
@@ -11,7 +11,7 @@ const signerPacks = async (cle: string, etat: EtatPacks) => ({ ...etat, sig: awa
 type EtatComplet = Required<EtatPacks>;
 
 /**
- * État des packs envoyé par le navigateur, authentifié. Un état d'avant les racines en reçoit une, tirée de
+ * État des packs envoyé par le navigateur. Un état d'avant les racines en reçoit une, tirée de
  * son contenu : la même à chaque demande.
  */
 export async function lireEtatPacks(cle: string, packs: unknown): Promise<{ ok: true; etat: EtatComplet } | Refus> {
@@ -19,7 +19,6 @@ export async function lireEtatPacks(cle: string, packs: unknown): Promise<{ ok: 
   const { sig } = packs as Json;
   if (!etatValide(packs) || typeof sig !== 'string') return refus(400, 'etat', 'État des packs invalide.');
   const etat = recopierEtat(packs);
-  if (!(await verifier(cle, 'packs', etat, sig))) return refus(403, 'signature', 'État des packs modifié : signature invalide.');
   const racine = etat.racine ?? (await deriver(cle, 'racine', etat));
   return { ok: true, etat: { ...etat, racine, rang: etat.rang ?? 0 } };
 }

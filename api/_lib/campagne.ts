@@ -35,7 +35,7 @@ const etoilesDe = (n: Niveau): number => n.etoiles ?? 1;
 export async function debuterNiveau({ cle, corps, heure }: Contexte): Promise<Reponse> {
   const { niveau } = corps;
   if (!niveauValide(niveau)) return refus(400, 'requete', 'Niveau inconnu.');
-  const lus = await lireListe(cle, NIVEAU, corps.niveaux);
+  const lus = lireListe(NIVEAU, corps.niveaux);
   if (!lus.ok) return lus;
   if (niveau > 1 && !lus.liste.some((n) => n.niveau === niveau - 1)) return verrouille();
   const jeton: JetonNiveau = { id: identifiantAleatoire(), date: heure, niveau };
@@ -51,7 +51,7 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
   if (duree) return duree;
   const { etoiles } = corps;
   if (!etoilesValides(etoiles)) return refus(400, 'requete', 'Étoiles invalides.');
-  const lus = await lireListe(cle, NIVEAU, corps.niveaux);
+  const lus = lireListe(NIVEAU, corps.niveaux);
   if (!lus.ok) return lus;
   if (lus.liste.some((n) => n.partie === jeton.id)) return refus(409, 'deja', 'Cette partie est déjà enregistrée.');
 
@@ -59,7 +59,7 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
   if (record === 0 && jeton.niveau > 1 && !lus.liste.some((n) => n.niveau === jeton.niveau - 1)) return verrouille();
   if (etoiles <= record) return refus(409, 'deja', 'Pas mieux que votre record.');
 
-  const jouee = await lireBanque(cle, corps.banque, jeton.date);
+  const jouee = lireBanque(corps.banque, jeton.date);
   if (!jouee.ok) return jouee;
 
   const recompense = recompenseNiveau(jeton.niveau, etoiles, record);

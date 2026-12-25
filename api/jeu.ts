@@ -1,7 +1,7 @@
 /**
  * Fonction Vercel unique du jeu : seule à connaître CLE_SIGNATURE.
  * Le serveur fixe l'heure et tire les cartes : le navigateur ne décide jamais du contenu d'un pack
- * ni du moment où il est disponible. Sans mémoire, il relit à chaque demande l'historique signé
+ * ni du moment où il est disponible. Sans mémoire, il relit à chaque demande l'historique
  * que le navigateur lui renvoie (recyclages, achats, récompenses, victoires, défaites, niveaux, succès,
  * paliers de trophées, étoiles des objets, quêtes).
  *
@@ -31,7 +31,7 @@
  * ameliorer    objet, packs, ouvertures, historique  une étoile de plus : doublons sacrifiés, solde vérifié
  * quete        quete, packs, ouvertures, historique  quête du jour : objectif recompté, pièces ou pack
  * exporter     profil, packs, ouvertures, historique, preferences
- *                                       rejoue tout l'historique, puis renvoie le fichier signé
+ *                                       renvoie le fichier signé, sans contrôler l'historique
  * verifier     empreinte, signature     vérifie un fichier importé (empreinte SHA-256 seulement)
  */
 import type { Contexte, Json, Reponse } from './_lib/commun.js';

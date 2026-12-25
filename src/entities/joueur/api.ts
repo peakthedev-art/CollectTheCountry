@@ -99,7 +99,7 @@ export function demanderOuverture(packs: EtatPacksSigne): Promise<PackOuvert<Ouv
   return appeler({ action: 'ouvrir', packs });
 }
 
-/** Le serveur rejoue tout l'historique avant de signer le fichier. */
+/** Le serveur signe les données du joueur telles quelles. */
 export function demanderExport(): Promise<{ fichier: string }> {
   const { profil, packs, ouvertures } = obtenirDonnees();
   return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique(), preferences: preferencesDe() });

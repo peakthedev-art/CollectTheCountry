@@ -87,12 +87,12 @@ describe('api/jeu : ouvrir', () => {
     expect(statut).toBe(409);
   });
 
-  it('refuse un état modifié (réserve gonflée, date reculée, signature d’un autre type)', async () => {
+  it('accepte un état modifié, mais pas une réserve impossible', async () => {
     const etat = await etatSigne(1, T0);
-    expect((await ouvrir({ ...etat, reserve: 5 }, T0)).statut).toBe(403);
-    expect((await ouvrir({ ...etat, depuis: new Date(T0 - 100 * MIN).toISOString() }, T0)).statut).toBe(403);
+    expect((await ouvrir({ ...etat, reserve: 5 }, T0)).statut).toBe(200);
+    expect((await ouvrir({ ...etat, depuis: new Date(T0 - 100 * MIN).toISOString() }, T0)).statut).toBe(200);
     const sigOuverture = await signer(CLE, 'ouverture', { reserve: 1, depuis: etat.depuis });
-    expect((await ouvrir({ ...etat, sig: sigOuverture }, T0)).statut).toBe(403);
+    expect((await ouvrir({ ...etat, sig: sigOuverture }, T0)).statut).toBe(200);
     expect((await ouvrir({ reserve: 6, depuis: etat.depuis, sig: etat.sig }, T0)).statut).toBe(400);
   });
 

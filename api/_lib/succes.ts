@@ -33,9 +33,9 @@ export async function reclamerSucces(contexte: Contexte): Promise<Reponse> {
   const categorie = typeof corps.categorie === 'string' ? categorieParId(corps.categorie) : undefined;
   const { palier } = corps;
   if (!categorie || !palierValide(palier)) return refus(400, 'requete', 'Succès inconnu.');
-  const lues = await lireOuvertures(cle, corps);
+  const lues = lireOuvertures(corps);
   if (!lues.ok) return lues;
-  const lu = await lireHistorique(cle, corps);
+  const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   const obtenus = paliersObtenus(lu.historique.succes, categorie.id);
   if (palier <= obtenus) return refus(409, 'deja', 'Badge déjà débloqué.');

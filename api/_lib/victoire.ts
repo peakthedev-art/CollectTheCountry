@@ -54,7 +54,7 @@ async function partieEnCours(
   if (!jeton) return refus(403, 'signature', 'Partie inconnue.');
   const duree = controlerDuree(jeton.date, maintenant, dureeMin);
   if (duree) return duree;
-  const lu = await lireHistorique(cle, { victoires: corps.victoires, defaites: corps.defaites });
+  const lu = lireHistorique({ victoires: corps.victoires, defaites: corps.defaites });
   if (!lu.ok) return lu;
   const { victoires, defaites } = lu.historique;
   if ([...victoires, ...defaites].some((r) => r.partie === jeton.id)) {
@@ -71,7 +71,7 @@ export async function offrirVictoire(contexte: Contexte): Promise<Reponse> {
   const partie = await partieEnCours(contexte, DUREE_MIN);
   if (!partie.ok) return partie;
 
-  const jouee = await lireBanque(cle, corps.banque, partie.jeton.date);
+  const jouee = lireBanque(corps.banque, partie.jeton.date);
   if (!jouee.ok) return jouee;
 
   // Une partie donne toujours les mêmes cartes, même redemandée.

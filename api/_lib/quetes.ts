@@ -30,9 +30,9 @@ export async function finirQuete(contexte: Contexte): Promise<Reponse> {
   const jour = jourDe(maintenant);
   const quete = quetesDuJour(jour).find((q) => q.id === corps.quete);
   if (!quete) return refus(409, 'passee', 'Cette quête n’est plus celle du jour : de nouvelles vous attendent.');
-  const lues = await lireOuvertures(cle, corps);
+  const lues = lireOuvertures(corps);
   if (!lues.ok) return lues;
-  const lu = await lireHistorique(cle, corps);
+  const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   if (lu.historique.quetes.some((q) => q.jour === jour && q.quete === quete.id)) return refus(409, 'deja', 'Récompense déjà récupérée.');
   if (!queteAtteinte(quete, mesurerQuetes(jour, lues.liste, lu.historique, infosDe))) {

@@ -14,7 +14,7 @@ import type { Ouverture, Recompense, Signe } from '../../src/shared/evenements.j
 
 export async function reclamer(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, maintenant, heure } = contexte;
-  const lues = await lireListe(cle, RECOMPENSE, corps.recompenses);
+  const lues = lireListe(RECOMPENSE, corps.recompenses);
   if (!lues.ok) return lues;
   const jour = jourDe(maintenant);
   if (lues.liste.some((r) => r.jour === jour)) {

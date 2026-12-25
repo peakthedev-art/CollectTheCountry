@@ -9,7 +9,7 @@ import { estCarteObjet, estCarteSpeciale } from '../../src/entities/pays/objets.
 import { estCartePiece, pieceParId } from '../../src/entities/pays/puzzles.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire, tirerPack, type Hasard } from './tirage.js';
-import { incoherent, lireListe, refus, type Contexte, type Json, type Refus, type Sorte } from './commun.js';
+import { lireListe, refus, type Contexte, type Json, type Refus, type Sorte } from './commun.js';
 import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
 
@@ -27,19 +27,15 @@ export const OUVERTURE: Sorte<Ouverture> = {
     cartes: (v) => FORME_OUVERTURE.cartes(v) && (v as string[]).length <= CARTES_MAX && (v as string[]).every(carteConnue),
   },
   invalides: 'Historique invalide.',
-  modifie: 'Une ouverture a été modifiée.',
 };
 
 /** Plafond d'ouvertures envoyées en une demande (~3,7 Mo, tient dans une requête Vercel). */
 const OUVERTURES_MAX = 25_000;
 
-/** Toutes les ouvertures du joueur, authentifiées, chacune une seule fois, dans l'ordre chronologique. */
-export async function lireOuvertures(cle: string, corps: Json): Promise<{ ok: true; liste: OuvertureSignee[] } | Refus> {
+/** Toutes les ouvertures du joueur, dans l'ordre chronologique. */
+export function lireOuvertures(corps: Json): { ok: true; liste: OuvertureSignee[] } | Refus {
   if (Array.isArray(corps.ouvertures) && corps.ouvertures.length > OUVERTURES_MAX) return refus(400, 'forme', 'Historique trop long.');
-  const lues = await lireListe(cle, OUVERTURE, corps.ouvertures ?? []);
-  if (!lues.ok) return lues;
-  if (new Set(lues.liste.map((o) => o.id)).size !== lues.liste.length) return incoherent('Une ouverture apparaît deux fois.');
-  return lues;
+  return lireListe(OUVERTURE, corps.ouvertures);
 }
 
 /** Ouverture renvoyée au navigateur ; la mutation sert seulement à l'affichage. */

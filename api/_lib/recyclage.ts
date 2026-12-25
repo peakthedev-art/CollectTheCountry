@@ -1,8 +1,7 @@
 /**
  * Recyclage des doublons, une carte ou un lot d'un coup : pour chaque carte, le serveur vérifie
  * une preuve de doublon (un autre exemplaire du même pays, qui reste), puis signe la revente.
- * Sans mémoire, il ne peut pas savoir si une preuve a déjà été recyclée : l'export rejoue tous
- * les recyclages et refuse un historique incohérent.
+ * Sans mémoire, il ne peut pas savoir si une preuve a déjà été recyclée.
  */
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { prixDe } from '../../src/entities/pays/prix.js';
@@ -11,9 +10,9 @@ import { estCarteObjet, PRIX_CARTE_OBJET } from '../../src/entities/pays/objets.
 import { estCartePiece, PRIX_PIECE } from '../../src/entities/pays/puzzles.js';
 import { signer } from './hmac.js';
 import { identifiantAleatoire } from './tirage.js';
-import { incoherent, lireAuthentique, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
+import { incoherent, refus, type Contexte, type Json, type Refus, type Reponse } from './commun.js';
 import { RECYCLAGE } from './evenements.js';
-import { cleCarte, RECYCLAGES_PAR_DEMANDE, type Amelioration, type Ouverture, type Recyclage, type Signe } from '../../src/shared/evenements.js';
+import { cleCarte, lireSigne, RECYCLAGES_PAR_DEMANDE, type Amelioration, type Ouverture, type Recyclage, type Signe } from '../../src/shared/evenements.js';
 import { carteConnue, OUVERTURE } from './ouverture.js';
 
 const PAYS = new Map((paysJson as { id: string; pouvoir: number; defense: number }[]).map((p) => [p.id, p]));
@@ -34,10 +33,10 @@ const cleDe = (e: Exemplaire): string => cleCarte(e.ouverture.id, e.index);
 const paysDe = (e: Exemplaire): string => e.ouverture.cartes[e.index]!;
 
 /** Exemplaire envoyé par le navigateur : son ouverture signée et sa position. */
-async function lireExemplaire(cle: string, v: unknown): Promise<Exemplaire | null> {
+function lireExemplaire(v: unknown): Exemplaire | null {
   if (typeof v !== 'object' || v === null) return null;
   const { ouverture, index } = v as Json;
-  const o = await lireAuthentique(cle, OUVERTURE, ouverture);
+  const o = lireSigne(OUVERTURE.forme, ouverture);
   if (!o || !Number.isInteger(index) || (index as number) < 0 || (index as number) >= o.cartes.length) return null;
   return { ouverture: o, index: index as number };
 }
@@ -52,9 +51,9 @@ export async function recycler({ cle, corps, heure }: Contexte): Promise<Reponse
   const ventes: { carte: Exemplaire; preuve: Exemplaire }[] = [];
   for (const element of lot as unknown[]) {
     const { carte, preuve } = (typeof element === 'object' && element !== null ? element : {}) as Json;
-    const c = await lireExemplaire(cle, carte);
-    const p = await lireExemplaire(cle, preuve);
-    if (!c || !p) return refus(403, 'signature', 'Carte ou preuve modifiée ou invalide.');
+    const c = lireExemplaire(carte);
+    const p = lireExemplaire(preuve);
+    if (!c || !p) return refus(400, 'forme', 'Carte ou preuve invalide.');
     ventes.push({ carte: c, preuve: p });
   }
   const vendues = new Set(ventes.map((v) => cleDe(v.carte)));

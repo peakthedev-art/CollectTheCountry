@@ -21,7 +21,7 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
   const offert = article?.type === 'fond' && article.offre !== undefined;
   if (!article || (article.prix <= 0 && !offert)) return refus(400, 'article', 'Article inconnu.');
-  const lu = await lireHistorique(cle, corps);
+  const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   if (article.type !== 'pack' && dejaPris(lu.historique).has(article.id)) {
     return refus(409, 'possede', 'Vous possédez déjà cet article.');

@@ -26,8 +26,6 @@ function messageErreur(e: unknown): string {
       return 'Connexion impossible : ouvrir un pack demande le serveur. Aucun pack n’a été perdu, réessayez.';
     case 'aucun-pack':
       return 'Pas encore de pack : le prochain arrive bientôt.';
-    case 'signature':
-      return 'L’état de vos packs a été modifié et n’est plus accepté par le serveur.';
     default:
       return e.message;
   }

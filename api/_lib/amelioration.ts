@@ -16,9 +16,9 @@ import { hasardDe, identifiantAleatoire } from './tirage.js';
 export async function ameliorer({ cle, corps, heure }: Contexte): Promise<Reponse> {
   const { objet } = corps;
   if (typeof objet !== 'string' || !estCarteObjet(objet)) return refus(400, 'requete', 'Objet inconnu.');
-  const lues = await lireOuvertures(cle, corps);
+  const lues = lireOuvertures(corps);
   if (!lues.ok) return lues;
-  const lu = await lireHistorique(cle, corps);
+  const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   const h = lu.historique;
 

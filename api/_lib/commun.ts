@@ -33,35 +33,33 @@ export const DEBUT_CONTROLE_RYTHME = '2026-12-23T00:00:00.000Z';
 export const incoherent = (message: string): Refus => refus(422, 'historique', message);
 
 /** Un type d'événement signé : son domaine de signature, sa forme et ses messages de refus. */
-export type Sorte<T> = { type: string; forme: Forme<T>; invalides: string; modifie: string };
+export type Sorte<T> = { type: string; forme: Forme<T>; invalides: string };
 
 /** Plus d'événements d'un type, c'est forcément un faux historique. */
 const EVENEMENTS_MAX = 100_000;
 
-function authentique<T>(cle: string, sorte: Sorte<T>, signe: Signe<T>): Promise<boolean> {
-  const { sig, ...contenu } = signe;
-  return verifier(cle, sorte.type, contenu as ValeurSignable, sig);
-}
-
-/** Lit puis authentifie un événement isolé (un jeton de partie, une ouverture). */
+/** Lit puis authentifie un jeton de partie. */
 export async function lireAuthentique<T>(cle: string, sorte: Sorte<T>, v: unknown): Promise<Signe<T> | null> {
   const signe = lireSigne(sorte.forme, v);
-  return signe && (await authentique(cle, sorte, signe)) ? signe : null;
+  if (!signe) return null;
+  const { sig, ...contenu } = signe;
+  return (await verifier(cle, sorte.type, contenu as ValeurSignable, sig)) ? signe : null;
 }
 
-/** Lit et authentifie une liste envoyée par le navigateur (absente : vide), dans l'ordre chronologique. */
-export async function lireListe<T extends { date: string; id: string }>(
-  cle: string,
+/**
+ * Lit une liste envoyée par le navigateur (absente : vide), dans l'ordre chronologique. Seule sa forme est
+ * contrôlée : des données modifiées ne bloquent pas le jeu, seul l'import d'un fichier vérifie la signature.
+ */
+export function lireListe<T extends { date: string; id: string }>(
   sorte: Sorte<T>,
   bruts: unknown,
-): Promise<{ ok: true; liste: Signe<T>[] } | Refus> {
+): { ok: true; liste: Signe<T>[] } | Refus {
   if (bruts === undefined) return { ok: true, liste: [] };
   if (!Array.isArray(bruts) || bruts.length > EVENEMENTS_MAX) return refus(400, 'forme', sorte.invalides);
   const liste: Signe<T>[] = [];
   for (const brut of bruts as unknown[]) {
     const signe = lireSigne(sorte.forme, brut);
     if (!signe) return refus(400, 'forme', sorte.invalides);
-    if (!(await authentique(cle, sorte, signe))) return refus(403, 'signature', sorte.modifie);
     liste.push(signe);
   }
   return { ok: true, liste: liste.sort(parDate) };

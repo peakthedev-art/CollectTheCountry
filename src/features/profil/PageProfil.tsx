@@ -31,10 +31,6 @@ function messageExport(e: unknown): string {
   switch (e.code) {
     case 'reseau':
       return 'Connexion impossible : l’export demande le serveur, qui signe le fichier.';
-    case 'rythme':
-      return 'Export refusé : l’historique de vos packs dépasse le rythme du jeu (1 pack toutes les 10 minutes, 5 en réserve).';
-    case 'signature':
-      return 'Export refusé : vos données ont été modifiées.';
     default:
       return `Export refusé : ${e.message}`;
   }

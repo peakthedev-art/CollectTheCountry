@@ -17,7 +17,7 @@ export async function recupererPalier(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
   const palier = palierRoute(corps.seuil);
   if (!palier) return refus(400, 'requete', 'Palier inconnu.');
-  const lu = await lireHistorique(cle, corps);
+  const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   const { route, victoires, defaites } = lu.historique;
   if (route.some((r) => r.seuil === palier.seuil)) return refus(409, 'deja', 'Récompense déjà récupérée.');

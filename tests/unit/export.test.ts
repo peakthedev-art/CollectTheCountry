@@ -94,30 +94,23 @@ describe('export et import signés', () => {
     }
   });
 
-  it('un historique qui triche sur le rythme des packs est refusé', async () => {
+  it('des données modifiées ou incohérentes s’exportent, et le fichier s’importe', async () => {
     const ouvertures = [];
     for (let i = 0; i < 8; i++) ouvertures.push(await ouverture(i + 1, T0 + i * 1000));
+    ouvertures[0] = { ...ouvertures[0]!, cartes: ['191', '192', '193'] };
+    const niveau = { id: 'n', date: iso(T0), partie: 'p', debut: iso(T0), niveau: 9, pieces: 99_999, ouverture: null, etoiles: 3, sig: 'fausse' };
     const r = await appel(
-      { action: 'exporter', profil: { prenom: '', theme: 'sombre' }, packs: await packs(5, T0), ouvertures },
+      { action: 'exporter', profil: { prenom: '', theme: 'sombre' }, packs: { ...(await packs(4, T0)), reserve: 5 }, ouvertures, niveaux: [niveau] },
       T0 + MIN,
     );
-    expect(r.statut).toBe(422);
-    expect(r.corps.code).toBe('rythme');
+    expect(r.statut).toBe(200);
+    expect(await verifier(r.corps.fichier as string, T0 + 20 * MIN)).toBe(true);
   });
 
-  it('une réserve plus généreuse que l’historique est refusée', async () => {
-    const h = await historiqueLegitime();
-    const r = await appel(
-      { action: 'exporter', profil: { prenom: '', theme: 'sombre' }, ouvertures: h.ouvertures, packs: await packs(5, T0) },
-      T0 + 11 * MIN,
-    );
-    expect(r.corps.code).toBe('rythme');
-  });
-
-  it('une ouverture modifiée est refusée', async () => {
-    const h = await historiqueLegitime();
-    h.ouvertures[0] = { ...h.ouvertures[0]!, cartes: ['191', '192', '193'] };
-    const r = await appel({ action: 'exporter', profil: { prenom: '', theme: 'sombre' }, ...h }, T0 + 11 * MIN);
-    expect(r.corps.code).toBe('signature');
+  it('un niveau modifié ne bloque pas un badge de succès', async () => {
+    const etat = await packs(5, T0);
+    const niveau = { id: 'n', date: iso(T0), partie: 'p', debut: iso(T0), niveau: 1, pieces: 1_000_000, ouverture: null, etoiles: 3, sig: 'fausse' };
+    const r = await appel({ action: 'succes', categorie: 'banquier', palier: 1, packs: etat, ouvertures: [], niveaux: [niveau] }, T0 + MIN);
+    expect(r.statut).toBe(200);
   });
 });

@@ -1,13 +1,13 @@
 /**
  * Cartes secrètes, offertes une fois chacune :
- * - « Nerd originel » à qui a débloqué les 4 badges du même nom (badges signés, vérifiés ici) ;
+ * - « Nerd originel » à qui a débloqué les 4 badges du même nom (vérifiés ici) ;
  * - « Banque » à qui a assez insisté sur les pièces de l'en-tête (les clics ne laissent pas de trace : crus sur parole).
  * Chacune est signée comme une ouverture d'une seule carte : elle suit la collection dans l'export et l'import.
  */
 import { estCarteSpeciale, type IdSpeciale } from '../../src/entities/pays/objets.js';
 import { paliersObtenus, PALIERS } from '../../src/entities/marche/succes.js';
-import type { Historique, Ouverture } from '../../src/shared/evenements.js';
-import { incoherent, lireAuthentique, lireListe, refus, type Contexte, type Refus, type Reponse } from './commun.js';
+import { lireSigne, type Historique, type Ouverture } from '../../src/shared/evenements.js';
+import { incoherent, lireListe, refus, type Contexte, type Refus, type Reponse } from './commun.js';
 import { SUCCES } from './evenements.js';
 import { signer } from './hmac.js';
 import { OUVERTURE } from './ouverture.js';
@@ -24,7 +24,7 @@ export async function offrirSecrete({ cle, corps, heure }: Contexte): Promise<Re
   const carte = ([NERD, BANQUE] as const).find((c) => c === demandee);
   if (!carte) return refus(400, 'requete', 'Carte inconnue.');
   if (carte === NERD) {
-    const succes = await lireListe(cle, SUCCES, corps.succes);
+    const succes = lireListe(SUCCES, corps.succes);
     if (!succes.ok) return succes;
     if (paliersObtenus(succes.liste, CATEGORIE) < PALIERS) return refus(409, 'pas-atteint', 'Rien à découvrir ici pour l’instant.');
   }
@@ -38,9 +38,9 @@ export async function offrirSecrete({ cle, corps, heure }: Contexte): Promise<Re
 }
 
 /** Partie jouée avec la carte Banque ? `preuve` : l'ouverture signée de la carte, obtenue avant le début de la partie. */
-export async function lireBanque(cle: string, preuve: unknown, debut: string): Promise<{ ok: true; banque: boolean } | Refus> {
+export function lireBanque(preuve: unknown, debut: string): { ok: true; banque: boolean } | Refus {
   if (preuve === undefined || preuve === null) return { ok: true, banque: false };
-  const o = await lireAuthentique(cle, OUVERTURE, preuve);
+  const o = lireSigne(OUVERTURE.forme, preuve);
   if (!o || !o.cartes.includes(BANQUE) || o.date > debut) return refus(403, 'signature', 'Carte Banque inconnue.');
   return { ok: true, banque: true };
 }
