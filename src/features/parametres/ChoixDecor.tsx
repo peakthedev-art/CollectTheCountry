@@ -56,7 +56,7 @@ export function ChoixDecor({
       {aAcheter.length > 0 && (
         <>
           <h3 className={styles.sousTitre}>
-            À acheter au Marché <span>{aAcheter.length}</span>
+            À prendre au Marché <span>{aAcheter.length}</span>
           </h3>
           <ul className={grille}>
             {aAcheter.map((a) => (
@@ -65,7 +65,14 @@ export function ChoixDecor({
                   {apercu(a.id)}
                   <span className={styles.nom}>{a.nom}</span>
                   <span className={styles.prix}>
-                    <Cadenas /> {nombre(a.prix)} <Piece />
+                    <Cadenas />{' '}
+                    {a.prix > 0 ? (
+                      <>
+                        {nombre(a.prix)} <Piece />
+                      </>
+                    ) : (
+                      'Gratuit'
+                    )}
                   </span>
                 </Link>
               </li>

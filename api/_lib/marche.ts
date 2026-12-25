@@ -2,7 +2,7 @@
  * Marché : le serveur recalcule le solde depuis l'historique signé, vérifie le prix dans le catalogue,
  * puis signe l'achat (et l'ouverture du pack acheté, tirée aussitôt).
  */
-import { articleParId } from '../../src/entities/marche/catalogue.js';
+import { articleParId, piecesOffertes } from '../../src/entities/marche/catalogue.js';
 import { signer } from './hmac.js';
 import { hasardDe, identifiantAleatoire } from './tirage.js';
 import { incoherent, refus, type Contexte, type Refus, type Reponse } from './commun.js';
@@ -19,7 +19,8 @@ const dejaPris = (h: Historique): Set<string> =>
 export async function acheter(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
-  if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
+  const offert = article?.type === 'fond' && article.offre !== undefined;
+  if (!article || (article.prix <= 0 && !offert)) return refus(400, 'article', 'Article inconnu.');
   const lu = await lireHistorique(cle, corps);
   if (!lu.ok) return lu;
   if (article.type !== 'pack' && dejaPris(lu.historique).has(article.id)) {
@@ -35,12 +36,14 @@ export async function acheter(contexte: Contexte): Promise<Reponse> {
   const id = identifiantAleatoire(hasard);
   const pack = article.type === 'pack' ? await ouvrirPack(contexte, article.id, hasard) : AUCUN_PACK;
   if (!pack) return refus(500, 'interne', 'Pack inconnu.');
+  const pieces = piecesOffertes(article);
   const achat: Achat = {
     id,
     date: heure,
     article: article.id,
     prix: article.prix,
     ouverture: pack.ouverture?.id ?? null,
+    ...(pieces !== undefined && { pieces }),
   };
   return { ok: true, achat: { ...achat, sig: await signer(cle, ACHAT.type, achat) }, ...pack };
 }
@@ -59,7 +62,7 @@ export function controlerAchats(
     const article = articleParId(a.article);
     const prixConnu = article && (article.prix === a.prix || (article.type === 'pack' && article.anciensPrix?.includes(a.prix)));
     if (!article || !prixConnu) return incoherent('Achat inconnu ou prix incorrect.');
-    if (a.pieces !== (article.type === 'cadeau' ? article.pieces : undefined)) return incoherent('Pièces offertes incorrectes.');
+    if (a.pieces !== piecesOffertes(article)) return incoherent('Pièces offertes incorrectes.');
     if (article.type === 'pack') {
       if (!relierPack(article.id, a.ouverture, a.date, ouvertures, reliees)) {
         return incoherent('Un pack acheté ne correspond à aucune ouverture.');

@@ -28,6 +28,8 @@ export function Fond({ id, apercu = false }: { id: string; apercu?: boolean }) {
           {dessiner()}
         </svg>
       )}
+      {/* Hors de la scène, au ras du bord : le contenu de la page ne le recouvre jamais. */}
+      {id === 'fond-beta' && <span className={styles.signature}>thibault</span>}
     </div>
   );
 }
@@ -545,7 +547,366 @@ function Globe(): ReactNode {
   );
 }
 
+// --- Bêta-testeur : la chasse aux bugs, tout en images ---
+
+const TRAIT_BUG = '#1f2a33';
+
+/** Un vrai bug, vu de dessus, la tête en haut. */
+function Insecte({ x, y, angle = 0, taille = 1, couleur = '#e8564a' }: { x: number; y: number; angle?: number; taille?: number; couleur?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${taille})`} strokeLinecap="round" strokeLinejoin="round">
+      <path className={styles.trait} strokeWidth="6" d="M-24-12l-22-14-6-16M-27 8h-28l-12 10M-24 26l-20 14-4 18M24-12l22-14 6-16M27 8h28l12 10M24 26l20 14 4 18M-8-44c-4-14-12-20-22-22M8-44c4-14 12-20 22-22" />
+      <path d="M-17-24v-8a17 17 0 0 1 34 0v8z" fill={TRAIT_BUG} />
+      <path d="M0-26c21 0 30 17 30 36S17 53 0 53s-30-24-30-43 9-36 30-36z" fill={couleur} />
+      <path d="M0-26v78M-28-6q28 13 56 0" stroke={TRAIT_BUG} strokeWidth="4" fill="none" />
+      <g fill={TRAIT_BUG}>
+        <circle cx="-14" cy="14" r="6" />
+        <circle cx="14" cy="14" r="6" />
+        <circle cx="-9" cy="34" r="5" />
+        <circle cx="9" cy="34" r="5" />
+      </g>
+      <g fill="#ffffff">
+        <circle cx="-7" cy="-36" r="4.5" />
+        <circle cx="7" cy="-36" r="4.5" />
+      </g>
+      <path d="M-20-2q4-14 13-17" stroke="#ffffff" strokeWidth="4" fill="none" opacity="0.7" />
+    </g>
+  );
+}
+
+function Engrenage({ x, y, r, couleur }: { x: number; y: number; r: number; couleur: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`} fill={couleur}>
+      {tour(8).map((i) => (
+        <rect key={i} x={-r * 0.2} y={-r * 1.28} width={r * 0.4} height={r * 0.6} rx={r * 0.07} transform={`rotate(${i * 45})`} />
+      ))}
+      <circle r={r} />
+      <circle r={r * 0.45} className={styles.vide} />
+      <circle r={r * 0.72} fill="none" stroke={TRAIT_BUG} strokeWidth="4" opacity="0.35" />
+    </g>
+  );
+}
+
+function BetaTesteur(): ReactNode {
+  return (
+    <>
+      {/* Pistes laissées par les bugs */}
+      <path
+        className={styles.trait}
+        strokeWidth="6"
+        strokeDasharray="2 20"
+        strokeLinecap="round"
+        opacity="0.6"
+        d="M-20 420C150 380 260 470 380 380S560 60 700 90M1620 520C1480 470 1360 560 1240 480S1130 250 1080 160M330 1020C380 900 520 940 610 880S760 660 880 640"
+      />
+      <Engrenage x={400} y={560} r={78} couleur="#8d95a1" />
+      <Engrenage x={513} y={662} r={52} couleur="#d49a5a" />
+      <Engrenage x={1262} y={770} r={64} couleur="#8d95a1" />
+
+      {/* Filet à bugs, au bord gauche */}
+      <g transform="translate(120 190) rotate(-28)" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M0 78v260" stroke="#a5673c" strokeWidth="20" fill="none" />
+        <path d="M0 250v88" stroke="#c8402f" strokeWidth="24" fill="none" />
+        <path d="M-92 0C-96-120-30-176 40-168 96-160 92-70 92 0z" fill="#dfe9ef" opacity="0.75" />
+        <path d="M-60-4C-60-80-20-140 40-168M-20-2C-14-70 10-130 40-168M24-2C30-60 44-110 40-168M62-4C70-60 66-120 40-168M-88-50q90 24 178-4M-70-104q80 22 156-10" fill="none" stroke="#7f95a3" strokeWidth="4" />
+        <ellipse rx="94" ry="26" fill="none" stroke="#f2c14e" strokeWidth="14" />
+        <path d="M0 26v56" stroke="#f2c14e" strokeWidth="16" />
+      </g>
+      <Insecte x={86} y={92} angle={40} taille={0.75} couleur="#7ccb7a" />
+
+      {/* Bocal de bugs attrapés, en bas à gauche */}
+      <g transform="translate(130 740)">
+        <path d="M-104-120q-26 20-26 56V130q0 34 34 34H96q34 0 34-34V-64q0-36-26-56z" fill="#cfe6ee" opacity="0.45" />
+        <Insecte x={-62} y={96} angle={-70} taille={0.95} couleur="#e8564a" />
+        <Insecte x={54} y={104} angle={64} taille={0.95} couleur="#f2c14e" />
+        <Insecte x={-10} y={18} angle={160} taille={0.9} couleur="#5fb0d6" />
+        <Insecte x={76} y={-22} angle={-28} taille={0.75} couleur="#7ccb7a" />
+        <Insecte x={-80} y={-32} angle={12} taille={0.75} couleur="#b48ad8" />
+        <path d="M-104-120q-26 20-26 56V130q0 34 34 34H96q34 0 34-34V-64q0-36-26-56z" fill="none" stroke="#9fc3cf" strokeWidth="9" />
+        <path d="M-106-52V84" stroke="#ffffff" strokeWidth="12" strokeLinecap="round" opacity="0.8" />
+        <rect x="-116" y="-164" width="232" height="50" rx="12" fill="#d49a5a" />
+        <path d="M-88-160v42M-52-160v42M-16-160v42M20-160v42M56-160v42M92-160v42" stroke="#8a5a35" strokeWidth="5" />
+      </g>
+
+      {/* Vieil ordinateur en panne : un bug mange l'écran */}
+      <g transform="translate(800 330)" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M-70 170H70l16 46H-86z" fill="#b9ad93" />
+        <rect x="-150" y="210" width="300" height="26" rx="10" fill="#cfc4aa" />
+        <rect x="-215" y="-180" width="430" height="356" rx="30" fill="#e2d8c0" />
+        <path d="M185-180a30 30 0 0 1 30 30v296a30 30 0 0 1-30 30h-24V-180z" fill="#c4b898" />
+        <rect x="-180" y="-148" width="330" height="262" rx="20" fill="#17384a" />
+        <Insecte x={-16} y={-22} angle={18} taille={1.7} couleur="#7ccb7a" />
+        <path d="M150-60l-44 18 14 26-40 14 10 30M106-42l-22-28M120-16l30 10" fill="none" stroke="#dff3fa" strokeWidth="5" />
+        <path d="M-158-60q0-66 50-70" fill="none" stroke="#ffffff" strokeWidth="8" opacity="0.5" />
+        <g fill="#8a5a35">
+          <circle cx="182" cy="-110" r="10" />
+          <circle cx="182" cy="-76" r="10" />
+        </g>
+        <circle className={styles.scintille} cx="182" cy="140" r="9" fill="#e8564a" />
+        {/* Pansement */}
+        <g transform="translate(-172 -152) rotate(-38)">
+          <rect x="-66" y="-20" width="132" height="40" rx="20" fill="#efb98d" />
+          <rect x="-22" y="-20" width="44" height="40" fill="#f8d9bd" />
+          <g fill="#b57a50">
+            <circle cx="-44" r="4" />
+            <circle cx="44" r="4" />
+            <circle cx="-8" cy="-7" r="3" />
+            <circle cx="8" cy="7" r="3" />
+          </g>
+        </g>
+      </g>
+
+      {/* Loupe, au bord droit */}
+      <g transform="translate(1470 260)">
+        <path d="M-84 84l-118 118" stroke="#8a5a35" strokeWidth="40" strokeLinecap="round" />
+        <path d="M-108 100l-76 76" stroke="#c98d5c" strokeWidth="9" strokeLinecap="round" />
+        <circle r="122" fill="#cfe6ee" opacity="0.5" />
+        <Insecte x={0} y={4} angle={-24} taille={1.5} couleur="#e8564a" />
+        <circle r="122" fill="none" stroke="#f2c14e" strokeWidth="22" />
+        <path d="M-84-40A92 92 0 0 1-40-84" fill="none" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" />
+      </g>
+
+      {/* Fiole qui bouillonne, en bas à droite */}
+      <g transform="translate(1480 760)" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M-30-170v98L-118 96q-16 44 34 44H84q50 0 34-44L30-72v-98z" fill="#cfe6ee" opacity="0.45" />
+        <path d="M-66-4q34-22 66 0t66 0l50 100q14 38-32 38H-84q-46 0-32-38z" fill="#7ccb7a" />
+        <g fill="#d8f5cf">
+          <circle cx="-34" cy="70" r="15" />
+          <circle cx="26" cy="92" r="11" />
+          <circle cx="38" cy="38" r="9" />
+          <circle className={styles.scintille} cx="-4" cy="-56" r="11" />
+          <circle className={styles.scintille} cx="8" cy="-112" r="8" />
+        </g>
+        <path d="M-30-170v98L-118 96q-16 44 34 44H84q50 0 34-44L30-72v-98M-44-172h88" fill="none" stroke="#9fc3cf" strokeWidth="10" />
+      </g>
+
+      {/* Manette */}
+      <g transform="translate(790 790) rotate(-8)">
+        <path d="M-120-74h240c60 0 86 70 92 132 5 56-52 70-84 26L96 44H-96l-32 40c-32 44-89 30-84-26 6-62 32-132 92-132z" fill="#5b6fa8" />
+        <path d="M-138-34h26v26h26v26h-26v26h-26V18h-26V-8h26z" fill="#22303f" />
+        <circle cx="100" cy="-32" r="15" fill="#f2c14e" />
+        <circle cx="134" cy="2" r="15" fill="#e8564a" />
+        <circle cx="66" cy="2" r="15" fill="#5fb0d6" />
+        <circle cx="100" cy="36" r="15" fill="#7ccb7a" />
+        <path d="M-26-20h20M8-20h20" stroke="#22303f" strokeWidth="10" strokeLinecap="round" />
+      </g>
+
+      {/* Clé, tournevis, et le seul mot du dessin */}
+      <g transform="translate(1150 610) rotate(38)">
+        <path d="M-15-60V110a15 15 0 0 0 30 0V-60a46 46 0 0 0 22-76l-16 40H-21l-16-40a46 46 0 0 0 22 76z" fill="#aeb8c2" />
+      </g>
+      <g transform="translate(330 250) rotate(32)">
+        <path d="M-8-20h16V90l-4 22h-8l-4-22z" fill="#aeb8c2" />
+        <path d="M-22-130q22-16 44 0v88q0 20-14 24H-8q-14-4-14-24z" fill="#e8564a" />
+        <path d="M-7-118v72M8-118v72" stroke="#8f2b22" strokeWidth="6" strokeLinecap="round" />
+      </g>
+      <g transform="translate(1222 130) rotate(-12)">
+        <rect x="-106" y="-50" width="212" height="100" rx="14" fill="none" stroke="#e8564a" strokeWidth="10" />
+        <text y="25" fontSize="68" textAnchor="middle" letterSpacing="6" fill="#e8564a">
+          BÊTA
+        </text>
+      </g>
+
+      {/* Bugs en liberté */}
+      <Insecte x={720} y={74} angle={84} taille={0.75} couleur="#f2c14e" />
+      <Insecte x={1070} y={130} angle={-20} taille={0.6} couleur="#5fb0d6" />
+      <Insecte x={330} y={905} angle={24} taille={0.95} couleur="#b48ad8" />
+      <Insecte x={1010} y={640} angle={78} taille={0.8} couleur="#e8564a" />
+      <Insecte x={1290} y={930} angle={-60} taille={0.75} couleur="#f2c14e" />
+      <Insecte x={1390} y={545} angle={-82} taille={0.7} couleur="#7ccb7a" />
+      <g className={styles.promenade}>
+        <Insecte x={0} y={950} angle={90} taille={0.7} couleur="#5fb0d6" />
+      </g>
+    </>
+  );
+}
+
+// --- Noël : un village sous la neige, la nuit du réveillon ---
+
+const BOULES = ['#e8564a', '#f2c14e', '#5fb0d6', '#e8564a', '#7ccb7a'];
+
+/** Sapin enneigé, son pied en 0, 0. */
+function Sapin({ x, y, taille = 1 }: { x: number; y: number; taille?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${taille})`}>
+      <path d="M-9-24h18V6H-9z" fill="#8a5a35" />
+      <path d="M0-210l46 66H28l44 60H46l50 66H-96l50-66H-72l44-60H-46z" fill="#3f8f62" />
+      <path d="M0-210l46 66q-14-12-24 0-12-14-22 0-12-14-22 0-10-12-24 0zM-72-84l14-19q14 13 28 0 14 14 30 0 14 14 30 0 14 13 28 0l14 19q-16-9-26 2-12-13-24 0-12-14-22 0-12-14-22 0-12-13-24 0-10-11-26-2z" className={styles.neige} />
+    </g>
+  );
+}
+
+/** Chalet aux fenêtres allumées, le bas de sa façade en 0, 0. */
+function Chalet({ x, y, taille = 1, mur }: { x: number; y: number; taille?: number; mur: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${taille})`}>
+      <path d="M44-190h30v70H44z" fill="#8c4a3a" />
+      <path d="M40-198h38v14H40z" className={styles.neige} />
+      <path d="M-92-100L0-172l92 72V10H-92z" fill={mur} />
+      <path d="M-120-84L0-182l120 98-16 14L0-152-104-70z" className={styles.neige} />
+      <path d="M-20 10v-58a20 20 0 0 1 40 0V10z" fill="#5c3524" />
+      <circle cx="11" cy="-20" r="3.5" fill="#f2c14e" />
+      <g fill="#ffd76a">
+        <path d="M-72-62h36v36h-36zM36-62h36v36H36z" />
+        <circle cy="-104" r="14" />
+      </g>
+      <path d="M-54-62v36M-72-44h36M54-62v36M36-44h36M0-118v28M-14-104h28" stroke="#5c3524" strokeWidth="4" />
+      <circle cy="-54" r="10" fill="none" stroke="#3f8f62" strokeWidth="6" />
+      <path d="M58-206c-14-16 12-24 0-42s14-24 4-42" fill="none" className={styles.neigeTrait} strokeWidth="7" strokeLinecap="round" opacity="0.6" />
+    </g>
+  );
+}
+
+function Cadeau({ x, y, l, h, papier, ruban }: { x: number; y: number; l: number; h: number; papier: string; ruban: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-l / 2} y={-h} width={l} height={h} rx="4" fill={papier} />
+      <path d={`M0 ${-h}V0M${-l / 2} ${-h * 0.55}H${l / 2}`} stroke={ruban} strokeWidth="9" />
+      <path d={`M0 ${-h}c-10-26-38-22-30-6 4 8 18 8 30 6 12 2 26 2 30-6 8-16-20-20-30 6z`} fill={ruban} />
+    </g>
+  );
+}
+
+/** Traîneau et ses rennes, en ombre devant la lune. */
+function Traineau() {
+  const renne = 'M0 0q4-12 18-12h30l14-18-6-16 8 8 2-12 6 12 10-8-4 16 16 6-2 8-16-1-12 22-4 26 10 14h-8l-10-14 2-16H24l-8 14 4 16h-8L8 24l6-16z';
+  return (
+    <g transform="translate(1062 196) rotate(-9)" className={styles.ombre}>
+      <path d="M-130-34q8 34 44 34h70q28 0 30-34 12-4 18 6-6 40-48 42l4 14h26q10 0 14-10l8 4q-6 16-22 16h-130q-14 0-14-12h16l-6-16q-22-10-22-44z" />
+      <path d="M-120-24q-16-50 26-58 40 0 40 50l-8 24h-50z" />
+      <circle cx="-26" cy="-54" r="15" />
+      <path d="M-46 2q-4-46 20-46t24 46zM-38-62q10-26 34-14l10 14-14-4-4 8z" />
+      <path d={renne} transform="translate(66 -26) scale(.8)" />
+      <path d={renne} transform="translate(160 -34) scale(.8)" />
+      <path d="M-6-34q60 14 90-4t96-4" fill="none" className={styles.ombreTrait} strokeWidth="3" />
+    </g>
+  );
+}
+
+function Noel(): ReactNode {
+  const alea = suite(2512);
+  const flocons = tour(90).map(() => ({ x: rond(alea() * L), y: rond(alea() * H), r: rond(2 + alea() * 5) }));
+  // Guirlande de la cime au bas du grand sapin : une boule tous les pas.
+  const rangs = [
+    { y: -400, l: 60 },
+    { y: -300, l: 100 },
+    { y: -190, l: 150 },
+    { y: -80, l: 190 },
+  ];
+  return (
+    <>
+      <g className={styles.neige}>
+        {flocons.slice(0, 60).map((f, i) => (
+          <circle key={i} cx={f.x} cy={rond(f.y * 0.6)} r={rond(f.r * 0.35)} />
+        ))}
+      </g>
+      {/* Lune */}
+      <circle cx="1090" cy="190" r="190" fill="#ffe9a8" opacity="0.25" />
+      <circle cx="1090" cy="190" r="138" fill="#ffe9a8" />
+      <g fill="#ecca7c">
+        <circle cx="1040" cy="110" r="20" />
+        <circle cx="1150" cy="272" r="26" />
+        <circle cx="1022" cy="262" r="13" />
+        <circle cx="1170" cy="120" r="12" />
+      </g>
+      <Traineau />
+
+      {/* Collines, de la plus lointaine à la plus proche */}
+      <path d="M0 640Q220 500 470 610T940 590 1310 600 1600 540V1000H0z" className={styles.colline} opacity="0.35" />
+      <Sapin x={90} y={650} taille={0.8} />
+      <Sapin x={210} y={612} taille={0.65} />
+      <Sapin x={1230} y={620} taille={0.7} />
+      <Sapin x={1520} y={620} taille={0.9} />
+      <path d="M0 780Q260 640 560 730T1130 720 1600 690V1000H0z" className={styles.colline} opacity="0.6" />
+      <Chalet x={330} y={750} mur="#b5654a" />
+      <Chalet x={1330} y={770} taille={1.15} mur="#a8783f" />
+      <Sapin x={150} y={790} taille={1.15} />
+      <Sapin x={500} y={775} taille={0.8} />
+      <Sapin x={1140} y={780} taille={0.95} />
+      <Sapin x={1530} y={800} taille={1.2} />
+      <path d="M0 900Q330 790 720 860T1240 850 1600 830V1000H0z" className={styles.colline} />
+
+      {/* Grand sapin de la place */}
+      <g transform="translate(800 890)">
+        <path d="M-26-50h52V6h-52z" fill="#8a5a35" />
+        <path d="M0-560l104 142H64l98 126H104l112 130H142l116 132H-258l116-132H-216l112-130H-162L-64-418H-104z" fill="#2f8055" />
+        <path d="M0-560l104 142H64l98 126H104l112 130H142l116 132H60q80-60 20-130 40-90-20-150 20-90-60-220z" fill="#246845" />
+        {rangs.map((g, i) => (
+          <g key={g.y}>
+            <path d={`M${-g.l} ${g.y}Q0 ${g.y + 70} ${g.l} ${g.y - 14}`} fill="none" stroke="#f2c14e" strokeWidth="6" />
+            {tour(3 + i).map((k) => {
+              const t = (k + 0.5) / (3 + i);
+              return (
+                <circle
+                  key={k}
+                  className={(i + k) % 2 ? styles.scintille : undefined}
+                  cx={rond(-g.l + 2 * g.l * t)}
+                  cy={rond(g.y + 140 * t * (1 - t) - 14 * t * t + 16)}
+                  r="14"
+                  fill={BOULES[(i * 2 + k) % BOULES.length]}
+                />
+              );
+            })}
+          </g>
+        ))}
+        <path d={etoile(0, -574, 52)} fill="#ffd54a" stroke="#c98e1c" strokeWidth="6" strokeLinejoin="round" />
+        <Cadeau x={-170} y={16} l={92} h={70} papier="#d2473c" ruban="#ffe9a8" />
+        <Cadeau x={-72} y={30} l={70} h={92} papier="#3f7fae" ruban="#fbf3da" />
+        <Cadeau x={86} y={30} l={104} h={62} papier="#f2c14e" ruban="#b3352b" />
+        <Cadeau x={186} y={14} l={66} h={84} papier="#7a4fa0" ruban="#ffe9a8" />
+      </g>
+
+      {/* Bonhomme de neige */}
+      <g transform="translate(1120 930)">
+        <g className={styles.bonhomme} strokeWidth="5">
+          <circle cy="-46" r="62" />
+          <circle cy="-140" r="44" />
+          <circle cy="-210" r="33" />
+        </g>
+        <path d="M-40-236h80v9h-80zM-26-290h52v56h-52z" fill="#33393f" />
+        <path d="M-26-250h52v12h-52z" fill="#d2473c" />
+        <path d="M-34-184q34 18 68 0v14q-34 18-68 0zM16-172l14 48-18 4-10-46z" fill="#d2473c" />
+        <path d="M0-212l-34 10 34 0z" fill="#ef8b2c" />
+        <g fill="#33393f">
+          <circle cx="-12" cy="-220" r="4.5" />
+          <circle cx="11" cy="-220" r="4.5" />
+          <circle cy="-148" r="5" />
+          <circle cy="-126" r="5" />
+        </g>
+        <path d="M-40-146l-54-36M-78-170l-4-22M40-146l54-40M80-174l20 2" fill="none" stroke="#8a5a35" strokeWidth="7" strokeLinecap="round" />
+      </g>
+
+      {/* Guirlande tendue en haut */}
+      <path d="M0 30Q200 130 400 40T800 40 1200 40 1600 30" fill="none" className={styles.neigeTrait} strokeWidth="4" />
+      {tour(20).map((i) => {
+        const x = 40 + i * 80;
+        const creux = Math.abs(Math.sin((x / 400) * Math.PI));
+        const y = Math.floor(x / 400) % 2 ? 40 - creux * 44 : 36 + creux * 46;
+        return (
+          <g key={i} transform={`translate(${x} ${rond(y)})`} className={i % 2 ? styles.scintille : undefined}>
+            <path d="M-5 0h10v9H-5z" fill="#8d95a1" />
+            <path d="M-8 9h16q6 18-8 32-14-14-8-32z" fill={BOULES[i % BOULES.length]} />
+          </g>
+        );
+      })}
+
+      {/* Neige : deux copies l'une sous l'autre, pour tomber sans saut */}
+      {tour(2).map((plan) => (
+        <g key={plan} className={`${styles.neige} ${styles.tombe}`} style={{ animationDuration: `${26 + plan * 16}s` }}>
+          {[0, -H].map((dy) =>
+            flocons
+              .filter((_, i) => i % 2 === plan)
+              .map((f, i) => <circle key={`${dy}-${i}`} cx={f.x} cy={rond(f.y + dy)} r={plan ? rond(f.r * 0.6) : f.r} />),
+          )}
+        </g>
+      ))}
+    </>
+  );
+}
+
 const MOTIFS: Record<string, () => ReactNode> = {
+  'fond-beta': BetaTesteur,
+  'fond-noel': Noel,
   'fond-relief': Relief,
   'fond-passeport': Passeport,
   'fond-portulan': Portulan,

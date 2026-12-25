@@ -1,8 +1,8 @@
 /**
  * Adversaires de la campagne : pour chaque niveau, un deck (toujours le même pour un niveau donné),
- * une stratégie et parfois des éclairs de départ en plus.
+ * une stratégie et parfois des objets ; ses éclairs sont les mêmes que ceux du joueur.
  * Niveau 1 : 5 Communs faibles et un bot qui joue au hasard. Niveau 50 : le meilleur deck à 25 ⚡ de
- * l'Europe, le bot complet et 3 éclairs d'avance. Le dernier niveau de chaque monde est un boss, plus dur.
+ * l'Europe, le bot complet. Le dernier niveau de chaque monde est un boss, plus dur.
  */
 import { OBJETS_PAR_PARTIE, PAYS, type Pays } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
@@ -17,8 +17,6 @@ export type Adversaire = {
   nom: string;
   deck: Pays[];
   strategie: Strategie;
-  /** Éclairs de départ en plus pour le bot. */
-  eclairs: number;
   /** Objets qu'il emporte au plus (jamais plus que le joueur). */
   objetsMax: number;
   /** Étoiles de ses objets, de 0 à 5. */
@@ -96,12 +94,6 @@ function strategieDuNiveau(niveau: number, boss: boolean): Strategie {
   };
 }
 
-/** Éclairs d'avance du bot : aucun avant le niveau 31, puis 1, 2, enfin 3 au dernier niveau ; +1 pour un boss, sauf le premier. */
-function eclairsDuNiveau(niveau: number, boss: boolean): number {
-  const base = niveau >= 50 ? 3 : niveau >= 41 ? 2 : niveau >= 31 ? 1 : 0;
-  return base + (boss && niveau > NIVEAUX_PAR_MONDE && niveau < NIVEAUX_CAMPAGNE ? 1 : 0);
-}
-
 /** Objets du bot : aucun dans le premier monde (boss compris), 1 dans le deuxième, puis autant que le joueur. */
 const objetsMaxDuNiveau = (niveau: number): number => Math.min(OBJETS_PAR_PARTIE, Math.floor((niveau - 1) / NIVEAUX_PAR_MONDE));
 
@@ -124,7 +116,6 @@ export function adversaireDuNiveau(niveau: number): Adversaire {
     nom: boss ? `Gardien·ne ${monde.nom === 'Amériques' ? 'des Amériques' : `d’${monde.nom}`}` : `Bot niveau ${niveau}`,
     deck: deckDuNiveau(niveau, monde, boss),
     strategie: strategieDuNiveau(niveau, boss),
-    eclairs: eclairsDuNiveau(niveau, boss),
     objetsMax: objetsMaxDuNiveau(niveau),
     etoilesObjets: etoilesObjetsDuNiveau(niveau, boss),
     etoiles: Math.min(5, 1 + Math.floor(progression(niveau) * 5) + (boss ? 1 : 0)),

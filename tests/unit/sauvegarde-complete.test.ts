@@ -117,6 +117,12 @@ async function toutFaire() {
   const cadeau = { id: 'abcdefabcdef', date: new Date().toISOString(), article: 'cadeau-pieces', prix: 0, ouverture: null, pieces: 15_000 };
   store.enregistrer('achats', { ...cadeau, sig: await signer(CLE, 'achat', cadeau) });
   expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 15_000);
+  // Offres gratuites : une seule fois chacune, avec leurs pièces ; le fond uni, gratuit aussi, n'en est pas une.
+  await acheter('fond-noel');
+  await acheter('fond-beta');
+  expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 30_000);
+  await expect(api.demanderAchat('fond-noel')).rejects.toMatchObject({ code: 'possede' });
+  await expect(api.demanderAchat('fond-uni')).rejects.toMatchObject({ code: 'article' });
   await acheter('pack-noel');
   await acheter('pack-nouvel-an');
   await acheter('pack-continent');

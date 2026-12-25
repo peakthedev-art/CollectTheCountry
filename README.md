@@ -86,3 +86,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.4 : objets des bots allégés en début de campagne, 7 éclairs pour le second joueur, animation des étoiles d’objets
 - [x] Version 1.4.5 : objets à 6 % par carte, packs mutés compris, nombre d’exemplaires affiché à l’ouverture
 - [x] Version 1.4.6 : plus de trophées, plus de pièces par victoire contre le bot (de 240 à 470 par carte en vie)
+- [x] Version 1.4.7 : mêmes éclairs pour le joueur et le bot à tous les niveaux, offres gratuites de Noël et des bêta-testeurs (fonds du site, 15 000 pièces)

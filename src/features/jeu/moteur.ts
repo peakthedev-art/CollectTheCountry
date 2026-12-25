@@ -298,20 +298,19 @@ function terminer(partie: Partie, vainqueur: Camp, raison: string): void {
 }
 
 /**
- * `eclairsBot` : éclairs de départ en plus pour le bot (niveaux difficiles de la campagne, joueurs à 1 500 trophées et plus).
+ * Les deux camps commencent avec les mêmes éclairs, quel que soit le niveau (seul BONUS_SECOND les départage).
  * `objets` : objets emportés par chaque camp, et `etoiles` : leurs étoiles.
  */
 export function creerPartie(
   deckJoueur: readonly CarteDeck[],
   deckBot: readonly CarteDeck[],
-  eclairsBot = 0,
   objets: Record<Camp, readonly IdUtilisable[]> = { joueur: [], bot: [] },
   etoiles: Record<Camp, EtoilesObjets> = { joueur: {}, bot: {} },
 ): Partie {
   const cote = (deck: readonly CarteDeck[], camp: Camp): Cote => {
     const bonus = new Set(continentsBonus(deck));
     return {
-    eclairs: ECLAIRS_DEPART + (camp === 'bot' ? eclairsBot : 0),
+    eclairs: ECLAIRS_DEPART,
     main: deck.map((p, i) => versCarte(p, camp, i, bonus.has(p.continent))),
     defenseurs: [],
     attaquants: [],

@@ -294,7 +294,6 @@ function Fiche({
             </li>
           ))}
         </ul>
-        {adversaire.eclairs > 0 && <p>Il commence avec +{adversaire.eclairs} ⚡.</p>}
         <p>
           {adversaire.objetsMax === 0
             ? 'Il n’a aucun objet.'

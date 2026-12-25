@@ -36,7 +36,11 @@ type ArticleSkin = {
 };
 
 /** Fond du site, dessiné par Fond.tsx. */
-type ArticleFond = Omit<ArticleSkin, 'type'> & { type: 'fond' };
+export type ArticleFond = Omit<ArticleSkin, 'type'> & {
+  type: 'fond';
+  /** Offre gratuite du Marché, une fois par joueur : elle disparaît une fois prise (`pieces` : pièces données avec le fond). */
+  offre?: { titre: string; pieces?: number };
+};
 
 /** Offre gratuite de pièces, qui n'est plus proposée. */
 type ArticleCadeau = Omit<ArticleSkin, 'type'> & { type: 'cadeau'; pieces: number };
@@ -173,7 +177,12 @@ export const FONDS: readonly ArticleFond[] = [
   { type: 'fond', id: 'fond-drapeaux', nom: 'Mur de drapeaux', description: 'Des drapeaux du sol au plafond', prix: 6000 },
   { type: 'fond', id: 'fond-constellations', nom: 'Constellations', description: 'Ciel animé et étoile filante', prix: 9000 },
   { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
+  { type: 'fond', id: 'fond-noel', nom: 'Village de Noël', description: 'Sapin, chalets et neige qui tombe', prix: 0, offre: { titre: 'Offre de Noël', pieces: 15_000 } },
+  { type: 'fond', id: 'fond-beta', nom: 'Bêta-testeur', description: 'La chasse aux bugs est ouverte', prix: 0, offre: { titre: 'Offre des bêta-testeurs' } },
 ];
+
+/** Fonds offerts au Marché. */
+export const OFFRES = FONDS.filter((f) => f.offre !== undefined);
 
 /** Offre du 24 décembre 2026, retirée : à garder ici pour les joueurs qui l'ont prise (solde, export). */
 const CADEAU_PIECES: ArticleCadeau = {
@@ -184,6 +193,10 @@ const CADEAU_PIECES: ArticleCadeau = {
   prix: 0,
   pieces: 15_000,
 };
+
+/** Pièces données avec un article gratuit. */
+export const piecesOffertes = (a: Article): number | undefined =>
+  a.type === 'cadeau' ? a.pieces : a.type === 'fond' ? a.offre?.pieces : undefined;
 
 const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...FONDS, CADEAU_PIECES].map((a) => [a.id, a]));
 

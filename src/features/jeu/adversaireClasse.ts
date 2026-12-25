@@ -1,6 +1,6 @@
 /**
  * Bot d'une partie classée, réglé sur les trophées du joueur : nul à 0 (que des Communs parmi les plus faibles, beaucoup
- * d'erreurs, aucun objet), il progresse jusqu'à 2 500, où il est au maximum : les meilleurs decks et des éclairs d'avance.
+ * d'erreurs, aucun objet), il progresse jusqu'à 2 500, où il est au maximum : les meilleurs decks.
  * À partir de 1 000 : budget complet, plus aucune erreur et toujours 2 objets.
  * Ses objets gagnent des étoiles, de 0 (moins de 300 trophées) à 5 (2 250).
  * Il réfléchit aussi de mieux en mieux : réflexes simples, puis son tour (400), la riposte (1 000), à fond (1 750), et encore plus loin (2 500).
@@ -17,8 +17,6 @@ const PLEINE_FORCE = 1000;
 const FORCE_MAX = 2500;
 /** Trophées à partir desquels il calcule son tour, prévoit la riposte, explore à fond, puis plus loin encore. */
 const CALCUL = [400, PLEINE_FORCE, 1750, FORCE_MAX] as const;
-/** Trophées à partir desquels il commence avec 1, 2, puis 3 éclairs d'avance. */
-const ECLAIRS = [1500, 2000, FORCE_MAX] as const;
 /** Aucun objet en dessous. */
 const PREMIERS_OBJETS = 300;
 /** Objets que le bot sait presque toujours placer : les seuls des adversaires forts. */
@@ -27,7 +25,7 @@ const OBJETS_FORTS: readonly IdObjet[] = ['O1', 'O2', 'O3', 'O4', 'O7', 'O9'];
 /** Trophées à partir desquels les objets du bot ont 1, 2… 5 étoiles. */
 const ETOILES = [PREMIERS_OBJETS, 600, PLEINE_FORCE, 1500, 2250] as const;
 
-export type AdversaireClasse = { deck: CarteDeck[]; strategie: Strategie; objets: IdObjet[]; /** Étoiles de ses objets. */ etoilesObjets: number; /** Éclairs de départ en plus. */ eclairs: number };
+export type AdversaireClasse = { deck: CarteDeck[]; strategie: Strategie; objets: IdObjet[]; /** Étoiles de ses objets. */ etoilesObjets: number };
 
 function strategiePour(trophees: number): Strategie {
   const calcul = CALCUL.filter((t) => trophees >= t).length as Strategie['calcul'];
@@ -106,6 +104,5 @@ export function adversaireClasse(trophees: number, alea: () => number = Math.ran
     strategie,
     objets: objetsPour(trophees, strategie, alea),
     etoilesObjets: franchis(ETOILES),
-    eclairs: franchis(ECLAIRS),
   };
 }

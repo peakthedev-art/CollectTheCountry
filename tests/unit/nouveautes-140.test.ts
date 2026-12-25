@@ -27,7 +27,7 @@ const AVANT = '2026-12-24T12:00:00.000Z';
 function enJeu(objet: 'S3' | 'S4'): Partie {
   // Une carte continent d'ailleurs : elle ne renforce pas ces pays.
   const ailleurs = CARTES_CONTINENT.find((c) => ![PAYS[0]!.continent, PAYS[1]!.continent].includes(c.continent))!;
-  const p = creerPartie([PAYS[0]!, PAYS[1]!, ailleurs], [PAYS[2]!, PAYS[3]!], 0, { joueur: [objet], bot: [] });
+  const p = creerPartie([PAYS[0]!, PAYS[1]!, ailleurs], [PAYS[2]!, PAYS[3]!], { joueur: [objet], bot: [] });
   const cote = p.cotes.joueur;
   const [a, b, continent] = cote.main;
   return {
@@ -168,11 +168,9 @@ it('campagne : niveau à 3 étoiles rejoué refusé, anciennes victoires (tarif 
 
 it('objets des bots : de plus en plus d’étoiles', () => {
   expect([0, 300, 600, 1000, 1500, 2250, 5000].map((t) => adversaireClasse(t).etoilesObjets)).toEqual([0, 1, 2, 3, 4, 5, 5]);
-  expect([0, 1000, 1500, 2000, 2500, 5000].map((t) => adversaireClasse(t).eclairs)).toEqual([0, 0, 1, 2, 3, 3]);
   expect([0, 400, 1000, 1750, 2500].map((t) => adversaireClasse(t).strategie.calcul)).toEqual([0, 1, 2, 3, 4]);
   expect([1, 10, 11, 20, 21, 30, 31, 40, 41, 46, 50].map((n) => adversaireDuNiveau(n).etoilesObjets)).toEqual([0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 5]);
   expect([1, 10, 11, 20, 21, 50].map((n) => adversaireDuNiveau(n).objetsMax)).toEqual([0, 0, 1, 1, 2, 2]);
-  expect([10, 20, 50].map((n) => adversaireDuNiveau(n).eclairs)).toEqual([0, 1, 3]);
 });
 
 it('éclairs de départ : 5 pour le premier, 7 pour le second', () => {

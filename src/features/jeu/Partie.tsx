@@ -183,16 +183,15 @@ export function Partie({
   const strategie = campagne?.adversaire.strategie ?? classe?.strategie ?? STRATEGIE_ENTRAINEMENT;
   const [partie, setPartie] = useState<EtatPartie>(() => {
     if (campagne) {
-      const { deck: deckBot, eclairs, objetsMax, etoilesObjets } = campagne.adversaire;
+      const { deck: deckBot, objetsMax, etoilesObjets } = campagne.adversaire;
       return creerPartie(
         deck,
         deckBot,
-        eclairs,
         { joueur: objets, bot: objetsBot(Math.min(objetsMax, objets.reduce((s, o) => s + placesDe(o), 0)), strategie) },
         { joueur: etoiles, bot: etoilesBot(etoilesObjets) },
       );
     }
-    return creerPartie(deck, classe?.deck ?? deckEntrainement(), classe?.eclairs ?? 0, { joueur: objets, bot: classe?.objets ?? [] }, { joueur: etoiles, bot: etoilesBot(classe?.etoilesObjets ?? 0) });
+    return creerPartie(deck, classe?.deck ?? deckEntrainement(), { joueur: objets, bot: classe?.objets ?? [] }, { joueur: etoiles, bot: etoilesBot(classe?.etoilesObjets ?? 0) });
   });
   useSonsCombat(partie);
   const [mode, setMode] = useState<Mode>(null);

@@ -338,8 +338,8 @@ export function PageProbabilites() {
             son tour trop tôt 45 % du temps. Ces chances baissent jusqu’à 0, à 800 et 500 trophées.
           </li>
           <li>
-            <strong>Éclairs d’avance du bot</strong> (contre le bot) : aucun sous 1 500 trophées, puis 1 ; 2 dès 2 000 et 3 dès
-            2 500.
+            <strong>Éclairs</strong> : les mêmes pour vous et pour le bot, à tous les niveaux et à tous les trophées. Seul le joueur
+            qui commence en second en reçoit 2 de plus.
           </li>
           <li>
             <strong>Bot de la campagne</strong> : au niveau 1, il joue un coup au hasard 55 % du temps et finit son tour

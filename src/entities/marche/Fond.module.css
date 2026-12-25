@@ -101,6 +101,32 @@
   --motif: #9c4a35;
 }
 
+[data-fond='fond-beta'][data-fond] {
+  --fond: #14191d;
+  --motif: #9fd6a0;
+}
+
+[data-theme='clair'][data-fond='fond-beta'],
+[data-theme='clair'] [data-fond='fond-beta'] {
+  --fond: #eef2ea;
+  --motif: #2f6b45;
+}
+
+[data-fond='fond-noel'][data-fond] {
+  --fond: #101d33;
+  --motif: #f4f8ff;
+  --neige: #f4f8ff;
+  --colline: #6482ab;
+}
+
+[data-theme='clair'][data-fond='fond-noel'],
+[data-theme='clair'] [data-fond='fond-noel'] {
+  --fond: #e3edf3;
+  --motif: #2d4a63;
+  --neige: #ffffff;
+  --colline: #ffffff;
+}
+
 .fond {
   position: absolute;
   inset: 0;
@@ -172,6 +198,80 @@
   fill: color-mix(in srgb, var(--motif) 14%, var(--fond));
 }
 
+/* Fonds offerts : leurs couleurs sont dans le dessin (à Noël, seule la neige suit le thème). */
+.fond[data-fond='fond-noel'] .scene,
+.fond[data-fond='fond-beta'] .scene {
+  opacity: 0.42;
+}
+
+.neige {
+  fill: var(--neige);
+}
+
+/* Le sol reste sombre la nuit : le texte clair se lit par-dessus. */
+.colline {
+  fill: var(--colline);
+}
+
+.neigeTrait {
+  stroke: var(--neige);
+}
+
+.ombre {
+  fill: #2a2f45;
+}
+
+.ombreTrait {
+  stroke: #2a2f45;
+}
+
+.bonhomme {
+  fill: #ffffff;
+  stroke: #a9bccb;
+}
+
+.tombe {
+  animation: neiger 26s linear infinite;
+}
+
+@keyframes neiger {
+  to {
+    transform: translateY(1000px);
+  }
+}
+
+/* Un bug traverse le bas de l'écran. */
+.promenade {
+  animation: promener 45s linear infinite;
+}
+
+@keyframes promener {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1680px);
+  }
+}
+
+/* Signature debout dans la marge de la page, visible même sur téléphone (marge de 16 px). */
+.fond[data-fond='fond-beta'] {
+  container-type: size;
+}
+
+.signature {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  color: var(--motif);
+  font-size: clamp(10px, 1.6cqw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+}
+
 /* Un tour complet : la carte déroulée (4 rayons de 360) glisse de sa largeur. */
 .rotation {
   animation: tourner 60s linear infinite;
@@ -216,6 +316,8 @@
 @media (prefers-reduced-motion: reduce) {
   .rotation,
   .scintille,
+  .tombe,
+  .promenade,
   .filante {
     animation: none;
   }
