@@ -45,14 +45,14 @@ export async function nouvellePartie({ cle, heure }: Contexte): Promise<Reponse>
   return { ok: true, partie: { ...jeton, sig: await signer(cle, JETON_PARTIE.type, jeton) } };
 }
 
-/** Jeton valide, encore ouvert, et partie sans résultat parmi l'historique envoyé ; `trophees` : ceux d'avant la partie. */
+/** Jeton valide, encore ouvert (`dureeMin` null : sans limite de temps), et partie sans résultat parmi l'historique envoyé ; `trophees` : ceux d'avant la partie. */
 async function partieEnCours(
   { cle, corps, maintenant }: Contexte,
-  dureeMin: number,
+  dureeMin: number | null,
 ): Promise<{ ok: true; jeton: Signe<JetonPartie>; trophees: number } | Refus> {
   const jeton = await lireAuthentique(cle, JETON_PARTIE, corps.partie);
   if (!jeton) return refus(403, 'signature', 'Partie inconnue.');
-  const duree = controlerDuree(jeton.date, maintenant, dureeMin);
+  const duree = dureeMin === null ? null : controlerDuree(jeton.date, maintenant, dureeMin);
   if (duree) return duree;
   const lu = lireHistorique({ victoires: corps.victoires, defaites: corps.defaites });
   if (!lu.ok) return lu;
@@ -98,7 +98,8 @@ export async function enregistrerDefaite(contexte: Contexte): Promise<Reponse> {
   if (!entierEntre(perdues, 0, CARTES_MAX_PARTIE) || !entierEntre(adversesVivantes, 1, CARTES_MAX_PARTIE)) {
     return refus(400, 'requete', 'Résultat de partie invalide.');
   }
-  const partie = await partieEnCours(contexte, 0);
+  // Une défaite compte même tard : hors ligne, elle attend le retour de la connexion.
+  const partie = await partieEnCours(contexte, null);
   if (!partie.ok) return partie;
   const defaite: Defaite = {
     id: identifiantAleatoire(),

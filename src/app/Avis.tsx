@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { textePerteTrophees } from '@/entities/marche/trophees';
-import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
+import { defaiteARenvoyer, solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { copiesIllisibles, sauvegardeIllisible } from '@/entities/joueur/store';
 import { useVersionDepassee } from '@/entities/joueur/miseAJour';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { telecharger } from '@/shared/telecharger';
 import styles from './Mise.module.css';
+
+/** Délai entre deux renvois d'une défaite que la connexion a empêché d'enregistrer. */
+const RENVOI = 10_000;
 
 /** Avis : nouvelle version en ligne, sauvegarde illisible mise de côté, partie laissée en cours comptée comme perdue. */
 export function Avis() {
@@ -14,11 +17,23 @@ export function Avis() {
   const [perte, setPerte] = useState<string | null>(null);
   const [illisibleVue, setIllisibleVue] = useState(false);
 
-  // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite.
+  // Une partie contre le bot laissée en cours (page rechargée ou fermée) compte comme une défaite ;
+  // une défaite que la connexion a empêché d'enregistrer est renvoyée jusqu'à ce qu'elle passe.
   useEffect(() => {
-    void solderPartieAbandonnee().then((r) => {
-      if (r) setPerte(textePerteTrophees(r.trophees, r.avant));
-    });
+    const solder = () =>
+      void solderPartieAbandonnee().then((r) => {
+        if (r) setPerte(textePerteTrophees(r.trophees, r.avant));
+      });
+    const renvoyer = () => {
+      if (defaiteARenvoyer()) solder();
+    };
+    solder();
+    const minuteur = window.setInterval(renvoyer, RENVOI);
+    window.addEventListener('online', renvoyer);
+    return () => {
+      window.clearInterval(minuteur);
+      window.removeEventListener('online', renvoyer);
+    };
   }, []);
 
   const illisible = illisibleVue ? null : sauvegardeIllisible();
@@ -62,7 +77,7 @@ export function Avis() {
       {perte && (
         <div className={styles.alerte} role="status">
           <p>
-            <strong>Partie comptée comme perdue.</strong> Vous avez rechargé ou fermé la page pendant un combat : {perte}.
+            <strong>Défaite enregistrée.</strong> Votre dernier combat a été perdu ou quitté avant la fin : {perte}.
           </p>
           <button type="button" onClick={() => setPerte(null)}>
             Fermer

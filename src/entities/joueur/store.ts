@@ -66,7 +66,8 @@ export type DonneesJoueur = DonneesExportees & {
   guideVu: boolean;
 };
 
-export type PartieEnCours = { jeton: Signe<JetonPartie>; perdues: number; adversesVivantes: number };
+/** `finie` : partie perdue ou abandonnée dont la défaite n'est pas encore enregistrée (connexion coupée). */
+export type PartieEnCours = { jeton: Signe<JetonPartie>; perdues: number; adversesVivantes: number; finie?: true };
 
 export type Decouvertes = { apropos: boolean; decor: boolean; themes: Theme[] };
 
@@ -117,7 +118,9 @@ function lirePartieEnCours(v: unknown): PartieEnCours | null {
   const p = v as Record<string, unknown>;
   const jeton = lireSigne(JETON_PARTIE, p.jeton);
   const entier = (n: unknown) => (Number.isInteger(n) && (n as number) >= 0 ? (n as number) : 0);
-  return jeton ? { jeton, perdues: entier(p.perdues), adversesVivantes: entier(p.adversesVivantes) } : null;
+  return jeton
+    ? { jeton, perdues: entier(p.perdues), adversesVivantes: entier(p.adversesVivantes), ...(p.finie === true && { finie: true as const }) }
+    : null;
 }
 
 function lireDecks(v: unknown): string[][] {
@@ -455,7 +458,8 @@ export function noterPartieEnCours(partie: PartieEnCours): void {
   const identique =
     actuelle?.jeton.id === partie.jeton.id &&
     actuelle.perdues === partie.perdues &&
-    actuelle.adversesVivantes === partie.adversesVivantes;
+    actuelle.adversesVivantes === partie.adversesVivantes &&
+    actuelle.finie === partie.finie;
   if (!identique) modifier({ partieEnCours: partie });
 }
 

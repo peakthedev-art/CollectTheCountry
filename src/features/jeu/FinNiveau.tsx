@@ -32,6 +32,7 @@ export function FinNiveau({
   campagne,
   banque,
   onQuitter,
+  onRetenir,
 }: {
   gagne: boolean;
   raison: string | null;
@@ -41,6 +42,8 @@ export function FinNiveau({
   /** Carte Banque utilisée : pièces doublées à la victoire. */
   banque: boolean;
   onQuitter: () => void;
+  /** Un pack attend d'être ouvert : on ne quitte pas encore. */
+  onRetenir: (retenu: boolean) => void;
 }) {
   const { jeton, dejaFini, adversaire } = campagne;
   const etoiles = etoilesDe(detruites);
@@ -64,7 +67,13 @@ export function FinNiveau({
   ]
     .filter(Boolean)
     .join(' et ');
-  const enAttente = reclamation.etat === 'demande' || reclamation.etat === 'pret';
+  const { enAttente } = reclamation;
+  // Seul un pack retient : des pièces seules n'ont rien à ouvrir.
+  const retenu = enAttente && article !== undefined;
+  useEffect(() => {
+    onRetenir(retenu);
+    return () => onRetenir(false);
+  }, [retenu, onRetenir]);
 
   return (
     <FenetreFin
@@ -72,6 +81,7 @@ export function FinNiveau({
       icone={gagne ? (adversaire.boss ? 'couronne' : 'etoile') : 'eclat'}
       titre={gagne ? `Niveau ${adversaire.niveau} réussi !` : `Niveau ${adversaire.niveau} perdu…`}
       onQuitter={onQuitter}
+      retenu={retenu}
       pack={{
         article: article?.type === 'pack' ? article : undefined,
         tirage: reclamation.pack,
@@ -111,10 +121,11 @@ export function FinNiveau({
               {reclamation.erreur} Cette victoire ne rapporte rien.
             </p>
           )}
-          {reclamation.etat === 'erreur' && (
+          {(reclamation.etat === 'erreur' || reclamation.etat === 'coupure') && (
             <>
               <p className={styles.erreur} role="alert">
                 {reclamation.erreur}
+                {reclamation.etat === 'coupure' && ' Nouvel essai automatique…'}
               </p>
               <button type="button" className={styles.finBouton} onClick={reclamation.reessayer} autoFocus>
                 Réessayer
@@ -144,9 +155,11 @@ export function FinNiveau({
             Réessayer
           </button>
         )}
-        <button type="button" className={styles.quitter} onClick={onQuitter} autoFocus={gagne && !enAttente && !campagne.onSuivant}>
-          Retour à la carte
-        </button>
+        {!retenu && reclamation.etat !== 'ouvert' && (
+          <button type="button" className={styles.quitter} onClick={onQuitter} autoFocus={gagne && !enAttente && !campagne.onSuivant}>
+            Retour à la carte
+          </button>
+        )}
       </div>
     </FenetreFin>
   );

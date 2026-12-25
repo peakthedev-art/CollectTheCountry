@@ -15,6 +15,7 @@ export function FenetreFin({
   icone,
   titre,
   onQuitter,
+  retenu = false,
   pack,
   children,
 }: {
@@ -22,6 +23,8 @@ export function FenetreFin({
   icone: NomIcone;
   titre: string;
   onQuitter: () => void;
+  /** Un pack gagné attend d'être ouvert : ni Échap ni le bouton retour ne ferment la fenêtre. */
+  retenu?: boolean;
   /** Pack à ouvrir par-dessus, une fois ses cartes reçues. */
   pack: { article: ArticlePack | undefined; tirage: PackTire | null; ouvert: boolean };
   children: ReactNode;
@@ -46,7 +49,12 @@ export function FenetreFin({
         aria-labelledby="titre-fin"
         onCancel={(e) => {
           e.preventDefault();
-          onQuitter();
+          if (!retenu) onQuitter();
+        }}
+        onClose={() => {
+          // Android ferme de force au second retour : la fenêtre revient tant que la partie est affichée.
+          const d = dialogue.current;
+          if (d && !d.open) d.showModal();
         }}
       >
         <p className={styles.finIcone} aria-hidden="true">

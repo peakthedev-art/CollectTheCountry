@@ -2,44 +2,58 @@
 import { demanderDefaite, ErreurJeu, type JetonPartie } from './api';
 import { tropheesJoueur } from '@/entities/marche/trophees';
 import { partieActive } from './partieActive';
-import { enregistrer, obtenirDonnees, oublierPartie } from './store';
+import { enregistrer, noterPartieEnCours, obtenirDonnees, oublierPartie } from './store';
 
-/** Parties dont la défaite est déjà envoyée (évite un double envoi). */
-const defaitesEnvoyees = new Set<string>();
+/** Envois en cours ou réussis, par partie : jamais deux demandes pour la même. */
+const envois = new Map<string, Promise<boolean>>();
+
+/** Refus définitifs du serveur : renvoyer la défaite donnerait la même réponse. */
+const REFUS_DEFINITIFS = new Set(['deja', 'expiree', 'signature', 'requete']);
 
 /**
- * Défaite signée par le serveur puis enregistrée : trophées perdus. La partie n'est plus « en cours ».
- * `false` si l'envoi échoue ; il pourra être retenté.
+ * Défaite signée par le serveur puis enregistrée : trophées perdus. Elle est d'abord notée dans le navigateur :
+ * si l'envoi échoue (`false`), elle y reste et sera renvoyée, même après un rechargement.
  */
-export async function envoyerDefaite(jeton: JetonPartie, perdues: number, adversesVivantes: number): Promise<boolean> {
-  if (defaitesEnvoyees.has(jeton.id)) return true;
-  defaitesEnvoyees.add(jeton.id);
+export function envoyerDefaite(jeton: JetonPartie, perdues: number, adversesVivantes: number): Promise<boolean> {
+  const deja = envois.get(jeton.id);
+  if (deja) return deja;
+  noterPartieEnCours({ jeton, perdues, adversesVivantes, finie: true });
+  const envoi = envoyer(jeton, perdues, adversesVivantes);
+  envois.set(jeton.id, envoi);
+  return envoi;
+}
+
+async function envoyer(jeton: JetonPartie, perdues: number, adversesVivantes: number): Promise<boolean> {
   try {
     const { defaite } = await demanderDefaite(jeton, { perdues, adversesVivantes });
     enregistrer('defaites', defaite);
-    oublierPartie(jeton.id);
-    return true;
   } catch (e) {
-    // Déjà enregistrée, ou jeton trop ancien pour compter : rien à refaire.
-    const deja = e instanceof ErreurJeu && (e.code === 'deja' || e.code === 'expiree');
-    if (deja) {
-      oublierPartie(jeton.id);
-    } else {
-      defaitesEnvoyees.delete(jeton.id);
+    if (!(e instanceof ErreurJeu && REFUS_DEFINITIFS.has(e.code))) {
+      envois.delete(jeton.id);
+      return false;
     }
-    return deja;
   }
+  oublierPartie(jeton.id);
+  return true;
+}
+
+/** Une défaite attend-elle d'être renvoyée ? */
+export function defaiteARenvoyer(): boolean {
+  const { partieEnCours } = obtenirDonnees();
+  return partieEnCours?.finie === true && !envois.has(partieEnCours.jeton.id);
 }
 
 /**
- * Partie laissée en cours (page rechargée ou fermée) : comptée comme une défaite au retour, sauf si un autre
- * onglet est en train de la jouer. Renvoie les trophées perdus et ceux d'avant, pour prévenir le joueur.
+ * Partie perdue mais pas encore enregistrée, ou laissée en cours (page rechargée ou fermée) : comptée comme une
+ * défaite, sauf si un autre onglet est en train de la jouer. Renvoie les trophées perdus et ceux d'avant, pour
+ * prévenir le joueur.
  */
 export async function solderPartieAbandonnee(): Promise<{ trophees: number; avant: number } | null> {
-  if (!obtenirDonnees().partieEnCours || (await partieActive())) return null;
+  const laissee = obtenirDonnees().partieEnCours;
+  if (!laissee || (!laissee.finie && (await partieActive()))) return null;
   // Relue après l'attente : l'autre onglet a pu la finir entre-temps.
   const { partieEnCours, victoires, defaites } = obtenirDonnees();
-  if (!partieEnCours || defaitesEnvoyees.has(partieEnCours.jeton.id)) return null;
+  if (!partieEnCours) return null;
   const { jeton, perdues, adversesVivantes } = partieEnCours;
   const avant = tropheesJoueur(victoires, defaites);
   await envoyerDefaite(jeton, perdues, adversesVivantes);

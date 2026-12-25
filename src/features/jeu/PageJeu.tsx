@@ -11,7 +11,7 @@ import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { partieActive } from '@/entities/joueur/partieActive';
-import { textePerteTrophees } from '@/entities/marche/trophees';
+import { textePerteTrophees, tropheesDefaite } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import {
@@ -37,7 +37,7 @@ const nouveauNumero = () => Date.now();
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis, ameliorations } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis, ameliorations, partieEnCours } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
@@ -147,7 +147,9 @@ export function PageJeu() {
     } else {
       const perte = await solderPartieAbandonnee();
       if (perte) {
-        refusLancement = `Votre partie précédente, interrompue, a été comptée comme perdue : ${textePerteTrophees(perte.trophees, perte.avant)}. Vous pouvez relancer.`;
+        refusLancement = `Votre partie précédente a été comptée comme perdue : ${textePerteTrophees(perte.trophees, perte.avant)}. Vous pouvez relancer.`;
+      } else if (obtenirDonnees().partieEnCours) {
+        refusLancement = 'Votre dernière défaite n’est pas encore enregistrée : retrouvez une connexion, puis réessayez.';
       }
     }
     setEmpechement(refusLancement);
@@ -209,6 +211,12 @@ export function PageJeu() {
           <p className={styles.tropheesTotal}>
             <Icone nom="trophee" /> {nombre(trophees)} {trophees > 1 ? 'trophées' : 'trophée'}
           </p>
+          {partieEnCours?.finie && (
+            <p className={styles.ligue} role="status">
+              Défaite en attente de connexion :{' '}
+              {textePerteTrophees(tropheesDefaite(partieEnCours.perdues, partieEnCours.adversesVivantes), trophees)}
+            </p>
+          )}
           <p className={styles.ligue}>
             Vos adversaires : <strong>{ligue.nom}</strong>. {ligue.adversaires}
           </p>

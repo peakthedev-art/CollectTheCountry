@@ -35,6 +35,7 @@ export function FinDePartie({
   adversesVivantes,
   banque,
   onQuitter,
+  onRetenir,
 }: {
   gagne: boolean;
   raison: string | null;
@@ -51,6 +52,8 @@ export function FinDePartie({
   /** Carte Banque utilisée : pièces doublées à la victoire. */
   banque: boolean;
   onQuitter: () => void;
+  /** Un pack attend d'être ouvert : on ne quitte pas encore. */
+  onRetenir: (retenu: boolean) => void;
 }) {
   const trophees = gagne ? tropheesVictoire(battues, survivantes) : tropheesDefaite(perdues, adversesVivantes);
   const recompense = useRecompense(gagne && jeton ? jeton.id : null, async () => {
@@ -64,7 +67,12 @@ export function FinDePartie({
   const pieces = survivantes * piecesParSurvivante(tropheesAvant) * (banque ? FOIS_BANQUE : 1);
   const { victoires, defaites, route } = useJoueur();
   const aRecuperer = paliersARecuperer(recordTrophees(victoires, defaites), route).length;
-  const enAttente = recompense.etat === 'demande' || recompense.etat === 'pret';
+  const { enAttente } = recompense;
+  const enregistree = defaite === 'ok' || (jeton !== null && defaites.some((d) => d.partie === jeton.id));
+  useEffect(() => {
+    onRetenir(enAttente);
+    return () => onRetenir(false);
+  }, [enAttente, onRetenir]);
 
   useEffect(() => {
     if (gagne || !jeton) return;
@@ -83,6 +91,7 @@ export function FinDePartie({
       icone={gagne ? 'trophee' : 'eclat'}
       titre={gagne ? 'Victoire !' : 'Défaite…'}
       onQuitter={onQuitter}
+      retenu={enAttente}
       pack={{
         article: ARTICLE_VICTOIRE?.type === 'pack' ? ARTICLE_VICTOIRE : undefined,
         tirage: recompense.pack,
@@ -120,10 +129,11 @@ export function FinDePartie({
               {recompense.erreur} Cette victoire ne rapporte rien.
             </p>
           )}
-          {recompense.etat === 'erreur' && (
+          {(recompense.etat === 'erreur' || recompense.etat === 'coupure') && (
             <>
               <p className={styles.erreur} role="alert">
                 {recompense.erreur}
+                {recompense.etat === 'coupure' && ' Nouvel essai automatique…'}
               </p>
               <button type="button" className={styles.finBouton} onClick={recompense.reessayer} autoFocus>
                 Réessayer
@@ -135,14 +145,16 @@ export function FinDePartie({
       {!gagne && jeton && (
         <p className={styles.perte}>
           <strong><Icone nom="trophee" /> {textePerteTrophees(trophees, tropheesAvant)}</strong>
-          {defaite === 'envoi' && ' · enregistrement…'}
-          {defaite === 'erreur' && ' · connexion impossible, non enregistrée'}
+          {!enregistree && defaite === 'envoi' && ' · enregistrement…'}
+          {!enregistree && defaite === 'erreur' && ' · connexion impossible, retirés dès son retour'}
         </p>
       )}
       {gagne && !jeton && <p className={styles.cadeau}>Partie lancée hors ligne : pas de récompense pour cette victoire.</p>}
-      <button type="button" className={enAttente ? styles.quitter : styles.finBouton} onClick={onQuitter} autoFocus={!enAttente}>
-        Retour au menu
-      </button>
+      {!enAttente && recompense.etat !== 'ouvert' && (
+        <button type="button" className={styles.finBouton} onClick={onQuitter} autoFocus>
+          Retour au menu
+        </button>
+      )}
     </FenetreFin>
   );
 }

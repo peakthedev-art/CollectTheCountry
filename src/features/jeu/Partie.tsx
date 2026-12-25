@@ -229,22 +229,28 @@ export function Partie({
   useEffect(() => {
     if (!jeton || campagne) return;
     if (classeeEnCours) noterPartieEnCours({ jeton, perdues, adversesVivantes });
-    else oublierPartie(jeton.id);
-  }, [jeton, campagne, classeeEnCours, perdues, adversesVivantes]);
+    // Perdue, elle reste notée jusqu'à l'enregistrement de la défaite.
+    else if (partie.vainqueur === 'joueur') oublierPartie(jeton.id);
+  }, [jeton, campagne, classeeEnCours, partie.vainqueur, perdues, adversesVivantes]);
   // Les autres onglets savent qu'elle se joue ici : ils ne la comptent pas comme abandonnée.
   useEffect(() => {
     if (!classeeEnCours) return;
     return tenirPartieActive();
   }, [classeeEnCours]);
+  /** Pack de fin de partie pas encore ouvert : on reste jusque-là. */
+  const [retenu, setRetenu] = useState(false);
   useEffect(() => {
-    if (!classeeEnCours) return;
+    if (!classeeEnCours && !retenu) return;
     const prevenir = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', prevenir);
     return () => {
       window.removeEventListener('beforeunload', prevenir);
     };
-  }, [classeeEnCours]);
-  const navigation = useBlocker(classeeEnCours);
+  }, [classeeEnCours, retenu]);
+  const navigation = useBlocker(classeeEnCours || retenu);
+  useEffect(() => {
+    if (!classeeEnCours && navigation.state === 'blocked') navigation.reset();
+  }, [classeeEnCours, navigation]);
   // La partie s'affiche en plein écran : la page derrière ne défile pas.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -973,7 +979,7 @@ export function Partie({
         <AideCombat partie={partie} adversaire={campagne ? campagne.adversaire.nom : 'Le bot'} onFermer={() => setAide(false)} />
       )}
 
-      {(abandon || navigation.state === 'blocked') && (
+      {(abandon || navigation.state === 'blocked') && classeeEnCours && (
         <Confirmation
           titre="Quitter la partie ?"
           libelleConfirmer="Quitter et perdre"
@@ -1016,6 +1022,7 @@ export function Partie({
           campagne={campagne}
           banque={partie.cotes.joueur.banque}
           onQuitter={onQuitter}
+          onRetenir={setRetenu}
         />
       )}
       {partie.vainqueur && entrainement && (
@@ -1032,6 +1039,7 @@ export function Partie({
           adversesVivantes={survivantes(partie.cotes.bot)}
           banque={partie.cotes.joueur.banque}
           onQuitter={onQuitter}
+          onRetenir={setRetenu}
         />
       )}
     </div>
