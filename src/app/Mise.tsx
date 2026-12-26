@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { noterPage } from '@/entities/joueur/chemin';
+import { SkinCartes } from '@/entities/pays';
 import { preparerSons } from '@/shared/sons';
 import { VERSION } from '@/shared/version';
 import { Avis } from './Avis';
@@ -8,6 +9,7 @@ import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
 import { useMiseAJour } from './useMiseAJour';
 import { useFond } from './useFond';
+import { useSkinCartes } from './useSkinCartes';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
 
@@ -19,6 +21,7 @@ const Fond = lazy(() => import('@/entities/marche/Fond').then((m) => ({ default:
 export function Mise() {
   useTheme();
   const fond = useFond();
+  const skinCartes = useSkinCartes();
   useReferencement();
   useMiseAJour();
   const { pathname } = useLocation();
@@ -43,7 +46,9 @@ export function Mise() {
       <EnTete />
       <main id="contenu" className={styles.contenu} tabIndex={-1}>
         <Avis />
-        <Outlet />
+        <SkinCartes value={skinCartes}>
+          <Outlet />
+        </SkinCartes>
       </main>
       <footer className={styles.pied}>
         <Link to="/a-propos">À propos, sources et licences</Link>

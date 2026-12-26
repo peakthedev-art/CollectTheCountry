@@ -23,6 +23,7 @@ import {
   peutPoser,
   peutRevivre,
   peutSoigner,
+  sansBonus,
   surPlateau,
   type CarteEnJeu,
   type CiblesObjet,
@@ -128,8 +129,9 @@ function objetUtile(partie: Partie): ActionBot | null {
         return total(cote.cimetiere) > total(cote.main) + 100 ? {} : null;
       case 'O7': {
         const mienne = meilleure(surPlateau(cote), (x) => -force(x));
-        const sienne = meilleure(surPlateau(adverse), force);
-        return mienne && sienne && force(sienne) >= force(mienne) + 100 ? { carte: mienne.uid, autre: sienne.uid } : null;
+        const prise = (x: CarteEnJeu) => sansBonus(x).pouvoir + sansBonus(x).defense;
+        const sienne = meilleure(surPlateau(adverse), prise);
+        return mienne && sienne && prise(sienne) >= force(mienne) + 100 ? { carte: mienne.uid, autre: sienne.uid } : null;
       }
       case 'O8':
         return pouvoirTotal(adverse.attaquants) >= pouvoirTotal(adverse.defenseurs) + 60 ? {} : null;

@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useContext, type CSSProperties } from 'react';
 import { RARETES, nomRarete, rareteDe, SCORE_MAX, scoresCombat } from './rarete';
+import { SkinCartes } from './skinCartes';
 import type { Pays } from './types';
 import styles from './CartePays.module.css';
 
@@ -17,6 +18,7 @@ type Props = {
  * fond, ornements, gemmes (1 à 5) et reflet ; le nom de la rareté reste écrit.
  */
 export function CartePays({ pays, badge, className, onSelection }: Props) {
+  const skin = useContext(SkinCartes);
   const rarete = rareteDe(pays.pouvoir, pays.defense);
   const { pouvoir, defense } = scoresCombat(pays);
   const rang = RARETES.findIndex((r) => r.id === rarete) + 1;
@@ -24,6 +26,7 @@ export function CartePays({ pays, badge, className, onSelection }: Props) {
     <article
       className={[styles.carte, className].filter(Boolean).join(' ')}
       data-rarete={rarete}
+      data-skin={skin ?? undefined}
       data-cliquable={onSelection ? 'true' : undefined}
       aria-label={`${pays.nom}, carte ${pays.id}, ${nomRarete(rarete)}`}
     >

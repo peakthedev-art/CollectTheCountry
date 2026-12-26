@@ -15,6 +15,8 @@ export type Preferences = {
   albumVu: string | null;
   decouvertes: { apropos: boolean; decor: boolean; themes: ('sombre' | 'clair')[] };
   guideVu: boolean;
+  /** Skin de cartes ; absent des fichiers d'avant la version 12. */
+  skinCarte?: string | null;
 };
 
 /** Nombre de decks et de cartes par deck pour jouer. */
@@ -46,6 +48,7 @@ export function lirePreferences(v: unknown): Preferences | null {
     typeof p.sons !== 'boolean' ||
     (p.albumVu !== null && !instant(p.albumVu)) ||
     typeof p.guideVu !== 'boolean' ||
+    (p.skinCarte !== undefined && !idOuNull(p.skinCarte)) ||
     typeof d !== 'object' ||
     d === null ||
     typeof d.apropos !== 'boolean' ||
@@ -69,5 +72,6 @@ export function lirePreferences(v: unknown): Preferences | null {
       themes: (['sombre', 'clair'] as const).filter((t) => themes.includes(t)),
     },
     guideVu: p.guideVu,
+    ...(p.skinCarte !== undefined && { skinCarte: p.skinCarte as string | null }),
   };
 }

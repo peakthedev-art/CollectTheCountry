@@ -244,9 +244,8 @@ export function PageProbabilites() {
             {pourcent(1 / CARTES_CONTINENT.length)}. Il ne mute pas.
           </li>
           <li>
-            <strong>Pack Nouvel An</strong> et <strong>Pack de Noël</strong> : 2 pièces différentes de leur puzzle (49 et 25
-            pièces), toutes avec la même chance ; il faut environ 109 et 47 packs en moyenne pour les terminer. Ils ne mutent
-            pas et ne contiennent aucune carte.
+            <strong>Pack Nouvel An</strong> : 2 pièces différentes de son puzzle (49 pièces), toutes avec la même chance ; il
+            faut environ 109 packs en moyenne pour le terminer. Il ne mute pas et ne contient aucune carte.
           </li>
           <li>
             <strong>Packs de succès et de la route des trophées</strong> (Mega pack Epic, 2 Packs Mythique…) : rareté imposée, aucune mutation.

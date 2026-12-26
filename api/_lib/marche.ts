@@ -19,8 +19,8 @@ const dejaPris = (h: Historique): Set<string> =>
 export async function acheter(contexte: Contexte): Promise<Reponse> {
   const { cle, corps, heure } = contexte;
   const article = typeof corps.article === 'string' ? articleParId(corps.article) : undefined;
-  const offert = article?.type === 'fond' && article.offre !== undefined;
-  if (!article || (article.prix <= 0 && !offert)) return refus(400, 'article', 'Article inconnu.');
+  if (!article || article.prix <= 0) return refus(400, 'article', 'Article inconnu.');
+  if (article.type === 'pack' && article.retire) return refus(400, 'article', 'Cet article n’est plus en vente.');
   const lu = lireHistorique(corps);
   if (!lu.ok) return lu;
   if (article.type !== 'pack' && dejaPris(lu.historique).has(article.id)) {

@@ -54,7 +54,7 @@ export function paysPossedes(ouvertures: readonly OuvertureSignee[]): Set<string
 /** Pièces du joueur, calculées comme le serveur les calcule. */
 export const soldePieces = (historique: Historique): number => solde(historique);
 
-/** Décorations de pack et fonds du site possédés : celui par défaut et ceux achetés. */
+/** Décorations de pack, skins de cartes et fonds du site possédés : celui par défaut et ceux achetés. */
 export function skinsPossedes(achats: readonly AchatSigne[], skinDefaut: string): Set<string> {
   return new Set([skinDefaut, ...achats.filter((a) => a.ouverture === null).map((a) => a.article)]);
 }

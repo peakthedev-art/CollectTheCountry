@@ -49,6 +49,8 @@ export type DonneesJoueur = DonneesExportees & {
   skinPack: string | null;
   /** Fond du site choisi. */
   fondSite: string | null;
+  /** Skin choisi pour les cartes. */
+  skinCarte: string | null;
   /** 3 decks de 5 cartes (identifiants) pour jouer, et celui utilisé. */
   decks: string[][];
   deckActif: number;
@@ -87,6 +89,7 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   quetes: [],
   skinPack: null,
   fondSite: null,
+  skinCarte: null,
   decks: [[], [], []],
   deckActif: 0,
   objetsChoisis: [],
@@ -164,6 +167,7 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       quetes: lisibles(QUETE, brut.quetes),
       skinPack: typeof brut.skinPack === 'string' ? brut.skinPack : null,
       fondSite: typeof brut.fondSite === 'string' ? brut.fondSite : null,
+      skinCarte: typeof brut.skinCarte === 'string' ? brut.skinCarte : null,
       decks: lireDecks(brut.decks),
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
       objetsChoisis: lireObjets(brut.objetsChoisis),
@@ -447,6 +451,8 @@ export const choisirSkinPack = (skin: string): void => modifier({ skinPack: skin
 
 export const choisirFondSite = (fond: string): void => modifier({ fondSite: fond });
 
+export const choisirSkinCarte = (skin: string): void => modifier({ skinCarte: skin });
+
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
 export function marquerAlbumVu(date: string | null): void {
   if (relire().albumVu !== date) modifier({ albumVu: date });
@@ -499,8 +505,8 @@ export function curiosites(d: DonneesJoueur = obtenirDonnees()): { prenom: boole
 
 /** Préférences et progression annexe, telles qu'elles s'exportent. */
 export function preferencesDe(d: DonneesJoueur = obtenirDonnees()): Preferences {
-  const { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu } = d;
-  return { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu };
+  const { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte } = d;
+  return { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte };
 }
 
 /**
@@ -525,6 +531,8 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
   ecrireDonnees({
     ...DONNEES_INITIALES,
     ...p,
+    // Fichier d'avant les skins de cartes : celui d'ici reste, si le fichier contient son achat.
+    skinCarte: p.skinCarte === undefined ? achete(ici.skinCarte) : p.skinCarte,
     objetsChoisis: lireObjets(p.objetsChoisis),
     profil: { prenom: d.profil.prenom, theme: d.profil.theme },
     packs: d.packs,

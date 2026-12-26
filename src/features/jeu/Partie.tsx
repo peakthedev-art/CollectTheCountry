@@ -357,13 +357,13 @@ export function Partie({
           const morte = partie.cotes[camp].cimetiere.find((c) => c.uid === e.uid);
           if (!morte) return null;
           const effet = { id: coup.id, type: 'attaque' as const, valeur: e.valeur };
-          return <CarteCombat key={`fantome-${coup.id}-${e.uid}`} carte={morte} anim="detruite" effet={effet} />;
+          return <CarteCombat key={`fantome-${coup.id}-${e.uid}`} carte={morte} habillee={camp === 'joueur'} anim="detruite" effet={effet} />;
         });
     }
     if (!coup || coup.type !== 'attaque' || !coup.detruite || coup.camp === camp || coup.zone !== role) return null;
     const carte = partie.cotes[camp].cimetiere.find((c) => c.uid === coup.cible);
     if (!carte) return null;
-    return <CarteCombat key={`fantome-${coup.id}`} carte={carte} anim="detruite" effet={{ id: coup.id, type: 'attaque', valeur: coup.valeur }} />;
+    return <CarteCombat key={`fantome-${coup.id}`} carte={carte} habillee={camp === 'joueur'} anim="detruite" effet={{ id: coup.id, type: 'attaque', valeur: coup.valeur }} />;
   }
 
   /** Pourquoi « Attaquer » est grisé (null : on peut attaquer). */
@@ -470,6 +470,7 @@ export function Partie({
       <CarteCombat
         key={a ? `${c.uid}-${a.id}` : c.uid}
         carte={c}
+        habillee
         anim={a?.anim ?? (enPlacement && zone !== 'main' ? 'pose' : undefined)}
         ciblable={viseeParBot(c.uid)}
         cout={zone === 'main' ? coutDePose(vrai, c) : undefined}

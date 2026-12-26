@@ -44,7 +44,8 @@ const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: num
   { cle: 'ameliorations', forme: AMELIORATION as Forme<never>, depuis: 11 },
   { cle: 'quetes', forme: QUETE as Forme<never>, depuis: 11 },
 ];
-export const VERSION_FICHIER = 11;
+/** 12 : skin de cartes dans les préférences. */
+export const VERSION_FICHIER = 12;
 /** 9 : preferences (decks, objets, décorations, son, progression annexe) et origine des tirages dans packs. */
 const VERSION_PREFERENCES = 9;
 

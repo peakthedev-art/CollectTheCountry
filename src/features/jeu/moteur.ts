@@ -648,6 +648,13 @@ export const forceObjet = (cote: Pick<Cote, 'etoiles'>, id: IdObjet): number => 
 /** Part de sa défense maximale avec laquelle une carte revient (au moins 1 point). */
 const defenseRendue = (max: number, pourcent: number): number => Math.max(1, Math.round((max * pourcent) / 100));
 
+/** Ce que Libre échange prend vraiment : la carte sans les bonus de ses objets ni le renfort de son continent. */
+export const sansBonus = (c: CarteEnJeu): Pick<CarteEnJeu, 'pouvoir' | 'defense' | 'defenseMax'> => ({
+  pouvoir: c.pouvoirBase,
+  defense: Math.min(c.defense, c.defenseBase),
+  defenseMax: c.defenseBase,
+});
+
 /** Nombre de cartes à choisir avant qu'un objet agisse. */
 export const CARTES_A_CHOISIR: Record<IdUtilisable, 0 | 1 | 2> = { O1: 1, O2: 1, O3: 1, O4: 0, O5: 2, O6: 0, O7: 2, O8: 0, O9: 1, S1: 0, S2: 0, S3: 0, S4: 0 };
 
@@ -696,8 +703,10 @@ export function apercuObjet(partie: Partie, objet: IdUtilisable, carte: CarteEnJ
       return soignee ? { avant, apres: Math.max(0, avant - deplaces(soignee)), max } : null;
     }
     case 'O7':
-      // Seule la carte adverse, en arrivant, perd de la défense.
-      return premiere === null ? null : { avant, apres: defenseRendue(avant, forceObjet(joueur, 'O7')), max };
+      // Seule la carte adverse, en arrivant, perd ses bonus et de la défense.
+      return premiere === null
+        ? null
+        : { avant, apres: defenseRendue(sansBonus(carte).defense, forceObjet(joueur, 'O7')), max: carte.defenseBase };
     case 'O9':
       return { avant, apres: defenseRendue(max, forceObjet(joueur, 'O9')), max };
     default:
@@ -841,6 +850,8 @@ export function utiliserObjet(partie: Partie, camp: Camp, objet: IdUtilisable, c
       // Chaque carte prend la place exacte de l'autre.
       remplacer(cote, mienne.uid, sienne);
       remplacer(adverse, sienne.uid, mienne);
+      // Elle arrive sans ses bonus ; ajusterRenforts lui rend celui du continent si son nouveau camp a la carte.
+      Object.assign(sienne, sansBonus(sienne), { renfort: null });
       sienne.defense = defenseRendue(sienne.defense, forceObjet(cote, 'O7'));
       effet(camp, sienne.uid, 'pose');
       effet(campAdverse, mienne.uid, 'pose');

@@ -17,6 +17,9 @@ export function paysParId(id: string): Pays | undefined {
   return parId.get(id);
 }
 
+/** Pays montré sur les aperçus de skins de cartes. */
+export const PAYS_APERCU: Pays = PAYS.find((p) => p.code === 'fr') ?? PAYS[0]!;
+
 /** Les 6 cartes continent (moyennes des pays de chaque continent). */
 export const CARTES_CONTINENT: readonly CarteContinent[] = construireCartesContinent(PAYS);
 const continentParId = new Map(CARTES_CONTINENT.map((c) => [c.id, c]));
@@ -64,6 +67,8 @@ export function prixCarte(c: Carte): number {
 export { CONTINENTS, type Continent, type Pays } from './types';
 export { COUT_ECLAIRS, DEFENSE_MIN, scoresCombat, rareteDe, RARETES, nomRarete, SCORE_MAX, SCORE_MAX_ULTIME, type Rarete } from './rarete';
 export { CartePays } from './CartePays';
+export { SkinCartes } from './skinCartes';
+export { ApercuSkinCarte } from './ApercuSkinCarte';
 export { prixDe, pourcentageScores, TRANCHES_PRIX } from './prix';
 export {
   CHANCES_CHANCEUX,

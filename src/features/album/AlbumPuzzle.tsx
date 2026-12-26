@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { nombre, pluriel } from '@/shared/format';
 import { useMediaQuery } from '@/shared/useMediaQuery';
+import { puzzleEnVente } from '@/entities/marche';
 import { CarteJeu, piecesDe, PlateauPuzzle, puzzleParId, PUZZLES, specialeParId, type Carte, type Puzzle } from '@/entities/pays';
 import { paysPossedes, possessions } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
@@ -164,9 +165,13 @@ function Recompense({
           {nombre(doublons)} en double, à recycler dans <Link to="/cartes">Mes cartes</Link>.
         </p>
       )}
-      <Link to={termine ? '/jouer' : '/marche'} className={styles.bouton}>
-        {termine ? 'L’emporter en combat' : 'Trouver des pièces au Marché'}
-      </Link>
+      {termine || puzzleEnVente(puzzle.id) ? (
+        <Link to={termine ? '/jouer' : '/marche'} className={styles.bouton}>
+          {termine ? 'L’emporter en combat' : 'Trouver des pièces au Marché'}
+        </Link>
+      ) : (
+        <p className={styles.note}>Évènement terminé : ses packs ne sont plus en vente.</p>
+      )}
     </section>
   );
 }

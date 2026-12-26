@@ -25,6 +25,8 @@ export type ArticlePack = {
   puzzle?: string;
   /** Pack chanceux (meilleures chances, sans objet ni mutation) ou pack d'objets (que des objets). */
   genre?: GenrePack;
+  /** Plus en vente : gardé pour ceux qui l'ont acheté (historique, export). */
+  retire?: true;
   /** Anciens prix, encore acceptés pour les achats déjà faits. */
   anciensPrix?: readonly number[];
   /** Anciens nombres de cartes, encore acceptés pour les packs déjà ouverts. */
@@ -42,14 +44,19 @@ type ArticleSkin = {
 /** Fond du site, dessiné par Fond.tsx. */
 export type ArticleFond = Omit<ArticleSkin, 'type'> & {
   type: 'fond';
-  /** Offre gratuite du Marché, une fois par joueur : elle disparaît une fois prise (`pieces` : pièces données avec le fond). */
-  offre?: { titre: string; pieces?: number };
+  /** Offre gratuite passée : plus proposée, mais toujours à ceux qui l'ont prise. */
+  retire?: true;
+  /** Pièces données avec le fond. */
+  pieces?: number;
 };
+
+/** Skin de cartes : change l'habillage des cartes de pays, partout où le joueur voit les siennes. */
+type ArticleSkinCarte = Omit<ArticleSkin, 'type'> & { type: 'skin-carte' };
 
 /** Offre gratuite de pièces, qui n'est plus proposée. */
 type ArticleCadeau = Omit<ArticleSkin, 'type'> & { type: 'cadeau'; pieces: number };
 
-export type Article = ArticlePack | ArticleSkin | ArticleFond | ArticleCadeau;
+export type Article = ArticlePack | ArticleSkin | ArticleSkinCarte | ArticleFond | ArticleCadeau;
 
 /** Super pack de rareté : 5 cartes, prix du pack de 3 au prorata (arrondi à la centaine). */
 const CARTES_SUPER = 5;
@@ -127,8 +134,8 @@ export const PACK_CONTINENT: ArticlePack = {
   continent: true,
 };
 
-/** Pack évènement : des pièces du puzzle de Noël, toutes différentes dans un même pack. */
-export const PACK_NOEL: ArticlePack = {
+/** Pack évènement de Noël 2026, plus en vente : des pièces de son puzzle, toutes différentes dans un même pack. */
+const PACK_NOEL: ArticlePack = {
   type: 'pack',
   id: 'pack-noel',
   nom: 'Pack de Noël',
@@ -138,6 +145,7 @@ export const PACK_NOEL: ArticlePack = {
   anciennesTailles: [5],
   rarete: null,
   puzzle: 'noel',
+  retire: true,
 };
 
 /** Pack évènement : des pièces du puzzle du Nouvel An. */
@@ -151,6 +159,9 @@ export const PACK_NOUVEL_AN: ArticlePack = {
   rarete: null,
   puzzle: 'nouvel-an',
 };
+
+/** Puzzles dont le pack est en vente. */
+export const puzzleEnVente = (id: string): boolean => PACKS_MARCHE.some((p) => p.puzzle === id && !p.retire);
 
 const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
@@ -191,6 +202,17 @@ export const SKINS: readonly ArticleSkin[] = [
   { type: 'skin', id: 'galaxie', nom: 'Galaxie', description: 'Ciel étoilé et nébuleuse', prix: 10000 },
 ];
 
+/** Habillage normal des cartes, toujours possédé. */
+export const SKIN_CARTE_DEFAUT = 'cartes-classique';
+
+/** Skins de cartes : la couleur, les gemmes et le nom de la rareté restent visibles sur chacun. */
+export const SKINS_CARTES: readonly ArticleSkinCarte[] = [
+  { type: 'skin-carte', id: SKIN_CARTE_DEFAUT, nom: 'Classique', description: 'L’habillage d’origine', prix: 0 },
+  { type: 'skin-carte', id: 'cartes-parchemin', nom: 'Parchemin', description: 'Vieux papier et encre brune', prix: 15_000 },
+  { type: 'skin-carte', id: 'cartes-vitrail', nom: 'Vitrail', description: 'Verre coloré et plomb', prix: 15_000 },
+  { type: 'skin-carte', id: 'cartes-neon', nom: 'Néon', description: 'Tubes lumineux dans la nuit', prix: 15_000 },
+];
+
 /** Fond uni du thème, toujours possédé. */
 export const FOND_DEFAUT = 'fond-uni';
 
@@ -205,12 +227,11 @@ export const FONDS: readonly ArticleFond[] = [
   { type: 'fond', id: 'fond-drapeaux', nom: 'Mur de drapeaux', description: 'Des drapeaux du sol au plafond', prix: 6000 },
   { type: 'fond', id: 'fond-constellations', nom: 'Constellations', description: 'Ciel animé et étoile filante', prix: 9000 },
   { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
-  { type: 'fond', id: 'fond-noel', nom: 'Village de Noël', description: 'Sapin, chalets et neige qui tombe', prix: 0, offre: { titre: 'Offre de Noël', pieces: 15_000 } },
-  { type: 'fond', id: 'fond-beta', nom: 'Bêta-testeur', description: 'La chasse aux bugs est ouverte', prix: 0, offre: { titre: 'Offre des bêta-testeurs' } },
+  { type: 'fond', id: 'fond-montgolfieres', nom: 'Montgolfières', description: 'Ballons qui flottent sur les montagnes', prix: 15_000 },
+  { type: 'fond', id: 'fond-merveilles', nom: 'Merveilles du monde', description: 'Dix monuments et un avion qui passe', prix: 20_000 },
+  { type: 'fond', id: 'fond-noel', nom: 'Village de Noël', description: 'Sapin, chalets et neige qui tombe', prix: 0, retire: true, pieces: 15_000 },
+  { type: 'fond', id: 'fond-beta', nom: 'Bêta-testeur', description: 'La chasse aux bugs est ouverte', prix: 0, retire: true },
 ];
-
-/** Fonds offerts au Marché. */
-export const OFFRES = FONDS.filter((f) => f.offre !== undefined);
 
 /** Offre du 24 décembre 2026, retirée : à garder ici pour les joueurs qui l'ont prise (solde, export). */
 const CADEAU_PIECES: ArticleCadeau = {
@@ -224,9 +245,9 @@ const CADEAU_PIECES: ArticleCadeau = {
 
 /** Pièces données avec un article gratuit. */
 export const piecesOffertes = (a: Article): number | undefined =>
-  a.type === 'cadeau' ? a.pieces : a.type === 'fond' ? a.offre?.pieces : undefined;
+  a.type === 'cadeau' || a.type === 'fond' ? a.pieces : undefined;
 
-const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...FONDS, CADEAU_PIECES].map((a) => [a.id, a]));
+const ARTICLES = new Map<string, Article>([...PACKS_MARCHE, ...PACKS_SUCCES, ...SKINS, ...SKINS_CARTES, ...FONDS, CADEAU_PIECES].map((a) => [a.id, a]));
 
 export function articleParId(id: string): Article | undefined {
   return ARTICLES.get(id);

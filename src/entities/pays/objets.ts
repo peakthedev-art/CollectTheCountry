@@ -65,7 +65,7 @@ const DESCRIPTIONS: Record<IdObjet, (force: number) => string> = {
   O4: (n) => `Inflige ${n} de dégâts à toutes les cartes adverses du plateau.`,
   O5: (n) => `Déplace jusqu’à ${n} dégâts d’une de vos cartes vers une autre de vos cartes.`,
   O6: (n) => `Échange votre main avec votre défausse. Les cartes reprises ont ${n} % de leur défense.`,
-  O7: (n) => `Échange une de vos cartes du plateau avec une carte adverse, qui arrive avec ${n} % de la défense qu’il lui reste.`,
+  O7: (n) => `Échange une de vos cartes du plateau avec une carte adverse, qui arrive avec ${n} % de la défense qu’il lui reste, sans ses bonus.`,
   O8: (n) =>
     `Inverse les défenseurs et les attaquants adverses${n > 0 ? ` et leur inflige ${n} de dégâts` : ''}. Inefficace s’il y a plus de 2 attaquants.`,
   O9: (n) => `Prend une carte de votre défausse et la pose sur le plateau avec ${n} % de sa défense.`,
@@ -118,7 +118,7 @@ export const CARTES_SPECIALES: readonly CarteSpeciale[] = [
     nom: 'Le réveillon',
     description: `Ajoute ${BONUS_REVEILLON} de défense à toutes vos cartes du plateau.`,
     cout: 4,
-    obtention: 'Terminez le puzzle de Noël',
+    obtention: 'Terminez le puzzle de Noël (évènement passé)',
   },
   {
     type: 'speciale',

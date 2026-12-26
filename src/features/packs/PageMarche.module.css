@@ -236,6 +236,11 @@
   transition: transform 0.2s;
 }
 
+/* Skin de cartes : une vraie carte, un peu plus grande pour rester lisible. */
+.visuelCarte {
+  width: min(100%, 165px);
+}
+
 .article:hover .visuel {
   transform: translateY(-4px) rotate(-2deg);
 }
@@ -502,19 +507,13 @@
   }
 }
 
-/* ---------- Évènements : même vitrine que le pack continent, en vert sapin (Noël) ou bleu nuit (Nouvel An) ---------- */
-.noel {
-  border-color: rgba(233, 189, 74, 0.55);
-  background: linear-gradient(170deg, #2b6146, #173a2c);
-}
-
+/* ---------- Évènements : même vitrine que le pack continent, en bleu nuit (Nouvel An) ---------- */
 .nouvelAn {
   border-color: rgba(247, 216, 115, 0.55);
   background: linear-gradient(165deg, #1f4a5a, #14283c 65%);
 }
 
-.nouvelAn .sceneContinent,
-.noel .sceneContinent {
+.nouvelAn .sceneContinent {
   background: radial-gradient(circle, rgba(233, 189, 74, 0.3), transparent 70%);
 }
 

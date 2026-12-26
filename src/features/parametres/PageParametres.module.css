@@ -130,6 +130,11 @@
   width: 90px;
 }
 
+.visuelCarte {
+  width: 116px;
+  text-align: left;
+}
+
 .nom {
   font-weight: 700;
 }

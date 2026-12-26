@@ -127,6 +127,44 @@
   --colline: #ffffff;
 }
 
+[data-fond='fond-montgolfieres'][data-fond] {
+  --fond: #131f33;
+  --motif: #f3e3c2;
+  --loin: #4a6288;
+  --milieu: #35506b;
+  --pres: #274a45;
+  --cime: #dfe8f5;
+}
+
+[data-theme='clair'][data-fond='fond-montgolfieres'],
+[data-theme='clair'] [data-fond='fond-montgolfieres'] {
+  --fond: #e4f0f4;
+  --motif: #35586b;
+  --loin: #9dbccb;
+  --milieu: #7fae9c;
+  --pres: #6d9f68;
+  --cime: #ffffff;
+}
+
+[data-fond='fond-merveilles'][data-fond] {
+  --fond: #1f1a2b;
+  --motif: #f6dcae;
+  --loin: #6b4f74;
+  --milieu: #54466b;
+  --pres: #3b4a5e;
+  --cime: #f6dcae;
+}
+
+[data-theme='clair'][data-fond='fond-merveilles'],
+[data-theme='clair'] [data-fond='fond-merveilles'] {
+  --fond: #fbeedd;
+  --motif: #7a4a3a;
+  --loin: #eab89a;
+  --milieu: #d9a58f;
+  --pres: #8fb0a8;
+  --cime: #fff6e3;
+}
+
 .fond {
   position: absolute;
   inset: 0;
@@ -198,7 +236,9 @@
   fill: color-mix(in srgb, var(--motif) 14%, var(--fond));
 }
 
-/* Fonds offerts : leurs couleurs sont dans le dessin (à Noël, seule la neige suit le thème). */
+/* Fonds en couleurs : elles sont dans le dessin (à Noël, seule la neige suit le thème). */
+.fond[data-fond='fond-montgolfieres'] .scene,
+.fond[data-fond='fond-merveilles'] .scene,
 .fond[data-fond='fond-noel'] .scene,
 .fond[data-fond='fond-beta'] .scene {
   opacity: 0.42;
@@ -237,6 +277,50 @@
 @keyframes neiger {
   to {
     transform: translateY(1000px);
+  }
+}
+
+.loin {
+  fill: var(--loin);
+}
+
+.milieu {
+  fill: var(--milieu);
+}
+
+.pres {
+  fill: var(--pres);
+}
+
+.cime {
+  fill: var(--cime);
+}
+
+/* Un ballon monte et descend doucement. */
+.flotte {
+  animation: flotter 11s ease-in-out infinite alternate;
+}
+
+@keyframes flotter {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: translateY(-22px);
+  }
+}
+
+/* Nuages et avion : ils traversent la scène. */
+.traverse {
+  animation: traverser 90s linear infinite;
+}
+
+@keyframes traverser {
+  from {
+    transform: translateX(-500px);
+  }
+  to {
+    transform: translateX(2100px);
   }
 }
 
@@ -318,6 +402,8 @@
   .scintille,
   .tombe,
   .promenade,
+  .flotte,
+  .traverse,
   .filante {
     animation: none;
   }

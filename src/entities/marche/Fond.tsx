@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { Logo } from '@/shared/Logo';
 import { etoile } from '@/shared/etoile';
 import { TERRE_DEROULEE } from '@/shared/terre';
+import { FondMerveilles } from './FondMerveilles';
+import { FondMontgolfieres } from './FondMontgolfieres';
+import { rond, suite, tour } from './fondOutils';
 import styles from './Fond.module.css';
 
 /**
@@ -33,18 +36,6 @@ export function Fond({ id, apercu = false }: { id: string; apercu?: boolean }) {
     </div>
   );
 }
-
-/** Suite de nombres entre 0 et 1, toujours la même : le fond ne change pas d'une visite à l'autre. */
-function suite(graine: number): () => number {
-  let g = graine;
-  return () => {
-    g = (g * 16807) % 2147483647;
-    return g / 2147483647;
-  };
-}
-
-const tour = (n: number) => Array.from({ length: n }, (_, i) => i);
-const rond = (n: number) => Math.round(n * 10) / 10;
 
 // --- Relief : vraies courbes de niveau d'un terrain imaginaire ---
 
@@ -914,4 +905,6 @@ const MOTIFS: Record<string, () => ReactNode> = {
   'fond-drapeaux': MurDeDrapeaux,
   'fond-constellations': Constellations,
   'fond-globe': Globe,
+  'fond-montgolfieres': FondMontgolfieres,
+  'fond-merveilles': FondMerveilles,
 };

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import page from '@/shared/Page.module.css';
-import { FOND_DEFAUT, FONDS, Pack, SKIN_DEFAUT, SKINS } from '@/entities/marche';
+import { FOND_DEFAUT, FONDS, Pack, SKIN_CARTE_DEFAUT, SKIN_DEFAUT, SKINS, SKINS_CARTES } from '@/entities/marche';
+import { ApercuSkinCarte, PAYS_APERCU } from '@/entities/pays';
 import { Fond } from '@/entities/marche/Fond';
 import { skinsPossedes } from '@/entities/joueur/collection';
-import { activerSons, choisirFondSite, choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
+import { activerSons, choisirFondSite, choisirSkinCarte, choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { ChoixDecor } from './ChoixDecor';
 import styles from './PageParametres.module.css';
@@ -13,13 +14,15 @@ const THEMES: { id: Theme; libelle: string }[] = [
   { id: 'clair', libelle: 'Jour' },
 ];
 
-/** Paramètres : thème du site, fond, sons et décoration des packs (les decks se composent dans « Jouer »). */
+/** Paramètres : thème du site, fond, sons, skin des cartes et décoration des packs (les decks se composent dans « Jouer »). */
 export function PageParametres() {
-  const { profil, achats, skinPack, fondSite, sons } = useJoueur();
+  const { profil, achats, skinPack, skinCarte, fondSite, sons } = useJoueur();
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const actuel = skinPack !== null && possedes.has(skinPack) ? skinPack : SKIN_DEFAUT;
   const fondsPossedes = useMemo(() => skinsPossedes(achats, FOND_DEFAUT), [achats]);
   const fond = fondSite !== null && fondsPossedes.has(fondSite) ? fondSite : FOND_DEFAUT;
+  const cartesPossedees = useMemo(() => skinsPossedes(achats, SKIN_CARTE_DEFAUT), [achats]);
+  const carte = skinCarte !== null && cartesPossedees.has(skinCarte) ? skinCarte : SKIN_CARTE_DEFAUT;
 
   return (
     <>
@@ -57,7 +60,7 @@ export function PageParametres() {
           </p>
           <ChoixDecor
             nom="fond"
-            articles={FONDS}
+            articles={FONDS.filter((f) => !f.retire || fondsPossedes.has(f.id))}
             possedes={fondsPossedes}
             actuel={fond}
             large
@@ -77,6 +80,27 @@ export function PageParametres() {
           <input type="checkbox" checked={sons} onChange={(e) => activerSons(e.target.checked)} />
           Sons des packs, des cartes, de l’album, du marché et des combats
         </label>
+      </section>
+
+      <section className={page.encart}>
+        <fieldset className={styles.groupe}>
+          <legend>
+            <h2>Skin des cartes</h2>
+          </legend>
+          <p className={styles.note}>Pour toutes vos cartes de pays, même en combat.</p>
+          <ChoixDecor
+            nom="skin-carte"
+            articles={SKINS_CARTES}
+            possedes={cartesPossedees}
+            actuel={carte}
+            apercu={(id) => (
+              <span className={`${styles.visuel} ${styles.visuelCarte}`}>
+                <ApercuSkinCarte skin={id} pays={PAYS_APERCU} />
+              </span>
+            )}
+            onChoisir={choisirSkinCarte}
+          />
+        </fieldset>
       </section>
 
       <section className={page.encart}>

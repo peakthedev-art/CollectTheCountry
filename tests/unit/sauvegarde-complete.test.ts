@@ -12,7 +12,7 @@ import * as store from '@/entities/joueur/store';
 import { cartesObtenues, soldePieces } from '@/entities/joueur/collection';
 import { lotsDeRecyclage } from '@/entities/joueur/recyclage';
 import { CATEGORIES_SUCCES } from '@/entities/marche/succes';
-import { FONDS, SKINS } from '@/entities/marche';
+import { FONDS, SKINS, SKINS_CARTES } from '@/entities/marche';
 import { quetesDuJour } from '@/entities/marche/quetes';
 import { jourDe } from '@/entities/marche/recompenses';
 import { PALIERS_ROUTE } from '@/entities/marche/route';
@@ -111,19 +111,26 @@ async function toutFaire() {
   }
   await acheter(SKINS.find((s) => s.prix > 0)!.id);
   await acheter(FONDS.find((f) => f.prix > 0)!.id);
+  await acheter(SKINS_CARTES.find((s) => s.prix > 0)!.id);
   const avantCadeau = soldePieces(store.obtenirDonnees());
   // Offre retirée du Marché : refusée aux autres, mais toujours reconnue chez ceux qui l'ont prise.
   await expect(api.demanderAchat('cadeau-pieces')).rejects.toMatchObject({ code: 'article' });
   const cadeau = { id: 'abcdefabcdef', date: new Date().toISOString(), article: 'cadeau-pieces', prix: 0, ouverture: null, pieces: 15_000 };
   store.enregistrer('achats', { ...cadeau, sig: await signer(CLE, 'achat', cadeau) });
   expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 15_000);
-  // Offres gratuites : une seule fois chacune, avec leurs pièces ; le fond uni, gratuit aussi, n'en est pas une.
-  await acheter('fond-noel');
-  await acheter('fond-beta');
+  // Offres de Noël et des bêta-testeurs, retirées : refusées, mais reconnues chez ceux qui les ont prises.
+  for (const [id, article, pieces] of [['abcdefabcde1', 'fond-noel', 15_000], ['abcdefabcde2', 'fond-beta', undefined]] as const) {
+    await expect(api.demanderAchat(article)).rejects.toMatchObject({ code: 'article' });
+    const achat = { id, date: new Date().toISOString(), article, prix: 0, ouverture: null, ...(pieces !== undefined && { pieces }) };
+    store.enregistrer('achats', { ...achat, sig: await signer(CLE, 'achat', achat) });
+  }
   expect(soldePieces(store.obtenirDonnees())).toBe(avantCadeau + 30_000);
-  await expect(api.demanderAchat('fond-noel')).rejects.toMatchObject({ code: 'possede' });
   await expect(api.demanderAchat('fond-uni')).rejects.toMatchObject({ code: 'article' });
-  await acheter('pack-noel');
+  await expect(api.demanderAchat('pack-noel')).rejects.toMatchObject({ code: 'article' });
+  // Pack de Noël acheté avant son retrait.
+  const ouverture = { id: 'abcdefabcde3', date: new Date().toISOString(), cartes: ['N01', 'N02'] };
+  const achatNoel = { id: 'abcdefabcde4', date: ouverture.date, article: 'pack-noel', prix: 1500, ouverture: ouverture.id };
+  store.enregistrer('achats', { ...achatNoel, sig: await signer(CLE, 'achat', achatNoel) }, { ...ouverture, sig: await signer(CLE, 'ouverture', ouverture) });
   await acheter('pack-nouvel-an');
   await acheter('pack-continent');
   await acheter('pack-chanceux');
@@ -174,6 +181,7 @@ async function toutFaire() {
   // Préférences : toutes différentes des valeurs de départ.
   store.choisirSkinPack(SKINS.find((s) => s.prix > 0)!.id);
   store.choisirFondSite(FONDS.find((f) => f.prix > 0)!.id);
+  store.choisirSkinCarte(SKINS_CARTES.find((s) => s.prix > 0)!.id);
   store.choisirDeck(2);
   store.basculerObjet('O2');
   store.basculerObjet('O4');
@@ -255,8 +263,10 @@ describe('sauvegarde complète', () => {
   it('un fichier d’une version précédente s’importe encore', async () => {
     const lu = await lireFichier(fichier);
     if (!lu.ok) throw new Error(lu.raison);
-    for (const version of [1, 5, 8, 9, 10]) {
-      const ancien: ContenuFichier = { ...lu.contenu, version };
+    for (const version of [1, 5, 8, 9, 10, 11]) {
+      const avantSkins = { ...lu.contenu.preferences! };
+      delete avantSkins.skinCarte;
+      const ancien: ContenuFichier = { ...lu.contenu, version, preferences: version < 12 ? avantSkins : lu.contenu.preferences };
       const signature = await signer(CLE, 'fichier', { empreinte: await empreinteFichier(ancien) });
       expect(await accepte(ecrireFichier(ancien, signature)), `version ${version}`).toBe(true);
     }

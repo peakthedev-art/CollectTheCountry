@@ -1,5 +1,5 @@
-import { useEffect, useState, type AnimationEvent, type CSSProperties } from 'react';
-import { RENFORT_CONTINENT } from '@/entities/pays';
+import { useContext, useEffect, useState, type AnimationEvent, type CSSProperties } from 'react';
+import { RENFORT_CONTINENT, SkinCartes } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
 import { IconeRole } from './IconeRole';
@@ -24,6 +24,8 @@ type Props = {
   apercu?: ApercuDefense | null;
   onClick?: () => void;
   libelle?: string;
+  /** Carte du joueur : elle porte son skin de cartes. */
+  habillee?: boolean;
 };
 
 /** Durée d'affichage du chiffre d'un effet, en ms (voir .degats dans le CSS). */
@@ -42,7 +44,9 @@ export function CarteCombat({
   apercu,
   onClick,
   libelle,
+  habillee = false,
 }: Props) {
+  const skin = useContext(SkinCartes);
   // Une animation d'action ne se joue qu'une fois : finie, on retire l'attribut pour qu'aucun changement
   // de style ne la relance. Une carte détruite (fantôme) disparaît alors pour de bon.
   const [finie, setFinie] = useState(false);
@@ -124,6 +128,7 @@ export function CarteCombat({
   const attributs = {
     className: styles.carte,
     'data-rarete': carte.rarete,
+    'data-skin': (habillee && carte.rarete !== 'continent' && skin) || undefined,
     'data-selectionnee': selectionnee || undefined,
     'data-ciblable': ciblable || undefined,
     'data-choisissable': choisissable || undefined,

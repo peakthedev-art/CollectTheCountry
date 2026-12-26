@@ -8,8 +8,10 @@ import { nombre } from '@/shared/format';
 import { sonCarte, sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
 import {
+  ApercuSkinCarte,
   CARTES_CONTINENT,
   CHANCES_CHANCEUX,
+  PAYS_APERCU,
   RARETES,
   piecesDe,
   PROBABILITES,
@@ -28,12 +30,13 @@ import {
   PACK_CONTINENT,
   PACK_OBJETS,
   PACKS_CHANCEUX,
-  PACK_NOEL,
   PACK_NOUVEL_AN,
   PACKS_CLASSIQUES,
   PACKS_RARETES,
   SKIN_DEFAUT,
   SKINS,
+  SKIN_CARTE_DEFAUT,
+  SKINS_CARTES,
   FOND_DEFAUT,
   FONDS,
   type Article,
@@ -43,16 +46,14 @@ import {
 import { Fond } from '@/entities/marche/Fond';
 import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
-import { choisirFondSite, choisirSkinPack, depenser, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
+import { choisirFondSite, choisirSkinCarte, choisirSkinPack, depenser, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { OffresGratuites } from './OffresGratuites';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
 /** Packs évènement en vente, du plus récent au plus ancien. */
 const EVENEMENTS = [
   { pack: PACK_NOUVEL_AN, titre: 'Évènement du Nouvel An', style: styles.nouvelAn },
-  { pack: PACK_NOEL, titre: 'Évènement de Noël', style: styles.noel },
 ].map((e) => ({ ...e, pieces: piecesDe(puzzleParId(e.pack.puzzle!)!) }));
 
 type Ouverture = {
@@ -66,11 +67,11 @@ type Ouverture = {
 
 /**
  * Marché, par rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
- * décorations de pack et fonds du site. Tout se paie en pièces.
+ * décorations de pack, skins de cartes et fonds du site. Tout se paie en pièces.
  */
 export function PageMarche() {
   const joueur = useJoueur();
-  const { achats, skinPack, fondSite } = joueur;
+  const { achats, skinPack, skinCarte, fondSite } = joueur;
   const solde = soldePieces(joueur);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const fondsPossedes = useMemo(() => skinsPossedes(achats, FOND_DEFAUT), [achats]);
@@ -116,7 +117,15 @@ export function PageMarche() {
           gagnee: termine ? specialeParId(puzzle.carte) : undefined,
         });
       } else {
-        setMessage({ type: 'succes', texte: article.type === 'fond' ? `Fond « ${article.nom} » acheté.` : `Décoration « ${article.nom} » achetée.` });
+        setMessage({
+          type: 'succes',
+          texte:
+            article.type === 'fond'
+              ? `Fond « ${article.nom} » acheté.`
+              : article.type === 'skin-carte'
+                ? `Skin de cartes « ${article.nom} » acheté.`
+                : `Décoration « ${article.nom} » achetée.`,
+        });
       }
     } catch (e) {
       setOuverture(null);
@@ -210,7 +219,6 @@ export function PageMarche() {
         </div>
       )}
 
-      <OffresGratuites />
       <RecompenseDuJour />
 
       {evenements.map(({ pack, titre, style, trouvees, total }) => (
@@ -404,6 +412,43 @@ export function PageMarche() {
               </div>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section className={styles.rayon} aria-labelledby="titre-skins-cartes">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-skins-cartes">Skins de cartes</h2>
+          <p>
+            Habillent toutes vos cartes de pays, dans la collection, l’album, les packs et vos combats ; à choisir dans les{' '}
+            <Link to="/parametres">paramètres</Link>. La couleur de la rareté reste visible.
+          </p>
+        </header>
+        <ul className={styles.vitrine}>
+          {SKINS_CARTES.filter((s) => s.prix > 0).map((s) => {
+            const actif = skinCarte === s.id;
+            const achete = possedes.has(s.id);
+            return (
+              <li key={s.id} className={styles.article} data-etat={!achete ? undefined : actif ? 'actif' : 'possede'}>
+                <div className={styles.scene}>
+                  <div className={`${styles.visuel} ${styles.visuelCarte}`}>
+                    <ApercuSkinCarte skin={s.id} pays={PAYS_APERCU} />
+                  </div>
+                </div>
+                <div className={styles.corps}>
+                  <h3>{s.nom}</h3>
+                  <p className={styles.etiquettes}>
+                    <span>{s.description}</span>
+                  </p>
+                  {achete ? etatPossede(actif, () => choisirSkinCarte(s.id)) : bouton(s)}
+                  {achete && actif && (
+                    <button type="button" className={styles.utiliser} onClick={() => choisirSkinCarte(SKIN_CARTE_DEFAUT)}>
+                      Revenir au classique
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
