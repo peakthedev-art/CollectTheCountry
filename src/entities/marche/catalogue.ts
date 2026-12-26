@@ -63,8 +63,8 @@ const PACKS_RARETE: readonly { rarete: RareteMutation; nom: string; prix: number
 
 /** Packs classiques : peuvent muter. */
 export const PACKS_CLASSIQUES: readonly ArticlePack[] = [
-  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 500, cartes: 3, rarete: null, anciensPrix: [400] },
-  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1600, cartes: 5, rarete: null, anciensPrix: [1500] },
+  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 750, cartes: 3, rarete: null, anciensPrix: [400, 500] },
+  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1500, cartes: 5, rarete: null, anciensPrix: [1600] },
   { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 4000, cartes: 10, rarete: null, anciensPrix: [5000] },
 ];
 

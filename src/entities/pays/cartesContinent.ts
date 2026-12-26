@@ -25,7 +25,7 @@ export const RENFORT_CONTINENT = 0.25;
 const BASE_DEFENSE = 210;
 
 /** Prix de revente d'un doublon de carte continent. */
-export const PRIX_CARTE_CONTINENT = 2000;
+export const PRIX_CARTE_CONTINENT = 300;
 
 export const idCarteContinent = (continent: Continent): string => `${PREFIXE}${continent}`;
 export const estCarteContinent = (id: string): boolean => id.startsWith(PREFIXE);

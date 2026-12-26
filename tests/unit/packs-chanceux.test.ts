@@ -34,9 +34,9 @@ it('ne met que des objets dans le pack d’objets', () => {
 });
 
 it('a les bons prix et reconnaît les anciens', () => {
-  expect(PACKS_CLASSIQUES.map((p) => p.prix)).toEqual([500, 1600, 4000]);
-  expect(articleParId('pack-normal')).toMatchObject({ anciensPrix: [400] });
-  expect(articleParId('super-pack')).toMatchObject({ anciensPrix: [1500] });
+  expect(PACKS_CLASSIQUES.map((p) => p.prix)).toEqual([750, 1500, 4000]);
+  expect(articleParId('pack-normal')).toMatchObject({ anciensPrix: [400, 500] });
+  expect(articleParId('super-pack')).toMatchObject({ anciensPrix: [1600] });
   expect(PACKS_CHANCEUX.map((p) => [p.cartes, p.prix])).toEqual([[3, 5000], [5, 7000], [10, 13_000]]);
   expect([PACK_OBJETS.cartes, PACK_OBJETS.prix]).toEqual([3, 2500]);
   expect(PACKS_CLASSIQUES.every(peutMuter)).toBe(true);
