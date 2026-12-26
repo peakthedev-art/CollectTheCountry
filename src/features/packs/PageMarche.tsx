@@ -9,7 +9,6 @@ import { sonCarte, sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
 import {
   CARTES_CONTINENT,
-  CARTES_OBJET,
   CHANCES_CHANCEUX,
   RARETES,
   piecesDe,
@@ -303,7 +302,6 @@ export function PageMarche() {
                 <h3>{p.nom}</h3>
                 <p className={styles.etiquettes}>
                   <span>{p.description}</span>
-                  {p.genre === 'objets' && <span>{CARTES_OBJET.length} objets possibles</span>}
                 </p>
                 {bouton(p)}
               </div>
