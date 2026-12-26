@@ -1,28 +1,24 @@
-import { useId } from 'react';
-import { CASE, contourPiece, MARGE } from './formePiece';
-import { puzzleParId, type CartePiece } from './puzzles';
+import { CASE, contourPiece } from './formePiece';
+import { piecesDe, type Puzzle } from './puzzles';
 
-/** Une pièce découpée dans l'image de son puzzle ; `vide` : seulement son contour. */
-export function ImagePiece({ piece, vide = false, className }: { piece: CartePiece; vide?: boolean; className?: string }) {
-  const id = useId();
-  const puzzle = puzzleParId(piece.puzzle)!;
+/**
+ * Le puzzle entier, en un seul dessin léger : son image, puis un cache en pointillés sur chaque pièce qui manque.
+ * Rien n'est découpé ici (voir scripts/generer-puzzles.ts).
+ */
+export function PlateauPuzzle({ puzzle, possedes, className }: { puzzle: Puzzle; possedes: ReadonlySet<string>; className?: string }) {
   const taille = puzzle.cote * CASE;
-  const contour = contourPiece(piece.ligne, piece.colonne, puzzle.cote);
-  const cadre = `${piece.colonne * CASE - MARGE} ${piece.ligne * CASE - MARGE} ${CASE + 2 * MARGE} ${CASE + 2 * MARGE}`;
+  const tracer = (trouvees: boolean) =>
+    piecesDe(puzzle)
+      .filter((p) => possedes.has(p.id) === trouvees)
+      .map((p) => contourPiece(p.ligne, p.colonne, puzzle.cote))
+      .join('');
+  const manquantes = tracer(false);
   return (
-    <svg viewBox={cadre} className={className} aria-hidden="true">
-      {vide ? (
-        <path d={contour} fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeOpacity="0.45" strokeWidth="3" strokeDasharray="9 7" />
-      ) : (
-        <>
-          <clipPath id={id}>
-            <path d={contour} />
-          </clipPath>
-          <image href={puzzle.image} width={taille} height={taille} clipPath={`url(#${id})`} />
-          <path d={contour} fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="5" clipPath={`url(#${id})`} />
-          <path d={contour} fill="none" stroke="#14202a" strokeOpacity="0.7" strokeWidth="2.4" />
-        </>
-      )}
+    <svg viewBox={`0 0 ${taille} ${taille}`} className={className} aria-hidden="true">
+      <image href={puzzle.image} width={taille} height={taille} />
+      <path d={manquantes} fill="#1d4636" stroke="#1d4636" strokeWidth="3" />
+      <path d={manquantes} fill="#f6efdc" fillOpacity="0.07" stroke="#f6efdc" strokeOpacity="0.4" strokeWidth="3" strokeDasharray="9 7" />
+      <path d={tracer(true)} fill="none" stroke="#14202a" strokeOpacity="0.7" strokeWidth="2.6" />
     </svg>
   );
 }

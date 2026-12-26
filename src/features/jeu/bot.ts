@@ -177,7 +177,7 @@ export function prochaineAction(
   const cote = partie.cotes.bot;
   // Bot maladroit : il s'arrête parfois trop tôt, ou joue n'importe quoi.
   if (strategie.paresse > 0 && surPlateau(cote).length > 0 && alea() < strategie.paresse) {
-    return { type: 'fin', message: 'Le bot hésite… et s’arrête là pour ce tour.' };
+    return { type: 'fin' };
   }
   if (strategie.hasard > 0 && alea() < strategie.hasard) return coupAuHasard(partie, alea);
   const { calcul } = strategie;
@@ -254,7 +254,7 @@ export function prochaineAction(
   if (coup && coup.note > 0 && (!grosse || coup.note >= 1000 || cote.eclairs - COUT_ATTAQUE + attendu >= grosse.cout)) {
     return { type: 'attaquer', attaquant: coup.attaquant.uid, cible: coup.cible.uid };
   }
-  if (grosse) return { type: 'fin', message: `Le bot économise pour poser ${grosse.nom}…` };
+  if (grosse) return { type: 'fin' };
 
   // 7. Faire revivre une bonne carte, poser le reste.
   if (strategie.revit && cote.eclairs >= COUT_REVIVRE) {

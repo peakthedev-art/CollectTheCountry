@@ -2,8 +2,10 @@
 import { utilisableParId, type IdUtilisable } from '@/entities/pays';
 import {
   attaquer,
+  cartePoseeDOffice,
   deplacer,
   finirTour,
+  historiqueTours,
   poser,
   revivre,
   soigner,
@@ -21,7 +23,7 @@ export type ActionBot =
   | { type: 'revivre'; uid: string }
   | { type: 'deplacer'; uid: string }
   | { type: 'objet'; objet: IdUtilisable; cibles: CiblesObjet }
-  | { type: 'fin'; message?: string };
+  | { type: 'fin' };
 
 /** Joue l'action choisie par le bot. */
 export function jouerAction(partie: Partie, action: ActionBot): Partie {
@@ -39,9 +41,12 @@ export function jouerAction(partie: Partie, action: ActionBot): Partie {
     case 'objet':
       return utiliserObjet(partie, 'bot', action.objet, action.cibles);
     default:
-      return finirTour(partie, action.message);
+      return finirTour(partie);
   }
 }
+
+/** Le camp dont c'est le tour a-t-il déjà joué quelque chose ce tour-ci ? */
+const aAgi = (partie: Partie): boolean => historiqueTours(partie)[0]?.lignes.some((l) => !l.startsWith('Mort subite')) === true;
 
 /** Phrase qui annonce l'action du bot avant qu'il la joue. */
 export function decrireAction(partie: Partie, action: ActionBot): string {
@@ -66,6 +71,6 @@ export function decrireAction(partie: Partie, action: ActionBot): string {
       return `Le bot utilise ${utilisableParId(action.objet).nom}${cartes ? ` : ${cartes}` : ''}`;
     }
     default:
-      return action.message ?? 'Le bot termine son tour';
+      return aAgi(partie) || cartePoseeDOffice(partie) ? 'Le bot termine son tour' : 'Le bot ne fait rien ce tour';
   }
 }

@@ -5,11 +5,12 @@
 import { createHmac } from 'node:crypto';
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 import { RARETES, rareteDe, type Rarete } from '../../src/entities/pays/rarete.js';
-import { PROBABILITES, RARETES_MUTATION, type Probabilites, type RareteMutation } from '../../src/entities/pays/probabilites.js';
+import { CHANCES_CHANCEUX, PROBABILITES, RARETES_MUTATION, type Probabilites, type RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { idCarteContinent } from '../../src/entities/pays/cartesContinent.js';
 import { CARTES_OBJET } from '../../src/entities/pays/objets.js';
 import { piecesDe, puzzleParId } from '../../src/entities/pays/puzzles.js';
 import { CONTINENTS } from '../../src/entities/pays/types.js';
+import type { GenrePack } from '../../src/entities/marche/catalogue.js';
 import { deriver } from './hmac.js';
 import type { ValeurSignable } from '../../src/shared/signature/index.js';
 
@@ -79,7 +80,7 @@ export function grouperParRarete(pays: readonly PaysTirage[]): Map<Rarete, strin
 const GROUPES = grouperParRarete(paysJson as PaysTirage[]);
 const IDS_RARETES = RARETES.map((r) => r.id);
 
-export function tirerRarete(probas: Probabilites = PROBABILITES, hasard: Hasard = hasardLibre): Rarete {
+export function tirerRarete(probas: Pick<Probabilites, 'cartes'> = PROBABILITES, hasard: Hasard = hasardLibre): Rarete {
   return tirerSelon(IDS_RARETES, (r) => probas.cartes[r], hasard);
 }
 
@@ -92,7 +93,7 @@ function paysDe(rarete: Rarete, groupes: Map<Rarete, string[]>, hasard: Hasard):
 /** Un pays : rareté selon les chances, puis pays au hasard dans cette rareté. Doublons possibles. */
 export function tirerCarte(
   groupes: Map<Rarete, string[]> = GROUPES,
-  probas: Probabilites = PROBABILITES,
+  probas: Pick<Probabilites, 'cartes'> = PROBABILITES,
   hasard: Hasard = hasardLibre,
 ): string {
   for (;;) {
@@ -101,10 +102,12 @@ export function tirerCarte(
   }
 }
 
+const tirerObjet = (hasard: Hasard): string => CARTES_OBJET[entierAleatoire(CARTES_OBJET.length, hasard)]!.id;
+
 /** Une carte de pack normal : un objet (`objet` %, tous à chance égale), sinon un pays (de la rareté `mutation` si le pack a muté). */
 function tirerPaysOuObjet(hasard: Hasard, mutation: RareteMutation | null): string {
   if (entierAleatoire(100 * 100, hasard) < Math.round(PROBABILITES.objet * 100)) {
-    return CARTES_OBJET[entierAleatoire(CARTES_OBJET.length, hasard)]!.id;
+    return tirerObjet(hasard);
   }
   return mutation ? paysDe(mutation, GROUPES, hasard)! : tirerCarte(GROUPES, PROBABILITES, hasard);
 }
@@ -121,11 +124,12 @@ export type Tirage = { cartes: string[]; mutation: RareteMutation | null };
 /**
  * Pack normal : peut muter ; chaque carte est un objet ou un pays. Pack muté : les pays sont tous de sa rareté.
  * `rarete` : rareté imposée (pack acheté ou gagné), sans mutation ni objet. `continent` : cartes continent.
+ * `genre` : pays aux chances des packs chanceux, ou que des objets.
  * `puzzle` : pièces de ce puzzle, toutes différentes dans le pack.
  */
 export function tirerPack(
   n: number,
-  options: { rarete?: Rarete | null; continent?: boolean; puzzle?: string; hasard?: Hasard } = {},
+  options: { rarete?: Rarete | null; continent?: boolean; puzzle?: string; genre?: GenrePack; hasard?: Hasard } = {},
 ): Tirage {
   const hasard = options.hasard ?? hasardLibre;
   const cartes = (tirer: () => string) => Array.from({ length: n }, tirer);
@@ -136,6 +140,10 @@ export function tirerPack(
   }
   if (options.continent) {
     return { cartes: cartes(() => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length, hasard)]!.id)), mutation: null };
+  }
+  if (options.genre === 'objets') return { cartes: cartes(() => tirerObjet(hasard)), mutation: null };
+  if (options.genre === 'chanceux') {
+    return { cartes: cartes(() => tirerCarte(GROUPES, { cartes: CHANCES_CHANCEUX }, hasard)), mutation: null };
   }
   const { rarete } = options;
   if (rarete) return { cartes: cartes(() => paysDe(rarete, GROUPES, hasard)!), mutation: null };

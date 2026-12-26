@@ -3,6 +3,7 @@ import page from '@/shared/Page.module.css';
 import {
   CARTES_CONTINENT,
   CARTES_OBJET,
+  CHANCES_CHANCEUX,
   nomRarete,
   PAYS,
   PROBABILITES,
@@ -18,7 +19,9 @@ import {
   nomLot,
   PACK_VICTOIRE,
   PACKS_CLASSIQUES,
+  PACKS_CHANCEUX,
   PACKS_NIVEAU,
+  peutMuter as packPeutMuter,
   type ArticlePack,
 } from '@/entities/marche';
 import styles from './PageProbabilites.module.css';
@@ -85,7 +88,7 @@ function unSur(p: number): string {
 const nomArticle = (id: string) => articleParId(id)?.nom ?? id;
 const peutMuter = (id: string) => {
   const a = articleParId(id);
-  return a?.type === 'pack' && a.rarete === null && !a.continent;
+  return a?.type === 'pack' && packPeutMuter(a);
 };
 
 /** Toutes les chances du jeu : tirage, mutation, packs, coffre du jour, récompenses et combat. */
@@ -228,6 +231,13 @@ export function PageProbabilites() {
           <li>
             <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un
             pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas et ne contiennent pas d’objet.
+          </li>
+          <li>
+            <strong>Packs chanceux</strong> ({PACKS_CHANCEUX.map((p) => `${p.nom} : ${p.cartes} cartes`).join(', ')}) : que des pays, avec pour chaque
+            carte {RARETES.map((r) => `${r.nom} ${CHANCES_CHANCEUX[r.id]} %`).join(', ')}.
+          </li>
+          <li>
+            <strong>Pack d’objets</strong> : 3 objets, chacun des {CARTES_OBJET.length} objets à {pourcent(1 / CARTES_OBJET.length)}.
           </li>
           <li>
             <strong>Pack continent</strong> : une carte continent, chacun des {CARTES_CONTINENT.length} continents à{' '}

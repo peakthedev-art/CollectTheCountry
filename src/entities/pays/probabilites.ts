@@ -28,3 +28,6 @@ export const PROBABILITES: Probabilites = {
   cartes: Object.fromEntries(RARETES.map((r) => [r.id, Math.round(r.chance * 1000) / 10])) as Record<Rarete, number>,
   objet: CHANCE_OBJET,
 };
+
+/** Chances d'une carte de pack chanceux, en % (total : 100) : que des pays, jamais de mutation. */
+export const CHANCES_CHANCEUX: Record<Rarete, number> = { commun: 35, rare: 25, epic: 24, legendaire: 10, mythique: 4, ultime: 2 };

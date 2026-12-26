@@ -95,6 +95,45 @@
   cursor: pointer;
 }
 
+/* Chances des packs chanceux, une pastille par rareté. */
+.chances {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.chances li {
+  --teinte: var(--rarete-commun);
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--teinte);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--teinte) 14%, transparent);
+  font-size: 0.85rem;
+}
+
+.chances li[data-rarete='rare'] {
+  --teinte: var(--rarete-rare);
+}
+
+.chances li[data-rarete='epic'] {
+  --teinte: var(--rarete-epic);
+}
+
+.chances li[data-rarete='legendaire'] {
+  --teinte: var(--rarete-legendaire);
+}
+
+.chances li[data-rarete='mythique'] {
+  --teinte: #c78bbd;
+}
+
+.chances li[data-rarete='ultime'] {
+  --teinte: var(--texte);
+}
+
 /* ---------- Rayons ---------- */
 .rayon + .rayon {
   margin-top: 2.75rem;

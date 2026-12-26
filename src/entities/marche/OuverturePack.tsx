@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
-import type { RareteImposee } from './catalogue';
+import type { GenrePack, RareteImposee } from './catalogue';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
 import { Embleme } from '@/shared/Logo';
@@ -28,6 +28,8 @@ type Props = {
   continent?: boolean;
   /** Pack évènement : des pièces de ce puzzle. */
   puzzle?: string;
+  /** Pack chanceux ou pack d'objets. */
+  genre?: GenrePack;
   /** Décoration du pack. */
   skin?: string;
   onFermer: () => void;
@@ -99,6 +101,7 @@ export function OuverturePack({
   rarete = null,
   continent = false,
   puzzle,
+  genre,
   skin,
   onFermer,
   onSuivant,
@@ -236,6 +239,7 @@ export function OuverturePack({
               cartes={nombreCartes}
               continent={continent}
               puzzle={puzzle}
+              genre={genre}
             />
           </span>
           <span className={styles.attente} aria-live="polite">

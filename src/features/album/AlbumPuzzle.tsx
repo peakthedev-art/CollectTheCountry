@@ -1,10 +1,9 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { nombre, pluriel } from '@/shared/format';
 import { useMediaQuery } from '@/shared/useMediaQuery';
-import { CarteJeu, ImagePiece, piecesDe, puzzleParId, PUZZLES, specialeParId, type Carte, type Puzzle } from '@/entities/pays';
-import { CASE, MARGE } from '@/entities/pays/formePiece';
+import { CarteJeu, piecesDe, PlateauPuzzle, puzzleParId, PUZZLES, specialeParId, type Carte, type Puzzle } from '@/entities/pays';
 import { paysPossedes, possessions } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -50,9 +49,8 @@ export function AlbumPuzzle() {
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const infos = useMemo(() => possessions(ouvertures, recyclages, ameliorations), [ouvertures, recyclages, ameliorations]);
   const [agrandie, setAgrandie] = useState<Carte | null>(null);
-  const trouvees = (p: Puzzle) => piecesDe(p).filter((x) => possedes.has(x.id)).length;
-
-  function rendre(p: PagePuzzle, aller: (cle: string) => void) {
+  const rendre = useCallback((p: PagePuzzle, aller: (cle: string) => void) => {
+    const trouvees = (x: Puzzle) => piecesDe(x).filter((y) => possedes.has(y.id)).length;
     switch (p.type) {
       case 'blanche':
         return <div className={album.page} aria-hidden="true" />;
@@ -93,7 +91,7 @@ export function AlbumPuzzle() {
           />
         );
     }
-  }
+  }, [possedes, infos]);
 
   return (
     <>
@@ -118,29 +116,12 @@ export function AlbumPuzzle() {
 function Plateau({ puzzle, possedes }: { puzzle: Puzzle; possedes: Set<string> }) {
   const pieces = piecesDe(puzzle);
   const trouvees = pieces.filter((p) => possedes.has(p.id)).length;
-  const taille = puzzle.cote * CASE;
-  const pourcent = (n: number) => `${(100 * n) / taille}%`;
   return (
     <section className={`${album.page} ${styles.pagePlateau}`} aria-label={puzzle.nom}>
       <h2 className={styles.titre}>{puzzle.nom}</h2>
       <div className={styles.cadre} data-termine={trouvees === pieces.length || undefined}>
         <div className={styles.plateau} role="img" aria-label={`${puzzle.nom} : ${trouvees} pièces placées sur ${pieces.length}`}>
-          {pieces.map((p) => (
-            <span
-              key={p.id}
-              className={styles.place}
-              data-trouvee={possedes.has(p.id) || undefined}
-              style={
-                {
-                  left: pourcent(p.colonne * CASE - MARGE),
-                  top: pourcent(p.ligne * CASE - MARGE),
-                  width: pourcent(CASE + 2 * MARGE),
-                } as CSSProperties
-              }
-            >
-              <ImagePiece piece={p} vide={!possedes.has(p.id)} />
-            </span>
-          ))}
+          <PlateauPuzzle puzzle={puzzle} possedes={possedes} />
         </div>
       </div>
       <Progression obtenus={trouvees} total={pieces.length} libelle={`Progression : ${puzzle.nom}`} unite="pièces" />

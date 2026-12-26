@@ -917,10 +917,9 @@ export function cartePoseeDOffice(partie: Partie): CarteEnJeu | null {
 }
 
 /** Fin du tour (« OK » ou minute écoulée) : la main passe à l'adversaire. */
-export function finirTour(partie: Partie, message?: string): Partie {
+export function finirTour(partie: Partie): Partie {
   if (partie.phase !== 'jeu' || partie.vainqueur !== null) return partie;
   let suite = copier(partie);
-  if (message) noter(suite, message);
   // Personne ne finit son tour plateau vide s'il peut poser : sinon l'adversaire n'a rien à attaquer
   // et la partie ne finit jamais. La carte la moins chère est posée d'office en défense.
   const aPoser = cartePoseeDOffice(suite);

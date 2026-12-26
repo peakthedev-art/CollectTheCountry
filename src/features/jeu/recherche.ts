@@ -15,7 +15,6 @@ import {
   DEFENSEURS_MAX,
   etoilesDans,
   finirTour,
-  gainDuTour,
   obstacleObjet,
   peutAttaquer,
   peutDeplacer,
@@ -184,15 +183,5 @@ export function chercherAction(reelle: Partie, niveau: NiveauCalcul): ActionBot 
     }
     suites = nouvelles.sort((a, b) => b.note - a.note).slice(0, largeur);
   }
-  if (meilleure.action.type !== 'fin') return meilleure.action;
-  return { type: 'fin', message: raisonDeSArreter(reelle) };
-}
-
-/** S'il s'arrête avec des éclairs pour une carte bientôt posable, il le dit. */
-function raisonDeSArreter(partie: Partie): string | undefined {
-  const cote = partie.cotes.bot;
-  const visee = cote.main
-    .filter((c) => c.cout > cote.eclairs && c.cout <= cote.eclairs + 2 * gainDuTour(cote.tours + 1))
-    .sort((a, b) => b.cout - a.cout)[0];
-  return visee && cote.eclairs >= 3 ? `Le bot économise pour poser ${visee.nom}…` : undefined;
+  return meilleure.action;
 }

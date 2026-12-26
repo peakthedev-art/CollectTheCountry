@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Embleme } from '@/shared/Logo';
 import { sonLivre, sonPage } from '@/shared/sons';
+import { retenirPage } from '@/entities/joueur/miseAJour';
 import { obtenirDonnees } from '@/entities/joueur/store';
 import styles from './Album.module.css';
 
-type Tour = { de: number; vers: number; sens: 'suivant' | 'precedent'; phase: 'sortie' | 'entree' };
+type Tour = { de: number; vers: number; sens: 'suivant' | 'precedent' };
 
 /** Vue (page seule ou double page) où se trouve une page, d'après sa clé ; la première à défaut. */
 function vueDeCle<P>(vues: readonly P[][], cle: (p: P) => string | null, cherchee: string): number {
@@ -12,13 +13,36 @@ function vueDeCle<P>(vues: readonly P[][], cle: (p: P) => string | null, cherche
 }
 const cleDeVue = <P,>(vue: P[] | undefined, cle: (p: P) => string | null) => vue?.map(cle).find((c) => c !== null) ?? '';
 
+/** Rendu gardé tant que la page ne change pas : tourner une page ne redessine aucune carte. */
+const Contenu = memo(function Contenu({ page, rendre, aller }: { page: unknown; rendre: (p: never, aller: (cle: string) => void) => ReactNode; aller: (cle: string) => void }) {
+  return rendre(page as never, aller);
+});
+
+/** Couche d'une page : préparée dessous, visible, ou feuille qui tourne au-dessus (avec son animation). */
+type Couche = { etat: 'prete' | 'visible' | 'feuille'; classe?: string; derniere?: boolean };
+
+/** Couche de la page `i` de la vue `v`. En double page, la feuille part d'un côté puis se pose de l'autre. */
+function coucheDe(v: number, i: number, courant: number, tour: Tour | null, double: boolean): Couche {
+  if (!tour) return { etat: v === courant ? 'visible' : 'prete' };
+  const { de, vers, sens } = tour;
+  if (v !== de && v !== vers) return { etat: 'prete' };
+  const suivant = sens === 'suivant';
+  if (!double) {
+    if (suivant) return v === de ? { etat: 'feuille', classe: styles.sortieSeule, derniere: true } : { etat: 'visible' };
+    return v === vers ? { etat: 'feuille', classe: styles.entreeSeule, derniere: true } : { etat: 'visible' };
+  }
+  const part = suivant ? 1 : 0;
+  if (v === de) return i === part ? { etat: 'feuille', classe: suivant ? styles.sortieSuivant : styles.sortiePrecedent } : { etat: 'visible' };
+  return i === part ? { etat: 'visible' } : { etat: 'feuille', classe: suivant ? styles.entreeSuivant : styles.entreePrecedent, derniere: true };
+}
+
 type Props<P> = {
   /** Ce qui est visible d'un coup : 1 page sur téléphone, 2 en double page. */
   vues: P[][];
   double: boolean;
   /** Identité stable d'une page, pour garder la position quand on passe de 1 à 2 pages (null : page blanche). */
   cle: (p: P) => string | null;
-  /** Contenu d'une page ; `aller` ouvre le livre à la page de cette clé. */
+  /** Contenu d'une page (fonction stable, à garder avec useCallback) ; `aller` ouvre le livre à la page de cette clé. */
   rendre: (p: P, aller: (cle: string) => void) => ReactNode;
   /** Page où le livre est déjà ouvert à l'arrivée ; null : il est fermé, sur sa couverture. */
   depart: string | null;
@@ -40,6 +64,12 @@ export function Livre<P>({ vues, double, cle, rendre, depart, onglets, couleur, 
   useEffect(() => {
     return () => window.clearTimeout(minuteurCouverture.current);
   }, []);
+
+  // Livre ouvert : une mise à jour du site ne le referme pas, elle attend la page suivante.
+  useEffect(() => {
+    if (livre === 'ferme') return;
+    return retenirPage();
+  }, [livre]);
 
   /** Ouvre le livre ; un minuteur termine l'ouverture si l'événement de fin d'animation n'arrive pas. */
   function ouvrirLivre() {
@@ -65,18 +95,12 @@ export function Livre<P>({ vues, double, cle, rendre, depart, onglets, couleur, 
     }
     onTourner?.();
     if (obtenirDonnees().sons) sonPage();
-    setTour({ de: depart, vers, sens: vers > depart ? 'suivant' : 'precedent', phase: double ? 'sortie' : vers > depart ? 'sortie' : 'entree' });
+    setTour({ de: depart, vers, sens: vers > depart ? 'suivant' : 'precedent' });
   }
 
   function terminer(vers: number) {
     setAncre(cleDeVue(vues[vers], cle));
     setTour(null);
-  }
-
-  function finAnimation() {
-    if (!tour) return;
-    if (double && tour.phase === 'sortie') setTour({ ...tour, phase: 'entree' });
-    else terminer(tour.vers);
   }
 
   // Flèches du clavier.
@@ -95,45 +119,25 @@ export function Livre<P>({ vues, double, cle, rendre, depart, onglets, couleur, 
     };
   });
 
-  const rendu = (p: P | undefined) => (p === undefined ? null : rendre(p, (c) => aller(vueDeCle(vues, cle, c))));
+  // Sommaire et liens des pages : une fonction qui ne change jamais, pour ne pas redessiner les pages.
+  const allerACle = useRef<(c: string) => void>(() => undefined);
+  useEffect(() => {
+    allerACle.current = (c) => aller(vueDeCle(vues, cle, c));
+  });
+  const allerStable = useCallback((c: string) => allerACle.current(c), []);
 
-  // Pages de fond et feuille qui tourne.
-  let gauche: P | undefined;
-  let droite: P | undefined;
-  let feuille: { cote: 'gauche' | 'droite' | 'seule'; page: P | undefined; classe: string } | null = null;
-  if (!tour) {
-    [gauche, droite] = vues[courant] ?? [];
-  } else if (double) {
-    const de = vues[tour.de] ?? [];
-    const vers = vues[tour.vers] ?? [];
-    if (tour.sens === 'suivant') {
-      gauche = de[0];
-      droite = vers[1];
-      feuille =
-        tour.phase === 'sortie'
-          ? { cote: 'droite', page: de[1], classe: styles.sortieSuivant! }
-          : { cote: 'gauche', page: vers[0], classe: styles.entreeSuivant! };
-    } else {
-      gauche = vers[0];
-      droite = de[1];
-      feuille =
-        tour.phase === 'sortie'
-          ? { cote: 'gauche', page: de[0], classe: styles.sortiePrecedent! }
-          : { cote: 'droite', page: vers[1], classe: styles.entreePrecedent! };
-    }
-  } else if (tour.sens === 'suivant') {
-    gauche = vues[tour.vers]?.[0];
-    feuille = { cote: 'seule', page: vues[tour.de]?.[0], classe: styles.sortieSeule! };
-  } else {
-    gauche = vues[tour.de]?.[0];
-    feuille = { cote: 'seule', page: vues[tour.vers]?.[0], classe: styles.entreeSeule! };
-  }
+  // Les pages voisines sont préparées d'avance, sans presser, une fois la page tournée : elles sont déjà dessinées
+  // quand on y va, et chaque page garde ses éléments d'un bout à l'autre de l'animation.
+  const centre = useDeferredValue(livre === 'ouvert' ? courant : -1);
+  const montees = [...new Set([courant, ...(tour ? [tour.de, tour.vers] : []), ...(centre >= 0 ? [centre - 1, centre, centre + 1] : [])])]
+    .filter((v) => v >= 0 && v < vues.length)
+    .sort((a, b) => a - b);
 
   const position = tour ? tour.vers : courant;
 
   return (
     <>
-      <div className={styles.scene} data-double={double} data-couleur={couleur}>
+      <div className={styles.scene} data-double={double} data-couleur={couleur} data-tourne={tour !== null || undefined}>
         {livre === 'ouvert' && (
           <nav className={styles.onglets} aria-label="Sections de l’album">
             {onglets.map((o) => (
@@ -163,25 +167,28 @@ export function Livre<P>({ vues, double, cle, rendre, depart, onglets, couleur, 
         >
           {livre !== 'ferme' && (
             <div className={styles.pages}>
-              <div className={styles.cote} data-cote="gauche">
-                {rendu(gauche)}
-              </div>
-              {double && (
-                <div className={styles.cote} data-cote="droite">
-                  {rendu(droite)}
-                </div>
-              )}
-              {feuille && (
-                <div
-                  className={`${styles.feuille} ${feuille.classe}`}
-                  data-cote={feuille.cote}
-                  onAnimationEnd={finAnimation}
-                  onClick={() => tour && terminer(tour.vers)}
-                  inert
-                  aria-hidden="true"
-                >
-                  {rendu(feuille.page)}
-                </div>
+              {montees.flatMap((v) =>
+                vues[v]!.map((p, i) => {
+                  const couche = coucheDe(v, i, courant, tour, double);
+                  const tourne = couche.etat === 'feuille';
+                  return (
+                    <div
+                      key={`${v}-${i}`}
+                      className={[styles.cote, couche.classe].filter(Boolean).join(' ')}
+                      data-cote={!double ? 'seule' : i === 0 ? 'gauche' : 'droite'}
+                      data-etat={couche.etat}
+                      onAnimationEnd={(e) => {
+                        // Les cartes ont leurs propres animations : seule compte celle de la feuille.
+                        if (tour && couche.derniere && e.target === e.currentTarget) terminer(tour.vers);
+                      }}
+                      onClick={tourne ? () => tour && terminer(tour.vers) : undefined}
+                      inert={couche.etat !== 'visible'}
+                      aria-hidden={couche.etat !== 'visible' || undefined}
+                    >
+                      <Contenu page={p} rendre={rendre} aller={allerStable} />
+                    </div>
+                  );
+                }),
               )}
             </div>
           )}

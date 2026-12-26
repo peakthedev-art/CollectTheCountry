@@ -6,6 +6,7 @@ import { COUT_PLACEMENT_MAX, type CarteDeck } from '@/entities/joueur/deck';
 import type { JetonNiveau, JetonPartie } from '@/entities/joueur/api';
 import { envoyerDefaite } from '@/entities/joueur/defaites';
 import { noterGuide, noterPartieEnCours, obtenirDonnees, oublierPartie } from '@/entities/joueur/store';
+import { retenirPage } from '@/entities/joueur/miseAJour';
 import { tenirPartieActive } from '@/entities/joueur/partieActive';
 import { Confirmation } from '@/shared/Confirmation';
 import { decrireAction, jouerAction, type ActionBot } from './actionsBot';
@@ -255,7 +256,10 @@ export function Partie({
   useEffect(() => {
     window.scrollTo(0, 0);
     document.documentElement.dataset.enPartie = '';
+    // Tous les modes de jeu : pas de mise à jour du site avant de quitter le combat.
+    const relacher = retenirPage();
     return () => {
+      relacher();
       delete document.documentElement.dataset.enPartie;
     };
   }, []);
@@ -888,6 +892,8 @@ export function Partie({
                 <strong>Le bot a joué :</strong> {recapBot.join(' · ')}
               </span>
             </button>
+          ) : tourAvant?.camp === 'bot' ? (
+            <p className={`${styles.journalAvant} ${styles.long}`}>Le bot n’a rien fait à son tour.</p>
           ) : (
             partie.journal[1] && <p className={`${styles.journalAvant} ${styles.long}`}>{partie.journal[1]}</p>
           )}

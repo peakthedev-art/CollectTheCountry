@@ -78,7 +78,7 @@
   flex: 1;
   min-height: 0;
   width: 100%;
-  filter: drop-shadow(0 1.5cqw 1.5cqw rgba(40, 25, 10, 0.45));
+  object-fit: contain;
 }
 
 .nom {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { carteParId, CONTINENTS, type Carte, type Continent } from '@/entities/pays';
@@ -75,6 +75,27 @@ function Album() {
   const possedes = useMemo(() => paysPossedes(ouvertures), [ouvertures]);
   const infos = useMemo(() => possessions(ouvertures, recyclages, ameliorations), [ouvertures, recyclages, ameliorations]);
 
+  const agrandir = useCallback((carte: Carte) => {
+    setAgrandie(carte);
+    // Une carte regardée de près n'est plus « Nouveau ».
+    setNouveaux((n) => (n.nouveaux.has(carte.id) ? { ...n, nouveaux: new Set([...n.nouveaux].filter((id) => id !== carte.id)) } : n));
+  }, []);
+  const rendre = useCallback(
+    (p: PageAlbum, aller: (cle: string) => void) => (
+      <PageLivre
+        page={p}
+        possedes={possedes}
+        nouveaux={nouveaux}
+        pose={pose}
+        onAgrandir={agrandir}
+        onAllerContinent={(c: Continent) => aller(`intro:${c}`)}
+        onAllerObjets={() => aller('introObjets')}
+        onAllerSpeciales={() => aller('introSpeciales')}
+      />
+    ),
+    [possedes, nouveaux, pose, agrandir],
+  );
+
   return (
     <>
       <h1 className={page.titre}>Album</h1>
@@ -87,24 +108,7 @@ function Album() {
         onglets={ONGLETS}
         sousTitre="Atlas de collection"
         onTourner={() => setPose(null)}
-        rendre={(p, aller) => (
-          <PageLivre
-            page={p}
-            possedes={possedes}
-            nouveaux={nouveaux}
-            pose={pose}
-            onAgrandir={(carte: Carte) => {
-              setAgrandie(carte);
-              // Une carte regardée de près n'est plus « Nouveau ».
-              if (nouveaux.has(carte.id)) {
-                setNouveaux((n) => ({ ...n, nouveaux: new Set([...n.nouveaux].filter((id) => id !== carte.id)) }));
-              }
-            }}
-            onAllerContinent={(c: Continent) => aller(`intro:${c}`)}
-            onAllerObjets={() => aller('introObjets')}
-            onAllerSpeciales={() => aller('introSpeciales')}
-          />
-        )}
+        rendre={rendre}
       />
       {agrandie && <CarteAgrandie carte={agrandie} info={infos.get(agrandie.id)} onFermer={() => setAgrandie(null)} />}
     </>

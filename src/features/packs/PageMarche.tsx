@@ -9,6 +9,9 @@ import { sonCarte, sonPieces } from '@/shared/sons';
 import { useEnLigne } from '@/shared/useEnLigne';
 import {
   CARTES_CONTINENT,
+  CARTES_OBJET,
+  CHANCES_CHANCEUX,
+  RARETES,
   piecesDe,
   PROBABILITES,
   puzzleParId,
@@ -24,6 +27,8 @@ import {
   OuverturePack,
   Pack,
   PACK_CONTINENT,
+  PACK_OBJETS,
+  PACKS_CHANCEUX,
   PACK_NOEL,
   PACK_NOUVEL_AN,
   PACKS_CLASSIQUES,
@@ -274,6 +279,39 @@ export function PageMarche() {
         </ul>
       </section>
 
+      <section className={styles.rayon} aria-labelledby="titre-chanceux">
+        <header className={styles.enteteRayon}>
+          <h2 id="titre-chanceux">Packs chanceux et objets</h2>
+          <p>Bien plus de belles cartes dans les packs chanceux, et rien que des objets dans le pack d’objets.</p>
+          <ul className={styles.chances} aria-label="Chances de chaque carte d’un pack chanceux">
+            {RARETES.map((r) => (
+              <li key={r.id} data-rarete={r.id}>
+                {r.nom} <strong>{CHANCES_CHANCEUX[r.id]} %</strong>
+              </li>
+            ))}
+          </ul>
+        </header>
+        <ul className={styles.vitrine}>
+          {[...PACKS_CHANCEUX, PACK_OBJETS].map((p) => (
+            <li key={p.id} className={styles.article}>
+              <div className={styles.scene}>
+                <div className={styles.visuel}>
+                  <Pack genre={p.genre} cartes={p.cartes} />
+                </div>
+              </div>
+              <div className={styles.corps}>
+                <h3>{p.nom}</h3>
+                <p className={styles.etiquettes}>
+                  <span>{p.description}</span>
+                  {p.genre === 'objets' && <span>{CARTES_OBJET.length} objets possibles</span>}
+                </p>
+                {bouton(p)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className={styles.rayon} aria-labelledby="titre-raretes">
         <header className={styles.enteteRayon}>
           <h2 id="titre-raretes">Packs de rareté</h2>
@@ -418,6 +456,7 @@ export function PageMarche() {
           rarete={ouverture.article.rarete}
           continent={ouverture.article.continent === true}
           puzzle={ouverture.article.puzzle}
+          genre={ouverture.article.genre}
           skin={skin}
           onFermer={() => {
             setOuverture(null);

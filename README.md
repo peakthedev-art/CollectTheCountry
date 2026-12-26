@@ -88,3 +88,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.6 : plus de trophées, plus de pièces par victoire contre le bot (de 240 à 470 par carte en vie)
 - [x] Version 1.4.7 : mêmes éclairs pour le joueur et le bot à tous les niveaux, offres gratuites de Noël et des bêta-testeurs (fonds du site, 15 000 pièces)
 - [x] Version 1.4.8 : une défaite sans connexion est gardée puis enregistrée au retour du réseau, pack de victoire à ouvrir avant de revenir au menu
+- [x] Version 1.4.9 : packs chanceux et pack d’objets, prix du Pack et du Super pack, pièces de puzzle en images, album plus fluide, mise à jour automatique du site

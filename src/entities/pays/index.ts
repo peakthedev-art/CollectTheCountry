@@ -66,6 +66,7 @@ export { COUT_ECLAIRS, DEFENSE_MIN, scoresCombat, rareteDe, RARETES, nomRarete, 
 export { CartePays } from './CartePays';
 export { prixDe, pourcentageScores, TRANCHES_PRIX } from './prix';
 export {
+  CHANCES_CHANCEUX,
   PROBABILITES,
   RARETES_MUTATION,
   type Probabilites,
@@ -102,7 +103,7 @@ export {
   type IdUtilisable,
 } from './objets';
 export { PUZZLES, piecesDe, puzzleParId, puzzleTermine, type CartePiece, type Puzzle } from './puzzles';
-export { ImagePiece } from './PiecePuzzle';
+export { PlateauPuzzle } from './PiecePuzzle';
 export { RevelationSpeciale } from './RevelationSpeciale';
 export { EtoilesObjet } from './EtoilesObjet';
 export { SymboleObjet } from './SymboleObjet';

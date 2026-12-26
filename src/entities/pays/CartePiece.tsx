@@ -1,5 +1,4 @@
-import { ImagePiece } from './PiecePuzzle';
-import { puzzleParId, type CartePiece } from './puzzles';
+import { imagePiece, puzzleParId, type CartePiece } from './puzzles';
 import styles from './CarteSpeciale.module.css';
 
 type Props = {
@@ -20,7 +19,7 @@ export function CartePieceVue({ carte, badge, className, onSelection }: Props) {
     >
       <div className={styles.interieur}>
         {badge && <span className={styles.badge}>{badge}</span>}
-        <ImagePiece piece={carte} className={styles.imagePiece} />
+        <img src={imagePiece(carte)} alt="" decoding="async" className={styles.imagePiece} />
         <h3 className={styles.nom}>{puzzle.nom}</h3>
         <p className={styles.pied}>
           <span>Pièce de puzzle</span>

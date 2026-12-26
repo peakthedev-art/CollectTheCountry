@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { textePerteTrophees } from '@/entities/marche/trophees';
 import { defaiteARenvoyer, solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { copiesIllisibles, sauvegardeIllisible } from '@/entities/joueur/store';
-import { useVersionDepassee } from '@/entities/joueur/miseAJour';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { telecharger } from '@/shared/telecharger';
 import styles from './Mise.module.css';
@@ -10,10 +9,9 @@ import styles from './Mise.module.css';
 /** Délai entre deux renvois d'une défaite que la connexion a empêché d'enregistrer. */
 const RENVOI = 10_000;
 
-/** Avis : nouvelle version en ligne, sauvegarde illisible mise de côté, partie laissée en cours comptée comme perdue. */
+/** Avis : sauvegarde illisible mise de côté, partie laissée en cours comptée comme perdue. */
 export function Avis() {
   useJoueur();
-  const depassee = useVersionDepassee();
   const [perte, setPerte] = useState<string | null>(null);
   const [illisibleVue, setIllisibleVue] = useState(false);
 
@@ -37,19 +35,9 @@ export function Avis() {
   }, []);
 
   const illisible = illisibleVue ? null : sauvegardeIllisible();
-  if (!illisible && !perte && !depassee) return null;
+  if (!illisible && !perte) return null;
   return (
     <div className={styles.avis}>
-      {depassee && (
-        <div className={styles.alerte} role="status">
-          <p>
-            <strong>Une nouvelle version du jeu est en ligne.</strong> Rechargez la page pour continuer avec les bons comptes.
-          </p>
-          <button type="button" onClick={() => window.location.reload()}>
-            Recharger
-          </button>
-        </div>
-      )}
       {illisible && (
         <div className={styles.alerte} role="alert">
           <p>

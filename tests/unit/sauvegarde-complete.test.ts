@@ -126,6 +126,8 @@ async function toutFaire() {
   await acheter('pack-noel');
   await acheter('pack-nouvel-an');
   await acheter('pack-continent');
+  await acheter('pack-chanceux');
+  await acheter('pack-objets');
   while (soldePieces(store.obtenirDonnees()) > 60_000) await acheter('mega-pack');
 
   // Recyclage et étoiles, entremêlés.

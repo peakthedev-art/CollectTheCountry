@@ -169,6 +169,32 @@
   background: #14283c;
 }
 
+/* Pack chanceux : vert trèfle semé de trèfles à quatre feuilles dorés. */
+.pack[data-genre='chanceux'] {
+  --pack-fond:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f2cf6b' fill-opacity='.34' transform='rotate(18 20 20)'%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(90 20 20)'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(180 20 20)'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(270 20 20)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 33cqw 33cqw,
+    linear-gradient(165deg, #3f8f4f, #1c5a34 60%, #12402a);
+  --pack-lisere: #f2cf6b;
+  --pack-texte: #fff3cf;
+  --pack-halo: rgba(120, 200, 110, 0.55);
+}
+
+/* Pack d'objets : caisse de matériel, planches et bandes de chantier. */
+.pack[data-genre='objets'] {
+  --pack-fond:
+    linear-gradient(transparent 86%, rgba(0, 0, 0, 0.35) 86%),
+    repeating-linear-gradient(135deg, #d9a032 0 5cqw, #2b2a26 5cqw 10cqw) 0 100% / 100% 12% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 18cqw, rgba(0, 0, 0, 0.28) 18cqw 19cqw),
+    linear-gradient(170deg, #5b6b57, #36443a);
+  --pack-lisere: #d9a032;
+  --pack-texte: #f7e8c2;
+  --pack-halo: rgba(217, 160, 50, 0.45);
+}
+
+.pack[data-genre] .halo {
+  opacity: 1;
+}
+
 /* Packs mutés : couleur de leur rareté (prime sur le skin). */
 .pack[data-mutation='rare'] {
   --pack-fond: linear-gradient(160deg, #3f7ca8, #1f4560 60%, #326789);

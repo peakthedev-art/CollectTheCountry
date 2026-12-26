@@ -22,7 +22,7 @@ import type {
 } from '@/shared/evenements';
 import type { EtatPacksSigne } from '@/shared/packs';
 import { noterHeureServeur } from './horloge';
-import { noterVersionServeur } from './miseAJour';
+import { noterVersionServeur, retenirPage } from './miseAJour';
 import { curiosites, definirPacks, obtenirDonnees, preferencesDe } from './store';
 
 export type JetonPartie = Signe<Partie>;
@@ -48,7 +48,17 @@ export function messageErreur(e: unknown, horsLigne = 'Connexion impossible : r�
 /** Pack tiré par le serveur ; la mutation sert seulement à l'animation d'ouverture. */
 type PackOuvert<O = OuvertureSignee | null> = { ouverture: O; mutation: RareteMutation | null };
 
+/** Une demande au serveur ; la page ne se recharge pas avant sa réponse, ni juste après (le temps de l'enregistrer). */
 async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
+  const relacher = retenirPage();
+  try {
+    return await envoyer<T>(demande);
+  } finally {
+    setTimeout(relacher, 1000);
+  }
+}
+
+async function envoyer<T>(demande: Record<string, unknown>): Promise<T> {
   let reponse: Response;
   try {
     reponse = await fetch('/api/jeu', {
@@ -70,7 +80,7 @@ async function appeler<T>(demande: Record<string, unknown>): Promise<T> {
   const depassee = noterVersionServeur(donnees.version);
   if (!reponse.ok) {
     // Onglet d'une ancienne version : ses règles et ses comptes ne sont plus ceux du serveur.
-    const message = depassee ? 'Le jeu a été mis à jour : rechargez la page, puis réessayez.' : String(donnees.erreur ?? 'Erreur du serveur.');
+    const message = depassee ? 'Le jeu vient d’être mis à jour : la page va se recharger, réessayez ensuite.' : String(donnees.erreur ?? 'Erreur du serveur.');
     throw new ErreurJeu(message, String(donnees.code ?? 'serveur'), donnees);
   }
   return donnees as T;

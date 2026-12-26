@@ -137,79 +137,88 @@
   box-shadow: 0 0 0 6px var(--reliure-bord), 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
+/*
+ * Chaque page est une couche posée à sa place. Les voisines attendent, déjà dessinées, sous la page visible :
+ * tourner ne fait que bouger des couches toutes prêtes.
+ */
 .cote {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  background-color: var(--page);
-  background-image: var(--texture);
-  border-radius: 6px;
-}
-
-/* Ombre de la reliure. */
-.livre[data-double='true'] .cote[data-cote='gauche'] {
-  border-radius: 6px 0 0 6px;
-  box-shadow: inset -24px 0 24px -16px var(--page-ombre);
-}
-
-.livre[data-double='true'] .cote[data-cote='droite'] {
-  border-radius: 0 6px 6px 0;
-  box-shadow: inset 24px 0 24px -16px var(--page-ombre);
-}
-
-/* ---------- Feuille qui tourne (~0,6 s), transform et opacity seulement ---------- */
-.feuille {
   position: absolute;
   top: 0;
   bottom: 0;
+  z-index: 0;
   width: 50%;
   overflow: hidden;
+  contain: strict;
   background-color: var(--page);
   background-image: var(--texture);
+  border-radius: 6px;
   backface-visibility: hidden;
-  cursor: pointer;
+  will-change: transform;
+}
+
+.cote[data-etat='visible'] {
+  z-index: 1;
+}
+
+.cote[data-etat='feuille'] {
   z-index: 2;
+  cursor: pointer;
 }
 
-.feuille[data-cote='droite'] {
-  left: 50%;
-  transform-origin: left center;
-}
-
-.feuille[data-cote='gauche'] {
-  left: 0;
-  transform-origin: right center;
-}
-
-.feuille[data-cote='seule'] {
+.cote[data-cote='seule'] {
   left: 0;
   width: 100%;
   transform-origin: left center;
 }
 
+/* Ombre de la reliure. */
+.cote[data-cote='gauche'] {
+  left: 0;
+  transform-origin: right center;
+  border-radius: 6px 0 0 6px;
+  box-shadow: inset -24px 0 24px -16px var(--page-ombre);
+}
+
+.cote[data-cote='droite'] {
+  left: 50%;
+  transform-origin: left center;
+  border-radius: 0 6px 6px 0;
+  box-shadow: inset 24px 0 24px -16px var(--page-ombre);
+}
+
+/* Pages qui tournent ou qui attendent : les reflets des cartes s'arrêtent, toute la puissance va au mouvement. */
+.scene[data-tourne] .cote *,
+.scene[data-tourne] .cote *::before,
+.scene[data-tourne] .cote *::after,
+.cote[data-etat='prete'] *,
+.cote[data-etat='prete'] *::before,
+.cote[data-etat='prete'] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Feuille qui tourne (0,5 s), transform et opacity seulement ---------- */
 .sortieSuivant {
-  animation: sortie-suivant 0.3s ease-in forwards;
+  animation: sortie-suivant 0.25s ease-in forwards;
 }
 
 .entreeSuivant {
-  animation: entree-suivant 0.3s ease-out forwards;
+  animation: entree-suivant 0.25s ease-out 0.25s both;
 }
 
 .sortiePrecedent {
-  animation: sortie-precedent 0.3s ease-in forwards;
+  animation: sortie-precedent 0.25s ease-in forwards;
 }
 
 .entreePrecedent {
-  animation: entree-precedent 0.3s ease-out forwards;
+  animation: entree-precedent 0.25s ease-out 0.25s both;
 }
 
 .sortieSeule {
-  animation: sortie-seule 0.6s ease-in forwards;
+  animation: sortie-seule 0.4s ease-in forwards;
 }
 
 .entreeSeule {
-  animation: entree-seule 0.6s ease-out forwards;
+  animation: entree-seule 0.4s ease-out both;
 }
 
 @keyframes sortie-suivant {
@@ -780,7 +789,7 @@
   .entreeSuivant,
   .entreePrecedent,
   .entreeSeule {
-    animation: fondu-entree 0.15s forwards;
+    animation: fondu-entree 0.15s both;
   }
 
   .couverture[data-ouverture='true'],

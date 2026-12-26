@@ -34,7 +34,7 @@ export const PUZZLE_NOEL: Puzzle = {
   id: 'noel',
   nom: 'Puzzle de Noël',
   prefixe: 'N',
-  image: '/puzzles/noel.svg',
+  image: '/puzzles/noel.webp',
   cote: 5,
   carte: 'S1',
 };
@@ -43,7 +43,7 @@ export const PUZZLE_NOUVEL_AN: Puzzle = {
   id: 'nouvel-an',
   nom: 'Puzzle du Nouvel An',
   prefixe: 'A',
-  image: '/puzzles/nouvel-an.svg',
+  image: '/puzzles/nouvel-an.webp',
   cote: 7,
   carte: 'S3',
 };
@@ -60,6 +60,9 @@ export const piecesDe = (p: Puzzle): CartePiece[] =>
     ligne: Math.floor(i / p.cote),
     colonne: i % p.cote,
   }));
+
+/** Image d'une pièce déjà découpée. */
+export const imagePiece = (p: CartePiece): string => `/puzzles/${p.puzzle}/${p.id}.webp`;
 
 const PIECES = new Map(PUZZLES.flatMap(piecesDe).map((p) => [p.id, p]));
 export const pieceParId = (id: string): CartePiece | undefined => PIECES.get(id);

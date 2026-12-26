@@ -53,7 +53,7 @@ export async function signerOuverture(cle: string, heure: string, n: number, has
 export async function ouvrirPack({ cle, heure }: Contexte, idArticle: string, hasard: Hasard): Promise<PackOuvert | null> {
   const article = articleParId(idArticle);
   if (article?.type !== 'pack') return null;
-  return signerOuverture(cle, heure, article.cartes, hasard, { rarete: article.rarete, continent: article.continent === true, puzzle: article.puzzle });
+  return signerOuverture(cle, heure, article.cartes, hasard, { rarete: article.rarete, continent: article.continent === true, puzzle: article.puzzle, genre: article.genre });
 }
 
 /** Nombre de cartes actuel du pack, ou celui d'une ancienne version. */
@@ -78,6 +78,7 @@ export function relierPack(
   if (o.cartes.some(estCarteSpeciale) || o.cartes.some((c) => pieceParId(c)?.puzzle !== article.puzzle)) {
     return false;
   }
+  if (article.genre === 'objets' && !o.cartes.every(estCarteObjet)) return false;
   reliees.add(o.id);
   return true;
 }

@@ -8,6 +8,8 @@ import type { RareteMutation } from '../pays/probabilites.js';
 /** Rareté imposée à toutes les cartes d'un pack : celles d'une mutation, ou Ultime (packs de succès). */
 export type RareteImposee = RareteMutation | 'ultime';
 
+export type GenrePack = 'chanceux' | 'objets';
+
 export type ArticlePack = {
   type: 'pack';
   id: string;
@@ -21,6 +23,8 @@ export type ArticlePack = {
   continent?: true;
   /** Pack évènement : des pièces de ce puzzle, au lieu de cartes. */
   puzzle?: string;
+  /** Pack chanceux (meilleures chances, sans objet ni mutation) ou pack d'objets (que des objets). */
+  genre?: GenrePack;
   /** Anciens prix, encore acceptés pour les achats déjà faits. */
   anciensPrix?: readonly number[];
   /** Anciens nombres de cartes, encore acceptés pour les packs déjà ouverts. */
@@ -59,10 +63,32 @@ const PACKS_RARETE: readonly { rarete: RareteMutation; nom: string; prix: number
 
 /** Packs classiques : peuvent muter. */
 export const PACKS_CLASSIQUES: readonly ArticlePack[] = [
-  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 400, cartes: 3, rarete: null },
-  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1500, cartes: 5, rarete: null },
+  { type: 'pack', id: 'pack-normal', nom: 'Pack', description: '3 cartes', prix: 500, cartes: 3, rarete: null, anciensPrix: [400] },
+  { type: 'pack', id: 'super-pack', nom: 'Super pack', description: '5 cartes', prix: 1600, cartes: 5, rarete: null, anciensPrix: [1500] },
   { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 4000, cartes: 10, rarete: null, anciensPrix: [5000] },
 ];
+
+/** Packs chanceux : leurs propres chances (CHANCES_CHANCEUX), sans mutation ni objet. */
+export const PACKS_CHANCEUX: readonly ArticlePack[] = [
+  { type: 'pack', id: 'pack-chanceux', nom: 'Pack chanceux', description: '3 cartes', prix: 5000, cartes: 3, rarete: null, genre: 'chanceux' },
+  { type: 'pack', id: 'super-pack-chanceux', nom: 'Super pack chanceux', description: '5 cartes', prix: 7000, cartes: 5, rarete: null, genre: 'chanceux' },
+  { type: 'pack', id: 'mega-pack-chanceux', nom: 'Mega pack chanceux', description: '10 cartes', prix: 13_000, cartes: 10, rarete: null, genre: 'chanceux' },
+];
+
+/** Pack d'objets : tous les objets ont la même chance. */
+export const PACK_OBJETS: ArticlePack = {
+  type: 'pack',
+  id: 'pack-objets',
+  nom: 'Pack d’objets',
+  description: '3 objets',
+  prix: 2500,
+  cartes: 3,
+  rarete: null,
+  genre: 'objets',
+};
+
+/** Pack qui peut muter : ni rareté imposée, ni continent, ni puzzle, ni genre particulier. */
+export const peutMuter = (p: ArticlePack): boolean => p.rarete === null && !p.continent && !p.puzzle && !p.genre;
 
 /** Packs déjà mutés, de 3 ou 5 cartes (super) : toutes les cartes de leur rareté, ne mutent pas. */
 export const PACKS_RARETES: readonly { rarete: RareteMutation; nom: string; unite: ArticlePack; super: ArticlePack }[] =
@@ -128,6 +154,8 @@ export const PACK_NOUVEL_AN: ArticlePack = {
 
 const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
+  ...PACKS_CHANCEUX,
+  PACK_OBJETS,
   PACK_CONTINENT,
   PACK_NOEL,
   PACK_NOUVEL_AN,

@@ -106,7 +106,7 @@ const n = (x: number) => x.toLocaleString('fr-FR');
 
 /**
  * Récompenses à la mesure du temps qu'il faut pour les obtenir
- * (un pack de 3 cartes vaut 400 pièces, un Pack Mythique 15 000). Aucun pack Ultime.
+ * (un pack de 3 cartes vaut 500 pièces, un Pack Mythique 15 000). Aucun pack Ultime.
  * La route des trophées rapporte à elle seule plus de 100 000 pièces : Banquier et Dépensier en tiennent compte.
  */
 export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [

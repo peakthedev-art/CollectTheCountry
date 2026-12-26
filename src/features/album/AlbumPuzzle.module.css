@@ -54,27 +54,11 @@
   overflow: hidden;
   border-radius: 6px;
   background: #1d4636;
-  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.5);
-  color: #f6efdc;
 }
 
-.place {
-  position: absolute;
-  pointer-events: none;
-}
-
-.place svg {
+.plateau svg {
   display: block;
   width: 100%;
-}
-
-.place[data-trouvee] {
-  z-index: 1;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-}
-
-.cadre[data-termine] .place {
-  filter: none;
 }
 
 .note {

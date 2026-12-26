@@ -6,6 +6,7 @@ import { VERSION } from '@/shared/version';
 import { Avis } from './Avis';
 import { EnTete } from './EnTete';
 import { useReferencement } from './useReferencement';
+import { useMiseAJour } from './useMiseAJour';
 import { useFond } from './useFond';
 import { useTheme } from './useTheme';
 import styles from './Mise.module.css';
@@ -19,6 +20,7 @@ export function Mise() {
   useTheme();
   const fond = useFond();
   useReferencement();
+  useMiseAJour();
   const { pathname } = useLocation();
   useEffect(() => {
     noterPage(pathname);
