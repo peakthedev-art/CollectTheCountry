@@ -6,6 +6,8 @@ import {
   piecesParSurvivante,
   recordTrophees,
   textePerteTrophees,
+  TEXTE_TROPHEES_MAX,
+  TROPHEES_MAX,
   tropheesDefaite,
   tropheesJoueur,
   tropheesVictoire,
@@ -64,6 +66,8 @@ export function FinDePartie({
   const [defaite, setDefaite] = useState<'envoi' | 'ok' | 'erreur'>('envoi');
   // Trophées avant ce résultat : ils fixent les pièces d'une victoire, et on ne peut pas en perdre plus.
   const [tropheesAvant] = useState(() => tropheesJoueur(obtenirDonnees().victoires, obtenirDonnees().defaites));
+  // Au plafond, une victoire ne rapporte plus que les trophées qui manquaient.
+  const gagnes = Math.min(trophees, TROPHEES_MAX - tropheesAvant);
   const pieces = survivantes * piecesParSurvivante(tropheesAvant) * (banque ? FOIS_BANQUE : 1);
   const { victoires, defaites, route } = useJoueur();
   const aRecuperer = paliersARecuperer(recordTrophees(victoires, defaites), route).length;
@@ -103,9 +107,10 @@ export function FinDePartie({
         <div className={styles.cadeau}>
           {recompense.etat !== 'refusee' && (
             <p className={styles.tropheesGagnes}>
-              <Icone nom="trophee" /> +{trophees} trophées
+              <Icone nom="trophee" /> +{gagnes} {gagnes > 1 ? 'trophées' : 'trophée'}
             </p>
           )}
+          {recompense.etat !== 'refusee' && gagnes < trophees && <p>{TEXTE_TROPHEES_MAX}</p>}
           {recompense.etat === 'demande' && <p>Enregistrement de la victoire…</p>}
           {(recompense.etat === 'pret' || recompense.etat === 'ouvert') && (
             <p>

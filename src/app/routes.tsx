@@ -13,7 +13,7 @@ const chargeurs = {
   quetes: () => import('@/features/quetes/PageQuetes').then((m) => ({ Component: m.PageQuetes })),
   marche: () => import('@/features/packs/PageMarche').then((m) => ({ Component: m.PageMarche })),
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
-  parametres: () => import('@/features/parametres/PageParametres').then((m) => ({ Component: m.PageParametres })),
+  misesajour: () => import('@/features/misesajour/PageMisesAJour').then((m) => ({ Component: m.PageMisesAJour })),
   apropos: () => import('@/features/apropos/PageAPropos').then((m) => ({ Component: m.PageAPropos })),
   probabilites: () =>
     import('@/features/probabilites/PageProbabilites').then((m) => ({ Component: m.PageProbabilites })),
@@ -39,7 +39,9 @@ export const routeur = createBrowserRouter([
       { path: '/quetes', lazy: chargeurs.quetes },
       { path: '/succes', lazy: chargeurs.succes },
       { path: '/profil', lazy: chargeurs.profil },
-      { path: '/parametres', lazy: chargeurs.parametres },
+      // Anciens paramètres, désormais dans le profil.
+      { path: '/parametres', element: <Navigate to="/profil#apparence" replace /> },
+      { path: '/mises-a-jour', lazy: chargeurs.misesajour },
       { path: '/a-propos', lazy: chargeurs.apropos },
       { path: '/probabilites', lazy: chargeurs.probabilites },
       { path: '*', element: <PageIntrouvable /> },

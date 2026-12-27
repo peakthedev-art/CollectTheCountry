@@ -43,9 +43,9 @@ const placementFini = ({ placement, partie }: Contexte) =>
 const ETAPES: readonly Etape[] = [
   {
     id: 'bienvenue',
-    titre: 'Votre premier combat',
+    titre: 'Le tuto',
     texte: () =>
-      'Un entraînement contre un bot très faible : rien à gagner, rien à perdre. Le but : détruire les 5 cartes du bot. Je vous guide pas à pas.',
+      'Un entraînement contre un bot très faible : rien à gagner, rien à perdre. Je vous prête un deck tout prêt. Le but : détruire les 5 cartes du bot. Je vous guide pas à pas.',
   },
   {
     id: 'eclairs',

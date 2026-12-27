@@ -1,6 +1,6 @@
 /*
  * En-tête : marque, onglets du jeu (ordinateur), pièces et menu burger.
- * Le menu contient Succès, Profil et Paramètres ; sous 900 px, les onglets y passent aussi.
+ * Le menu contient Quêtes, Succès et Profil ; sous 900 px, les onglets y passent aussi.
  */
 .entete {
   position: sticky;
@@ -162,7 +162,7 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* Badges ou quêtes à récupérer : point rouge sur le burger fermé. */
+/* Badges, quêtes ou paliers de trophées à récupérer : point rouge sur le burger fermé. */
 .point {
   position: absolute;
   top: 6px;
@@ -365,7 +365,7 @@
   transform: rotate(45deg);
 }
 
-/* Nombre de badges prêts à débloquer. */
+/* Nombre de récompenses qui attendent. */
 .pastille {
   display: inline-grid;
   place-items: center;

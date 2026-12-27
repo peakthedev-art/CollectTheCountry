@@ -1,9 +1,11 @@
 import { useId, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
 import { FICHIER_MODIFIE, lireFichier, type ContenuFichier } from '@/shared/signature/fichier';
 import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
 import { telecharger } from '@/shared/telecharger';
+import { useAncre } from '@/shared/useAncre';
 import { carteParId, compterAlbum, estCarteSpeciale, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
 import {
   copiesIllisibles,
@@ -18,8 +20,10 @@ import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
+import { recompensesRoute } from '@/entities/joueur/route';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { ETOILES_MAX, NIVEAUX_CAMPAGNE, progressionCampagne, totalEtoiles, tropheesJoueur } from '@/entities/marche';
+import { Apparence } from './Apparence';
 import styles from './PageProfil.module.css';
 
 const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
@@ -38,6 +42,8 @@ function messageExport(e: unknown): string {
 
 export function PageProfil() {
   const joueur = useJoueur();
+  useAncre();
+  const recompenses = recompensesRoute(joueur);
   const { profil, ouvertures, recyclages, ameliorations, victoires, defaites, niveaux } = joueur;
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
@@ -153,6 +159,22 @@ export function PageProfil() {
   return (
     <>
       <h1 className={page.titre}>Profil</h1>
+      <nav className={styles.sommaire} aria-label="Dans cette page">
+        <Link to="#statistiques">Statistiques</Link>
+        <Link to="#apparence">Apparence et sons</Link>
+        <Link to="#donnees">Données</Link>
+      </nav>
+
+      {recompenses > 0 && (
+        <Link to="/#route" className={styles.recompenses}>
+          <Icone nom="trophee" taille="1.8rem" />
+          <span>
+            <strong>{pluriel(recompenses, 'récompense')} à récupérer</strong>
+            <small>Sur la route des trophées</small>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
 
       <section className={page.encart} aria-labelledby="titre-identite">
         <h2 id="titre-identite">Vous</h2>
@@ -175,8 +197,7 @@ export function PageProfil() {
         </p>
       </section>
 
-
-      <section className={page.encart} aria-labelledby="titre-stats">
+      <section id="statistiques" className={`${page.encart} ${page.ancre}`} aria-labelledby="titre-stats">
         <h2 id="titre-stats">Statistiques</h2>
         <dl className={styles.stats}>
           <div>
@@ -241,7 +262,9 @@ export function PageProfil() {
         </ul>
       </section>
 
-      <section className={page.encart} aria-labelledby="titre-donnees">
+      <Apparence />
+
+      <section id="donnees" className={`${page.encart} ${page.ancre}`} aria-labelledby="titre-donnees">
         <h2 id="titre-donnees">Données</h2>
         <p className={styles.note}>
           Vos cartes restent dans ce navigateur. Pour les garder ou changer d’appareil, exportez un fichier signé

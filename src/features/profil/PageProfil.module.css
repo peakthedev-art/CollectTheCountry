@@ -1,3 +1,50 @@
+.sommaire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.sommaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sommaire a:hover {
+  border-color: var(--accent);
+}
+
+/* Paliers de la route des trophées atteints : lien vers l'accueil, où ils se récupèrent. */
+.recompenses {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid #c8452f;
+  border-radius: var(--rayon);
+  background: color-mix(in srgb, #c8452f 12%, var(--fond-eleve));
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.recompenses > span:nth-of-type(1) {
+  flex: 1;
+  display: grid;
+}
+
+.recompenses small {
+  color: var(--texte-doux);
+}
+
 .libelle {
   display: block;
   font-weight: 500;

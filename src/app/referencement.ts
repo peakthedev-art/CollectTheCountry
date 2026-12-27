@@ -60,9 +60,13 @@ export const PAGES: readonly PageReferencee[] = [
     titre: 'À propos, sources et licences',
     description: 'D’où viennent les données, les drapeaux et les cartes de Collect The Country, et sous quelles licences ils sont utilisés.',
   },
+  {
+    chemin: '/mises-a-jour',
+    titre: 'Mises à jour : toutes les nouveautés, version par version',
+    description: 'Ce qui a changé dans Collect The Country depuis la version 1.0.0 : nouveautés, améliorations, équilibrage, corrections et retraits.',
+  },
   { chemin: '/cartes', titre: 'Mes cartes', description: 'Vos cartes de pays, à trier, agrandir ou recycler.', privee: true },
-  { chemin: '/profil', titre: 'Profil', description: 'Votre profil de joueur et la sauvegarde de votre collection.', privee: true },
-  { chemin: '/parametres', titre: 'Paramètres', description: 'Thème, sons et décoration des packs.', privee: true },
+  { chemin: '/profil', titre: 'Profil', description: 'Votre profil de joueur, vos réglages et la sauvegarde de votre collection.', privee: true },
 ];
 
 export const INTROUVABLE: PageReferencee = {

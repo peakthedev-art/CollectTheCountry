@@ -55,6 +55,8 @@ export function Mise() {
         <span aria-hidden="true"> · </span>
         <Link to="/probabilites">Probabilités</Link>
         <span aria-hidden="true"> · </span>
+        <Link to="/mises-a-jour">Mises à jour</Link>
+        <span aria-hidden="true"> · </span>
         <span>version-{VERSION}</span>
       </footer>
     </>

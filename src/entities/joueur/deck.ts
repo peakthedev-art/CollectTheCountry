@@ -1,5 +1,5 @@
 /**
- * Règles d'un deck de jeu, communes aux Paramètres (composition) et à Jouer (lancement, deck du bot).
+ * Règles d'un deck de jeu, communes à la composition, au lancement et au deck du bot.
  * - 5 cartes différentes : des pays, et des cartes continent (sans attaque, elles renforcent leurs pays) ;
  * - BUDGET_DECK éclairs au plus en tout (coût de pose selon la rareté) ;
  * - au moins 2 cartes de COUT_PLACEMENT_MAX éclairs ou moins, pour le placement gratuit du début.

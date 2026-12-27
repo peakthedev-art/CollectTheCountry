@@ -310,10 +310,10 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     icone: 'calendrier',
     depuis140: true,
     paliers: seuils('jours', (s) => `Ouvrir la récompense du jour ${n(s)} fois (pas forcément d’affilée)`, [
-      [7, pack('super-pack')],
-      [30, pieces(4_000)],
-      [100, pack('pack-legendaire')],
-      [365, pieces(30_000)],
+      [5, pack('super-pack')],
+      [20, pieces(4_000)],
+      [50, pack('pack-legendaire')],
+      [100, pieces(30_000)],
     ]),
   },
   {
@@ -375,6 +375,13 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     paliers: seuils(
       'tours',
       (s) => `Compléter ${s > 1 ? `${n(s)} continents` : 'un continent'} : tous les pays et la carte continent`,
+      [
+        [1, pieces(2_500)],
+        [2, pack('super-pack-epic')],
+        [4, pieces(10_000)],
+        // Les 6 continents, c'est toutes les cartes : un pack n'apporterait plus rien.
+        [6, pieces(25_000)],
+      ],
       [
         [1, pieces(2_500)],
         [2, pack('super-pack-epic')],

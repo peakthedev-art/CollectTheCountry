@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { nombre } from '@/shared/format';
 import { Cadenas, Coche } from '@/shared/Marques';
 import { Piece } from '@/shared/Piece';
-import styles from './PageParametres.module.css';
+import styles from './Apparence.module.css';
 
 type Decor = { id: string; nom: string; prix: number };
 

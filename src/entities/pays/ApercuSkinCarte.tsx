@@ -2,7 +2,7 @@ import { CartePays } from './CartePays';
 import { SkinCartes } from './skinCartes';
 import type { Pays } from './types';
 
-/** Une carte habillée d'un skin, pour le choisir (Marché, paramètres). */
+/** Une carte habillée d'un skin, pour le choisir (Marché, profil). */
 export function ApercuSkinCarte({ skin, pays }: { skin: string; pays: Pays }) {
   return (
     <SkinCartes value={skin}>

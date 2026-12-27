@@ -7,15 +7,15 @@ import { skinsPossedes } from '@/entities/joueur/collection';
 import { activerSons, choisirFondSite, choisirSkinCarte, choisirSkinPack, modifierProfil, noterDecouverte, type Theme } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { ChoixDecor } from './ChoixDecor';
-import styles from './PageParametres.module.css';
+import styles from './Apparence.module.css';
 
 const THEMES: { id: Theme; libelle: string }[] = [
   { id: 'sombre', libelle: 'Nuit' },
   { id: 'clair', libelle: 'Jour' },
 ];
 
-/** Paramètres : thème du site, fond, sons, skin des cartes et décoration des packs (les decks se composent dans « Jouer »). */
-export function PageParametres() {
+/** Réglages du profil : thème du site, sons, fond, skin des cartes et décoration des packs. */
+export function Apparence() {
   const { profil, achats, skinPack, skinCarte, fondSite, sons } = useJoueur();
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
   const actuel = skinPack !== null && possedes.has(skinPack) ? skinPack : SKIN_DEFAUT;
@@ -26,9 +26,7 @@ export function PageParametres() {
 
   return (
     <>
-      <h1 className={page.titre}>Paramètres</h1>
-
-      <section className={page.encart}>
+      <section id="apparence" className={`${page.encart} ${page.ancre}`}>
         <fieldset className={styles.groupe}>
           <legend>
             <h2>Thème du site</h2>
@@ -48,6 +46,14 @@ export function PageParametres() {
             ))}
           </div>
         </fieldset>
+      </section>
+
+      <section className={page.encart}>
+        <h2>Sons</h2>
+        <label className={styles.option}>
+          <input type="checkbox" checked={sons} onChange={(e) => activerSons(e.target.checked)} />
+          Sons des packs, des cartes, de l’album, du marché et des combats
+        </label>
       </section>
 
       <section className={page.encart}>
@@ -72,14 +78,6 @@ export function PageParametres() {
             onChoisir={choisirFondSite}
           />
         </fieldset>
-      </section>
-
-      <section className={page.encart}>
-        <h2>Sons</h2>
-        <label className={styles.option}>
-          <input type="checkbox" checked={sons} onChange={(e) => activerSons(e.target.checked)} />
-          Sons des packs, des cartes, de l’album, du marché et des combats
-        </label>
       </section>
 
       <section className={page.encart}>

@@ -14,6 +14,8 @@ import {
   paliersARecuperer,
   recordTrophees,
   SKIN_DEFAUT,
+  TEXTE_TROPHEES_MAX,
+  TROPHEES_MAX,
   tropheesJoueur,
   type ArticlePack,
   type CarteTiree,
@@ -27,6 +29,7 @@ import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
+import { useAncre } from '@/shared/useAncre';
 import { useEnLigne } from '@/shared/useEnLigne';
 import styles from './RouteTrophees.module.css';
 
@@ -50,6 +53,7 @@ const ETAPES = LIGUES.map((ligue, i) => ({
 export function RouteTrophees({ onPack }: { onPack: (ouverture: string | null) => void }) {
   const joueur = useJoueur();
   const enLigne = useEnLigne();
+  useAncre();
   const [enCours, setEnCours] = useState<number | null>(null);
   const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
   const [ouverture, setOuverture] = useState<Ouverture | null>(null);
@@ -109,7 +113,7 @@ export function RouteTrophees({ onPack }: { onPack: (ouverture: string | null) =
   }
 
   return (
-    <section className={page.encart} aria-labelledby="titre-route">
+    <section id="route" className={`${page.encart} ${page.ancre}`} aria-labelledby="titre-route">
       <div className={styles.entete}>
         <h2 id="titre-route">Route des trophées</h2>
         <p className={styles.total}>
@@ -140,6 +144,7 @@ export function RouteTrophees({ onPack }: { onPack: (ouverture: string | null) =
               <strong>Route terminée : {nombre(FIN_ROUTE)} trophées atteints !</strong>
             </p>
           )}
+          {trophees >= TROPHEES_MAX && <p>{TEXTE_TROPHEES_MAX}</p>}
         </div>
         {aRecuperer.length > 0 ? (
           <button type="button" className={styles.bouton} onClick={() => montrer(aRecuperer[0]!.seuil, 'smooth')}>

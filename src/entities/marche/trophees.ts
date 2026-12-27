@@ -2,11 +2,17 @@
  * Trophées gagnés ou perdus à chaque partie contre le bot (partagé avec le serveur).
  * Victoire : +1 par carte adverse détruite, +2 par carte à soi encore en vie.
  * Défaite : −1 par carte à soi détruite, −2 par carte adverse encore en vie.
- * Le total ne descend jamais sous 0.
+ * Le total ne descend jamais sous 0 et ne dépasse pas TROPHEES_MAX.
  */
 const TROPHEES_PAR_CARTE_BATTUE = 1;
 export const TROPHEES_PAR_CARTE_EN_VIE = 2;
 export const CARTES_MAX_PARTIE = 5;
+/** Plafond provisoire : une victoire au-delà rapporte toujours son pack et ses pièces, mais plus de trophées. */
+export const TROPHEES_MAX = 3250;
+export const TEXTE_TROPHEES_MAX = `Maximum de ${TROPHEES_MAX.toLocaleString('fr-FR')} trophées atteint : vous ne pouvez pas aller plus loin pour l’instant.`;
+
+/** Total après un résultat, entre 0 et le plafond. */
+const borner = (total: number): number => Math.min(TROPHEES_MAX, Math.max(0, total));
 
 export function tropheesVictoire(adversesBattues: number, miennesEnVie: number): number {
   return adversesBattues * TROPHEES_PAR_CARTE_BATTUE + miennesEnVie * TROPHEES_PAR_CARTE_EN_VIE;
@@ -26,12 +32,12 @@ export function textePerteTrophees(perte: number, actuels: number): string {
 
 type Resultats = [victoires: readonly { date: string; trophees?: number }[], defaites: readonly { date: string; trophees: number }[]];
 
-/** Total après chaque résultat, dans l'ordre chronologique, jamais sous 0 (les plus anciennes victoires n'en ont pas). */
+/** Total après chaque résultat, dans l'ordre chronologique, entre 0 et le plafond (les plus anciennes victoires n'en ont pas). */
 function totaux(...[victoires, defaites]: Resultats): number[] {
   let total = 0;
   return [...victoires.map((v) => ({ date: v.date, trophees: v.trophees ?? 0 })), ...defaites]
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((r) => (total = Math.max(0, total + r.trophees)));
+    .map((r) => (total = borner(total + r.trophees)));
 }
 
 /** Trophées du joueur à partir de ses victoires et défaites signées. */
@@ -51,7 +57,7 @@ export function recordsAvantVictoires(
   ].sort((a, b) => a.date.localeCompare(b.date));
   for (const r of resultats) {
     if (r.partie !== null) records.set(r.partie, record);
-    total = Math.max(0, total + r.trophees);
+    total = borner(total + r.trophees);
     record = Math.max(record, total);
   }
   return records;

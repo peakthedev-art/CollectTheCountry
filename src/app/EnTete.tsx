@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { quetesAReclamer, useQuetes } from '@/entities/joueur/quetes';
+import { recompensesRoute } from '@/entities/joueur/route';
 import { badgesAReclamer } from '@/entities/joueur/succes';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { Logo } from '@/shared/Logo';
@@ -22,8 +23,9 @@ export function EnTete() {
   const joueur = useJoueur();
   const badges = badgesAReclamer(joueur);
   const quetes = quetesAReclamer(useQuetes());
-  const aReclamer = badges + quetes;
-  // Menu burger (Quêtes, Succès, Profil, Paramètres ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
+  const paliers = recompensesRoute(joueur);
+  const aReclamer = badges + quetes + paliers;
+  // Menu burger (Quêtes, Succès, Profil ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
   const { pathname } = useLocation();
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const menuOuvert = ouvertSur === pathname;
@@ -111,12 +113,7 @@ export function EnTete() {
               </li>
               <li>
                 <NavLink to="/profil" className={classeOnglet}>
-                  Profil
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/parametres" className={classeOnglet}>
-                  Paramètres
+                  Profil {pastille(paliers, 'à récupérer sur la route des trophées')}
                 </NavLink>
               </li>
             </ul>

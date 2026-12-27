@@ -173,12 +173,28 @@
 }
 
 .entrainement {
-  margin: 0.75rem 0 0;
-  padding: 0.5rem 0.8rem;
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem 1.1rem;
   border-radius: var(--rayon-petit);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent-fort);
+}
+
+.entrainement p {
+  margin: 0 0 0.75rem;
   font-weight: 600;
+}
+
+/* Tant que le tuto n'est pas fait, c'est lui le bouton principal. */
+.lancerSecond {
+  min-height: 48px;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon-petit);
+  background: none;
+  color: var(--accent-fort);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .budget {

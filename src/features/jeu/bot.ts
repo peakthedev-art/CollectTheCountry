@@ -65,6 +65,9 @@ export function deckEntrainement(): Pays[] {
   return [...PAYS].sort((a, b) => a.pouvoir + a.defense - (b.pouvoir + b.defense)).slice(0, 5);
 }
 
+/** Deck prêté au joueur pour l'entraînement, qu'il ait ces cartes ou non : France, Égypte, Croatie, Kenya, Madagascar (25 ⚡). */
+export const DECK_ENTRAINEMENT: readonly string[] = ['152', '013', '147', '023', '027'];
+
 /** Objets prêtés au joueur pour l'entraînement : un pour ses cartes, un contre celles du bot. */
 export const OBJETS_ENTRAINEMENT: readonly IdObjet[] = ['O1', 'O3'];
 

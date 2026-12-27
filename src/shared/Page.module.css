@@ -38,3 +38,8 @@
 .encart + .encart {
   margin-top: 1.25rem;
 }
+
+/* Section visée par un lien : l'en-tête collé en haut ne la recouvre pas. */
+.ancre {
+  scroll-margin-top: 5rem;
+}

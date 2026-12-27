@@ -163,7 +163,7 @@ export function PageMarche() {
     noterDecouverte('decor');
   }
 
-  /** Article déjà acheté : pastille « Acheté », et de quoi l'utiliser sans passer par les paramètres. */
+  /** Article déjà acheté : pastille « Acheté », et de quoi l'utiliser sans passer par le profil. */
   function etatPossede(actif: boolean, onUtiliser: () => void) {
     return (
       <div className={styles.possede}>
@@ -209,7 +209,7 @@ export function PageMarche() {
             {message.type === 'succes' && (
               <>
                 {' '}
-                <Link to="/parametres">L’utiliser dans les paramètres</Link>
+                <Link to="/profil#apparence">L’utiliser depuis le profil</Link>
               </>
             )}
           </p>
@@ -391,7 +391,7 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-skins">Décorations de pack</h2>
           <p>
-            Changent l’apparence de vos packs ; à choisir dans les <Link to="/parametres">paramètres</Link>. Un pack muté
+            Changent l’apparence de vos packs ; à choisir dans votre <Link to="/profil#apparence">profil</Link>. Un pack muté
             garde la couleur de sa rareté.
           </p>
         </header>
@@ -419,8 +419,8 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-skins-cartes">Skins de cartes</h2>
           <p>
-            Habillent toutes vos cartes de pays, dans la collection, l’album, les packs et vos combats ; à choisir dans les{' '}
-            <Link to="/parametres">paramètres</Link>. La couleur de la rareté reste visible.
+            Habillent toutes vos cartes de pays, dans la collection, l’album, les packs et vos combats ; à choisir dans votre{' '}
+            <Link to="/profil#apparence">profil</Link>. La couleur de la rareté reste visible.
           </p>
         </header>
         <ul className={styles.vitrine}>
@@ -456,8 +456,8 @@ export function PageMarche() {
         <header className={styles.enteteRayon}>
           <h2 id="titre-fonds">Fonds du site</h2>
           <p>
-            Remplacent le fond uni de toutes les pages, en version jour ou nuit selon votre thème ; à choisir dans les{' '}
-            <Link to="/parametres">paramètres</Link>.
+            Remplacent le fond uni de toutes les pages, en version jour ou nuit selon votre thème ; à choisir dans votre{' '}
+            <Link to="/profil#apparence">profil</Link>.
           </p>
         </header>
         <ul className={styles.vitrine}>

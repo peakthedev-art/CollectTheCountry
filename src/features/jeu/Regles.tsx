@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { COUT_CONTINENT, COUT_OBJET, ETOILES_OBJET_MAX, OBJETS_PAR_PARTIE, RENFORT_CONTINENT } from '@/entities/pays';
 import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import { CARTES_PAR_DECK, noterGuide } from '@/entities/joueur/store';
-import { useJoueur } from '@/entities/joueur/useJoueur';
+import { CARTES_PAR_DECK } from '@/entities/joueur/store';
+import { TROPHEES_MAX } from '@/entities/marche/trophees';
 import {
   BONUS_SECOND,
   COUT_ATTAQUE,
@@ -16,6 +16,7 @@ import {
   gainDuTour,
   GAIN_MAX,
 } from './moteur';
+import { nombre } from '@/shared/format';
 import { Icone } from '@/shared/Icone';
 import { SymboleObjet } from '@/entities/pays/SymboleObjet';
 import styles from './Regles.module.css';
@@ -132,15 +133,14 @@ const FICHES: readonly Fiche[] = [
       <>
         Gagnez en détruisant les {CARTES_PAR_DECK} cartes adverses, ou quand l’adversaire n’a plus rien à poser. Victoire :
         +1 trophée par carte adverse détruite, +2 par carte à vous en vie. Défaite ou abandon : −1 par carte perdue, −2 par
-        carte adverse en vie (jamais sous 0).
+        carte adverse en vie. Le total va de 0 à {nombre(TROPHEES_MAX)} trophées, le maximum pour l’instant.
       </>
     ),
   },
 ];
 
-/** Règles du combat en fiches courtes, à faire défiler. */
-export function Regles() {
-  const { guideVu } = useJoueur();
+/** Règles du combat en fiches courtes, à faire défiler ; `onTuto` lance l'entraînement guidé. */
+export function Regles({ onTuto }: { onTuto: () => void }) {
   const [index, setIndex] = useState(0);
   const fiche = FICHES[index]!;
   return (
@@ -175,18 +175,9 @@ export function Regles() {
           Suivante →
         </button>
       </div>
-      {guideVu ? (
-        <button type="button" className={styles.guide} onClick={() => noterGuide(false)}>
-          Refaire l’entraînement guidé
-        </button>
-      ) : (
-        <p className={styles.guideActif} role="status">
-          <span aria-hidden="true">✓</span> Votre prochaine partie contre le bot sera l’entraînement guidé.{' '}
-          <button type="button" className={styles.guide} onClick={() => noterGuide(true)}>
-            Annuler
-          </button>
-        </p>
-      )}
+      <button type="button" className={styles.tuto} onClick={onTuto}>
+        <Icone nom="cible" /> Jouer le tuto
+      </button>
     </div>
   );
 }

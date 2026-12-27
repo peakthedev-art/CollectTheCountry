@@ -32,7 +32,8 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
   - `cartes/`, `album/` : la collection (album des cartes et album puzzle) ;
   - `jeu/` : parties contre le bot (`moteur.ts`, `bot.ts`, et `recherche.ts` pour la réflexion des bots forts), campagne solo (`campagne.ts`, carte des niveaux), bot réglé sur les trophées (`adversaireClasse.ts`), fins de partie ;
   - `succes/` : badges Bronze, Argent, Doré, Diamant par catégorie ;
-  - `profil/` : statistiques, export / import ; `parametres/` : thème, decks, décor des packs ; `apropos/`.
+  - `profil/` : statistiques, réglages (thème, sons, fond, skins, décor des packs), export / import ; `apropos/` ;
+  - `misesajour/` : journal des versions (`versions.ts`, à compléter à chaque nouvelle version).
 - `src/entities/` :
   - `pays/` : pays, raretés, cartes continent, objets et cartes spéciales (`objets.ts`), puzzles (`puzzles.ts`, image dans `public/puzzles/`), probabilités du tirage ;
   - `marche/` : catalogue, récompense du jour, trophées, barème de la campagne, succès, ouverture animée des packs ;
@@ -90,3 +91,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.8 : une défaite sans connexion est gardée puis enregistrée au retour du réseau, pack de victoire à ouvrir avant de revenir au menu
 - [x] Version 1.4.9 : packs chanceux et pack d’objets, prix du Pack et du Super pack, pièces de puzzle en images, album plus fluide, mise à jour automatique du site
 - [x] Version 1.4.10 : skins de cartes (Parchemin, Vitrail, Néon), fonds Montgolfières et Merveilles du monde, offres de Noël et de la bêta retirées, Libre échange sans les bonus de la carte prise
+- [x] Version 1.4.11 : profil et paramètres regroupés, journal des mises à jour, trophées plafonnés à 3 250, tuto lancé directement avec un deck prêté, pastille des récompenses de trophées, succès Fidèle et Tour du monde revus

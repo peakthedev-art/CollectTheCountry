@@ -11,7 +11,7 @@ import { paysPossedes } from '@/entities/joueur/collection';
 import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { partieActive } from '@/entities/joueur/partieActive';
-import { textePerteTrophees, tropheesDefaite } from '@/entities/marche/trophees';
+import { textePerteTrophees, TEXTE_TROPHEES_MAX, TROPHEES_MAX, tropheesDefaite } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import {
@@ -23,7 +23,7 @@ import {
   progressionCampagne,
   tropheesJoueur,
 } from '@/entities/marche';
-import { ETOILES_ENTRAINEMENT, OBJETS_ENTRAINEMENT } from './bot';
+import { DECK_ENTRAINEMENT, ETOILES_ENTRAINEMENT, OBJETS_ENTRAINEMENT } from './bot';
 import { adversaireClasse, type AdversaireClasse } from './adversaireClasse';
 import { adversaireDuNiveau } from './campagne';
 import { EditeurDecks } from './EditeurDecks';
@@ -51,7 +51,7 @@ export function PageJeu() {
     /** Étoiles de ses objets. */
     etoiles: EtoilesObjets;
     jeton: JetonPartie | null;
-    /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (premier combat). */
+    /** Bot de la partie classée ; ni bot ni niveau : entraînement guidé (tuto). */
     classe?: AdversaireClasse;
     /** Niveau de campagne joué (absent : partie classée). */
     niveau?: { numero: number; jeton: JetonNiveau | null; dejaFini: boolean; record: number };
@@ -132,13 +132,14 @@ export function PageJeu() {
     setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton: null, niveau: { numero, jeton, dejaFini, record } });
   }
 
+  /** Tuto : deck et objets prêtés, sans jeton (rien à gagner ni à perdre). */
+  function lancerTuto() {
+    const prete = DECK_ENTRAINEMENT.map((id) => carteDeDeck(id)).filter((c) => c !== undefined);
+    setEnPartie({ numero: nouveauNumero(), deck: prete, objets: [...OBJETS_ENTRAINEMENT], etoiles: ETOILES_ENTRAINEMENT, jeton: null });
+  }
+
   /** Le serveur signe le début de la partie : sans lui (hors ligne), on joue sans pack à gagner. */
   async function lancer() {
-    // Premier combat : entraînement guidé, sans jeton (rien à gagner ni à perdre).
-    if (!obtenirDonnees().guideVu) {
-      setEnPartie({ numero: nouveauNumero(), deck, objets: [...OBJETS_ENTRAINEMENT], etoiles: ETOILES_ENTRAINEMENT, jeton: null });
-      return;
-    }
     setLancement(true);
     // Une partie à la fois, et la précédente soldée d'abord : sinon sa défaite serait oubliée.
     let refusLancement: string | null = null;
@@ -211,6 +212,9 @@ export function PageJeu() {
           <p className={styles.tropheesTotal}>
             <Icone nom="trophee" /> {nombre(trophees)} {trophees > 1 ? 'trophées' : 'trophée'}
           </p>
+          {trophees >= TROPHEES_MAX && (
+            <p className={styles.ligue}>{TEXTE_TROPHEES_MAX} Vos victoires rapportent toujours un Super pack et des pièces.</p>
+          )}
           {partieEnCours?.finie && (
             <p className={styles.ligue} role="status">
               Défaite en attente de connexion :{' '}
@@ -282,14 +286,24 @@ export function PageJeu() {
           <ChoixObjets possedes={objetsPossedes} emportes={objets} etoiles={etoiles} />
         )}
 
+        {!campagne && !guideVu && (
+          <div className={styles.entrainement}>
+            <p>
+              Première fois ? Un combat guidé pas à pas contre un bot très faible, avec un deck prêté. Rien à gagner ni à perdre.
+            </p>
+            <button type="button" className={styles.lancer} disabled={lancement} onClick={lancerTuto}>
+              Jouer le tuto
+            </button>
+          </div>
+        )}
         {campagne && valide ? null : valide ? (
           <button
             type="button"
-            className={styles.lancer}
+            className={guideVu ? styles.lancer : styles.lancerSecond}
             disabled={lancement}
             onClick={() => void lancer()}
           >
-            {lancement ? 'Préparation…' : guideVu ? 'Lancer une partie' : 'Lancer l’entraînement guidé'}
+            {lancement ? 'Préparation…' : 'Lancer une partie'}
           </button>
         ) : (
           <p className={styles.invalide} role="status">
@@ -299,11 +313,6 @@ export function PageJeu() {
         {empechement && !campagne && (
           <p className={styles.invalide} role="alert">
             {empechement}
-          </p>
-        )}
-        {!campagne && valide && !guideVu && (
-          <p className={styles.entrainement}>
-            🎓 Premier combat : un entraînement pas à pas contre un bot très faible. Rien à gagner ni à perdre.
           </p>
         )}
         <p className={styles.budget}>
@@ -327,7 +336,7 @@ export function PageJeu() {
       {!campagne && (
         <section className={page.encart} aria-labelledby="titre-regles">
           <h2 id="titre-regles">Règles</h2>
-          <Regles />
+          <Regles onTuto={lancerTuto} />
         </section>
       )}
     </>

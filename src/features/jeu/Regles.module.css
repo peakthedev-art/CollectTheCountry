@@ -86,29 +86,24 @@
   background: var(--accent);
 }
 
-.guide {
+.tuto {
   justify-self: start;
-  padding: 0;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon-petit);
   background: none;
   color: var(--accent-fort);
   font: inherit;
-  text-decoration: underline;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.guideActif {
-  margin: 0;
-  padding: 0.5rem 0.8rem;
-  border-radius: var(--rayon-petit);
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent-fort);
-  font-weight: 600;
-}
-
-.guideActif .guide {
-  margin-left: 0.3rem;
-  font-weight: 500;
+.tuto:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 @media (max-width: 480px) {
