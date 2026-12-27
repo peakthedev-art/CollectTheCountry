@@ -1,34 +1,54 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import page from '@/shared/Page.module.css';
 import { VERSION } from '@/shared/version';
 import { TYPES, VERSIONS } from './versions';
 import styles from './PageMisesAJour.module.css';
 
 const FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+const dateDe = (jour: string) => FORMAT.format(new Date(jour));
 
-/** Journal des versions : ce qui a été ajouté, modifié, corrigé ou retiré depuis la 1.0.0. */
+/** Journal des versions : la liste des numéros à gauche, ce qui a changé dans la version choisie à droite. */
 export function PageMisesAJour() {
-  // On y vient par le pied de page : sans cela, la page s'ouvrirait sur les plus anciennes versions.
+  /** Toujours la plus récente à l'arrivée. */
+  const [choisie, setChoisie] = useState(VERSIONS[0]!);
+  // On y vient par le pied de page : sans cela, la page s'ouvrirait déjà défilée.
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
   return (
-    <>
+    <div className={styles.page}>
       <h1 className={page.titre}>Mises à jour</h1>
-      <p className={page.intro}>Tout ce qui a changé dans le jeu depuis la version 1.0.0, de la plus récente à la plus ancienne.</p>
-      {VERSIONS.map((v) => (
-        <section key={v.version} className={page.encart} aria-labelledby={`version-${v.version}`}>
-          <header className={styles.entete}>
-            <h2 id={`version-${v.version}`}>
-              <span className={styles.numero}>{v.version}</span> {v.titre}
-            </h2>
-            <p>
-              {v.version === VERSION && <strong>Version actuelle · </strong>}
-              <time dateTime={v.date}>{FORMAT.format(new Date(v.date))}</time>
-            </p>
-          </header>
+      <p className={page.intro}>Tout ce qui a changé dans le jeu depuis la version 1.0.0. Choisissez une version pour voir le détail.</p>
+      <div className={styles.journal}>
+        <nav className={styles.menu} aria-label="Versions">
+          <ul>
+            {VERSIONS.map((v) => (
+              <li key={v.version}>
+                <button
+                  type="button"
+                  aria-current={v === choisie || undefined}
+                  aria-controls="detail-version"
+                  onClick={() => setChoisie(v)}
+                >
+                  <strong>{v.version}</strong>
+                  <small>{v.titre}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* `key` : chaque version s'affiche depuis le haut. */}
+        <section key={choisie.version} id="detail-version" className={`${page.encart} ${styles.detail}`} tabIndex={0} aria-labelledby="titre-version" aria-live="polite">
+          <h2 id="titre-version">
+            <span className={styles.numero}>{choisie.version}</span> {choisie.titre}
+          </h2>
+          <p className={styles.date}>
+            {choisie.version === VERSION && <strong>Version actuelle · </strong>}
+            <time dateTime={choisie.date}>{dateDe(choisie.date)}</time>
+          </p>
           <ul className={styles.liste}>
-            {v.changements.map(([type, texte]) => (
+            {choisie.changements.map(([type, texte]) => (
               <li key={texte}>
                 <span className={styles.type} data-type={type}>
                   {TYPES[type]}
@@ -38,7 +58,7 @@ export function PageMisesAJour() {
             ))}
           </ul>
         </section>
-      ))}
-    </>
+      </div>
+    </div>
   );
 }

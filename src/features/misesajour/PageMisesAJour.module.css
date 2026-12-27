@@ -1,23 +1,99 @@
-.entete {
+/*
+ * La page tient dans la hauteur de l'écran (moins l'en-tête de 4,5rem et les marges) : ce sont la liste
+ * des versions et le détail qui défilent, pas la page.
+ */
+.page {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin-bottom: 1rem;
+  flex-direction: column;
+  height: calc(100dvh - 7rem);
+  min-height: 26rem;
 }
 
-.entete h2,
-.entete p {
+/* Versions à gauche (30 % de la largeur, même sur téléphone), détail de celle choisie à droite. */
+.journal {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.menu,
+.detail {
+  max-height: 100%;
+  overflow-y: auto;
+  /* Arrivé au bout de la liste, le geste ne passe pas à la page. */
+  overscroll-behavior: contain;
+}
+
+.menu {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.menu button {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  align-content: center;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  background: var(--fond-survol);
+}
+
+.menu button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.menu strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.menu small {
+  color: var(--texte-doux);
+}
+
+.menu button[aria-current] {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.menu button[aria-current] small {
+  color: inherit;
+}
+
+.detail h2 {
   margin: 0;
 }
 
-.entete p {
+.date {
+  margin: 0.25rem 0 1.25rem;
   color: var(--texte-doux);
   font-size: 0.9rem;
 }
 
-.entete strong,
+.date strong,
 .numero {
   color: var(--accent-fort);
 }
@@ -58,7 +134,7 @@
 }
 
 .type[data-type='equilibrage'] {
-  --teinte: #d49a3a;
+  --teinte: #d6589f;
 }
 
 .type[data-type='correction'] {
@@ -69,7 +145,27 @@
   --teinte: #c8452f;
 }
 
-@media (max-width: 480px) {
+@media (min-width: 900px) {
+  .page {
+    height: calc(100dvh - 8rem);
+  }
+}
+
+/* Écran étroit : le numéro seul dans le menu, et le type au-dessus de son texte. */
+@media (max-width: 700px) {
+  .journal {
+    gap: 0.6rem;
+  }
+
+  .menu small {
+    display: none;
+  }
+
+  .menu button {
+    padding: 0.45rem 0.5rem;
+    text-align: center;
+  }
+
   .liste li {
     grid-template-columns: 1fr;
     gap: 0.25rem;
