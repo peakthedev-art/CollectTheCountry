@@ -83,6 +83,15 @@
   color: inherit;
 }
 
+/* Version annoncée, pas encore sortie. */
+.menu button[data-a-venir] {
+  border: 1px dashed var(--accent);
+}
+
+.attente {
+  margin: 0;
+}
+
 .detail h2 {
   margin: 0;
 }

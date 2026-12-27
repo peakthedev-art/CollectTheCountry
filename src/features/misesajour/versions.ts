@@ -16,10 +16,19 @@ export type VersionPubliee = {
   /** Jour de mise en ligne, AAAA-MM-JJ. */
   date: string;
   titre: string;
+  /** Pas encore sortie : moment annoncé. À retirer le jour de la sortie, en remplissant `changements`. */
+  aVenir?: string;
   changements: readonly (readonly [TypeChangement, string])[];
 };
 
 export const VERSIONS: readonly VersionPubliee[] = [
+  {
+    version: '1.5.0',
+    date: '2026-12-29',
+    titre: 'À venir',
+    aVenir: '29 décembre 2026 à minuit',
+    changements: [],
+  },
   {
     version: '1.4.11',
     date: '2026-12-27',

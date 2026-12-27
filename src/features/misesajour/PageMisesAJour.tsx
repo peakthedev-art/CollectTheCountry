@@ -9,8 +9,8 @@ const dateDe = (jour: string) => FORMAT.format(new Date(jour));
 
 /** Journal des versions : la liste des numéros à gauche, ce qui a changé dans la version choisie à droite. */
 export function PageMisesAJour() {
-  /** Toujours la plus récente à l'arrivée. */
-  const [choisie, setChoisie] = useState(VERSIONS[0]!);
+  /** À l'arrivée : la plus récente déjà sortie. */
+  const [choisie, setChoisie] = useState(() => VERSIONS.find((v) => !v.aVenir) ?? VERSIONS[0]!);
   // On y vient par le pied de page : sans cela, la page s'ouvrirait déjà défilée.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,6 +26,7 @@ export function PageMisesAJour() {
               <li key={v.version}>
                 <button
                   type="button"
+                  data-a-venir={v.aVenir ? true : undefined}
                   aria-current={v === choisie || undefined}
                   aria-controls="detail-version"
                   onClick={() => setChoisie(v)}
@@ -45,8 +46,10 @@ export function PageMisesAJour() {
           </h2>
           <p className={styles.date}>
             {choisie.version === VERSION && <strong>Version actuelle · </strong>}
-            <time dateTime={choisie.date}>{dateDe(choisie.date)}</time>
+            {choisie.aVenir && 'Sortie prévue : '}
+            <time dateTime={choisie.date}>{choisie.aVenir ?? dateDe(choisie.date)}</time>
           </p>
+          {choisie.aVenir && <p className={styles.attente}>Cette version n’est pas encore sortie. Ses changements s’afficheront ici.</p>}
           <ul className={styles.liste}>
             {choisie.changements.map(([type, texte]) => (
               <li key={texte}>
