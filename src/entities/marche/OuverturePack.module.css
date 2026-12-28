@@ -13,6 +13,21 @@
   overflow-y: auto;
 }
 
+/* Cartes affichées : hauteur fixe, partagée entre le titre, la scène et les boutons. */
+.dialogue[open][data-cartes] {
+  display: flex;
+  flex-direction: column;
+  height: min(100dvh, 720px);
+}
+
+.dialogue[open][data-cartes='10'] {
+  height: min(100dvh, 860px);
+}
+
+.dialogue[data-cartes] > :not(.scene) {
+  flex: none;
+}
+
 .dialogue::backdrop {
   background: rgba(14, 19, 16, 0.82);
 }
@@ -98,86 +113,87 @@
   color: var(--texte-doux);
 }
 
-/* Une seule carte (pack continent) : centrée, à la taille d'une carte d'un pack de 3. */
-.cartes[data-nombre='1'] {
-  grid-template-columns: minmax(0, 240px);
-  justify-content: center;
-}
-
-/* Pack de Noël : deux pièces, centrées. */
-.cartes.cartes[data-nombre='2'] {
-  grid-template-columns: repeat(2, minmax(0, 220px));
-  justify-content: center;
-}
-
-/* Téléphone : 2 cartes puis 1 centrée ; dès 640 px : 3 de front. */
-.cartes {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0.5rem 0;
+/*
+ * Tout tient dans l'écran, sans défiler : la scène prend la hauteur que laissent le titre et les boutons, et les
+ * cartes s'y ajustent. --c colonnes, --r rangées, --max largeur d'une carte au plus.
+ */
+.scene {
+  flex: 1 1 0;
+  min-height: 190px; /* écran très bas (téléphone couché) : mieux vaut défiler que des cartes minuscules */
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 400px;
+  place-items: center;
+  container-type: size;
+}
+
+.cartes {
+  --c: 2;
+  --r: 2;
+  --g: 0.75rem;
+  --max: 240px;
+  --l: min(
+    var(--max),
+    (100cqw - (var(--c) - 1) * var(--g)) / var(--c),
+    (100cqh - (var(--r) - 1) * var(--g)) / var(--r) * 5 / 7
+  );
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g);
+  width: calc(var(--c) * var(--l) + (var(--c) - 1) * var(--g) + 1px);
   perspective: 1400px;
 }
 
-.cartes[data-nombre='3'] .emplacement:nth-child(3) {
-  grid-column: 1 / -1;
-  width: calc(50% - 0.5rem);
-  justify-self: center;
+.cartes[data-nombre='1'] {
+  --c: 1;
+  --r: 1;
+}
+
+.cartes[data-nombre='2'] {
+  --r: 1;
+}
+
+.cartes[data-nombre='5'],
+.cartes[data-nombre='6'] {
+  --c: 3;
+  --g: 0.6rem;
+}
+
+.cartes[data-nombre='10'] {
+  --c: 4;
+  --r: 3;
+  --g: 0.4rem;
 }
 
 @media (min-width: 640px) {
   .cartes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 780px;
-    gap: 1.5rem;
+    --g: 1rem;
   }
 
-  .cartes[data-nombre='3'] .emplacement:nth-child(3) {
-    grid-column: auto;
-    width: auto;
+  .cartes[data-nombre='3'] {
+    --c: 3;
+    --r: 1;
+    --g: 1.5rem;
   }
 
-  /* Super pack (5) et Mega pack (10) : autant de cartes par ligne que possible. */
-  .cartes:not([data-nombre='3'], [data-nombre='1'], [data-nombre='2'], [data-nombre='5']) {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    max-width: 940px;
-    gap: 1rem;
-  }
-}
-
-/*
- * Super pack (5 cartes) : jamais une carte seule sur sa ligne. 3 puis 2 centrées,
- * et les 5 de front dès que l'écran est assez large.
- */
-.cartes[data-nombre='5'] {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  max-width: 520px;
-}
-
-.cartes[data-nombre='5'] .emplacement {
-  width: calc((100% - 1.2rem) / 3);
-}
-
-@media (min-width: 900px) {
   .cartes[data-nombre='5'] {
-    gap: 1rem;
-    max-width: 940px;
+    --c: 5;
+    --r: 1;
   }
 
-  .cartes[data-nombre='5'] .emplacement {
-    width: calc((100% - 4rem) / 5);
+  .cartes[data-nombre='10'] {
+    --c: 5;
+    --r: 2;
   }
 }
 
 .emplacement {
   --couleur: var(--rarete-commun);
   position: relative;
+  flex: none;
+  width: var(--l);
   aspect-ratio: 5 / 7;
   animation: arrivee 0.35s ease-out backwards;
   animation-delay: calc(var(--rang) * 90ms);
@@ -632,9 +648,17 @@
   justify-content: center;
   align-items: center;
   gap: 0.75rem;
-  min-height: 82px; /* place du bilan, gardée pendant le retournement */
+  min-height: 190px; /* place du bilan, gardée pendant le retournement : les cartes ne changent pas de taille */
   align-content: start;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
+}
+
+.astuce {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
 }
 
 .bilan {
@@ -694,6 +718,39 @@
   border: 1px solid var(--bordure);
   background: transparent;
   color: var(--texte);
+}
+
+/* Téléphone : tout est resserré pour laisser la hauteur aux cartes. */
+@media (max-width: 639px) {
+  .dialogue[open][data-cartes] {
+    height: 100dvh;
+    padding: 0.75rem 1rem;
+  }
+
+  .dialogue[data-cartes] .titre {
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .dialogue[data-cartes] .mutation {
+    margin: 0 auto 0.5rem;
+    padding: 0.2rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .actions {
+    gap: 0.4rem 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .astuce,
+  .recyclage small {
+    font-size: 0.78rem;
+  }
+
+  .principal {
+    margin-bottom: 4px; /* son ombre */
+  }
 }
 
 /* Mouvements réduits : pas de rotation, un fondu court. */

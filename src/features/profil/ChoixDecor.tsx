@@ -61,7 +61,7 @@ export function ChoixDecor({
           <ul className={grille}>
             {aAcheter.map((a) => (
               <li key={a.id}>
-                <Link to="/marche" className={`${styles.skin} ${styles.verrouille}`}>
+                <Link to={`/marche?rayon=${large ? 'fonds' : 'skins'}`} className={`${styles.skin} ${styles.verrouille}`}>
                   {apercu(a.id)}
                   <span className={styles.nom}>{a.nom}</span>
                   <span className={styles.prix}>

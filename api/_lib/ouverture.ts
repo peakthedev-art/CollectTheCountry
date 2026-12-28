@@ -2,7 +2,7 @@
  * Ouvertures de packs : tirées et signées par le serveur, relues quand le navigateur les renvoie.
  * Un pack acheté ou gagné est relié à son ouverture : même date, bon nombre de cartes, une seule fois.
  */
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { PAYS, PAYS_ET_CAPITALES } from './cartes.js';
 import { articleParId, CARTES_MAX, type ArticlePack } from '../../src/entities/marche/catalogue.js';
 import { construireCartesContinent } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, estCarteSpeciale } from '../../src/entities/pays/objets.js';
@@ -13,11 +13,11 @@ import { lireListe, refus, type Contexte, type Json, type Refus, type Sorte } fr
 import type { RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { OUVERTURE as FORME_OUVERTURE, type Ouverture, type OuvertureSignee } from '../../src/shared/evenements.js';
 
-const PAYS = new Set((paysJson as { id: string }[]).map((p) => p.id));
-const CONTINENTS = new Set(construireCartesContinent(paysJson as { continent: string; defense: number }[]).map((c) => c.id));
+const IDS = new Set(PAYS_ET_CAPITALES.map((p) => p.id));
+const CONTINENTS = new Set(construireCartesContinent(PAYS).map((c) => c.id));
 
-/** Carte connue : un pays, une carte continent, un objet, une pièce de puzzle ou une carte spéciale offerte. */
-export const carteConnue = (id: string): boolean => PAYS.has(id) || CONTINENTS.has(id) || estCarteObjet(id) || estCartePiece(id) || estCarteSpeciale(id);
+/** Carte connue : un pays, une capitale, une carte continent, un objet, une pièce de puzzle ou une carte spéciale offerte. */
+export const carteConnue = (id: string): boolean => IDS.has(id) || CONTINENTS.has(id) || estCarteObjet(id) || estCartePiece(id) || estCarteSpeciale(id);
 
 export const OUVERTURE: Sorte<Ouverture> = {
   type: 'ouverture',

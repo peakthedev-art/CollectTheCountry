@@ -62,6 +62,8 @@ function decorDe(monde: number): { emoji: string; x: number; y: number; taille: 
 type Props = {
   niveaux: readonly NiveauSigne[];
   /** Le deck actif est-il valide ? Sinon on ne peut pas lancer de niveau. */
+  /** Cartes par deck, pour le joueur comme pour l'adversaire. */
+  cartes: number;
   peutJouer: boolean;
   occupe: boolean;
   onJouer: (niveau: number) => void;
@@ -73,7 +75,7 @@ type Etat = 'fini' | 'ouvert' | 'verrouille';
  * Carte de la campagne : un monde de 10 niveaux à la fois, reliés par un chemin, à finir dans l'ordre. La carte n'a pas
  * son propre défilement : c'est la page qui défile.
  */
-export function CarteCampagne({ niveaux, peutJouer, occupe, onJouer }: Props) {
+export function CarteCampagne({ niveaux, cartes, peutJouer, occupe, onJouer }: Props) {
   const { finis, prochain } = progressionCampagne(niveaux);
   const etoiles = etoilesParNiveau(niveaux);
   const [choisi, setChoisi] = useState<number>(prochain ?? NIVEAUX_CAMPAGNE);
@@ -108,6 +110,7 @@ export function CarteCampagne({ niveaux, peutJouer, occupe, onJouer }: Props) {
           niveau={choisi}
           etat={etatDe(choisi)}
           record={etoiles.get(choisi) ?? 0}
+          cartes={cartes}
           peutJouer={peutJouer}
           occupe={occupe}
           onJouer={() => onJouer(choisi)}
@@ -241,6 +244,7 @@ function Fiche({
   niveau,
   etat,
   record,
+  cartes,
   peutJouer,
   occupe,
   onJouer,
@@ -249,11 +253,13 @@ function Fiche({
   niveau: number;
   etat: Etat;
   record: number;
+  /** Cartes par deck, pour le joueur comme pour l'adversaire. */
+  cartes: number;
   peutJouer: boolean;
   occupe: boolean;
   onJouer: () => void;
 }) {
-  const adversaire = adversaireDuNiveau(niveau);
+  const adversaire = adversaireDuNiveau(niveau, cartes);
   const reste = recompenseNiveau(niveau, ETOILES_MAX, record);
   const article = reste.pack ? articleParId(reste.pack) : undefined;
   return (

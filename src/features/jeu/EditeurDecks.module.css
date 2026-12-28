@@ -63,6 +63,10 @@
   gap: 0.4rem;
 }
 
+.emplacements[data-six] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .emplacements li {
   display: flex;
   flex-direction: column;
@@ -247,6 +251,11 @@
   border-radius: 4px;
 }
 
+.vignette[data-etoiles][data-rarete] {
+  border-color: #e9b93a;
+  box-shadow: 0 0 0 1px #8a5f0c;
+}
+
 .vignette[aria-pressed='true'] {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
@@ -281,13 +290,6 @@
   padding: 0.75rem 1.25rem;
   background: var(--fond);
   border-top: 1px solid var(--bordure);
-}
-
-.bonus {
-  margin: -0.4rem 0 0;
-  font-size: 0.85rem;
-  color: var(--or);
-  font-weight: 600;
 }
 
 .emplacements li[data-rarete='continent'],

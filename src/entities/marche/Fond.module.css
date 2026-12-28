@@ -165,6 +165,42 @@
   --cime: #fff6e3;
 }
 
+[data-fond='fond-recif'][data-fond] {
+  --fond: #0b2536;
+  --motif: #bfe9ee;
+  --loin: #2a6482;
+  --milieu: #235a70;
+  --pres: #6f6a52;
+}
+
+[data-theme='clair'][data-fond='fond-recif'],
+[data-theme='clair'] [data-fond='fond-recif'] {
+  --fond: #def2f3;
+  --motif: #24657a;
+  --loin: #8fcbd6;
+  --milieu: #6fb4c0;
+  --pres: #ecd3a0;
+}
+
+[data-fond='fond-safari'][data-fond] {
+  --fond: #2a1a17;
+  --motif: #f6d2a0;
+  --loin: #6b4350;
+  --milieu: #7a4a35;
+  --pres: #6b4a26;
+  --cime: #f3dfd2;
+}
+
+[data-theme='clair'][data-fond='fond-safari'],
+[data-theme='clair'] [data-fond='fond-safari'] {
+  --fond: #fbecd8;
+  --motif: #7a4526;
+  --loin: #cf9a94;
+  --milieu: #e0a868;
+  --pres: #d9b364;
+  --cime: #ffffff;
+}
+
 .fond {
   position: absolute;
   inset: 0;
@@ -239,6 +275,8 @@
 /* Fonds en couleurs : elles sont dans le dessin (à Noël, seule la neige suit le thème). */
 .fond[data-fond='fond-montgolfieres'] .scene,
 .fond[data-fond='fond-merveilles'] .scene,
+.fond[data-fond='fond-recif'] .scene,
+.fond[data-fond='fond-safari'] .scene,
 .fond[data-fond='fond-noel'] .scene,
 .fond[data-fond='fond-beta'] .scene {
   opacity: 0.42;

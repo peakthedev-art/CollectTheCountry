@@ -1,12 +1,12 @@
 /**
- * Adversaires de la campagne : pour chaque niveau, un deck (toujours le même pour un niveau donné),
+ * Adversaires de la campagne : pour chaque niveau, un deck (toujours le même pour un niveau donné
+ * et une taille de deck : il a autant de cartes que le joueur, 5 ou 6),
  * une stratégie et parfois des objets ; ses éclairs sont les mêmes que ceux du joueur.
- * Niveau 1 : 5 Communs faibles et un bot qui joue au hasard. Niveau 50 : le meilleur deck à 25 ⚡ de
+ * Niveau 1 : que des Communs faibles et un bot qui joue au hasard. Niveau 50 : le meilleur deck de
  * l'Europe, le bot complet. Le dernier niveau de chaque monde est un boss, plus dur.
  */
 import { OBJETS_PAR_PARTIE, PAYS, type Pays } from '@/entities/pays';
-import { BUDGET_DECK, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import { CARTES_PAR_DECK } from '@/entities/joueur/store';
+import { budgetDeck, CARTES_PLACEMENT, coutCarte, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
 import { estBoss, mondeDe, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, type Monde } from '@/entities/marche';
 import type { Strategie } from './bot';
 
@@ -38,43 +38,43 @@ function graine(n: number): () => number {
 
 const force = (deck: readonly Pays[]) => deck.reduce((s, p) => s + p.pouvoir + p.defense, 0);
 
-/** Un deck au hasard dans `reserve`, qui tient dans `budget` et permet le placement gratuit (null si raté). */
-export function deckAuHasard(reserve: readonly Pays[], budget: number, alea: () => number): Pays[] | null {
+/** Un deck de `cartes` cartes au hasard dans `reserve`, qui tient dans `budget` et permet le placement gratuit (null si raté). */
+export function deckAuHasard(reserve: readonly Pays[], cartes: number, budget: number, alea: () => number): Pays[] | null {
   const restants = [...reserve];
   const deck: Pays[] = [];
-  while (deck.length < CARTES_PAR_DECK && restants.length > 0) {
+  while (deck.length < cartes && restants.length > 0) {
     const p = restants.splice(Math.floor(alea() * restants.length), 1)[0]!;
     const suite = [...deck, p];
-    const reste = CARTES_PAR_DECK - suite.length;
+    const reste = cartes - suite.length;
     const placables = suite.filter((x) => coutCarte(x) <= COUT_PLACEMENT_MAX).length;
     const cout = suite.reduce((s, x) => s + coutCarte(x), 0);
     if (cout + reste <= budget && Math.max(0, CARTES_PLACEMENT - placables) <= reste) deck.push(p);
   }
-  return deck.length === CARTES_PAR_DECK ? deck : null;
+  return deck.length === cartes ? deck : null;
 }
 
 /** Progression de 0 (niveau 1) à 1 (niveau 50). */
 const progression = (niveau: number) => (niveau - 1) / (NIVEAUX_CAMPAGNE - 1);
 
-function deckDuNiveau(niveau: number, monde: Monde, boss: boolean): Pays[] {
+function deckDuNiveau(niveau: number, cartes: number, monde: Monde, boss: boolean): Pays[] {
   const alea = graine(niveau);
   const t = progression(niveau);
-  // Budget : 5 ⚡ (que des Communs) au niveau 1, jusqu'au budget complet (25 ⚡) ; un boss a 3 ⚡ de plus.
-  const budget = Math.min(BUDGET_DECK, Math.round(5 + 20 * t) + (boss ? 3 : 0));
+  // Budget : 1 ⚡ par carte (que des Communs) au niveau 1, jusqu'au budget complet ; un boss a 3 ⚡ de plus.
+  const budget = Math.min(budgetDeck(cartes), Math.round(cartes + (budgetDeck(cartes) - cartes) * t) + (boss ? 3 : 0));
   // Parmi les decks possibles, de plus en plus forts : du quart le plus faible au plus fort.
   const quantile = Math.min(1, 0.15 + 0.85 * t + (boss ? 0.15 : 0));
   const locaux = PAYS.filter((p) => monde.continents.includes(p.continent));
   for (const reserve of [locaux, PAYS]) {
     const decks: Pays[][] = [];
     for (let essai = 0; essai < 600 && decks.length < 200; essai++) {
-      const d = deckAuHasard(reserve, budget, alea);
+      const d = deckAuHasard(reserve, cartes, budget, alea);
       if (d) decks.push(d);
     }
     if (decks.length < 40) continue; // trop peu de pays dans ce monde pour ce budget
     decks.sort((a, b) => force(a) - force(b));
     return decks[Math.min(decks.length - 1, Math.floor(quantile * decks.length))]!;
   }
-  return PAYS.filter((p) => coutCarte(p) === 1).slice(0, CARTES_PAR_DECK);
+  return PAYS.filter((p) => coutCarte(p) === 1).slice(0, cartes);
 }
 
 function strategieDuNiveau(niveau: number, boss: boolean): Strategie {
@@ -102,10 +102,11 @@ const PALIERS_ETOILES = [21, 31, 41, 46] as const;
 const etoilesObjetsDuNiveau = (niveau: number, boss: boolean): number =>
   objetsMaxDuNiveau(niveau) === 0 ? 0 : PALIERS_ETOILES.filter((n) => niveau >= n).length + (boss ? 1 : 0);
 
-const cache = new Map<number, Adversaire>();
+const cache = new Map<string, Adversaire>();
 
-export function adversaireDuNiveau(niveau: number): Adversaire {
-  const deja = cache.get(niveau);
+export function adversaireDuNiveau(niveau: number, cartes: number): Adversaire {
+  const cle = `${niveau}-${cartes}`;
+  const deja = cache.get(cle);
   if (deja) return deja;
   const monde = mondeDe(niveau);
   const boss = estBoss(niveau);
@@ -114,12 +115,12 @@ export function adversaireDuNiveau(niveau: number): Adversaire {
     monde,
     boss,
     nom: boss ? `Gardien·ne ${monde.nom === 'Amériques' ? 'des Amériques' : `d’${monde.nom}`}` : `Bot niveau ${niveau}`,
-    deck: deckDuNiveau(niveau, monde, boss),
+    deck: deckDuNiveau(niveau, cartes, monde, boss),
     strategie: strategieDuNiveau(niveau, boss),
     objetsMax: objetsMaxDuNiveau(niveau),
     etoilesObjets: etoilesObjetsDuNiveau(niveau, boss),
     etoiles: Math.min(5, 1 + Math.floor(progression(niveau) * 5) + (boss ? 1 : 0)),
   };
-  cache.set(niveau, adversaire);
+  cache.set(cle, adversaire);
   return adversaire;
 }

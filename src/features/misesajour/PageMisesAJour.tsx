@@ -5,6 +5,8 @@ import { TYPES, VERSIONS } from './versions';
 import styles from './PageMisesAJour.module.css';
 
 const FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+/** Espaces insécables : ni guillemet ni ponctuation seuls en bout de ligne. */
+const typographie = (texte: string) => texte.replace(/« /g, '«\u00a0').replace(/ ([»:;!?%])/g, '\u00a0$1');
 const dateDe = (jour: string) => FORMAT.format(new Date(jour));
 
 /** Journal des versions : la liste des numéros à gauche, ce qui a changé dans la version choisie à droite. */
@@ -51,12 +53,12 @@ export function PageMisesAJour() {
           </p>
           {choisie.aVenir && <p className={styles.attente}>Cette version n’est pas encore sortie. Ses changements s’afficheront ici.</p>}
           <ul className={styles.liste}>
-            {choisie.changements.map(([type, texte]) => (
+            {(choisie.aVenir ? [] : choisie.changements).map(([type, texte]) => (
               <li key={texte}>
                 <span className={styles.type} data-type={type}>
                   {TYPES[type]}
                 </span>
-                <span>{texte}</span>
+                <span>{typographie(texte)}</span>
               </li>
             ))}
           </ul>

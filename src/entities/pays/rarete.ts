@@ -1,19 +1,19 @@
 /** Raretés : déduites des scores, jamais stockées. */
-/** Ultime (noire) : hors échelle, réservée aux États-Unis, à la Chine, à la Russie et à l'Inde. */
+/** Ultime (noire) : hors échelle, réservée à 4 pays (États-Unis, Chine, Russie, Inde) et 4 capitales (Tokyo, Paris, Londres, Séoul). */
 export type Rarete = 'commun' | 'rare' | 'epic' | 'legendaire' | 'mythique' | 'ultime';
 
 /** Chances d'une carte de pack ; le reste (6 %) revient aux cartes objets (voir objets.ts). */
 /**
  * `maxPourcent` : dernier pourcentage de la rareté (total des scores sur 400). Seuils réglés pour avoir
- * 4 Ultimes, 22 Mythiques, 39 Légendaires, 50 Epics, 36 Rares et 46 Communs.
+ * 4 pays Ultimes, 22 Mythiques, 39 Légendaires, 50 Epics, 36 Rares et 46 Communs.
  */
 export const RARETES: readonly { id: Rarete; nom: string; chance: number; maxPourcent: number }[] = [
-  { id: 'commun', nom: 'Commun', chance: 0.533, maxPourcent: 32 },
+  { id: 'commun', nom: 'Commun', chance: 0.525, maxPourcent: 32 },
   { id: 'rare', nom: 'Rare', chance: 0.25, maxPourcent: 42 },
   { id: 'epic', nom: 'Epic', chance: 0.12, maxPourcent: 54 },
   { id: 'legendaire', nom: 'Légendaire', chance: 0.03, maxPourcent: 67 },
-  { id: 'mythique', nom: 'Mythique', chance: 0.005, maxPourcent: 99 },
-  { id: 'ultime', nom: 'Ultime', chance: 0.002, maxPourcent: 100 },
+  { id: 'mythique', nom: 'Mythique', chance: 0.01, maxPourcent: 99 },
+  { id: 'ultime', nom: 'Ultime', chance: 0.005, maxPourcent: 100 },
 ];
 
 /** Scores (pouvoir, défense) : jusqu'à 200 pour un pays, 250 pour les Ultimes. */

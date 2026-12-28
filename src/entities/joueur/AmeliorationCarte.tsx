@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AMELIORATIONS, effetDe, ETOILES_OBJET_MAX, EtoilesObjet, type CarteObjet } from '@/entities/pays';
+import { coutEtoile, effetEtoiles, EtoilesObjet, etoilesMaxDe, type CarteObjet, type Pays } from '@/entities/pays';
 import { Confirmation } from '@/shared/Confirmation';
 import { Piece } from '@/shared/Piece';
 import { nombre, pluriel } from '@/shared/format';
@@ -9,19 +9,20 @@ import { demanderAmelioration, ErreurJeu, messageErreur } from './api';
 import { soldePieces } from './collection';
 import { depenser, enregistrerAmelioration } from './store';
 import { useJoueur } from './useJoueur';
-import styles from './AmeliorationObjet.module.css';
+import styles from './AmeliorationCarte.module.css';
 
-/** Étoiles d'un objet sur sa page : l'effet de chaque niveau, et de quoi passer au suivant. */
-export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteObjet; etoiles: number; doublons: number }) {
+/** Étoiles d'un objet ou d'une Ultime sur sa page : l'effet de chaque niveau, et de quoi passer au suivant. */
+export function AmeliorationCarte({ carte, etoiles, doublons }: { carte: CarteObjet | Pays; etoiles: number; doublons: number }) {
   const solde = soldePieces(useJoueur());
   const enLigne = useEnLigne();
   const [aConfirmer, setAConfirmer] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  /** Étoiles que l'objet vient d'atteindre : l'animation est à l'écran. */
+  /** Étoiles que la carte vient d'atteindre : l'animation est à l'écran. */
   const [atteintes, setAtteintes] = useState<number | null>(null);
 
-  const cout = AMELIORATIONS[etoiles];
+  const max = etoilesMaxDe(carte.id);
+  const cout = coutEtoile(carte.id, etoiles);
   const suivante = etoiles + 1;
   const manqueDoublons = cout ? Math.max(0, cout.doublons - doublons) : 0;
   const manquePieces = cout ? Math.max(0, cout.pieces - solde) : 0;
@@ -32,7 +33,7 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
     setEnCours(true);
     try {
       const etoilesGagnees = await depenser(async () => {
-        const { amelioration } = await demanderAmelioration(objet.id);
+        const { amelioration } = await demanderAmelioration(carte.id);
         if (!enregistrerAmelioration(amelioration)) {
           throw new ErreurJeu('Un des doublons vient d’être recyclé : réessayez. Rien n’a été dépensé.', 'doublons');
         }
@@ -50,11 +51,11 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
     <section className={styles.amelioration} aria-labelledby="titre-amelioration">
       <h3 id="titre-amelioration">Étoiles</h3>
       <ol className={styles.niveaux}>
-        {Array.from({ length: ETOILES_OBJET_MAX + 1 }, (_, n) => (
+        {Array.from({ length: max + 1 }, (_, n) => (
           <li key={n} data-etoiles={n} data-etat={n === etoiles ? 'actuel' : n < etoiles ? 'passe' : undefined}>
-            <EtoilesObjet etoiles={n} className={styles.etoiles} />
+            <EtoilesObjet etoiles={n} max={max} className={styles.etoiles} />
             <span>
-              {effetDe(objet.id, n)}
+              {effetEtoiles(carte.id, n)}
               {n === etoiles && <strong> Niveau actuel</strong>}
             </span>
           </li>
@@ -70,7 +71,7 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
               {manquePieces > 0 && <small> il en manque {nombre(manquePieces)}</small>}
             </span>
             <span data-manque={manqueDoublons > 0 || undefined}>
-              {doublons} / {cout.doublons} doublons
+              {doublons} / {pluriel(cout.doublons, 'doublon')}
               {manqueDoublons > 0 && <small> il en manque {manqueDoublons}</small>}
             </span>
           </p>
@@ -84,24 +85,24 @@ export function AmeliorationObjet({ objet, etoiles, doublons }: { objet: CarteOb
           </button>
         </div>
       ) : (
-        <p className={styles.maximum}>Cet objet a toutes ses étoiles.</p>
+        <p className={styles.maximum}>Cette carte a toutes ses étoiles.</p>
       )}
       {erreur && (
         <p className={styles.erreur} role="alert">
           {erreur}
         </p>
       )}
-      {atteintes !== null && <AnimationEtoile objet={objet} etoiles={atteintes} onFermer={() => setAtteintes(null)} />}
+      {atteintes !== null && <AnimationEtoile carte={carte} etoiles={atteintes} onFermer={() => setAtteintes(null)} />}
 
       {aConfirmer && cout && (
         <Confirmation
-          titre={`Passer ${objet.nom} à ${pluriel(suivante, 'étoile')} ?`}
+          titre={`Passer ${carte.nom} à ${pluriel(suivante, 'étoile')} ?`}
           libelleConfirmer={`Améliorer pour ${nombre(cout.pieces)} pièces`}
           onConfirmer={() => void ameliorer()}
           onAnnuler={() => setAConfirmer(false)}
         >
           <p>
-            {cout.doublons} doublons seront sacrifiés et {nombre(cout.pieces)} pièces dépensées, sans retour possible. Vous gardez
+            {cout.doublons > 1 ? `${cout.doublons} doublons seront sacrifiés` : 'Un doublon sera sacrifié'} et {nombre(cout.pieces)} pièces dépensées, sans retour possible. Vous gardez
             votre carte.
           </p>
         </Confirmation>

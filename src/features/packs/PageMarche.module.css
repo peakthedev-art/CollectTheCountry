@@ -95,7 +95,7 @@
   cursor: pointer;
 }
 
-/* Chances des packs chanceux, une pastille par rareté. */
+/* Liste en pastilles (cartes continent et leur défense). */
 .chances {
   list-style: none;
   display: flex;
@@ -106,32 +106,67 @@
 }
 
 .chances li {
-  --teinte: var(--rarete-commun);
   padding: 0.2rem 0.7rem;
-  border: 1px solid var(--teinte);
+  border: 1px solid var(--rarete-commun);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--teinte) 14%, transparent);
+  background: color-mix(in srgb, var(--rarete-commun) 14%, transparent);
   font-size: 0.85rem;
 }
 
-.chances li[data-rarete='rare'] {
-  --teinte: var(--rarete-rare);
+/* ---------- Choix du rayon ---------- */
+.rayons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 2rem;
+  padding: 0.35rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-eleve);
 }
 
-.chances li[data-rarete='epic'] {
-  --teinte: var(--rarete-epic);
+.rayons a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.3rem;
+  border-radius: var(--rayon-petit);
+  color: var(--texte-doux);
+  font-family: var(--police-titre);
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.chances li[data-rarete='legendaire'] {
-  --teinte: var(--rarete-legendaire);
+.rayons a:hover {
+  color: var(--texte);
+  background: var(--fond-survol);
 }
 
-.chances li[data-rarete='mythique'] {
-  --teinte: #c78bbd;
+.rayons a[aria-current] {
+  color: var(--sur-accent);
+  background: var(--accent);
 }
 
-.chances li[data-rarete='ultime'] {
-  --teinte: var(--texte);
+.point {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c8452f;
+}
+
+@media (max-width: 599px) {
+  .rayons a {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 60px;
+    font-size: 0.85rem;
+  }
 }
 
 /* ---------- Rayons ---------- */
@@ -278,11 +313,7 @@
   background: var(--fond-creux);
 }
 
-.mutable {
-  color: var(--accent-fort);
-}
-
-/* ---------- Pack continent : grande vitrine façon table de cartographe ---------- */
+/* ---------- Évènement : grande vitrine ---------- */
 .continent {
   display: grid;
   overflow: hidden;
@@ -331,46 +362,54 @@
   color: #f0c48e;
 }
 
-/* Tableau des continents : une ligne par continent, attaque et défense en colonnes alignées. */
-.listeContinents {
-  width: 100%;
-  max-width: 460px;
-  border-collapse: collapse;
+.corpsContinent .acheter {
+  align-self: flex-start;
+}
+
+/* ---------- Genres de packs : une vitrine chacun, un bouton par taille ---------- */
+.texte p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.details {
+  margin-top: 0.4rem;
   font-size: 0.9rem;
 }
 
-.listeContinents th,
-.listeContinents td {
-  padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid rgba(212, 154, 90, 0.2);
-  text-align: left;
-}
-
-.listeContinents thead th {
-  color: #d49a5a;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.listeContinents tbody th {
+.details summary {
+  min-height: 32px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--accent-fort);
   font-weight: 600;
 }
 
-.listeContinents th:not(:first-child),
-.listeContinents td {
-  width: 4.5rem;
-  text-align: right;
+.details .chances {
+  margin-top: 0.4rem;
 }
 
-.scores {
-  color: #b9cfce;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.taille {
+  display: grid;
 }
 
-.corpsContinent .acheter {
-  align-self: flex-start;
+/* Téléphone : un genre par ligne, le pack à gauche. */
+@media (max-width: 599px) {
+  .vitrinePacks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vitrinePacks .article {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .vitrinePacks .scene {
+    padding: 0.75rem;
+    border-right: 1px solid var(--bordure);
+    border-bottom: 0;
+  }
 }
 
 /* ---------- Boutons d'achat ---------- */
@@ -507,7 +546,7 @@
   }
 }
 
-/* ---------- Évènements : même vitrine que le pack continent, en bleu nuit (Nouvel An) ---------- */
+/* ---------- Évènement du Nouvel An : bleu nuit ---------- */
 .nouvelAn {
   border-color: rgba(247, 216, 115, 0.55);
   background: linear-gradient(165deg, #1f4a5a, #14283c 65%);

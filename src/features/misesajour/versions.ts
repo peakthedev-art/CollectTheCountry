@@ -16,7 +16,7 @@ export type VersionPubliee = {
   /** Jour de mise en ligne, AAAA-MM-JJ. */
   date: string;
   titre: string;
-  /** Pas encore sortie : moment annoncé. À retirer le jour de la sortie, en remplissant `changements`. */
+  /** Pas encore sortie : moment annoncé. Ses `changements` ne s'affichent pas encore ; à retirer le jour de la sortie. */
   aVenir?: string;
   changements: readonly (readonly [TypeChangement, string])[];
 };
@@ -24,10 +24,33 @@ export type VersionPubliee = {
 export const VERSIONS: readonly VersionPubliee[] = [
   {
     version: '1.5.0',
-    date: '2026-12-29',
-    titre: 'À venir',
-    aVenir: '29 décembre 2026 à minuit',
-    changements: [],
+    date: '2026-12-28',
+    titre: 'Re Fight',
+    changements: [
+      ['ajout', '197 capitales à collectionner, avec leur propre album.'],
+      ['ajout', 'Les 8 cartes Ultimes gagnent jusqu’à 3 étoiles, et un talent actif tant qu’elles sont en vie sur le plateau.'],
+      ['ajout', 'Quatre capitales Ultimes : Tokyo, Paris, Londres et Séoul.'],
+      ['ajout', '9 nouveaux objets : Inoffensif, Bloqueur, Gaz lacrymogène, Usine, Usine à bouclier, Médecin actif, Médecin passif, Come back et Retour à l’envoyeur.'],
+      ['ajout', 'Route des trophées jusqu’à 5 000 : 8 récompenses de plus et la ligue Légendes.'],
+      ['ajout', 'Un 3e objet en combat dès 3 000 trophées, des decks de 6 cartes (27 éclairs) dès 4 000.'],
+      ['ajout', '5 succès : Tour des capitales, Citadin, Panthéon, Maître des talents et Décorateur.'],
+      ['ajout', 'Super pack et Mega pack d’objets.'],
+      ['ajout', '3 skins de cartes, 3 skins de packs et 2 fonds du site.'],
+      ['ajout', 'Une notification sur Mes cartes, et sur la carte, quand un objet ou une Ultime peut être amélioré.'],
+      ['ajout', 'Cadre doré pour les cartes à étoiles, à améliorer dès l’ouverture d’un pack.'],
+      ['modif', 'Chaque carte d’un pack est un pays ou une capitale, une chance sur deux.'],
+      ['modif', 'Marché réorganisé en 4 rayons : Packs, Offres, Skins et Fonds.'],
+      ['modif', 'Les cartes indiquent Pays ou Capitale, et le continent des pays.'],
+      ['modif', 'La route des trophées a sa propre page. La pastille de ses récompenses passe de Profil à Packs.'],
+      ['modif', 'En combat : plateau vide, il faut d’abord poser une carte. L’objet Appel demande une carte en main.'],
+      ['equilibrage', 'Plus de bonus de 10 % pour 3 cartes d’un même continent dans le deck. La carte continent garde le sien.'],
+      ['equilibrage', 'Chances par carte : Mythique 1 % au lieu de 0,5 %, Ultime 0,5 % au lieu de 0,2 %.'],
+      ['equilibrage', 'Le bot progresse de 0 à 4 000 trophées : plus facile au début, plus dur à la fin.'],
+      ['equilibrage', 'Succès Compétiteur et Forgeron : nouveaux objectifs, récompenses plus grosses, badges gardés.'],
+      ['retrait', 'Les packs chanceux. Les cartes déjà obtenues avec restent.'],
+      ['correction', 'Un pack ne se ferme plus avant d’avoir montré ses cartes, et les objets de la campagne se choisissent à part.'],
+      ['correction', 'L’export contient aussi une partie en cours ou une défaite pas encore enregistrée.'],
+    ],
   },
   {
     version: '1.4.11',

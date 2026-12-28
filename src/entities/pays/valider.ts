@@ -1,4 +1,4 @@
-import { CONTINENTS, type Pays } from './types';
+import { CONTINENTS, estCarteCapitale, type Pays } from './types';
 import { SCORE_MAX_ULTIME } from './rarete';
 
 const IDS_CONTINENTS = new Set<string>(CONTINENTS.map((c) => c.id));
@@ -7,14 +7,14 @@ function score(v: unknown): v is number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= SCORE_MAX_ULTIME;
 }
 
-/** Valide le fichier des pays au chargement : une erreur bloque tout plutôt qu'une carte fausse. */
-export function validerPays(donnees: unknown): Pays[] {
-  if (!Array.isArray(donnees)) throw new Error('pays.json : un tableau est attendu');
+/** Valide le fichier des pays ou des capitales au chargement : une erreur bloque tout plutôt qu'une carte fausse. */
+export function validerPays(donnees: unknown, capitales = false): Pays[] {
+  if (!Array.isArray(donnees)) throw new Error('cartes : un tableau est attendu');
   const ids = new Set<string>();
   const codes = new Set<string>();
   return donnees.map((p: Record<string, unknown>, i) => {
-    const ou = `pays.json[${i}]`;
-    if (typeof p.id !== 'string' || !/^\d{3}$/.test(p.id)) throw new Error(`${ou} : id invalide`);
+    const ou = `${capitales ? 'capitales' : 'pays'}.json[${i}]`;
+    if (typeof p.id !== 'string' || !(capitales ? estCarteCapitale(p.id) : /^\d{3}$/.test(p.id))) throw new Error(`${ou} : id invalide`);
     if (typeof p.code !== 'string' || !/^[A-Z]{3}$/.test(p.code)) throw new Error(`${ou} : code invalide`);
     if (ids.has(p.id) || codes.has(p.code)) throw new Error(`${ou} : id ou code en double`);
     ids.add(p.id);

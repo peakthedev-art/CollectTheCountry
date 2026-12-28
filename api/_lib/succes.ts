@@ -3,7 +3,7 @@
  * que le palier suit le précédent et que son objectif est atteint, puis signe la récompense
  * (pièces, ou pack tiré aussitôt). Les curiosités (prénom, À propos, thèmes) sont crues sur parole.
  */
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { CAPITALES, PAYS } from './cartes.js';
 import {
   atteint,
   categorieParId,
@@ -40,7 +40,7 @@ export async function reclamerSucces(contexte: Contexte): Promise<Reponse> {
   const obtenus = paliersObtenus(lu.historique.succes, categorie.id);
   if (palier <= obtenus) return refus(409, 'deja', 'Badge déjà débloqué.');
   if (palier > obtenus + 1) return refus(409, 'verrouille', 'Débloquez d’abord le badge précédent.');
-  const mesures = mesurer(lues.liste, lu.historique, lireCuriosites(corps.curiosites), paysJson);
+  const mesures = mesurer(lues.liste, lu.historique, lireCuriosites(corps.curiosites), PAYS, CAPITALES);
   if (!atteint(categorie.paliers[palier - 1]!, mesures)) return refus(409, 'pas-atteint', 'Objectif pas encore atteint.');
 
   const packs = await lireEtatPacks(cle, corps.packs);
@@ -101,9 +101,9 @@ export function controlerSucces(
     // Ce succès et son pack n'existaient pas encore quand il a été réclamé.
     const sansSonPack = o.filter((x) => x.id !== s.ouverture);
     const sansLui = { ...avant, succes: avant.succes.filter((x) => x.id !== s.id) };
-    const actuelles = mesurer(sansSonPack, sansLui, curieux, paysJson);
-    // Badges d'album d'avant le compte des continents et des objets : les pays seuls suffisaient.
-    const mesures = { ...actuelles, album: Math.max(actuelles.album, actuelles.albumPays) };
+    const actuelles = mesurer(sansSonPack, sansLui, curieux, PAYS, CAPITALES);
+    // Badges d'album d'avant le compte des continents et des objets (les pays seuls suffisaient), ou d'avant les 9 objets de la 1.5.0.
+    const mesures = { ...actuelles, album: Math.max(actuelles.album, actuelles.albumPays, actuelles.albumAvant) };
     const palier = categorie.paliers[s.palier - 1]!;
     // Seuil et gain de la version du palier en vigueur au déblocage (actuelle ou ancienne).
     const versions = versionsPalier(categorie, s.palier).filter((v) => v.gain.pieces === s.pieces);

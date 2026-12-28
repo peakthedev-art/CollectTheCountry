@@ -295,6 +295,13 @@ export type SonObjet =
   | 'echange'
   | 'gaz'
   | 'medecins'
+  | 'inoffensif'
+  | 'bloqueur'
+  | 'usine'
+  | 'soigneurs'
+  | 'comeback'
+  | 'piege'
+  | 'lacrymogene'
   | 'reveillon'
   | 'nerd'
   | 'nouvelan'
@@ -411,6 +418,46 @@ export const sonObjet = (type: SonObjet): void =>
         papier(ctx, { duree: 0.2, grains: 18, f: 3200, volume: 0.25, croissant: true });
         carteSurTable(ctx, 0.28);
         accord(ctx, [329.6, 493.9], 0.45, 0.28, 0.09);
+        break;
+      case 'inoffensif':
+        // Une lame glisse, puis tombe au sol.
+        frottement(ctx, { duree: 0.25, f: 3800, q: 3, volume: 0.16, montee: 0.7 });
+        for (const [i, a] of [0.3, 0.46, 0.55].entries()) frappe(ctx, { a, f: 620 + i * 90, modes: METAL, duree: 0.4 - i * 0.1, volume: 0.2 - i * 0.05 });
+        break;
+      case 'bloqueur':
+        // Chaîne tirée, puis le cadenas qui claque.
+        for (let i = 0; i < 9; i++) frappe(ctx, { a: i * 0.05 + hasard(0, 0.015), f: hasard(1500, 2300), modes: METAL, duree: 0.06, volume: 0.1 });
+        choc(ctx, 0.55, 0.3);
+        frappe(ctx, { a: 0.55, f: 900, modes: METAL, duree: 0.18, volume: 0.22 });
+        break;
+      case 'usine':
+        // Deux coups de marteau-pilon et un jet de vapeur.
+        for (const a of [0.02, 0.32]) {
+          choc(ctx, a, 0.55);
+          frappe(ctx, { a, f: 170, modes: METAL, duree: 0.3, volume: 0.16 });
+        }
+        frottement(ctx, { a: 0.6, duree: 0.6, f: 3200, q: 0.5, volume: 0.22, montee: 0.2 });
+        break;
+      case 'soigneurs':
+        // Emballages ouverts un à un, puis des cordes douces qui montent.
+        for (const a of [0, 0.16, 0.32]) papier(ctx, { a, duree: 0.1, grains: 7, f: 3000, volume: 0.2 });
+        accord(ctx, [293.7, 370, 440, 587.3], 0.4, 0.28, 0.09);
+        break;
+      case 'comeback':
+        // La carte file sur le tapis et revient dans la main.
+        frottement(ctx, { duree: 0.4, f: 1800, q: 0.6, volume: 0.26, montee: 0.8 });
+        papier(ctx, { a: 0.36, duree: 0.12, grains: 6, f: 2600, volume: 0.2 });
+        accord(ctx, [246.9, 370], 0.42, 0.26, 0.08);
+        break;
+      case 'piege':
+        // Enveloppe cachetée d'un coup de tampon.
+        papier(ctx, { duree: 0.25, grains: 14, f: 2400, volume: 0.25 });
+        choc(ctx, 0.4, 0.35);
+        break;
+      case 'lacrymogene':
+        // La bombe roule sur le sol, puis siffle.
+        for (let i = 0; i < 5; i++) frappe(ctx, { a: i * 0.08, f: hasard(500, 650), modes: METAL, duree: 0.09, volume: 0.13 - i * 0.02 });
+        frottement(ctx, { a: 0.4, duree: 1.1, f: 5200, q: 0.7, volume: 0.2, montee: 0.2 });
         break;
       case 'reveillon':
         // Grelots secoués, puis un accord de fête.

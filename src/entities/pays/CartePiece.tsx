@@ -28,7 +28,7 @@ export function CartePieceVue({ carte, badge, className, onSelection }: Props) {
       </div>
       {onSelection && (
         <button type="button" className={styles.selection} onClick={onSelection}>
-          <span className="visuellement-cache">Voir la {carte.nom}</span>
+          <span className="visuellement-cache">Voir en grand : {carte.nom}</span>
         </button>
       )}
     </article>

@@ -4,16 +4,16 @@ import { useSearchParams } from 'react-router-dom';
 import { Icone } from '@/shared/Icone';
 import page from '@/shared/Page.module.css';
 import { nombre } from '@/shared/format';
-import { CARTES_OBJET, CARTES_SPECIALES, coutUtilisation, effetDe, estContinent, EtoilesObjet, OBJETS_PAR_PARTIE, placesDe, rareteCarte, SymboleObjet, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
+import { CARTES_OBJET, CARTES_SPECIALES, coutUtilisation, effetDe, estContinent, EtoilesObjet, limiterObjets, OBJETS_PAR_PARTIE, placesDe, placesObjets, placesPrises, TROPHEES_TROISIEME_OBJET, rareteCarte, SymboleObjet, type EtoilesObjets, type IdUtilisable } from '@/entities/pays';
 import { demanderDebutNiveau, demanderPartie, type JetonNiveau, type JetonPartie } from '@/entities/joueur/api';
 import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { paysPossedes } from '@/entities/joueur/collection';
-import { basculerObjet, CARTES_PAR_DECK, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
+import { basculerObjet, choisirDeck, NOMBRE_DECKS, obtenirDonnees } from '@/entities/joueur/store';
 import { solderPartieAbandonnee } from '@/entities/joueur/defaites';
 import { partieActive } from '@/entities/joueur/partieActive';
-import { textePerteTrophees, TEXTE_TROPHEES_MAX, TROPHEES_MAX, tropheesDefaite } from '@/entities/marche/trophees';
+import { CARTES_MAX_PARTIE, cartesParDeck, textePerteTrophees, TEXTE_TROPHEES_MAX, TROPHEES_MAX, TROPHEES_SIXIEME_CARTE, tropheesDefaite } from '@/entities/marche/trophees';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { bilanDeck, BUDGET_DECK, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
+import { bilanDeck, budgetDeck, carteDeDeck, coutCarte, defenseCarte, imageCarte, nomTypeCarte, pouvoirCarte, type CarteDeck } from '@/entities/joueur/deck';
 import {
   BAREME_TROPHEES,
   etoilesParNiveau,
@@ -21,6 +21,7 @@ import {
   NIVEAUX_CAMPAGNE,
   piecesParSurvivante,
   progressionCampagne,
+  recordTrophees,
   tropheesJoueur,
 } from '@/entities/marche';
 import { DECK_ENTRAINEMENT, ETOILES_ENTRAINEMENT, OBJETS_ENTRAINEMENT } from './bot';
@@ -37,7 +38,7 @@ const nouveauNumero = () => Date.now();
 
 /** Jouer : menu (choix du deck, règles) puis partie contre le bot. */
 export function PageJeu() {
-  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis, ameliorations, partieEnCours } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites, niveaux, guideVu, objetsChoisis, objetsCampagne, ameliorations, partieEnCours } = useJoueur();
   const [params, setParams] = useSearchParams();
   const campagne = params.get('mode') === 'campagne';
   const trophees = tropheesJoueur(victoires, defaites);
@@ -70,9 +71,15 @@ export function PageJeu() {
       .filter((p) => p !== undefined);
   const objetsPossedes = [...CARTES_OBJET, ...CARTES_SPECIALES].filter((o) => possedes.has(o.id));
   const etoiles = etoilesObjets(ameliorations);
-  const objets = objetsChoisis.filter((id) => possedes.has(id));
+  const record = recordTrophees(victoires, defaites);
+  // 5 cartes, puis 6 : le bot en a toujours autant, en campagne aussi.
+  const cartes = cartesParDeck(record);
+  // La campagne garde 2 places : sa difficulté est réglée pour.
+  const placesGagnees = placesObjets(record);
+  const places = campagne ? OBJETS_PAR_PARTIE : placesGagnees;
+  const objets = limiterObjets(((campagne ? objetsCampagne : null) ?? objetsChoisis).filter((id) => possedes.has(id)), places);
   const deck = cartesDe(deckActif);
-  const bilan = bilanDeck(deck);
+  const bilan = bilanDeck(deck, cartes);
   const valide = bilan.valide;
 
   function montrerEditeur() {
@@ -92,7 +99,7 @@ export function PageJeu() {
         classe={enPartie.classe}
         campagne={
           niveau && {
-            adversaire: adversaireDuNiveau(niveau.numero),
+            adversaire: adversaireDuNiveau(niveau.numero, enPartie.deck.length),
             jeton: niveau.jeton,
             dejaFini: niveau.dejaFini,
             record: niveau.record,
@@ -166,7 +173,7 @@ export function PageJeu() {
     }
     setLancement(false);
     const d = obtenirDonnees();
-    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton, classe: adversaireClasse(tropheesJoueur(d.victoires, d.defaites)) });
+    setEnPartie({ numero: nouveauNumero(), deck, objets, etoiles, jeton, classe: adversaireClasse(tropheesJoueur(d.victoires, d.defaites), deck.length, places) });
   }
 
   return (
@@ -204,7 +211,7 @@ export function PageJeu() {
       ) : (
         <>
           <p className={page.intro}>
-            Affrontez le bot avec un deck de {CARTES_PAR_DECK} cartes. Chaque victoire vous offre un{' '}
+            Affrontez le bot avec un deck de {cartes} cartes. Chaque victoire vous offre un{' '}
             <strong>Super pack</strong> (5 cartes, il peut muter) et{' '}
             <strong>{piecesParSurvivante(trophees)} pièces par carte encore en vie</strong>
             {prochainGain && ` (${prochainGain.pieces} dès ${nombre(prochainGain.depuis)} trophées)`}.
@@ -230,7 +237,7 @@ export function PageJeu() {
       {campagne && (
         <section className={page.encart} aria-labelledby="titre-campagne">
           <h2 id="titre-campagne">Carte de la campagne</h2>
-          <CarteCampagne niveaux={niveaux} peutJouer={valide} occupe={lancement} onJouer={(n) => void lancerNiveau(n)} />
+          <CarteCampagne niveaux={niveaux} cartes={cartes} peutJouer={valide} occupe={lancement} onJouer={(n) => void lancerNiveau(n)} />
         </section>
       )}
 
@@ -239,7 +246,7 @@ export function PageJeu() {
         <div className={styles.choixDeck} role="radiogroup" aria-label="Deck utilisé">
           {Array.from({ length: NOMBRE_DECKS }, (_, i) => {
             const d = cartesDe(i);
-            const pret = bilanDeck(d).valide;
+            const pret = bilanDeck(d, cartes).valide;
             return (
               <button
                 key={i}
@@ -250,14 +257,14 @@ export function PageJeu() {
                 onClick={() => choisirDeck(i)}
               >
                 Deck {i + 1}
-                <small>{pret ? 'Prêt' : d.length < CARTES_PAR_DECK ? `${d.length}/${CARTES_PAR_DECK}` : 'Invalide'}</small>
+                <small>{pret ? 'Prêt' : d.length < cartes ? `${d.length}/${cartes}` : 'Invalide'}</small>
               </button>
             );
           })}
         </div>
 
-        <ul className={styles.apercu} data-compact={campagne || undefined}>
-          {Array.from({ length: CARTES_PAR_DECK }, (_, j) => {
+        <ul className={styles.apercu} data-compact={campagne || undefined} data-six={cartes === CARTES_MAX_PARTIE || undefined}>
+          {Array.from({ length: Math.max(cartes, deck.length) }, (_, j) => {
             const p = deck[j];
             if (!p) {
               return <li key={j} className={styles.vide} aria-label="Emplacement vide" />;
@@ -277,13 +284,28 @@ export function PageJeu() {
           })}
         </ul>
 
+        {cartes < CARTES_MAX_PARTIE ? (
+          <p className={styles.aideObjets}>Une sixième carte, et {budgetDeck(CARTES_MAX_PARTIE)} ⚡, dès {nombre(TROPHEES_SIXIEME_CARTE)} trophées atteints.</p>
+        ) : (
+          deck.length < cartes && deck.length > 0 && (
+            <p className={styles.aideObjets}>Vos decks ont {cartes} places depuis que vous avez atteint {nombre(TROPHEES_SIXIEME_CARTE)} trophées : complétez-les.</p>
+          )
+        )}
+
         <h3 className={styles.titreObjets}>
-          Objets <small>{objets.reduce((s, o) => s + placesDe(o), 0)} / {OBJETS_PAR_PARTIE}</small>
+          Objets <small>{placesPrises(objets)} / {places}</small>
         </h3>
+        {campagne && placesGagnees > places ? (
+          <p className={styles.aideObjets}>{places} places en campagne ; votre troisième place sert contre le bot.</p>
+        ) : (
+          placesGagnees === OBJETS_PAR_PARTIE && (
+            <p className={styles.aideObjets}>Une troisième place contre le bot dès {nombre(TROPHEES_TROISIEME_OBJET)} trophées atteints.</p>
+          )
+        )}
         {objetsPossedes.length === 0 ? (
           <p className={styles.aideObjets}>Facultatif. Vous n’avez pas encore d’objet : il s’en cache dans les packs.</p>
         ) : (
-          <ChoixObjets possedes={objetsPossedes} emportes={objets} etoiles={etoiles} />
+          <ChoixObjets possedes={objetsPossedes} emportes={objets} etoiles={etoiles} places={places} onBasculer={(id) => basculerObjet(id, objets, places, campagne)} />
         )}
 
         {!campagne && !guideVu && (
@@ -316,8 +338,7 @@ export function PageJeu() {
           </p>
         )}
         <p className={styles.budget}>
-          Coût du deck : {bilan.cout} / {BUDGET_DECK} ⚡
-          {bilan.continents.length > 0 && ' · bonus de continent +10 %'}
+          Coût du deck : {bilan.cout} / {budgetDeck(cartes)} ⚡
         </p>
         {valide && (
           <p className={styles.lienDecks}>
@@ -348,13 +369,17 @@ function ChoixObjets({
   possedes,
   emportes,
   etoiles,
+  places,
+  onBasculer,
 }: {
   possedes: readonly { id: IdUtilisable; nom: string; type: 'objet' | 'speciale' }[];
   emportes: readonly IdUtilisable[];
   etoiles: EtoilesObjets;
+  places: number;
+  onBasculer: (id: IdUtilisable) => void;
 }) {
   const choisis = possedes.filter((o) => emportes.includes(o.id));
-  const libres = OBJETS_PAR_PARTIE - choisis.reduce((s, o) => s + placesDe(o.id), 0);
+  const libres = places - placesPrises(choisis.map((o) => o.id));
   return (
     <>
       <ul className={styles.emportes}>
@@ -367,7 +392,7 @@ function ChoixObjets({
               </strong>
               <small>{effetDe(o.id, etoilesDe(etoiles, o.id))}</small>
             </span>
-            <button type="button" aria-label={`Retirer ${o.nom}`} onClick={() => basculerObjet(o.id)}>
+            <button type="button" aria-label={`Retirer ${o.nom}`} onClick={() => onBasculer(o.id)}>
               ✕
             </button>
           </li>
@@ -383,7 +408,7 @@ function ChoixObjets({
         <ul className={styles.objets}>
           {possedes.map((o) => (
             <li key={o.id} data-speciale={o.type === 'speciale' || undefined}>
-              <button type="button" aria-pressed={emportes.includes(o.id)} title={effetDe(o.id, etoilesDe(etoiles, o.id))} onClick={() => basculerObjet(o.id)}>
+              <button type="button" aria-pressed={emportes.includes(o.id)} title={effetDe(o.id, etoilesDe(etoiles, o.id))} onClick={() => onBasculer(o.id)}>
                 <SymboleObjet id={o.id} />
                 <strong>{o.nom}</strong>
                 {o.type === 'objet' ? <EtoilesObjet etoiles={etoilesDe(etoiles, o.id)} className={styles.etoiles} /> : <small>{placesDe(o.id)} places</small>}

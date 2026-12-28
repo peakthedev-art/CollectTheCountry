@@ -158,7 +158,7 @@ function Recompense({
       </div>
       <strong>{carte.nom}</strong>
       <p>{carte.description}</p>
-      <p className={styles.note}>{carte.cout} ⚡ en combat ; elle prend la place de vos 2 objets.</p>
+      <p className={styles.note}>{carte.cout} ⚡ en combat ; elle prend la place de 2 objets.</p>
       {!termine && <p className={styles.note}>Encore {pluriel(manquantes, 'pièce')} à trouver.</p>}
       {doublons > 0 && (
         <p className={styles.note}>
@@ -166,7 +166,7 @@ function Recompense({
         </p>
       )}
       {termine || puzzleEnVente(puzzle.id) ? (
-        <Link to={termine ? '/jouer' : '/marche'} className={styles.bouton}>
+        <Link to={termine ? '/jouer' : '/marche?rayon=offres'} className={styles.bouton}>
           {termine ? 'L’emporter en combat' : 'Trouver des pièces au Marché'}
         </Link>
       ) : (

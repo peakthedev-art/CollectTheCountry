@@ -402,10 +402,14 @@
   color: var(--texte-doux);
 }
 
-/* Deck en campagne : une seule ligne de 5 cartes, sans les scores. */
+/* Deck en campagne : une seule ligne de 5 ou 6 cartes, sans les scores. */
 .apercu[data-compact] {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.4rem;
+}
+
+.apercu[data-compact][data-six] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .apercu[data-compact] li {
@@ -422,6 +426,12 @@
 
 .apercu[data-compact] li span {
   display: none;
+}
+
+@media (max-width: 480px) {
+  .apercu[data-compact][data-six] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .apercu[data-compact] .vide {

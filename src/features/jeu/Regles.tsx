@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { COUT_CONTINENT, COUT_OBJET, ETOILES_OBJET_MAX, OBJETS_PAR_PARTIE, RENFORT_CONTINENT } from '@/entities/pays';
-import { BUDGET_DECK, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
-import { CARTES_PAR_DECK } from '@/entities/joueur/store';
-import { TROPHEES_MAX } from '@/entities/marche/trophees';
+import { COUT_CONTINENT, COUT_OBJET, ETOILES_OBJET_MAX, ETOILES_ULTIME_MAX, OBJETS_PAR_PARTIE, RENFORT_CONTINENT, TROPHEES_TROISIEME_OBJET } from '@/entities/pays';
+import { budgetDeck, CARTES_PLACEMENT, COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { CARTES_DEBUT, CARTES_MAX_PARTIE, TROPHEES_MAX, TROPHEES_SIXIEME_CARTE } from '@/entities/marche/trophees';
 import {
   BONUS_SECOND,
   COUT_ATTAQUE,
@@ -29,8 +28,9 @@ const FICHES: readonly Fiche[] = [
     titre: 'Votre deck',
     texte: (
       <>
-        {CARTES_PAR_DECK} cartes pour {BUDGET_DECK} ⚡ au plus. Une carte coûte selon sa rareté : Commun 1, Rare 2, Epic 4,
-        Légendaire 6, Mythique 9, Ultime 12, Continent {COUT_CONTINENT}. Trois pays d’un même continent gagnent +10 % de pouvoir.
+        {CARTES_DEBUT} cartes pour {budgetDeck(CARTES_DEBUT)} ⚡ au plus, puis {CARTES_MAX_PARTIE} cartes pour {budgetDeck(CARTES_MAX_PARTIE)} ⚡ dès que
+        vous avez atteint {nombre(TROPHEES_SIXIEME_CARTE)} trophées ; le bot en a toujours autant. Une carte coûte selon sa rareté : Commun 1, Rare 2, Epic 4,
+        Légendaire 6, Mythique 9, Ultime 12, Continent {COUT_CONTINENT}.
       </>
     ),
   },
@@ -83,10 +83,21 @@ const FICHES: readonly Fiche[] = [
     titre: 'Les objets',
     texte: (
       <>
-        Emportez {OBJETS_PAR_PARTIE} cartes objets au plus ; en campagne, le bot en reçoit autant, sauf aux premiers niveaux de la
-        campagne. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
+        Emportez {OBJETS_PAR_PARTIE} cartes objets au plus, et {OBJETS_PAR_PARTIE + 1} contre le bot dès que vous avez atteint{' '}
+        {nombre(TROPHEES_TROISIEME_OBJET)} trophées ; le bot en a autant, sauf au début. En utiliser un coûte toujours {COUT_OBJET} ⚡. Il finit ensuite dans la défausse, et rien ne peut l’en
         sortir. Une carte détruite perd ses bonus d’objets. De 0 à {ETOILES_OBJET_MAX} étoiles, un objet devient de plus en
         plus fort : améliorez-le sur sa page, dans l’album, avec des pièces et des doublons.
+      </>
+    ),
+  },
+  {
+    icone: <SymboleObjet id="O12" />,
+    titre: 'Usines et effets',
+    texte: (
+      <>
+        Une usine se pose en attaque et agit au début de vos tours, puis disparaît ; l’adversaire peut l’abattre comme un attaquant. Elle
+        ne compte pas comme une carte en vie. Sur une carte : ✕ rouge, elle ne peut pas attaquer ; ✕ bleu, elle ne peut ni bouger ni être
+        soignée ; en vert, la défense que le gaz lui prend à chaque tour ; ↩, votre piège, que le bot ne voit pas.
       </>
     ),
   },
@@ -96,7 +107,7 @@ const FICHES: readonly Fiche[] = [
     texte: (
       <>
         Elles ne se posent pas : elles s’utilisent comme un objet, une fois par combat, à leur propre coût en éclairs. Une
-        carte spéciale prend les {OBJETS_PAR_PARTIE} places d’objets à elle seule. Terminez un puzzle pour en gagner une.
+        carte spéciale prend 2 places d’objets à elle seule. Terminez un puzzle pour en gagner une.
       </>
     ),
   },
@@ -105,9 +116,20 @@ const FICHES: readonly Fiche[] = [
     titre: 'Les cartes continent',
     texte: (
       <>
-        Elles n’attaquent pas. Tant qu’une carte continent est sur votre plateau, vos pays de ce continent posés à côté
+        Elles n’attaquent pas. Tant qu’une carte continent est sur votre plateau, vos pays et capitales de ce continent posés à côté
         d’elle ont +{RENFORT_CONTINENT * 100} % d’attaque et de défense. Si elle est détruite, ce renfort disparaît mais
         les dégâts reçus restent : un pays qui ne tenait que grâce à lui est détruit aussi.
+      </>
+    ),
+  },
+  {
+    icone: <Icone nom="etoile" taille="1em" />,
+    titre: 'Les talents',
+    texte: (
+      <>
+        Une carte Ultime gagne de 1 à {ETOILES_ULTIME_MAX} étoiles sur sa page, avec des pièces et des doublons. Elle a alors un talent :
+        défense, attaque, éclairs, pièces, trophées ou pack en plus, selon la carte. Il agit tout seul, mais seulement tant qu’elle est en vie sur
+        le plateau. Si elle est détruite, les points donnés disparaissent et les dégâts reçus restent.
       </>
     ),
   },
@@ -116,7 +138,8 @@ const FICHES: readonly Fiche[] = [
     titre: 'Plateau vide',
     texte: (
       <>
-        Personne ne finit son tour sans carte sur le plateau : la moins chère de la main est posée d’office en défense. Si
+        Si votre plateau est vide et qu’il vous reste des cartes en main, posez-en une d’abord : pas d’objet ni de carte à
+        faire revivre avant. Personne ne finit son tour sans carte sur le plateau : la moins chère de la main est posée d’office en défense. Si
         aucune n’est abordable, la moins chère coûte simplement les éclairs qui restent (prix en vert).
       </>
     ),
@@ -131,7 +154,7 @@ const FICHES: readonly Fiche[] = [
     titre: 'Victoire et trophées',
     texte: (
       <>
-        Gagnez en détruisant les {CARTES_PAR_DECK} cartes adverses, ou quand l’adversaire n’a plus rien à poser. Victoire :
+        Gagnez en détruisant toutes les cartes adverses, ou quand l’adversaire n’a plus rien à poser. Victoire :
         +1 trophée par carte adverse détruite, +2 par carte à vous en vie. Défaite ou abandon : −1 par carte perdue, −2 par
         carte adverse en vie. Le total va de 0 à {nombre(TROPHEES_MAX)} trophées, le maximum pour l’instant.
       </>

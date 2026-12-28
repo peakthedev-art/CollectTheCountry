@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { articleParId, ETOILES_MAX, etoilesDe, recompenseNiveau } from '@/entities/marche';
-import { FOIS_BANQUE } from '@/entities/pays';
+import { avecTalentPieces, FOIS_BANQUE } from '@/entities/pays';
 import { demanderNiveau } from '@/entities/joueur/api';
 import { enregistrer, obtenirDonnees } from '@/entities/joueur/store';
 import { nombre, pluriel } from '@/shared/format';
@@ -31,6 +31,7 @@ export function FinNiveau({
   detruites,
   campagne,
   banque,
+  inde,
   onQuitter,
   onRetenir,
 }: {
@@ -41,6 +42,8 @@ export function FinNiveau({
   campagne: PartieCampagne;
   /** Carte Banque utilisée : pièces doublées à la victoire. */
   banque: boolean;
+  /** Étoiles de l'Inde si elle finit en vie sur le plateau : pièces en plus (0 : sans son talent). */
+  inde: number;
   onQuitter: () => void;
   /** Un pack attend d'être ouvert : on ne quitte pas encore. */
   onRetenir: (retenu: boolean) => void;
@@ -57,12 +60,12 @@ export function FinNiveau({
   const article = recompense.pack ? articleParId(recompense.pack) : undefined;
   const compte = gagne && jeton !== null && etoiles > campagne.record;
   const reclamation = useRecompense(compte ? jeton.id : null, async () => {
-    const r = await demanderNiveau(jeton!, etoiles, banque);
+    const r = await demanderNiveau(jeton!, etoiles, banque, inde);
     enregistrer('niveaux', r.niveau, r.ouverture);
     return r;
   });
   const libelleRecompense = [
-    recompense.pieces > 0 ? `${nombre(recompense.pieces * (banque ? FOIS_BANQUE : 1))} pièces${banque ? ' (doublées par la carte Banque)' : ''}` : null,
+    recompense.pieces > 0 ? `${nombre(avecTalentPieces(recompense.pieces, inde) * (banque ? FOIS_BANQUE : 1))} pièces${inde > 0 ? ' (avec le talent de l’Inde)' : ''}${banque ? ' (doublées par la carte Banque)' : ''}` : null,
     article ? article.nom : null,
   ]
     .filter(Boolean)

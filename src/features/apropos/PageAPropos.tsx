@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import page from '@/shared/Page.module.css';
 import sources from '@/data/sources.json';
-import { CARTES_CONTINENT, CARTES_OBJET, RARETES, TOTAL_CARTES, TOTAL_PAYS } from '@/entities/pays';
+import { CAPITALES, CARTES_CONTINENT, CARTES_OBJET, RARETES, TOTAL_CARTES, TOTAL_PAYS } from '@/entities/pays';
 import { noterDecouverte } from '@/entities/joueur/store';
 import styles from './PageAPropos.module.css';
 
@@ -17,7 +17,7 @@ export function PageAPropos() {
       <p className={page.intro}>
         Collect The Country réunit {TOTAL_PAYS} pays : les 193 membres de l’ONU, le Vatican, la Palestine, le Kosovo et
         Taïwan. Avec {CARTES_CONTINENT.length} cartes continent et {CARTES_OBJET.length} objets, l’album compte{' '}
-        {TOTAL_CARTES} cartes. Chaque carte de pays montre deux repères réels, ramenés sur une échelle de 0 à 200.
+        {TOTAL_CARTES} cartes ; les {CAPITALES.length} capitales ont le leur. Chaque carte de pays ou de capitale montre deux repères réels, ramenés sur une échelle de 0 à 200.
       </p>
 
       <section className={page.encart} aria-labelledby="titre-calcul">
@@ -30,19 +30,23 @@ export function PageAPropos() {
             <strong>Défense (DEF)</strong> : 70 % les dépenses militaires, 30 % les effectifs des forces armées.
           </li>
           <li>
+            <strong>Capitales</strong> : le pouvoir vient des touristes étrangers par an, la défense du PIB de la ville. Même échelle, avec une
+            courbe qui creuse l’écart entre petites et grandes villes (puissance 1,6), pour des raretés réparties à peu près comme celles des pays.
+          </li>
+          <li>
             Échelle logarithmique : score = 2 × arrondi(100 × (ln valeur − ln minimum) ÷ (ln maximum − ln minimum)), soit
             de 0 à 200.
           </li>
           <li>
-            Les quatre cartes Ultimes sortent de l’échelle : États-Unis et Chine 230 de pouvoir et 250 de défense,
-            Russie et Inde 250 de pouvoir et 230 de défense.
+            Les huit cartes Ultimes sortent de l’échelle : États-Unis, Chine, Tokyo et Séoul 230 de pouvoir et 250 de défense,
+            Russie, Inde, Paris et Londres 250 de pouvoir et 230 de défense.
           </li>
           <li>
             Rareté : total des deux scores sur 400 —{' '}
             {RARETES.filter((r) => r.id !== 'ultime')
               .map((r) => `${r.nom} jusqu’à ${r.id === 'mythique' ? 100 : r.maxPourcent} %`)
               .join(', ')}
-            , Ultime au-delà (États-Unis, Chine, Russie et Inde).
+            , Ultime au-delà (ces huit cartes seulement).
           </li>
         </ul>
       </section>
@@ -80,6 +84,14 @@ export function PageAPropos() {
             citation.
           </li>
           <li>Liste des pays et capitales : projet mledoze/countries, licence ODbL 1.0.</li>
+          <li>
+            Capitales, touristes : Euromonitor (Top 100 City Destinations 2025) pour Bangkok, Londres, Paris et Kuala Lumpur ; les
+            autres sont estimés, souvent à partir de chiffres plus anciens réunis par Wikipédia (List of cities by international visitors).
+          </li>
+          <li>
+            Capitales, PIB : dernière valeur trouvée dans les listes de Wikipédia (List of cities by GDP, List of metropolitan areas by
+            GDP, List of EU metropolitan regions by GDP), licence CC BY-SA 4.0 ; sinon une part estimée du PIB du pays.
+          </li>
           <li>Drapeaux : projet lipis/flag-icons, licence MIT.</li>
           <li>Polices : Bricolage Grotesque et Inter, licence SIL Open Font License.</li>
         </ul>
@@ -96,6 +108,10 @@ export function PageAPropos() {
           une défense de 0 à 5.
         </p>
         <p className={styles.note}>{sources.estimes.join(', ')}.</p>
+        <p>
+          Capitales : {CAPITALES.filter((c) => c.estime).length} cartes sur {CAPITALES.length} ont au moins un score estimé. Prenez-les comme des ordres
+          de grandeur ; chacune le signale quand on l’agrandit.
+        </p>
       </section>
     </>
   );

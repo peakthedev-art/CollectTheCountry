@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Confirmation } from '@/shared/Confirmation';
+import { Icone } from '@/shared/Icone';
 import { Coche } from '@/shared/Marques';
+import type { NomIcone } from '@/shared/nomsIcones';
 import { Piece } from '@/shared/Piece';
 import { nombre } from '@/shared/format';
 import { sonCarte, sonPieces } from '@/shared/sons';
@@ -10,9 +12,7 @@ import { useEnLigne } from '@/shared/useEnLigne';
 import {
   ApercuSkinCarte,
   CARTES_CONTINENT,
-  CHANCES_CHANCEUX,
   PAYS_APERCU,
-  RARETES,
   piecesDe,
   PROBABILITES,
   puzzleParId,
@@ -25,11 +25,11 @@ import {
 } from '@/entities/pays';
 import {
   cartesTirees,
+  jourDe,
   OuverturePack,
   Pack,
   PACK_CONTINENT,
-  PACK_OBJETS,
-  PACKS_CHANCEUX,
+  PACKS_OBJETS,
   PACK_NOUVEL_AN,
   PACKS_CLASSIQUES,
   PACKS_RARETES,
@@ -48,6 +48,7 @@ import { demanderAchat, messageErreur } from '@/entities/joueur/api';
 import { paysPossedes, skinsPossedes, soldePieces } from '@/entities/joueur/collection';
 import { choisirFondSite, choisirSkinCarte, choisirSkinPack, depenser, enregistrer, noterDecouverte, obtenirDonnees } from '@/entities/joueur/store';
 import { useJoueur } from '@/entities/joueur/useJoueur';
+import { useMaintenant } from '@/entities/joueur/useMaintenant';
 import { RecompenseDuJour } from './RecompenseDuJour';
 import styles from './PageMarche.module.css';
 
@@ -55,6 +56,30 @@ import styles from './PageMarche.module.css';
 const EVENEMENTS = [
   { pack: PACK_NOUVEL_AN, titre: 'Évènement du Nouvel An', style: styles.nouvelAn },
 ].map((e) => ({ ...e, pieces: piecesDe(puzzleParId(e.pack.puzzle!)!) }));
+
+/** Rayons du Marché, un seul affiché à la fois : `?rayon=` dans l'adresse (absent : les packs). */
+type Rayon = 'packs' | 'offres' | 'skins' | 'fonds';
+const RAYONS: readonly { id: Rayon; nom: string; icone: NomIcone }[] = [
+  { id: 'packs', nom: 'Packs', icone: 'cartes' },
+  { id: 'offres', nom: 'Offres', icone: 'cadeau' },
+  { id: 'skins', nom: 'Skins', icone: 'couronne' },
+  { id: 'fonds', nom: 'Fonds', icone: 'monde' },
+];
+
+/** Tailles d'un pack, d'après son nombre de cartes. */
+const TAILLES: Record<number, string> = { 3: 'Pack', 5: 'Super', 10: 'Mega' };
+
+/** Point rouge tant que le coffre du jour n'est pas ouvert. À part : lui seul suit l'horloge. */
+function PointCoffre() {
+  const { recompenses } = useJoueur();
+  const jour = jourDe(useMaintenant());
+  if (recompenses.some((r) => r.jour === jour)) return null;
+  return (
+    <span className={styles.point}>
+      <span className="visuellement-cache">, coffre du jour à ouvrir</span>
+    </span>
+  );
+}
 
 type Ouverture = {
   numero: number;
@@ -66,11 +91,13 @@ type Ouverture = {
 };
 
 /**
- * Marché, par rayons : packs classiques (peuvent muter), packs de rareté à l'unité ou par 5,
- * décorations de pack, skins de cartes et fonds du site. Tout se paie en pièces.
+ * Marché, en 4 rayons : packs (une vitrine par genre, avec ses tailles), offres du moment (coffre du jour, évènements),
+ * skins (cartes et packs) et fonds du site. Tout se paie en pièces.
  */
 export function PageMarche() {
   const joueur = useJoueur();
+  const [params] = useSearchParams();
+  const rayon = RAYONS.find((r) => r.id === params.get('rayon'))?.id ?? 'packs';
   const { achats, skinPack, skinCarte, fondSite } = joueur;
   const solde = soldePieces(joueur);
   const possedes = useMemo(() => skinsPossedes(achats, SKIN_DEFAUT), [achats]);
@@ -135,7 +162,7 @@ export function PageMarche() {
     }
   }
 
-  /** Bouton d'achat avec le prix ; `libelle` précise l'option (×1, ×5). */
+  /** Bouton d'achat avec le prix ; `libelle` précise la taille. */
   function bouton(article: Article, libelle?: string) {
     const manque = article.prix - solde;
     return (
@@ -155,6 +182,28 @@ export function PageMarche() {
         </span>
         {manque > 0 && <span className={styles.manque}>Il manque {nombre(manque)}</span>}
       </button>
+    );
+  }
+
+  /** Un genre de pack : son visuel, ce qu'il contient et un bouton par taille. */
+  function famille(nom: string, visuel: ReactNode, texte: ReactNode, tailles: readonly ArticlePack[], rarete?: RareteMutation) {
+    return (
+      <li key={nom} className={styles.article} data-rarete={rarete}>
+        <div className={styles.scene}>
+          <div className={styles.visuel}>{visuel}</div>
+        </div>
+        <div className={styles.corps}>
+          <h3>{nom}</h3>
+          {texte && <div className={styles.texte}>{texte}</div>}
+          <div className={styles.options}>
+            {tailles.map((p) => (
+              <div key={p.id} className={styles.taille}>
+                {bouton(p, p.continent ? p.description : `${TAILLES[p.cartes]} · ${p.cartes} ${p.genre === 'objets' ? 'objets' : 'cartes'}`)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </li>
     );
   }
 
@@ -219,262 +268,212 @@ export function PageMarche() {
         </div>
       )}
 
-      <RecompenseDuJour />
+      <nav className={styles.rayons} aria-label="Rayons du Marché">
+        {RAYONS.map((r) => (
+          <Link key={r.id} to={r.id === 'packs' ? '/marche' : `/marche?rayon=${r.id}`} replace aria-current={rayon === r.id ? 'page' : undefined}>
+            <Icone nom={r.icone} taille="1.4em" />
+            {r.nom}
+            {r.id === 'offres' && <PointCoffre />}
+          </Link>
+        ))}
+      </nav>
 
-      {evenements.map(({ pack, titre, style, trouvees, total }) => (
-        <section key={pack.id} className={styles.rayon} aria-labelledby={`titre-${pack.id}`}>
-          <header className={styles.enteteRayon}>
-            <h2 id={`titre-${pack.id}`}>{titre}</h2>
-            <p>
-              Un puzzle de {total} pièces à réunir dans l’<Link to={`/album?livre=puzzles&puzzle=${pack.puzzle}`}>album puzzle</Link>. Terminé, il donne
-              une carte spéciale à jouer en combat.
-            </p>
-          </header>
-          <div className={`${styles.continent} ${style}`}>
-            <div className={styles.sceneContinent}>
-              <div className={styles.visuelContinent}>
-                <Pack puzzle={pack.puzzle} cartes={pack.cartes} />
-              </div>
-            </div>
-            <div className={styles.corpsContinent}>
-              <h3>{pack.nom}</h3>
-              <p className={styles.texteEvenement}>
-                {pack.cartes} pièces différentes dans chaque pack, toutes avec la même chance. Une pièce que vous avez déjà se
-                recycle contre des pièces de monnaie.
+      {rayon === 'packs' && (
+        <>
+          <section className={styles.rayon} aria-labelledby="titre-packs">
+            <header className={styles.enteteRayon}>
+              <h2 id="titre-packs">Les packs</h2>
+              <p>
+                Choisissez un genre de pack, puis sa taille. <Link to="/probabilites">Toutes les probabilités</Link>
               </p>
-              <p className={styles.avancee}>
-                <strong>
-                  {trouvees} / {total}
-                </strong>{' '}
-                pièces trouvées
-                <span className={styles.jauge} aria-hidden="true">
-                  <span style={{ transform: `scaleX(${trouvees / total})` }} />
-                </span>
-              </p>
-              {bouton(pack)}
-            </div>
-          </div>
-        </section>
-      ))}
+            </header>
+            <ul className={`${styles.vitrine} ${styles.vitrinePacks}`}>
+              {famille(
+                'Classique',
+                <Pack skin={skin} cartes={3} />,
+                <p>
+                  Pays, capitales et {PROBABILITES.objet} % d’objets. {PROBABILITES.mutation} % de chances de muter : toutes ses cartes, sauf les
+                  objets, prennent alors une même rareté.
+                </p>,
+                PACKS_CLASSIQUES,
+              )}
+              {famille(
+                'Objets',
+                <Pack genre="objets" cartes={3} />,
+                <p>Rien que des objets à jouer en combat, tous avec la même chance.</p>,
+                PACKS_OBJETS,
+              )}
+              {famille(
+                'Continent',
+                <Pack continent cartes={PACK_CONTINENT.cartes} />,
+                <>
+                  <p>
+                    Une carte continent : +{RENFORT_CONTINENT * 100} % d’attaque et de défense à vos pays et capitales de ce continent posés
+                    sur le plateau.
+                  </p>
+                  <details className={styles.details}>
+                    <summary>Les {CARTES_CONTINENT.length} cartes et leur défense</summary>
+                    <ul className={styles.chances}>
+                      {CARTES_CONTINENT.map((c) => (
+                        <li key={c.id}>
+                          {c.nom} <strong>{c.defense}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </>,
+                [PACK_CONTINENT],
+              )}
+            </ul>
+          </section>
 
-      <section className={styles.rayon} aria-labelledby="titre-classiques">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-classiques">Packs classiques</h2>
-          <p>
-            Chacun a {PROBABILITES.mutation} % de chances de muter : tous ses pays deviennent Rare, Epic,
-            Légendaire ou Mythique. Chaque carte a {PROBABILITES.objet} % de chances d’être un objet. <Link to="/probabilites">Toutes les probabilités</Link>
-          </p>
-        </header>
-        <ul className={styles.vitrine}>
-          {PACKS_CLASSIQUES.map((p) => (
-            <li key={p.id} className={styles.article}>
-              <div className={styles.scene}>
-                <div className={styles.visuel}>
-                  <Pack skin={skin} cartes={p.cartes} />
+          <section className={styles.rayon} aria-labelledby="titre-raretes">
+            <header className={styles.enteteRayon}>
+              <h2 id="titre-raretes">Rareté garantie</h2>
+              <p>Toutes les cartes sont des pays ou des capitales de la rareté choisie. Ni objet, ni mutation.</p>
+            </header>
+            <ul className={`${styles.vitrine} ${styles.vitrinePacks}`}>
+              {PACKS_RARETES.map((r) => famille(r.nom, <Pack skin={skin} mutation={r.rarete} cartes={3} />, null, [r.unite, r.super], r.rarete))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {rayon === 'offres' && (
+        <>
+          <RecompenseDuJour />
+          {evenements.map(({ pack, titre, style, trouvees, total }) => (
+            <section key={pack.id} className={styles.rayon} aria-labelledby={`titre-${pack.id}`}>
+              <header className={styles.enteteRayon}>
+                <h2 id={`titre-${pack.id}`}>{titre}</h2>
+                <p>
+                  Un puzzle de {total} pièces à réunir dans l’<Link to={`/album?livre=puzzles&puzzle=${pack.puzzle}`}>album puzzle</Link>. Terminé, il donne
+                  une carte spéciale à jouer en combat.
+                </p>
+              </header>
+              <div className={`${styles.continent} ${style}`}>
+                <div className={styles.sceneContinent}>
+                  <div className={styles.visuelContinent}>
+                    <Pack puzzle={pack.puzzle} cartes={pack.cartes} />
+                  </div>
+                </div>
+                <div className={styles.corpsContinent}>
+                  <h3>{pack.nom}</h3>
+                  <p className={styles.texteEvenement}>
+                    {pack.cartes} pièces différentes dans chaque pack, toutes avec la même chance. Une pièce que vous avez déjà se
+                    recycle contre des pièces de monnaie.
+                  </p>
+                  <p className={styles.avancee}>
+                    <strong>
+                      {trouvees} / {total}
+                    </strong>{' '}
+                    pièces trouvées
+                    <span className={styles.jauge} aria-hidden="true">
+                      <span style={{ transform: `scaleX(${trouvees / total})` }} />
+                    </span>
+                  </p>
+                  {bouton(pack)}
                 </div>
               </div>
-              <div className={styles.corps}>
-                <h3>{p.nom}</h3>
-                <p className={styles.etiquettes}>
-                  <span>{p.description}</span>
-                  <span className={styles.mutable}>Peut muter</span>
-                </p>
-                {bouton(p)}
-              </div>
-            </li>
+            </section>
           ))}
-        </ul>
-      </section>
+        </>
+      )}
 
-      <section className={styles.rayon} aria-labelledby="titre-chanceux">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-chanceux">Packs chanceux et objets</h2>
-          <p>Bien plus de belles cartes dans les packs chanceux, et rien que des objets dans le pack d’objets.</p>
-          <ul className={styles.chances} aria-label="Chances de chaque carte d’un pack chanceux">
-            {RARETES.map((r) => (
-              <li key={r.id} data-rarete={r.id}>
-                {r.nom} <strong>{CHANCES_CHANCEUX[r.id]} %</strong>
+      {rayon === 'skins' && (
+        <>
+          <section className={styles.rayon} aria-labelledby="titre-skins-cartes">
+            <header className={styles.enteteRayon}>
+              <h2 id="titre-skins-cartes">Skins de cartes</h2>
+              <p>
+                Habillent toutes vos cartes de pays et de capitales, dans la collection, l’album, les packs et vos combats ; à choisir dans votre{' '}
+                <Link to="/profil#apparence">profil</Link>. La couleur de la rareté reste visible.
+              </p>
+            </header>
+            <ul className={styles.vitrine}>
+              {SKINS_CARTES.filter((s) => s.prix > 0).map((s) => {
+                const actif = skinCarte === s.id;
+                const achete = possedes.has(s.id);
+                return (
+                  <li key={s.id} className={styles.article} data-etat={!achete ? undefined : actif ? 'actif' : 'possede'}>
+                    <div className={styles.scene}>
+                      <div className={`${styles.visuel} ${styles.visuelCarte}`}>
+                        <ApercuSkinCarte skin={s.id} pays={PAYS_APERCU} />
+                      </div>
+                    </div>
+                    <div className={styles.corps}>
+                      <h3>{s.nom}</h3>
+                      <p className={styles.etiquettes}>
+                        <span>{s.description}</span>
+                      </p>
+                      {achete ? etatPossede(actif, () => choisirSkinCarte(s.id)) : bouton(s)}
+                      {achete && actif && (
+                        <button type="button" className={styles.utiliser} onClick={() => choisirSkinCarte(SKIN_CARTE_DEFAUT)}>
+                          Revenir au classique
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className={styles.rayon} aria-labelledby="titre-skins">
+            <header className={styles.enteteRayon}>
+              <h2 id="titre-skins">Décorations de pack</h2>
+              <p>
+                Changent l’apparence de vos packs ; à choisir dans votre <Link to="/profil#apparence">profil</Link>. Un pack muté
+                garde la couleur de sa rareté.
+              </p>
+            </header>
+            <ul className={`${styles.vitrine} ${styles.vitrineSkins}`}>
+              {SKINS.filter((s) => s.prix > 0).map((s) => (
+                <li key={s.id} className={styles.article} data-etat={!possedes.has(s.id) ? undefined : skin === s.id ? 'actif' : 'possede'}>
+                  <div className={styles.scene}>
+                    <div className={styles.visuel}>
+                      <Pack skin={s.id} />
+                    </div>
+                  </div>
+                  <div className={styles.corps}>
+                    <h3>{s.nom}</h3>
+                    <p className={styles.etiquettes}>
+                      <span>{s.description}</span>
+                    </p>
+                    {possedes.has(s.id) ? etatPossede(skin === s.id, () => utiliserSkin(s.id)) : bouton(s)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {rayon === 'fonds' && (
+        <section className={styles.rayon} aria-labelledby="titre-fonds">
+          <header className={styles.enteteRayon}>
+            <h2 id="titre-fonds">Fonds du site</h2>
+            <p>
+              Remplacent le fond uni de toutes les pages, en version jour ou nuit selon votre thème ; à choisir dans votre{' '}
+              <Link to="/profil#apparence">profil</Link>.
+            </p>
+          </header>
+          <ul className={styles.vitrine}>
+            {FONDS.filter((f) => f.prix > 0).map((f) => (
+              <li key={f.id} className={styles.article} data-etat={!fondsPossedes.has(f.id) ? undefined : fondSite === f.id ? 'actif' : 'possede'}>
+                <div className={styles.apercuFond}>
+                  <Fond id={f.id} apercu />
+                </div>
+                <div className={styles.corps}>
+                  <h3>{f.nom}</h3>
+                  <p className={styles.descriptionFond}>{f.description}</p>
+                  {fondsPossedes.has(f.id) ? etatPossede(fondSite === f.id, () => choisirFondSite(f.id)) : bouton(f)}
+                </div>
               </li>
             ))}
           </ul>
-        </header>
-        <ul className={styles.vitrine}>
-          {[...PACKS_CHANCEUX, PACK_OBJETS].map((p) => (
-            <li key={p.id} className={styles.article}>
-              <div className={styles.scene}>
-                <div className={styles.visuel}>
-                  <Pack genre={p.genre} cartes={p.cartes} />
-                </div>
-              </div>
-              <div className={styles.corps}>
-                <h3>{p.nom}</h3>
-                <p className={styles.etiquettes}>
-                  <span>{p.description}</span>
-                </p>
-                {bouton(p)}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className={styles.rayon} aria-labelledby="titre-raretes">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-raretes">Packs de rareté</h2>
-          <p>
-            Toutes les cartes sont des pays de la rareté : ni mutation, ni objet. En pack de 3 cartes ou en
-            super pack de 5 cartes.
-          </p>
-        </header>
-        <ul className={styles.vitrine}>
-          {PACKS_RARETES.map((r) => (
-            <li key={r.rarete} className={styles.article} data-rarete={r.rarete}>
-              <div className={styles.scene}>
-                <div className={styles.visuel}>
-                  <Pack skin={skin} mutation={r.rarete} cartes={3} />
-                </div>
-              </div>
-              <div className={styles.corps}>
-                <h3>{r.nom}</h3>
-                <p className={styles.etiquettes}>
-                  <span>Ne mute pas</span>
-                </p>
-                <div className={styles.options}>
-                  {bouton(r.unite, 'Pack · 3 cartes')}
-                  {bouton(r.super, 'Super · 5 cartes')}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className={styles.rayon} aria-labelledby="titre-continents">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-continents">Pack continent</h2>
-          <p>
-            Une carte continent, rangée sur la page de son continent dans l’album. Les {CARTES_CONTINENT.length}{' '}
-            continents ont la même chance. Dans un deck, elle donne +{RENFORT_CONTINENT * 100} % d’attaque et de défense à
-            vos pays de ce continent posés sur le plateau.
-          </p>
-        </header>
-        <div className={styles.continent}>
-          <div className={styles.sceneContinent}>
-            <div className={styles.visuelContinent}>
-              <Pack continent cartes={PACK_CONTINENT.cartes} />
-            </div>
-          </div>
-          <div className={styles.corpsContinent}>
-            <h3>{PACK_CONTINENT.nom}</h3>
-            <table className={styles.listeContinents}>
-              <thead>
-                <tr>
-                  <th scope="col">Continent</th>
-                  <th scope="col">DEF</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CARTES_CONTINENT.map((c) => (
-                  <tr key={c.id}>
-                    <th scope="row">{c.nom}</th>
-                    <td className={styles.scores}>{c.defense}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {bouton(PACK_CONTINENT)}
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.rayon} aria-labelledby="titre-skins">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-skins">Décorations de pack</h2>
-          <p>
-            Changent l’apparence de vos packs ; à choisir dans votre <Link to="/profil#apparence">profil</Link>. Un pack muté
-            garde la couleur de sa rareté.
-          </p>
-        </header>
-        <ul className={`${styles.vitrine} ${styles.vitrineSkins}`}>
-          {SKINS.filter((s) => s.prix > 0).map((s) => (
-            <li key={s.id} className={styles.article} data-etat={!possedes.has(s.id) ? undefined : skin === s.id ? 'actif' : 'possede'}>
-              <div className={styles.scene}>
-                <div className={styles.visuel}>
-                  <Pack skin={s.id} />
-                </div>
-              </div>
-              <div className={styles.corps}>
-                <h3>{s.nom}</h3>
-                <p className={styles.etiquettes}>
-                  <span>{s.description}</span>
-                </p>
-                {possedes.has(s.id) ? etatPossede(skin === s.id, () => utiliserSkin(s.id)) : bouton(s)}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className={styles.rayon} aria-labelledby="titre-skins-cartes">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-skins-cartes">Skins de cartes</h2>
-          <p>
-            Habillent toutes vos cartes de pays, dans la collection, l’album, les packs et vos combats ; à choisir dans votre{' '}
-            <Link to="/profil#apparence">profil</Link>. La couleur de la rareté reste visible.
-          </p>
-        </header>
-        <ul className={styles.vitrine}>
-          {SKINS_CARTES.filter((s) => s.prix > 0).map((s) => {
-            const actif = skinCarte === s.id;
-            const achete = possedes.has(s.id);
-            return (
-              <li key={s.id} className={styles.article} data-etat={!achete ? undefined : actif ? 'actif' : 'possede'}>
-                <div className={styles.scene}>
-                  <div className={`${styles.visuel} ${styles.visuelCarte}`}>
-                    <ApercuSkinCarte skin={s.id} pays={PAYS_APERCU} />
-                  </div>
-                </div>
-                <div className={styles.corps}>
-                  <h3>{s.nom}</h3>
-                  <p className={styles.etiquettes}>
-                    <span>{s.description}</span>
-                  </p>
-                  {achete ? etatPossede(actif, () => choisirSkinCarte(s.id)) : bouton(s)}
-                  {achete && actif && (
-                    <button type="button" className={styles.utiliser} onClick={() => choisirSkinCarte(SKIN_CARTE_DEFAUT)}>
-                      Revenir au classique
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className={styles.rayon} aria-labelledby="titre-fonds">
-        <header className={styles.enteteRayon}>
-          <h2 id="titre-fonds">Fonds du site</h2>
-          <p>
-            Remplacent le fond uni de toutes les pages, en version jour ou nuit selon votre thème ; à choisir dans votre{' '}
-            <Link to="/profil#apparence">profil</Link>.
-          </p>
-        </header>
-        <ul className={styles.vitrine}>
-          {FONDS.filter((f) => f.prix > 0).map((f) => (
-            <li key={f.id} className={styles.article} data-etat={!fondsPossedes.has(f.id) ? undefined : fondSite === f.id ? 'actif' : 'possede'}>
-              <div className={styles.apercuFond}>
-                <Fond id={f.id} apercu />
-              </div>
-              <div className={styles.corps}>
-                <h3>{f.nom}</h3>
-                <p className={styles.descriptionFond}>{f.description}</p>
-                {fondsPossedes.has(f.id) ? etatPossede(fondSite === f.id, () => choisirFondSite(f.id)) : bouton(f)}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </section>
+      )}
 
       {aConfirmer && (
         <Confirmation
@@ -513,7 +512,7 @@ export function PageMarche() {
       {revelee && (
         <RevelationSpeciale
           carte={revelee}
-          texte="Puzzle terminé ! Emportez cette carte en combat à la place de vos 2 objets. Elle a sa page dans l’album."
+          texte="Puzzle terminé ! Emportez cette carte en combat à la place de 2 objets. Elle a sa page dans l’album."
           onFermer={() => setRevelee(null)}
         />
       )}

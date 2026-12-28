@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
 import { Piece } from '@/shared/Piece';
@@ -7,6 +7,7 @@ import { sonPieces } from '@/shared/sons';
 import {
   CarteJeu,
   carteParId,
+  estCapitale,
   estContinent,
   estPays,
   pourcentageScores,
@@ -17,6 +18,7 @@ import {
   type Carte as CarteDuJeu,
   type Categorie,
 } from '@/entities/pays';
+import { useAmeliorables } from '@/entities/joueur/ameliorables';
 import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { cartesObtenues, possessions, type CarteObtenue } from '@/entities/joueur/collection';
 import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
@@ -31,7 +33,7 @@ import styles from './PageCartes.module.css';
 const PAR_CHARGEMENT = 50;
 const DUREE_ANIMATION_RECYCLAGE = 650;
 
-type Filtre = 'tout' | 'doublons' | Categorie;
+type Filtre = 'tout' | 'ameliorables' | 'doublons' | 'capitale' | Categorie;
 type CleTri = 'date' | 'prix' | 'rarete' | 'nom' | 'pouvoir' | 'defense' | 'continent';
 type Ordre = 'desc' | 'asc';
 
@@ -39,6 +41,7 @@ const FILTRES: { id: Filtre; libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
   { id: 'doublons', libelle: 'Doublons' },
   ...RARETES.map((r) => ({ id: r.id, libelle: r.nom })),
+  { id: 'capitale', libelle: 'Capitales' },
   { id: 'continent', libelle: 'Continents' },
   { id: 'objet', libelle: 'Objets' },
   { id: 'piece', libelle: 'Puzzle' },
@@ -107,6 +110,7 @@ function messageRecyclage(e: unknown): string {
 
 export function PageCartes() {
   const { ouvertures, recyclages, ameliorations } = useJoueur();
+  const ameliorables = useAmeliorables();
   const [filtre, setFiltre] = useState<Filtre>('tout');
   const [tri, setTri] = useState<CleTri>('date');
   const [ordre, setOrdre] = useState<Ordre>('desc');
@@ -148,13 +152,16 @@ export function PageCartes() {
     [ouvertures, recyclages, ameliorations],
   );
 
+  /** La notification n'est que sur le premier exemplaire : c'est lui qui gagne l'étoile. */
+  const aAmeliorer = useCallback((c: CarteObtenue) => !c.doublon && ameliorables.has(c.paysId), [ameliorables]);
+
   const filtrees = useMemo(() => {
     const liste = toutes.filter((c) =>
-      filtre === 'tout' ? true : filtre === 'doublons' ? c.doublon : c.rarete === filtre,
+      filtre === 'tout' ? true : filtre === 'ameliorables' ? aAmeliorer(c) : filtre === 'doublons' ? c.doublon : filtre === 'capitale' ? estCapitale(c.pays) : c.rarete === filtre,
     );
     const cmp = comparer(tri);
     return liste.sort((a, b) => (ordre === 'asc' ? cmp(a, b) : cmp(b, a)));
-  }, [toutes, filtre, tri, ordre]);
+  }, [toutes, filtre, tri, ordre, aAmeliorer]);
   /** Carte ouverte, à jour : un doublon a pu être sacrifié pour une étoile depuis. */
   const choisieAJour = choisie && toutes.find((c) => c.cle === choisie.cle);
   const visibles = filtrees.slice(0, affichees);
@@ -164,7 +171,7 @@ export function PageCartes() {
     setAffichees(PAR_CHARGEMENT);
   }
 
-  /** Doublons à recycler en groupe : tous, sauf les objets. */
+  /** Doublons à recycler en groupe : tous, sauf les objets et les Ultimes. */
   const doublons = useMemo(() => toutes.filter((c) => recyclableEnGroupe(c) && !recyclees.has(c.cle)), [toutes, recyclees]);
   const choisies = selection ? doublons.filter((c) => selection.has(c.cle)) : [];
 
@@ -222,7 +229,7 @@ export function PageCartes() {
     <>
       <h1 className={page.titre}>Mes cartes</h1>
       <p className={page.intro}>
-        Toutes vos cartes, doublons compris. Un doublon se recycle contre des pièces, seul, en sélection ou tous d’un coup ; un objet, seulement un par un.
+        Toutes vos cartes, doublons compris. Un doublon se recycle contre des pièces, seul, en sélection ou tous d’un coup ; un objet ou une Ultime, seulement un par un. Une carte qui a des étoiles porte un cadre doré.
       </p>
 
       {toutes.length === 0 ? (
@@ -234,6 +241,16 @@ export function PageCartes() {
       ) : (
         <>
           <div className={styles.filtres} role="group" aria-label="Filtrer les cartes">
+            {(ameliorables.size > 0 || filtre === 'ameliorables') && (
+              <button
+                type="button"
+                className={styles.filtre}
+                aria-pressed={filtre === 'ameliorables'}
+                onClick={() => choisirFiltre(filtre === 'ameliorables' ? 'tout' : 'ameliorables')}
+              >
+                À améliorer <span className={styles.notif}>{ameliorables.size}</span>
+              </button>
+            )}
             {FILTRES.map((f) => (
               <button
                 key={f.id}
@@ -321,10 +338,15 @@ export function PageCartes() {
                     <div className={styles.carte}>
                       <CarteJeu
                         carte={c.pays}
-                        etoiles={c.doublon ? 0 : etoilesDe(etoiles, c.paysId)}
-                        badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : undefined}
+                        etoiles={etoilesDe(etoiles, c.paysId)}
+                        badge={c.doublon ? `Doublon ${c.exemplaire}/${c.total}` : aAmeliorer(c) ? 'À améliorer' : undefined}
                         onSelection={() => (selection ? basculer(c) : setChoisie(c))}
                       />
+                      {aAmeliorer(c) && (
+                        <span className={`${styles.notif} ${styles.fleche}`} aria-hidden="true">
+                          ↑
+                        </span>
+                      )}
                       {selection && recyclableEnGroupe(c) && (
                         <span className={styles.coche} aria-hidden="true">
                           {selection.has(c.cle) ? '✓' : ''}
@@ -414,7 +436,7 @@ export function PageCartes() {
           }}
         >
           <p>
-            Vous gardez un exemplaire de chaque carte, et tous vos objets. Vous gagnez{' '}
+            Vous gardez un exemplaire de chaque carte, et tous vos objets et Ultimes. Vous gagnez{' '}
             <strong>
               {nombre(totalPrix(doublons))} <Piece />
             </strong>

@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CarteJeu, nomRarete, rareteCarte, type Carte, type Categorie, type RareteMutation } from '@/entities/pays';
 import type { GenrePack, RareteImposee } from './catalogue';
+import { CarteAgrandie } from '@/entities/joueur/CarteAgrandie';
+import { possessions } from '@/entities/joueur/collection';
+import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { obtenirDonnees } from '@/entities/joueur/store';
+import { useJoueur } from '@/entities/joueur/useJoueur';
 import { sonCarte, sonMutation, sonOuverture, type SonCarte } from '@/shared/sons';
 import { Embleme } from '@/shared/Logo';
 import { pluriel } from '@/shared/format';
@@ -28,7 +32,7 @@ type Props = {
   continent?: boolean;
   /** Pack évènement : des pièces de ce puzzle. */
   puzzle?: string;
-  /** Pack chanceux ou pack d'objets. */
+  /** Pack d'objets. */
   genre?: GenrePack;
   /** Décoration du pack. */
   skin?: string;
@@ -92,6 +96,7 @@ const INSTANT_COULEUR = 700;
 /**
  * Fenêtre d'ouverture : attente du tirage, mutation éventuelle (le pack tremble, flash, nouvelle
  * couleur), déchirure, cartes face cachée retournées une par une, récapitulatif.
+ * Toucher une carte retournée montre ses scores, et de quoi l'améliorer si c'est possible.
  * Un clic sur le pack passe l'étape en cours.
  */
 export function OuverturePack({
@@ -107,6 +112,10 @@ export function OuverturePack({
   onSuivant,
 }: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
+  const { ouvertures, recyclages, ameliorations } = useJoueur();
+  const etoiles = etoilesObjets(ameliorations);
+  /** Carte gagnée dont on regarde le détail. */
+  const [agrandie, setAgrandie] = useState<Carte | null>(null);
   const [couleurMutee, setCouleurMutee] = useState(false);
   const [mutationFinie, setMutationFinie] = useState(false);
   const [dechirureFinie, setDechirureFinie] = useState(false);
@@ -199,11 +208,19 @@ export function OuverturePack({
     <dialog
       ref={dialogue}
       className={styles.dialogue}
+      data-cartes={enCartes ? cartes.length : undefined}
       aria-labelledby="titre-ouverture"
       onCancel={(e) => {
         // Échap ne ferme qu'une fois toutes les cartes retournées : aucune carte gagnée sans être vue.
         e.preventDefault();
         if (cartes !== null && bilanVisible) onFermer();
+      }}
+      onClose={() => {
+        // Au second Échap (ou retour Android), le navigateur ferme de force : la fenêtre revient tant qu'il reste des cartes à voir.
+        const d = dialogue.current;
+        if (!d || d.open) return;
+        if (cartes !== null && bilanVisible) onFermer();
+        else d.showModal();
       }}
     >
       <h2 id="titre-ouverture" className={styles.titre}>
@@ -252,44 +269,58 @@ export function OuverturePack({
 
       {enCartes && (
         <>
-          <ul className={styles.cartes} data-nombre={cartes.length}>
-            {cartes.map((c, i) => {
-              const retournee = retournees[i] ?? false;
-              return (
-                <li
-                  key={i}
-                  className={styles.emplacement}
-                  data-retournee={retournee}
-                  data-rarete={rareteCarte(c.pays)}
-                  style={{ '--rang': i } as CSSProperties}
-                >
-                  <span className={styles.eclat} aria-hidden="true" />
-                  <span className={styles.rayons} aria-hidden="true" />
-                  <span className={styles.onde} aria-hidden="true" />
-                  <span className={styles.etincelles} aria-hidden="true" />
-                  <div className={styles.pivot}>
-                    <button
-                      type="button"
-                      ref={(el) => {
-                        boutonsDos.current[i] = el;
-                      }}
-                      className={styles.dos}
-                      onClick={() => retourner(i)}
-                      disabled={retournee}
-                      aria-hidden={retournee}
-                      tabIndex={retournee ? -1 : 0}
-                    >
-                      <Embleme className={styles.embleme} />
-                      <span className="visuellement-cache">Retourner la carte {i + 1}</span>
-                    </button>
-                    <div className={styles.face} aria-hidden={!retournee}>
-                      <CarteJeu carte={c.pays} badge={badgeDe(c)} />
+          <div className={styles.scene}>
+            <ul className={styles.cartes} data-nombre={cartes.length}>
+              {cartes.map((c, i) => {
+                const retournee = retournees[i] ?? false;
+                return (
+                  <li
+                    key={i}
+                    className={styles.emplacement}
+                    data-retournee={retournee}
+                    data-rarete={rareteCarte(c.pays)}
+                    style={{ '--rang': i } as CSSProperties}
+                  >
+                    <span className={styles.eclat} aria-hidden="true" />
+                    <span className={styles.rayons} aria-hidden="true" />
+                    <span className={styles.onde} aria-hidden="true" />
+                    <span className={styles.etincelles} aria-hidden="true" />
+                    <div className={styles.pivot}>
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          boutonsDos.current[i] = el;
+                        }}
+                        className={styles.dos}
+                        onClick={() => retourner(i)}
+                        disabled={retournee}
+                        aria-hidden={retournee}
+                        tabIndex={retournee ? -1 : 0}
+                      >
+                        <Embleme className={styles.embleme} />
+                        <span className="visuellement-cache">Retourner la carte {i + 1}</span>
+                      </button>
+                      <div className={styles.face} aria-hidden={!retournee}>
+                        <CarteJeu
+                          carte={c.pays}
+                          etoiles={etoilesDe(etoiles, c.pays.id)}
+                          badge={badgeDe(c)}
+                          onSelection={
+                            retournee
+                              ? () => {
+                                  // Pas avant la fin des retournements : aucune surprise gâchée.
+                                  if (Date.now() >= finRetournement.current) setAgrandie(c.pays);
+                                }
+                              : undefined
+                          }
+                        />
+                      </div>
                     </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
           <div className={styles.actions}>
             {!toutesRetournees ? (
@@ -308,6 +339,7 @@ export function OuverturePack({
               </button>
             ) : bilanVisible ? (
               <>
+                <p className={styles.astuce}>Touchez une carte pour voir ses détails{puzzle ? '' : ' et ses étoiles'}.</p>
                 <p className={styles.bilan} role="status">
                   {nouvelles > 0
                     ? puzzle
@@ -329,6 +361,13 @@ export function OuverturePack({
             ) : null}
           </div>
         </>
+      )}
+      {agrandie && (
+        <CarteAgrandie
+          carte={agrandie}
+          info={possessions(ouvertures, recyclages, ameliorations).get(agrandie.id)}
+          onFermer={() => setAgrandie(null)}
+        />
       )}
     </dialog>
   );

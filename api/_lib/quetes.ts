@@ -2,7 +2,7 @@
  * Quêtes du jour : le serveur choisit le jour (minuit à Paris), recompte l'avancée depuis les événements signés
  * de ce jour, puis signe la récompense (pièces, ou pack tiré aussitôt), une fois par quête et par jour.
  */
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { PAYS_ET_CAPITALES } from './cartes.js';
 import { mesurerQuetes, queteAtteinte, QUETES_PAR_JOUR, queteParId, quetesDuJour, type InfosPays, type MesuresQuetes } from '../../src/entities/marche/quetes.js';
 import { jourDe } from '../../src/entities/marche/recompenses.js';
 import { rareteDe } from '../../src/entities/pays/rarete.js';
@@ -15,7 +15,7 @@ import { lireEtatPacks } from './packs.js';
 import { hasardDe, identifiantAleatoire } from './tirage.js';
 
 const INFOS = new Map<string, InfosPays>(
-  (paysJson as { id: string; continent: string; pouvoir: number; defense: number }[]).map((p) => [
+  PAYS_ET_CAPITALES.map((p) => [
     p.id,
     { continent: p.continent, rarete: rareteDe(p.pouvoir, p.defense) },
   ]),

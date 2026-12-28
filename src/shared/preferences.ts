@@ -17,12 +17,16 @@ export type Preferences = {
   guideVu: boolean;
   /** Skin de cartes ; absent des fichiers d'avant la version 12. */
   skinCarte?: string | null;
+  /** Objets choisis pour la campagne (null : les mêmes que contre le bot) ; absent avant la version 13. */
+  objetsCampagne?: string[] | null;
+  /** Comme `albumVu`, pour l'album des capitales ; absent avant la version 13. */
+  capitalesVues?: string | null;
 };
 
-/** Nombre de decks et de cartes par deck pour jouer. */
+/** Nombre de decks, et cartes par deck au plus (5 tant que la 6e n'est pas débloquée, voir entities/marche/trophees). */
 export const NOMBRE_DECKS = 3;
-export const CARTES_PAR_DECK = 5;
-const OBJETS_MAX = 2;
+export const CARTES_DECK_MAX = 6;
+const OBJETS_MAX = 3;
 const LONGUEUR_ID = 40;
 
 const estId = (v: unknown): v is string => typeof v === 'string' && v.length <= LONGUEUR_ID;
@@ -38,7 +42,7 @@ export function lirePreferences(v: unknown): Preferences | null {
   if (
     !Array.isArray(p.decks) ||
     p.decks.length !== NOMBRE_DECKS ||
-    !p.decks.every((x): x is string[] => listeIds(x, CARTES_PAR_DECK)) ||
+    !p.decks.every((x): x is string[] => listeIds(x, CARTES_DECK_MAX)) ||
     !Number.isInteger(p.deckActif) ||
     (p.deckActif as number) < 0 ||
     (p.deckActif as number) >= NOMBRE_DECKS ||
@@ -49,6 +53,8 @@ export function lirePreferences(v: unknown): Preferences | null {
     (p.albumVu !== null && !instant(p.albumVu)) ||
     typeof p.guideVu !== 'boolean' ||
     (p.skinCarte !== undefined && !idOuNull(p.skinCarte)) ||
+    (p.objetsCampagne !== undefined && p.objetsCampagne !== null && !listeIds(p.objetsCampagne, OBJETS_MAX)) ||
+    (p.capitalesVues !== undefined && p.capitalesVues !== null && !instant(p.capitalesVues)) ||
     typeof d !== 'object' ||
     d === null ||
     typeof d.apropos !== 'boolean' ||
@@ -73,5 +79,7 @@ export function lirePreferences(v: unknown): Preferences | null {
     },
     guideVu: p.guideVu,
     ...(p.skinCarte !== undefined && { skinCarte: p.skinCarte as string | null }),
+    ...(p.objetsCampagne !== undefined && { objetsCampagne: p.objetsCampagne && [...(p.objetsCampagne as string[])] }),
+    ...(p.capitalesVues !== undefined && { capitalesVues: p.capitalesVues as string | null }),
   };
 }

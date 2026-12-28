@@ -6,7 +6,8 @@ import { etoilesValides, niveauValide } from '../../src/entities/marche/campagne
 import { palierRoute } from '../../src/entities/marche/route.js';
 import { queteParId } from '../../src/entities/marche/quetes.js';
 import { categorieParId, palierValide } from '../../src/entities/marche/succes.js';
-import { AMELIORATIONS, estCarteObjet } from '../../src/entities/pays/objets.js';
+import { ETOILES_OBJET_MAX } from '../../src/entities/pays/objets.js';
+import { carteAEtoiles } from '../../src/entities/pays/talents.js';
 import * as F from '../../src/shared/evenements.js';
 import { lireListe, type Json, type Refus, type Sorte } from './commun.js';
 
@@ -50,8 +51,8 @@ export const AMELIORATION: Sorte<F.Amelioration> = {
   type: 'amelioration',
   forme: {
     ...F.AMELIORATION,
-    objet: (v) => typeof v === 'string' && estCarteObjet(v),
-    etoiles: (v) => Number.isInteger(v) && AMELIORATIONS[(v as number) - 1] !== undefined,
+    objet: (v) => typeof v === 'string' && carteAEtoiles(v),
+    etoiles: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= ETOILES_OBJET_MAX,
   },
   invalides: 'Améliorations invalides.',
 };

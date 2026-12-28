@@ -7,6 +7,7 @@ import { lirePreferences } from '../../src/shared/preferences.js';
 import { refus, type Contexte, type Json, type Reponse } from './commun.js';
 import { lireHistorique } from './evenements.js';
 import { lireOuvertures } from './ouverture.js';
+import { lirePartieEnCours } from '../../src/shared/evenements.js';
 import { PRENOM_MAX } from '../../src/shared/format.js';
 import { etatValide, recopierEtat } from '../../src/shared/packs.js';
 import { APPLICATION, VERSION_FICHIER, ecrireFichier, empreinteFichier, type ContenuFichier } from '../../src/shared/signature/fichier.js';
@@ -31,6 +32,12 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
   const preferences = lirePreferences(corps.preferences);
   if (!preferences) return refus(400, 'forme', 'Préférences invalides : rechargez la page.');
 
+  // Absente : aucune partie, ou onglet d'avant la 1.5.0.
+  const partieEnCours = lirePartieEnCours(corps.partieEnCours);
+  if (corps.partieEnCours !== undefined && corps.partieEnCours !== null && !partieEnCours) {
+    return refus(400, 'forme', 'Partie en cours invalide : rechargez la page.');
+  }
+
   const lues = lireOuvertures(corps);
   if (!lues.ok) return lues;
   const ouvertures = lues.liste;
@@ -47,6 +54,7 @@ export async function exporter({ cle, corps, maintenant }: Contexte): Promise<Re
     packs: { ...etat, sig: sigPacks },
     ouvertures,
     preferences,
+    partieEnCours,
     ...h,
   };
   const signature = await signer(cle, 'fichier', { empreinte: await empreinteFichier(contenu) });

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { COUT_CONTINENT, COUT_ECLAIRS, COUT_OBJET, RARETES, RENFORT_CONTINENT } from '@/entities/pays';
-import { BONUS_CONTINENT } from '@/entities/joueur/deck';
 import {
   COUT_ATTAQUE,
   COUT_DEPLACEMENT,
@@ -87,12 +86,13 @@ export function AideCombat({ partie, adversaire, onFermer }: { partie: Partie; a
         <h3>À retenir</h3>
         <ul className={styles.bonus}>
           <li>Les défenseurs ({DEFENSEURS_MAX} au plus) protègent les attaquants : il faut les détruire d’abord.</li>
+          <li>Plateau vide : posez d’abord une carte de votre main, les autres actions attendent.</li>
           <li>Une attaque retire de 50 à 100 % de l’attaque à la défense de la cible.</li>
-          <li>Trois pays d’un même continent dans le deck : +{Math.round(BONUS_CONTINENT * 100)} % d’attaque pour eux.</li>
           <li>
             Carte continent sur le plateau : +{RENFORT_CONTINENT * 100} % d’attaque et de défense pour vos pays de ce
             continent, tant qu’elle est en vie.
           </li>
+          <li>Ultime à étoiles (★) : son talent n’agit que si elle est en vie sur le plateau.</li>
           <li>Les éclairs non dépensés se gardent, et chaque tour en rapporte jusqu’à {GAIN_MAX}.</li>
         </ul>
       </section>

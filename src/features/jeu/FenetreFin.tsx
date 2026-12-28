@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icone } from '@/shared/Icone';
 import type { NomIcone } from '@/shared/nomsIcones';
 import { OuverturePack, SKIN_DEFAUT, type ArticlePack } from '@/entities/marche';
@@ -17,6 +17,7 @@ export function FenetreFin({
   onQuitter,
   retenu = false,
   pack,
+  packEnPlus,
   children,
 }: {
   gagne: boolean;
@@ -27,10 +28,15 @@ export function FenetreFin({
   retenu?: boolean;
   /** Pack à ouvrir par-dessus, une fois ses cartes reçues. */
   pack: { article: ArticlePack | undefined; tirage: PackTire | null; ouvert: boolean };
+  /** Second pack, qui s'ouvre une fois le premier refermé. */
+  packEnPlus?: { article: ArticlePack | undefined; tirage: PackTire | null };
   children: ReactNode;
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const { skinPack } = useJoueur();
+  const [second, setSecond] = useState(false);
+  const affiche = second && packEnPlus ? packEnPlus : pack;
+  const resteUnPack = !second && packEnPlus?.tirage && packEnPlus.article;
 
   useEffect(() => {
     const d = dialogue.current;
@@ -64,14 +70,15 @@ export function FenetreFin({
         {children}
       </dialog>
 
-      {pack.ouvert && pack.tirage && pack.article && (
+      {pack.ouvert && affiche.tirage && affiche.article && (
         <OuverturePack
-          cartes={pack.tirage.cartes}
-          mutation={pack.tirage.mutation}
-          nombreCartes={pack.article.cartes}
-          rarete={pack.article.rarete}
+          key={second ? 'second' : 'premier'}
+          cartes={affiche.tirage.cartes}
+          mutation={affiche.tirage.mutation}
+          nombreCartes={affiche.article.cartes}
+          rarete={affiche.article.rarete}
           skin={skinPack ?? SKIN_DEFAUT}
-          onFermer={onQuitter}
+          onFermer={resteUnPack ? () => setSecond(true) : onQuitter}
         />
       )}
     </>

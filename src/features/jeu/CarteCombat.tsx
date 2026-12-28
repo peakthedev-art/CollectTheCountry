@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState, type AnimationEvent, type CSSProperties } from 'react';
-import { RENFORT_CONTINENT, SkinCartes } from '@/entities/pays';
+import { effetTalent, estCapitale, estCarteObjet, RENFORT_CONTINENT, Silhouette, SkinCartes, SymboleObjet } from '@/entities/pays';
 import { Icone } from '@/shared/Icone';
 import { Embleme } from '@/shared/Logo';
+import { pluriel } from '@/shared/format';
 import { IconeRole } from './IconeRole';
 import type { ApercuDefense, CarteEnJeu } from './moteur';
 import styles from './Partie.module.css';
@@ -71,8 +72,46 @@ export function CarteCombat({
           {cout} <Icone nom="eclair" taille="1.1em" />
         </span>
       )}
-      <img src={carte.image} alt="" className={styles.drapeau} />
-      {carte.renfort || carte.rarete === 'continent' ? (
+      {carte.usine && estCarteObjet(carte.paysId) ? (
+        <SymboleObjet id={carte.paysId} className={styles.symboleUsine} />
+      ) : estCapitale({ id: carte.paysId }) ? (
+        <span className={`${styles.drapeau} ${styles.ville}`}>
+          <img src={carte.image} alt="" />
+          <Silhouette id={carte.paysId} />
+        </span>
+      ) : (
+        <img src={carte.image} alt="" className={styles.drapeau} />
+      )}
+      {(carte.inoffensive > 0 || carte.bloquee > 0 || carte.gaz > 0 || carte.usine || (habillee && carte.piege)) && (
+        <span className={styles.etats}>
+          {carte.inoffensive > 0 && (
+            <span data-etat="inoffensive" title={`Inoffensif : elle ne peut pas attaquer, encore ${pluriel(carte.inoffensive, 'tour')}`}>
+              ✕ {carte.inoffensive}
+            </span>
+          )}
+          {carte.bloquee > 0 && (
+            <span data-etat="bloquee" title={`Bloqueur : elle ne peut ni changer de place ni être soignée, encore ${pluriel(carte.bloquee, 'tour')}`}>
+              ✕ {carte.bloquee}
+            </span>
+          )}
+          {carte.gaz > 0 && (
+            <span data-etat="gaz" title={`Gaz lacrymogène : −${carte.gaz} de défense à chaque tour`}>
+              −{carte.gaz}
+            </span>
+          )}
+          {habillee && carte.piege && (
+            <span data-etat="piege" title={`Retour à l’envoyeur : la prochaine attaque renvoie ${carte.piege.renvoi} % de ses dégâts`}>
+              ↩
+            </span>
+          )}
+          {carte.usine && (
+            <span data-etat="usine" title={`Usine : encore ${pluriel(carte.usine.tours, 'tour')}`}>
+              +{carte.usine.force} {carte.usine.type === 'eclairs' ? '⚡' : '🛡'} · {carte.usine.tours} t.
+            </span>
+          )}
+        </span>
+      )}
+      {(carte.renfort || carte.rarete === 'continent') && (
         <span
           className={styles.bonus}
           title={
@@ -83,12 +122,19 @@ export function CarteCombat({
         >
           +{RENFORT_CONTINENT * 100} %
         </span>
-      ) : (
-        carte.bonus && (
-          <span className={styles.bonus} title="Bonus de continent : +10 % de pouvoir">
-            +10 %
-          </span>
-        )
+      )}
+      {carte.talent && (
+        <span
+          className={styles.talent}
+          title={`Talent d’une Ultime : +${carte.talent.pourcent} % ${carte.talent.defense > 0 ? 'de défense' : 'd’attaque'}`}
+        >
+          ★ +{carte.talent.pourcent} %
+        </span>
+      )}
+      {carte.etoiles > 0 && (
+        <span className={styles.etoilesCarte} title={`Talent : ${effetTalent(carte.paysId, carte.etoiles)}`}>
+          {'★'.repeat(carte.etoiles)}
+        </span>
       )}
       <span className={styles.nomCarte}>{carte.nom}</span>
       {apercu && (
@@ -102,7 +148,7 @@ export function CarteCombat({
         </span>
       )}
       <span className={styles.stats} hidden={!!apercu}>
-        {carte.rarete !== 'continent' && (
+        {carte.rarete !== 'continent' && carte.rarete !== 'usine' && (
           <span className={styles.pouvoir} title="Pouvoir : dégâts de 50 % à 100 % de cette valeur">
             <IconeRole role="attaque" className={styles.icone} />
             {carte.pouvoir}
@@ -128,7 +174,8 @@ export function CarteCombat({
   const attributs = {
     className: styles.carte,
     'data-rarete': carte.rarete,
-    'data-skin': (habillee && carte.rarete !== 'continent' && skin) || undefined,
+    'data-skin': (habillee && carte.rarete !== 'continent' && carte.rarete !== 'usine' && skin) || undefined,
+    'data-etoiles': carte.etoiles || undefined,
     'data-selectionnee': selectionnee || undefined,
     'data-ciblable': ciblable || undefined,
     'data-choisissable': choisissable || undefined,

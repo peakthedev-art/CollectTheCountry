@@ -20,22 +20,23 @@ import {
   type AmeliorationSignee,
   type Forme,
   type Historique,
-  type JetonPartie,
   type OuvertureSignee,
+  type PartieEnCours,
   type RecyclageSigne,
   type Signe,
 } from '@/shared/evenements';
-import { emporter, estUtilisable, type IdUtilisable } from '@/entities/pays/objets';
+import { emporter, estUtilisable, limiterObjets, placesObjets, type IdUtilisable } from '@/entities/pays/objets';
 import { etatValide, type EtatPacksSigne } from '@/shared/packs';
 import { PRENOM_MAX } from '@/shared/format';
-import { CARTES_PAR_DECK, NOMBRE_DECKS, type Preferences } from '@/shared/preferences';
+import { CARTES_DECK_MAX, NOMBRE_DECKS, type Preferences } from '@/shared/preferences';
+import type { ContenuFichier } from '@/shared/signature/fichier';
 
 const CLE_STOCKAGE = 'pays-collection';
 
 export type Theme = 'sombre' | 'clair';
 export type Profil = { prenom: string; theme: Theme };
 
-export { CARTES_PAR_DECK, NOMBRE_DECKS };
+export { NOMBRE_DECKS };
 
 /** Le profil, la réserve de packs, les ouvertures et l'historique signés ; s'exporte avec les préférences. */
 type DonneesExportees = Historique & {
@@ -51,25 +52,30 @@ export type DonneesJoueur = DonneesExportees & {
   fondSite: string | null;
   /** Skin choisi pour les cartes. */
   skinCarte: string | null;
-  /** 3 decks de 5 cartes (identifiants) pour jouer, et celui utilisé. */
+  /** 3 decks de 5 ou 6 cartes (identifiants) pour jouer, et celui utilisé. */
   decks: string[][];
   deckActif: number;
-  /** Emportés en combat : 2 objets au plus, ou une carte spéciale. */
+  /** Emportés en combat : 3 places au plus (2 pour une carte spéciale). */
   objetsChoisis: IdUtilisable[];
+  /** De même en campagne, qui garde 2 places (null : les mêmes que contre le bot). */
+  objetsCampagne: IdUtilisable[] | null;
   /** Sons du jeu. */
   sons: boolean;
   /** Date (serveur) de la dernière ouverture déjà vue dans l'album. */
   albumVu: string | null;
+  /** De même pour l'album des capitales. */
+  capitalesVues: string | null;
   /** Gestes sans trace signée, pour les succès « Nerd originel ». */
   decouvertes: Decouvertes;
-  /** Partie contre le bot pas encore finie : comptée comme une défaite si on la quitte ; non exportée. */
+  /** Partie contre le bot pas encore finie : comptée comme une défaite si on la quitte. */
   partieEnCours: PartieEnCours | null;
   /** Partie guidée déjà faite (ou passée) : plus de bulles d'aide. */
   guideVu: boolean;
 };
 
-/** `finie` : partie perdue ou abandonnée dont la défaite n'est pas encore enregistrée (connexion coupée). */
-export type PartieEnCours = { jeton: Signe<JetonPartie>; perdues: number; adversesVivantes: number; finie?: true };
+type Aucune<T extends never> = T;
+/** Rien n'est oublié dans l'export : une donnée ajoutée à DonneesJoueur mais absente du fichier empêche de compiler. */
+export type DonneesNonExportees = Aucune<Exclude<keyof DonneesJoueur, keyof ContenuFichier | keyof Preferences>>;
 
 export type Decouvertes = { apropos: boolean; decor: boolean; themes: Theme[] };
 
@@ -93,8 +99,10 @@ export const DONNEES_INITIALES: DonneesJoueur = {
   decks: [[], [], []],
   deckActif: 0,
   objetsChoisis: [],
+  objetsCampagne: null,
   sons: true,
   albumVu: null,
+  capitalesVues: null,
   decouvertes: { apropos: false, decor: false, themes: [] },
   partieEnCours: null,
   guideVu: false,
@@ -130,13 +138,13 @@ function lireDecks(v: unknown): string[][] {
   const decks = Array.isArray(v) ? v : [];
   return Array.from({ length: NOMBRE_DECKS }, (_, i) => {
     const d: unknown = decks[i];
-    return Array.isArray(d) ? [...new Set(d.filter((x): x is string => typeof x === 'string'))].slice(0, CARTES_PAR_DECK) : [];
+    return Array.isArray(d) ? [...new Set(d.filter((x): x is string => typeof x === 'string'))].slice(0, CARTES_DECK_MAX) : [];
   });
 }
 
 function lireObjets(v: unknown): IdUtilisable[] {
   const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  return [...new Set(ids.filter(estUtilisable))].reduce<IdUtilisable[]>(emporter, []);
+  return limiterObjets([...new Set(ids.filter(estUtilisable))], placesObjets(Infinity));
 }
 
 /** Lecture tolérante : une donnée illisible retombe sur les valeurs par défaut. */
@@ -171,8 +179,10 @@ export function lireDonnees(texte: string | null): DonneesJoueur {
       decks: lireDecks(brut.decks),
       deckActif: Number.isInteger(deckActif) && (deckActif as number) >= 0 && (deckActif as number) < NOMBRE_DECKS ? (deckActif as number) : 0,
       objetsChoisis: lireObjets(brut.objetsChoisis),
+      objetsCampagne: Array.isArray(brut.objetsCampagne) ? lireObjets(brut.objetsCampagne) : null,
       sons: brut.sons !== false,
       albumVu: typeof brut.albumVu === 'string' ? brut.albumVu : null,
+      capitalesVues: typeof brut.capitalesVues === 'string' ? brut.capitalesVues : null,
       decouvertes: lireDecouvertes(brut.decouvertes),
       partieEnCours: lirePartieEnCours(brut.partieEnCours),
       // Joueurs d'avant la partie guidée : déjà une partie jouée, pas de guide.
@@ -377,16 +387,18 @@ export function enregistrerOuverture(ouverture: OuvertureSignee, packs: EtatPack
 export function enregistrer<K extends keyof Historique>(
   liste: K,
   evenement: Historique[K][number],
-  ouverture: OuvertureSignee | null = null,
+  ...recues: (OuvertureSignee | null | undefined)[]
 ): void {
   const actuelles = relire();
+  const nouvelles = recues.filter((o) => o != null);
+  const ids = new Set(nouvelles.map((o) => o.id));
   const evenements = actuelles[liste] as { id: string }[];
   if (evenements.some((e) => e.id === evenement.id)) return;
   ecrireDonnees({
     ...actuelles,
     [liste]: [...evenements, evenement],
     // Un gain perdu puis récupéré redonne la même ouverture : elle remplace l'ancienne, sans doubler ses cartes.
-    ouvertures: ouverture ? [...actuelles.ouvertures.filter((o) => o.id !== ouverture.id), ouverture] : actuelles.ouvertures,
+    ouvertures: nouvelles.length > 0 ? [...actuelles.ouvertures.filter((o) => !ids.has(o.id)), ...nouvelles] : actuelles.ouvertures,
   });
 }
 
@@ -431,7 +443,7 @@ export function modifierProfil(modif: Partial<Profil>): void {
 
 /** Remplace le contenu d'un deck (5 pays différents au plus). */
 export function definirDeck(index: number, cartes: string[]): void {
-  const decks = relire().decks.map((d, i) => (i === index ? [...new Set(cartes)].slice(0, CARTES_PAR_DECK) : d));
+  const decks = relire().decks.map((d, i) => (i === index ? [...new Set(cartes)].slice(0, CARTES_DECK_MAX) : d));
   modifier({ decks });
 }
 
@@ -439,10 +451,13 @@ export function choisirDeck(index: number): void {
   if (index >= 0 && index < NOMBRE_DECKS) modifier({ deckActif: index });
 }
 
-/** Ajoute ou retire un objet ou une carte spéciale à emporter ; sans place libre, il remplace les plus anciens. */
-export function basculerObjet(id: IdUtilisable): void {
-  const actuels = relire().objetsChoisis;
-  modifier({ objetsChoisis: actuels.includes(id) ? actuels.filter((o) => o !== id) : emporter(actuels, id) });
+/**
+ * Ajoute ou retire un objet ou une carte spéciale à emporter ; sans place libre, il remplace les plus anciens.
+ * `affiches` : la sélection que le joueur a sous les yeux, seule à changer. Campagne et combats contre le bot ont chacun la leur.
+ */
+export function basculerObjet(id: IdUtilisable, affiches: readonly IdUtilisable[], places: number, campagne: boolean): void {
+  const suite = affiches.includes(id) ? affiches.filter((o) => o !== id) : emporter(affiches, id, places);
+  modifier(campagne ? { objetsCampagne: suite } : { objetsChoisis: suite });
 }
 
 export const activerSons = (sons: boolean): void => modifier({ sons });
@@ -454,8 +469,8 @@ export const choisirFondSite = (fond: string): void => modifier({ fondSite: fond
 export const choisirSkinCarte = (skin: string): void => modifier({ skinCarte: skin });
 
 /** Les cartes obtenues jusqu'à `date` ne portent plus le reflet « Nouveau » dans l'album. */
-export function marquerAlbumVu(date: string | null): void {
-  if (relire().albumVu !== date) modifier({ albumVu: date });
+export function marquerAlbumVu(date: string | null, livre: 'albumVu' | 'capitalesVues' = 'albumVu'): void {
+  if (relire()[livre] !== date) modifier({ [livre]: date });
 }
 
 /** Partie contre le bot en cours, avec ce qu'elle coûterait si elle était abandonnée maintenant. */
@@ -505,21 +520,22 @@ export function curiosites(d: DonneesJoueur = obtenirDonnees()): { prenom: boole
 
 /** Préférences et progression annexe, telles qu'elles s'exportent. */
 export function preferencesDe(d: DonneesJoueur = obtenirDonnees()): Preferences {
-  const { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte } = d;
-  return { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte };
+  const { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte, objetsCampagne, capitalesVues } = d;
+  return { decks, deckActif, objetsChoisis, skinPack, fondSite, sons, albumVu, decouvertes, guideVu, skinCarte, objetsCampagne, capitalesVues };
 }
 
 /**
  * Remplace toutes les données (import) : tout ou rien. Fichier d'avant la version 9 (`preferences` null) :
  * les decks, objets et son de cet appareil restent, comme ses décorations si le fichier contient leur achat.
  */
-export function remplacerDonnees(d: DonneesExportees & { preferences: Preferences | null }): void {
+export function remplacerDonnees(d: DonneesExportees & { preferences: Preferences | null; partieEnCours: PartieEnCours | null }): void {
   const ici = obtenirDonnees();
   const achete = (id: string | null) => (id !== null && d.achats.some((a) => a.article === id) ? id : null);
   const p: Partial<Preferences> = d.preferences ?? {
     decks: ici.decks,
     deckActif: ici.deckActif,
     objetsChoisis: ici.objetsChoisis,
+    objetsCampagne: ici.objetsCampagne,
     skinPack: achete(ici.skinPack),
     fondSite: achete(ici.fondSite),
     sons: ici.sons,
@@ -534,6 +550,7 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
     // Fichier d'avant les skins de cartes : celui d'ici reste, si le fichier contient son achat.
     skinCarte: p.skinCarte === undefined ? achete(ici.skinCarte) : p.skinCarte,
     objetsChoisis: lireObjets(p.objetsChoisis),
+    objetsCampagne: p.objetsCampagne ? lireObjets(p.objetsCampagne) : null,
     profil: { prenom: d.profil.prenom, theme: d.profil.theme },
     packs: d.packs,
     ouvertures: d.ouvertures,
@@ -547,6 +564,7 @@ export function remplacerDonnees(d: DonneesExportees & { preferences: Preference
     route: d.route,
     ameliorations: d.ameliorations,
     quetes: d.quetes,
+    partieEnCours: d.partieEnCours,
   });
 }
 

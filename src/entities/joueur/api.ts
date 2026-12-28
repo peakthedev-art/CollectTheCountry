@@ -111,8 +111,8 @@ export function demanderOuverture(packs: EtatPacksSigne): Promise<PackOuvert<Ouv
 
 /** Le serveur signe les données du joueur telles quelles. */
 export function demanderExport(): Promise<{ fichier: string }> {
-  const { profil, packs, ouvertures } = obtenirDonnees();
-  return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique(), preferences: preferencesDe() });
+  const { profil, packs, ouvertures, partieEnCours } = obtenirDonnees();
+  return appeler({ action: 'exporter', profil, packs, ouvertures, ...historique(), preferences: preferencesDe(), partieEnCours });
 }
 
 /** Débloque un badge : le serveur recalcule l'objectif depuis toutes les ouvertures et l'historique. */
@@ -127,7 +127,7 @@ export async function demanderPalier(seuil: number): Promise<PackOuvert & { pali
   return appeler({ action: 'route', seuil, packs: await packsDuJoueur(), ...historique() });
 }
 
-/** Une étoile de plus pour un objet : le serveur choisit les doublons sacrifiés et vérifie le solde. */
+/** Une étoile de plus pour un objet ou une Ultime : le serveur choisit les doublons sacrifiés et vérifie le solde. */
 export async function demanderAmelioration(objet: string): Promise<{ amelioration: AmeliorationSignee }> {
   const packs = await packsDuJoueur();
   return appeler({ action: 'ameliorer', objet, packs, ouvertures: obtenirDonnees().ouvertures, ...historique() });
@@ -180,15 +180,16 @@ const preuveBanque = (utilisee: boolean): OuvertureSignee | undefined =>
   utilisee ? obtenirDonnees().ouvertures.find((o) => o.cartes.includes('S4')) : undefined;
 
 /**
- * Super pack, pièces et trophées pour une partie gagnée : `survivantes` cartes encore en vie
+ * Super pack, pièces et trophées pour une partie gagnée : `cartes` par deck, `survivantes` cartes encore en vie
  * (2 trophées chacune, et des pièces selon les trophées d'avant le combat), `battues` cartes adverses détruites (1 trophée chacune), `banque` : carte
- * Banque utilisée, pièces doublées.
+ * Banque utilisée, pièces doublées ; `inde`, `londres`, `seoul` : étoiles de ces cartes si elles finissent en vie sur le plateau
+ * (pièces, trophées, et second pack rendu dans `enPlus`).
  */
 export function demanderVictoire(
   partie: JetonPartie,
-  { survivantes, battues, banque = false }: { survivantes: number; battues: number; banque?: boolean },
-): Promise<PackOuvert<OuvertureSignee> & { victoire: VictoireSignee }> {
-  return appeler({ action: 'victoire', partie, survivantes, battues, banque: preuveBanque(banque), ...historique() });
+  { cartes, survivantes, battues, banque = false, inde = 0, londres = 0, seoul = 0 }: { cartes: number; survivantes: number; battues: number; banque?: boolean; inde?: number; londres?: number; seoul?: number },
+): Promise<PackOuvert<OuvertureSignee> & { victoire: VictoireSignee; enPlus?: PackOuvert<OuvertureSignee> | null }> {
+  return appeler({ action: 'victoire', partie, survivantes, battues, cartes, banque: preuveBanque(banque), inde: inde > 0, londres: londres > 0, seoul: seoul > 0, ...historique() });
 }
 
 /**
@@ -208,6 +209,6 @@ export function demanderDebutNiveau(niveau: number): Promise<{ partie: JetonNive
 }
 
 /** Victoire à un niveau de campagne : récompense (la première fois) ou record d'étoiles. */
-export function demanderNiveau(partie: JetonNiveau, etoiles: number, banque = false): Promise<PackOuvert & { niveau: NiveauSigne }> {
-  return appeler({ action: 'niveau', partie, etoiles, banque: preuveBanque(banque), ...historique() });
+export function demanderNiveau(partie: JetonNiveau, etoiles: number, banque = false, inde = 0): Promise<PackOuvert & { niveau: NiveauSigne }> {
+  return appeler({ action: 'niveau', partie, etoiles, banque: preuveBanque(banque), inde: inde > 0, ...historique() });
 }

@@ -216,7 +216,7 @@ function Details({
       ? 'Obtenu ✓'
       : etat === 'cache'
         ? `Après le badge ${BADGES[palier - 2]!.nom}`
-        : `${progression(p, mesures)}${categorie.depuis140 ? ' · compté depuis la version 1.4.0' : ''}`;
+        : `${progression(p, mesures)}${categorie.depuis ? ` · compté depuis la version ${categorie.depuis}` : ''}`;
   return (
     <div className={styles.details} data-etat={etat}>
       <span className={styles.miniBadge} data-badge={badge.id} aria-hidden="true" />

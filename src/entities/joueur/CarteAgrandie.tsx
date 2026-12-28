@@ -4,7 +4,10 @@ import {
   CONTINENTS,
   COUT_CONTINENT,
   COUT_OBJET,
+  aUnTalent,
   effetDe,
+  effetTalent,
+  estCapitale,
   estContinent,
   estObjet,
   estPays,
@@ -20,8 +23,8 @@ import {
   type Carte,
 } from '@/entities/pays';
 import { Piece } from '@/shared/Piece';
-import { pluriel } from '@/shared/format';
-import { AmeliorationObjet } from './AmeliorationObjet';
+import { nombre, pluriel } from '@/shared/format';
+import { AmeliorationCarte } from './AmeliorationCarte';
 import type { InfoPossession } from './collection';
 import { etoilesDe, etoilesObjets } from './etoiles';
 import { useJoueur } from './useJoueur';
@@ -39,11 +42,13 @@ type Props = {
 
 const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'long' });
 
-/** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons ; pour un objet, ses étoiles. */
+/** Carte agrandie : capitale, scores détaillés, date d'obtention, nombre de doublons ; pour un objet ou une Ultime, ses étoiles. */
 export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Props) {
   const continent = estContinent(carte) ? carte : null;
   const objet = estObjet(carte) ? carte : null;
   const paysCarte = estPays(carte) ? carte : null;
+  /** Carte qui peut gagner des étoiles. */
+  const ameliorable = objet ?? (paysCarte && aUnTalent(paysCarte.id) ? paysCarte : null);
   const speciale = 'type' in carte && carte.type === 'speciale' ? carte : null;
   const piece = 'type' in carte && carte.type === 'piece' ? carte : null;
   const etoiles = etoilesDe(etoilesObjets(useJoueur().ameliorations), carte.id);
@@ -93,7 +98,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               <div>
                 <dt>En combat</dt>
                 <dd>
-                  +{RENFORT_CONTINENT * 100} % d’attaque et de défense à vos pays de ce continent, tant qu’elle est sur le
+                  +{RENFORT_CONTINENT * 100} % d’attaque et de défense à vos pays et capitales de ce continent, tant qu’elle est sur le
                   plateau. Elle n’attaque pas.
                 </dd>
               </div>
@@ -136,7 +141,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               <div>
                 <dt>En combat</dt>
                 <dd>
-                  {speciale.cout} ⚡, une fois par partie. Elle prend la place de vos {placesDe(speciale.id)} objets.
+                  {speciale.cout} ⚡, une fois par partie. Elle prend la place de {placesDe(speciale.id)} objets.
                 </dd>
               </div>
             </>
@@ -148,7 +153,11 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
           ) : paysCarte ? (
             <>
               <div>
-                <dt>Capitale</dt>
+                <dt>Type</dt>
+                <dd>{estCapitale(paysCarte) ? 'Carte capitale' : 'Carte pays'}</dd>
+              </div>
+              <div>
+                <dt>{estCapitale(paysCarte) ? 'Capitale de' : 'Capitale'}</dt>
                 <dd>{paysCarte.capitale}</dd>
               </div>
               <div>
@@ -156,17 +165,23 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
                 <dd>{CONTINENTS.find((c) => c.id === paysCarte.continent)?.nom}</dd>
               </div>
               <div>
-                <dt>Pouvoir (PIB)</dt>
+                <dt>{estCapitale(paysCarte) ? 'Pouvoir (touristes)' : 'Pouvoir (PIB)'}</dt>
                 <dd>
                   {scoresCombat(paysCarte).pouvoir} / {maximum}
                 </dd>
               </div>
               <div>
-                <dt>Défense (armée)</dt>
+                <dt>{estCapitale(paysCarte) ? 'Défense (PIB de la ville)' : 'Défense (armée)'}</dt>
                 <dd>
                   {scoresCombat(paysCarte).defense} / {maximum}
                 </dd>
               </div>
+              {ameliorable && (
+                <div>
+                  <dt>Talent</dt>
+                  <dd>{effetTalent(paysCarte.id, etoiles)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Rareté</dt>
                 <dd>
@@ -199,7 +214,7 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
               <div>
                 <dt>Prix de revente</dt>
                 <dd>
-                  {prixCarte(carte)} <Piece />
+                  {nombre(prixCarte(carte))} <Piece />
                 </dd>
               </div>
             </>
@@ -212,9 +227,12 @@ export function CarteAgrandie({ carte, info, exemplaire, onFermer, action }: Pro
           )}
         </dl>
         {paysCarte?.estime && (
-          <p className={styles.estime}>Un des scores de ce pays est estimé à la main, faute de donnée publiée.</p>
+          <p className={styles.estime}>Un score au moins de cette carte est estimé à la main, faute de donnée publiée.</p>
         )}
-        {objet && info && <AmeliorationObjet objet={objet} etoiles={etoiles} doublons={doublons} />}
+        {paysCarte && ameliorable && (
+          <p className={styles.estime}>Son talent n’agit que si la carte est en vie sur le plateau, jamais en main ni dans la défausse.</p>
+        )}
+        {ameliorable && info && <AmeliorationCarte carte={ameliorable} etoiles={etoiles} doublons={doublons} />}
         <div className={styles.actions}>
           {action}
           <button type="button" className={styles.fermer} onClick={onFermer} autoFocus>

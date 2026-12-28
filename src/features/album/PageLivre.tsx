@@ -1,12 +1,13 @@
-import { CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CARTES_SPECIALES, compterAlbum, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, TOTAL_CARTES, type Carte, type Continent } from '@/entities/pays';
+import { CAPITALES, CarteJeu, CARTES_CONTINENT, CARTES_OBJET, CARTES_SPECIALES, compterAlbum, compterCapitales, CONTINENTS, OBJETS_PAR_PARTIE, PAYS, TROPHEES_TROISIEME_OBJET, TOTAL_CARTES, type Carte, type Continent } from '@/entities/pays';
 import { nombre } from '@/shared/format';
 import { CarteDuContinent } from './CarteDuContinent';
 import { Case, CaseObjet, CaseSpeciale } from './Case';
-import type { PageAlbum } from './pages';
+import type { NomLivre, PageAlbum } from './pages';
 import styles from './Album.module.css';
 
 type Props = {
   page: PageAlbum;
+  livre: NomLivre;
   possedes: Set<string>;
   nouveaux: Set<string>;
   pose: string | null;
@@ -21,8 +22,8 @@ const CASES_SPECIALES = 9;
 
 const nomContinent = (id: Continent) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
 
-/** Cartes à réunir pour un continent : ses pays et sa carte continent. */
-const cartesDuContinent = (id: Continent) => [...PAYS, ...CARTES_CONTINENT].filter((c) => c.continent === id);
+/** Cartes à réunir pour un continent : ses pays et sa carte continent, ou ses capitales. */
+const cartesDuContinent = (id: Continent, livre: NomLivre) => (livre === 'capitales' ? CAPITALES : [...PAYS, ...CARTES_CONTINENT]).filter((c) => c.continent === id);
 
 export function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obtenus: number; total: number; libelle: string; unite?: string }) {
   return (
@@ -45,7 +46,8 @@ export function Progression({ obtenus, total, libelle, unite = 'cartes' }: { obt
 }
 
 /** Contenu d'une page du livre. */
-export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerContinent, onAllerObjets, onAllerSpeciales }: Props) {
+export function PageLivre({ page, livre, possedes, nouveaux, pose, onAgrandir, onAllerContinent, onAllerObjets, onAllerSpeciales }: Props) {
+  const capitales = livre === 'capitales';
   const objetsObtenus = CARTES_OBJET.filter((o) => possedes.has(o.id)).length;
   const specialesObtenues = CARTES_SPECIALES.filter((c) => possedes.has(c.id)).length;
   switch (page.type) {
@@ -56,10 +58,10 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
       return (
         <section className={styles.page} aria-label="Sommaire">
           <h2 className={styles.titrePage}>Sommaire</h2>
-          <Progression obtenus={compterAlbum(possedes)} total={TOTAL_CARTES} libelle="Progression de l’album" />
+          <Progression obtenus={capitales ? compterCapitales(possedes) : compterAlbum(possedes)} total={capitales ? CAPITALES.length : TOTAL_CARTES} libelle="Progression de l’album" />
           <ol className={styles.sommaire}>
             {CONTINENTS.map((c) => {
-              const cartes = cartesDuContinent(c.id);
+              const cartes = cartesDuContinent(c.id, livre);
               const obtenus = cartes.filter((x) => possedes.has(x.id)).length;
               return (
                 <li key={c.id}>
@@ -73,39 +75,43 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
                 </li>
               );
             })}
-            <li>
-              <button type="button" onClick={onAllerObjets}>
-                <span>Objets</span>
-                <span className={styles.pointilles} aria-hidden="true" />
-                <span>
-                  {objetsObtenus} / {CARTES_OBJET.length}
-                </span>
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={onAllerSpeciales}>
-                <span>Cartes spéciales</span>
-                <span className={styles.pointilles} aria-hidden="true" />
-                <span>
-                  {specialesObtenues} / {CARTES_SPECIALES.length}
-                </span>
-              </button>
-            </li>
+            {!capitales && (
+              <>
+                <li>
+                  <button type="button" onClick={onAllerObjets}>
+                    <span>Objets</span>
+                    <span className={styles.pointilles} aria-hidden="true" />
+                    <span>
+                      {objetsObtenus} / {CARTES_OBJET.length}
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={onAllerSpeciales}>
+                    <span>Cartes spéciales</span>
+                    <span className={styles.pointilles} aria-hidden="true" />
+                    <span>
+                      {specialesObtenues} / {CARTES_SPECIALES.length}
+                    </span>
+                  </button>
+                </li>
+              </>
+            )}
           </ol>
         </section>
       );
 
     case 'intro': {
-      const pays = PAYS.filter((p) => p.continent === page.continent);
-      const cartes = cartesDuContinent(page.continent);
+      const pays = (capitales ? CAPITALES : PAYS).filter((p) => p.continent === page.continent);
+      const cartes = cartesDuContinent(page.continent, livre);
       const obtenus = cartes.filter((c) => possedes.has(c.id)).length;
-      const carte = CARTES_CONTINENT.find((c) => c.continent === page.continent);
+      const carte = capitales ? undefined : CARTES_CONTINENT.find((c) => c.continent === page.continent);
       const carteObtenue = carte !== undefined && possedes.has(carte.id);
       return (
         <section className={`${styles.page} ${styles.intro}`} aria-label={nomContinent(page.continent)}>
           <h2 className={styles.titreContinent}>{nomContinent(page.continent)}</h2>
           <div className={styles.introCartes}>
-            <CarteDuContinent continent={page.continent} possedes={possedes} />
+            <CarteDuContinent continent={page.continent} possedes={possedes} capitales={capitales} />
             {carte && (
               <div className={styles.caseContinent} data-obtenue={carteObtenue} data-pose={pose === carte.id}>
                 {carteObtenue ? (
@@ -125,7 +131,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
           </div>
           <Progression obtenus={obtenus} total={cartes.length} libelle={`Progression : ${nomContinent(page.continent)}`} />
           <p className={styles.numeros}>
-            Cartes {pays[0]?.id} à {pays.at(-1)?.id}, plus la carte continent
+            Cartes {pays[0]?.id} à {pays.at(-1)?.id}{!capitales && ', plus la carte continent'}
           </p>
         </section>
       );
@@ -136,7 +142,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
         <section className={`${styles.page} ${styles.intro}`} aria-label="Objets">
           <h2 className={styles.titreContinent}>Objets</h2>
           <p className={styles.texteObjets}>
-            Des coups spéciaux pour vos combats. Emportez-en {OBJETS_PAR_PARTIE} au plus par combat ; chacun sert une fois.
+            Des coups spéciaux pour vos combats. Emportez-en {OBJETS_PAR_PARTIE} au plus par combat ({OBJETS_PAR_PARTIE + 1} contre le bot dès {nombre(TROPHEES_TROISIEME_OBJET)} trophées) ; chacun sert une fois.
           </p>
           <Progression obtenus={objetsObtenus} total={CARTES_OBJET.length} libelle="Progression : objets" unite="objets" />
         </section>
@@ -144,12 +150,12 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
 
     case 'objets':
       return (
-        <section className={styles.page} aria-label="Cartes objets">
+        <section className={styles.page} aria-label={`Cartes objets, page ${page.rang}`}>
           <p className={styles.entetePage} aria-hidden="true">
-            Objets
+            Objets · {page.rang}
           </p>
           <ul className={styles.cases}>
-            {CARTES_OBJET.map((o) => (
+            {page.objets.map((o) => (
               <li key={o.id}>
                 <CaseObjet
                   objet={o}
@@ -170,7 +176,7 @@ export function PageLivre({ page, possedes, nouveaux, pose, onAgrandir, onAllerC
           <h2 className={styles.titreContinent}>Cartes spéciales</h2>
           <p className={styles.texteObjets}>
             Des coups rares, gagnés lors d’évènements ou en fouillant bien. En combat, une carte spéciale s’utilise comme un
-            objet, mais prend les {OBJETS_PAR_PARTIE} places à elle seule. Elles sont hors du compte de l’album.
+            objet, mais prend 2 places à elle seule. Elles sont hors du compte de l’album.
           </p>
           <Progression obtenus={specialesObtenues} total={CARTES_SPECIALES.length} libelle="Progression : cartes spéciales" />
         </section>

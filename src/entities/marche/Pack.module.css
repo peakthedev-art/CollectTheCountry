@@ -68,6 +68,30 @@
   --pack-texte: #f6f0df;
 }
 
+/* Carreaux de faïence bleus et blancs, comme sur les façades de Lisbonne. */
+.pack[data-skin='azulejos'] {
+  --pack-fond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23f5f1e4' d='M0 0h40v40H0z'/%3E%3Cg fill='none' stroke='%231f56a0' stroke-width='1.6'%3E%3Cpath d='M.8.8h38.4v38.4H.8z'/%3E%3Ccircle cx='20' cy='20' r='6'/%3E%3Cpath d='M20 2L38 20 20 38 2 20z'/%3E%3C/g%3E%3Cg fill='%231f56a0'%3E%3Cpath d='M0 0h11A11 11 0 0 1 0 11zM40 0v11A11 11 0 0 1 29 0zM40 40H29a11 11 0 0 1 11-11zM0 40V29a11 11 0 0 1 11 11z'/%3E%3Ccircle cx='20' cy='20' r='2.6'/%3E%3C/g%3E%3Cg fill='%235b8fcf'%3E%3Cpath d='M20 5q5 5 0 8.500q-5-3.500 0-8.500zM20 35q5-5 0-8.500q-5 3.500 0 8.500zM5 20q5-5 8.500 0q-3.500 5-8.500 0zM35 20q-5-5-8.500 0q3.500 5 8.500 0z'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 25cqw 25cqw;
+  --pack-lisere: #1f56a0;
+  --pack-texte: #ffffff;
+}
+
+/* Valise de cuir sanglée ; les étiquettes de voyage sont collées sur le corps du pack (plus bas). */
+.pack[data-skin='valise'] {
+  --pack-fond:
+    linear-gradient(90deg, transparent 13%, #3f220f 13% 14%, #6d4120 14% 21%, #3f220f 21% 22%, transparent 22% 78%, #3f220f 78% 79%, #6d4120 79% 86%, #3f220f 86% 87%, transparent 87%),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.07) 0 0.7cqw, transparent 0.7cqw 2.6cqw),
+    linear-gradient(160deg, #b87a43, #8a5228 60%, #a0652f);
+  --pack-lisere: #e3bd7c;
+  --pack-texte: #fff1d6;
+}
+
+/* Circuit imprimé : pistes lumineuses et soudures dorées. */
+.pack[data-skin='circuit'] {
+  --pack-fond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%2345d6e6' stroke-opacity='.5' stroke-width='1.2'%3E%3Cpath d='M0 10h18l8 8v16l8 8h26M12 60V44l6-6M44 0v14l-8 8M60 24H48l-6 6M0 34h8l6 6'/%3E%3C/g%3E%3Cg fill='%230d1c30' stroke='%23f0c264' stroke-width='1.4'%3E%3Ccircle cx='18' cy='38' r='2.4'/%3E%3Ccircle cx='36' cy='22' r='2.4'/%3E%3Ccircle cx='42' cy='30' r='2.4'/%3E%3Ccircle cx='14' cy='40' r='2.4'/%3E%3Ccircle cx='18' cy='10' r='2.4'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 40cqw 40cqw, linear-gradient(160deg, #143252, #0a1626 60%, #12304a);
+  --pack-lisere: #45d6e6;
+  --pack-texte: #dffaff;
+}
+
 /* Reflet animé des skins Aurore et Galaxie (transform seulement). */
 .reflet {
   position: absolute;
@@ -93,6 +117,12 @@
 
 .pack[data-skin='aurore']:not([data-mutation]) .reflet::before {
   background: linear-gradient(100deg, transparent 35%, rgba(200, 225, 190, 0.3) 50%, transparent 65%);
+}
+
+.pack[data-skin='circuit']:not([data-mutation]) .reflet::before {
+  opacity: 1;
+  background: linear-gradient(100deg, transparent 44%, rgba(69, 214, 230, 0.4) 50%, transparent 56%);
+  animation: reflet-skin 3s linear infinite;
 }
 
 @keyframes reflet-skin {
@@ -169,16 +199,6 @@
   background: #14283c;
 }
 
-/* Pack chanceux : vert trèfle semé de trèfles à quatre feuilles dorés. */
-.pack[data-genre='chanceux'] {
-  --pack-fond:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f2cf6b' fill-opacity='.34' transform='rotate(18 20 20)'%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(90 20 20)'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(180 20 20)'/%3E%3Cpath d='M20 19C13 14 10 9 13 6.5 15.5 4.5 19 6 20 9 21 6 24.5 4.5 27 6.5 30 9 27 14 20 19z' transform='rotate(270 20 20)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 33cqw 33cqw,
-    linear-gradient(165deg, #3f8f4f, #1c5a34 60%, #12402a);
-  --pack-lisere: #f2cf6b;
-  --pack-texte: #fff3cf;
-  --pack-halo: rgba(120, 200, 110, 0.55);
-}
-
 /* Pack d'objets : caisse de matériel, planches et bandes de chantier. */
 .pack[data-genre='objets'] {
   --pack-fond:
@@ -240,6 +260,31 @@
     linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 40%, rgba(255, 255, 255, 0.12) 70%, transparent),
     var(--pack-fond);
   box-shadow: inset 0 0 0 2cqw var(--pack-lisere);
+}
+
+.pack[data-skin='valise']:not([data-mutation]) .corps {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(-12 50 50)'%3E%3Ccircle cx='50' cy='50' r='44' fill='%232f6f8f' stroke='%23f3e6c8' stroke-width='5'/%3E%3Cpath fill='%23f3e6c8' d='M22 54l12-2 14-20h7l-5 19 16-2 6-8h5l-3 11 3 11h-5l-6-8-16-2 5 19h-7L34 56z'/%3E%3C/g%3E%3C/svg%3E") 9% 8% / 32cqw 32cqw no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(9 50 50)'%3E%3Cpath fill='%23e8a13a' stroke='%23f3e6c8' stroke-width='5' d='M8 18h84v64H8z'/%3E%3Ccircle cx='68' cy='40' r='11' fill='%23f8e3a0'/%3E%3Cpath fill='%232f6f55' d='M10 70q40-14 80 0v10H10z'/%3E%3Cpath fill='none' stroke='%235a3317' stroke-width='5' d='M38 74q6-18 0-32'/%3E%3Cpath fill='none' stroke='%231f5a40' stroke-width='6' stroke-linecap='round' d='M38 42q-10-10-18 0M38 42q10-10 18 0M38 42q-2-12-12-13M38 42q4-12 14-11'/%3E%3C/g%3E%3C/svg%3E") 92% 94% / 33cqw 33cqw no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(7 50 50)'%3E%3Cpath fill='%23a63d2c' stroke='%23f3e6c8' stroke-width='5' d='M50 6l42 72H8z'/%3E%3Cpath fill='%23f3e6c8' d='M50 30l22 38H28z'/%3E%3Cpath fill='%23a63d2c' d='M50 44l6 10-6-3-6 3z'/%3E%3C/g%3E%3C/svg%3E") 10% 95% / 25cqw 25cqw no-repeat,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 40%),
+    var(--pack-fond);
+}
+
+.pack[data-skin='valise']:not([data-mutation]) :is(.titre, .contenu),
+.pack[data-skin='azulejos']:not([data-mutation]) :is(.titre, .contenu),
+.pack[data-skin='circuit']:not([data-mutation]) :is(.titre, .contenu) {
+  padding: 0.5cqw 4cqw;
+  border-radius: 2cqw;
+  background: #6d4120;
+}
+
+.pack[data-skin='azulejos']:not([data-mutation]) :is(.titre, .contenu) {
+  background: #1f56a0;
+}
+
+.pack[data-skin='circuit']:not([data-mutation]) :is(.titre, .contenu) {
+  background: #0a1626;
 }
 
 /* Lueur autour d'un pack muté. */

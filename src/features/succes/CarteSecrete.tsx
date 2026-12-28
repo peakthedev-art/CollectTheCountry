@@ -45,7 +45,7 @@ export function CarteSecrete() {
     return (
       <RevelationSpeciale
         carte={CARTE}
-        texte={`Vous avez trouvé la carte secrète ! ${CARTE.description} Emportez-la en combat à la place de vos 2 objets.`}
+        texte={`Vous avez trouvé la carte secrète ! ${CARTE.description} Emportez-la en combat à la place de 2 objets.`}
         onFermer={() => setVisible(false)}
       />
     );

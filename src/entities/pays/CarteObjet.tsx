@@ -12,7 +12,7 @@ type Props = {
   onSelection?: () => void;
 };
 
-/** Carte objet : couleur selon ses étoiles, un grand symbole, son effet, son coût et son numéro (O1 à O9). */
+/** Carte objet : couleur selon ses étoiles, un grand symbole, son effet, son coût et son numéro (O1 à O18). */
 export function CarteObjetVue({ carte, etoiles = 0, badge, className, onSelection }: Props) {
   return (
     <article
@@ -34,6 +34,7 @@ export function CarteObjetVue({ carte, etoiles = 0, badge, className, onSelectio
           <span>{carte.id}</span>
         </p>
       </div>
+      {etoiles > 0 && <div className={styles.dorure} aria-hidden="true" />}
       {onSelection && (
         <button type="button" className={styles.selection} onClick={onSelection}>
           <span className="visuellement-cache">Voir la carte objet {carte.nom}</span>

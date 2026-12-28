@@ -162,7 +162,7 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* Badges, quêtes ou paliers de trophées à récupérer : point rouge sur le burger fermé. */
+/* Badges, quêtes ou paliers de trophées à récupérer, cartes à améliorer : point rouge sur le burger fermé. */
 .point {
   position: absolute;
   top: 6px;
@@ -238,7 +238,8 @@
 
 /* Ordinateur : les onglets restent en haut, le menu n'est qu'un petit panneau sous le burger. */
 @media (min-width: 900px) {
-  .menuOnglets {
+  .menuOnglets,
+  .point[data-onglet] {
     display: none;
   }
 

@@ -25,6 +25,25 @@
   padding-bottom: 0.25rem;
 }
 
+/* Album des capitales : reliure vert bouteille, pages vert d'eau. */
+.scene[data-couleur='capitales'] {
+  --reliure: #1f5a48;
+  --reliure-claire: #276c57;
+  --reliure-sombre: #184a3b;
+  --reliure-bord: #10362b;
+  --page: #2a3d37;
+  --accent: #86cdb0;
+  --accent-fort: #b0e4cf;
+  --sur-accent: #0d2a21;
+}
+
+:global([data-theme='clair']) .scene[data-couleur='capitales'] {
+  --page: #e5efe8;
+  --accent: #276c57;
+  --accent-fort: #184a3b;
+  --sur-accent: #ffffff;
+}
+
 /* Album puzzle : reliure bleu de Prusse, pages bleutées. */
 .scene[data-couleur='puzzles'] {
   --reliure: #20506e;

@@ -8,7 +8,9 @@ import type { OuvertureSignee } from '@/shared/evenements';
 
 type EtatRecompense = 'aucune' | 'demande' | 'coupure' | 'erreur' | 'refusee' | 'pret' | 'ouvert' | 'recu';
 export type PackTire = { cartes: CarteTiree[]; mutation: RareteMutation | null };
-type Demande = () => Promise<{ ouverture: OuvertureSignee | null; mutation: RareteMutation | null }>;
+type PackRecu = { ouverture: OuvertureSignee | null; mutation: RareteMutation | null };
+/** `enPlus` : second pack, ouvert après le premier (talent de Séoul). */
+type Demande = () => Promise<PackRecu & { enPlus?: PackRecu | null }>;
 
 /** Refus définitifs du serveur : redemander donnerait la même réponse. */
 const REFUS_DEFINITIFS = new Set(['deja', 'expiree', 'signature', 'verrouille']);
@@ -28,6 +30,7 @@ const demandees = new Set<string>();
 export function useRecompense(cle: string | null, demande: Demande) {
   const [etat, setEtat] = useState<EtatRecompense>(cle ? 'demande' : 'aucune');
   const [pack, setPack] = useState<PackTire | null>(null);
+  const [packEnPlus, setPackEnPlus] = useState<PackTire | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [essai, setEssai] = useState(0);
   const demander = useRef(demande);
@@ -37,9 +40,12 @@ export function useRecompense(cle: string | null, demande: Demande) {
     demandees.add(cle);
     const avant = paysPossedes(obtenirDonnees().ouvertures);
     demander.current().then(
-      ({ ouverture, mutation }) => {
+      ({ ouverture, mutation, enPlus }) => {
         if (ouverture) {
           setPack({ cartes: cartesTirees(ouverture, avant), mutation });
+          if (enPlus?.ouverture) {
+            setPackEnPlus({ cartes: cartesTirees(enPlus.ouverture, new Set([...avant, ...ouverture.cartes])), mutation: enPlus.mutation });
+          }
           setEtat('pret');
         } else {
           setEtat('recu');
@@ -74,6 +80,7 @@ export function useRecompense(cle: string | null, demande: Demande) {
     /** Pack pas encore reçu ou pas encore ouvert. */
     enAttente: etat === 'demande' || etat === 'coupure' || etat === 'pret',
     pack,
+    packEnPlus,
     erreur,
     reessayer,
     ouvrirPack: () => setEtat('ouvert'),

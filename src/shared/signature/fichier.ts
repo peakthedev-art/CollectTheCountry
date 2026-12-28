@@ -9,6 +9,7 @@ import {
   AMELIORATION,
   DEFAITE,
   lireListeSignee,
+  lirePartieEnCours,
   NIVEAU,
   OUVERTURE,
   QUETE,
@@ -21,6 +22,7 @@ import {
   type Forme,
   type Historique,
   type OuvertureSignee,
+  type PartieEnCours,
 } from '../evenements.js';
 import { etatValide, recopierEtat, type EtatPacksSigne } from '../packs.js';
 import { lirePreferences, type Preferences } from '../preferences.js';
@@ -44,10 +46,11 @@ const LISTES: readonly { cle: keyof Historique; forme: Forme<never>; depuis: num
   { cle: 'ameliorations', forme: AMELIORATION as Forme<never>, depuis: 11 },
   { cle: 'quetes', forme: QUETE as Forme<never>, depuis: 11 },
 ];
-/** 12 : skin de cartes dans les préférences. */
-export const VERSION_FICHIER = 12;
+/** 12 : skin de cartes dans les préférences. 13 : partie en cours, et les nouveautés de la 1.5.0 dans les événements. */
+export const VERSION_FICHIER = 13;
 /** 9 : preferences (decks, objets, décorations, son, progression annexe) et origine des tirages dans packs. */
 const VERSION_PREFERENCES = 9;
+const VERSION_PARTIE = 13;
 
 export type ContenuFichier = Historique & {
   application: string;
@@ -58,6 +61,8 @@ export type ContenuFichier = Historique & {
   ouvertures: OuvertureSignee[];
   /** null : fichier d'avant la version 9. */
   preferences: Preferences | null;
+  /** Partie contre le bot pas encore enregistrée ; null : aucune, ou fichier d'avant la version 13. */
+  partieEnCours: PartieEnCours | null;
 };
 
 /** Texte exact du fichier ; l'ordre des clés est fixé ici, une fois pour toutes. */
@@ -74,6 +79,7 @@ export function ecrireFichier(c: ContenuFichier, signature: string): string {
     if (c.version >= depuis) fichier[cle] = c[cle].map((e) => recopier(forme, e as never));
   }
   if (c.version >= VERSION_PREFERENCES) fichier.preferences = c.preferences;
+  if (c.version >= VERSION_PARTIE) fichier.partieEnCours = c.partieEnCours;
   fichier.signature = signature;
   return JSON.stringify(fichier, null, 2) + '\n';
 }
@@ -106,6 +112,8 @@ function lireContenu(c: Record<string, unknown>): ContenuFichier | null {
   }
   const preferences = version >= VERSION_PREFERENCES ? lirePreferences(c.preferences) : null;
   if (version >= VERSION_PREFERENCES && !preferences) return null;
+  const partieEnCours = version >= VERSION_PARTIE ? lirePartieEnCours(c.partieEnCours) : null;
+  if (version >= VERSION_PARTIE && c.partieEnCours !== null && !partieEnCours) return null;
   const historique: Partial<Historique> = {};
   for (const { cle, forme, depuis } of LISTES) {
     const liste = version >= depuis ? lireListeSignee(forme, c[cle]) : c[cle] === undefined ? [] : null;
@@ -120,6 +128,7 @@ function lireContenu(c: Record<string, unknown>): ContenuFichier | null {
     packs: { ...recopierEtat(packs), sig },
     ouvertures,
     preferences,
+    partieEnCours,
     ...(historique as Historique),
   };
 }

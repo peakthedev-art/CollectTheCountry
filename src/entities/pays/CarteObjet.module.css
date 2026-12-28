@@ -137,6 +137,21 @@
   font-weight: 700;
 }
 
+/* ---------- Carte à étoiles : cadre doré par-dessus tout habillage, skin compris ---------- */
+.dorure {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 3.4cqw;
+  border-radius: 5cqw;
+  background: linear-gradient(145deg, #fff6c9, #e0a92e 22%, #8f6310 42%, #ffe58a 56%, #b98420 76%, #f8d873);
+  /* Évidé au centre : seul le tour (le padding) est peint. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
 .selection {
   position: absolute;
   inset: 0;

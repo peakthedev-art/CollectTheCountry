@@ -29,6 +29,11 @@ export type Amelioration = { id: string; date: string; objet: string; etoiles: n
 export type QueteFinie = { id: string; date: string; jour: string; quete: string; pieces: number; ouverture: string | null };
 /** Début signé d'une partie contre le bot. */
 export type JetonPartie = { id: string; date: string };
+/**
+ * Partie contre le bot sans résultat enregistré, avec ce que sa défaite coûterait. `finie` : partie perdue ou
+ * abandonnée dont la défaite n'est pas encore enregistrée (connexion coupée).
+ */
+export type PartieEnCours = { jeton: Signe<JetonPartie>; perdues: number; adversesVivantes: number; finie?: true };
 /** Début signé d'un niveau de campagne. */
 export type JetonNiveau = JetonPartie & { niveau: number };
 /** Victoire contre le bot : un super pack, des pièces par carte en vie, des trophées (absents des plus anciennes). */
@@ -42,6 +47,15 @@ export type Victoire = {
   trophees?: number;
   /** Carte Banque utilisée : pièces doublées. */
   banque?: true;
+  /** Taille du deck joué (absente avant la 1.5.0 : 5). */
+  cartes?: number;
+  /** Étoiles de l'Inde, en vie sur le plateau à la fin : pièces en plus (absent : sans son talent). */
+  inde?: number;
+  /** De même pour Londres : trophées en plus, compris dans `trophees`. */
+  londres?: number;
+  /** De même pour Séoul : pack en plus, dont l'ouverture est `packSeoul`. */
+  seoul?: number;
+  packSeoul?: string;
 };
 /** Défaite contre le bot : trophées perdus (nombre négatif). */
 export type Defaite = { id: string; date: string; partie: string; debut: string; trophees: number };
@@ -58,6 +72,8 @@ export type Niveau = {
   etoiles?: number;
   /** Carte Banque utilisée : pièces doublées. */
   banque?: true;
+  /** Étoiles de l'Inde, en vie sur le plateau à la fin (absent : sans son talent). */
+  inde?: number;
 };
 
 export type OuvertureSignee = Signe<Ouverture>;
@@ -101,6 +117,7 @@ export const instant: Champ = (v) => typeof v === 'string' && ISO.test(v);
 export const entier: Champ = (v) => Number.isInteger(v);
 const jourParis: Champ = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const vrai: Champ = (v) => v === true;
+const etoilesUltime: Champ = (v) => v === 1 || v === 2 || v === 3;
 const texteOuNull: Champ = (v) => v === null || typeof v === 'string';
 export const optionnel =
   (champ: Champ): Champ =>
@@ -144,6 +161,11 @@ export const VICTOIRE: Forme<Victoire> = {
   pieces: entier,
   trophees: optionnel(entier),
   banque: optionnel(vrai),
+  cartes: optionnel((v) => v === 6),
+  inde: optionnel(etoilesUltime),
+  londres: optionnel(etoilesUltime),
+  seoul: optionnel(etoilesUltime),
+  packSeoul: optionnel(texte),
 };
 export const DEFAITE: Forme<Defaite> = { id: texte, date: instant, partie: texte, debut: instant, trophees: entier };
 export const NIVEAU: Forme<Niveau> = {
@@ -156,6 +178,7 @@ export const NIVEAU: Forme<Niveau> = {
   ouverture: texteOuNull,
   etoiles: optionnel(entier),
   banque: optionnel(vrai),
+  inde: optionnel(etoilesUltime),
 };
 
 /** Recopie les champs de la forme dans son ordre (un champ optionnel absent reste absent), signature en dernier. */
@@ -187,6 +210,16 @@ export function lireListeSignee<T>(forme: Forme<T>, v: unknown): Signe<T>[] | nu
     liste.push(lu);
   }
   return liste;
+}
+
+/** Lecture stricte d'une partie en cours, recopiée dans un ordre fixe : null si elle n'a pas la bonne forme. */
+export function lirePartieEnCours(v: unknown): PartieEnCours | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const p = v as Record<string, unknown>;
+  const jeton = lireSigne(JETON_PARTIE, p.jeton);
+  const compte = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+  if (!jeton || !compte(p.perdues) || !compte(p.adversesVivantes) || (p.finie !== undefined && p.finie !== true)) return null;
+  return { jeton, perdues: p.perdues, adversesVivantes: p.adversesVivantes, ...(p.finie === true && { finie: true as const }) };
 }
 
 /** Ordre chronologique stable des événements. */

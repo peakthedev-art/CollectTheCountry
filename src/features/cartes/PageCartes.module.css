@@ -268,9 +268,41 @@
   opacity: 0.4;
 }
 
+/* Carte qui peut gagner une étoile : même rouge que les pastilles du menu. */
+.notif {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #c8452f;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* À cheval sur le coin de la carte. */
+.fleche {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  border: 2px solid var(--fond);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+/* Sous l'étiquette « Doublon 2/2 » (marge en % de la largeur de la carte, comme elle). */
 .coche {
   position: absolute;
-  top: 6px;
+  top: 0;
+  margin-top: 17%;
   right: 6px;
   display: grid;
   place-items: center;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { COUT_OBJET, OBJETS_PAR_PARTIE } from '@/entities/pays';
 import { COUT_PLACEMENT_MAX } from '@/entities/joueur/deck';
+import { CARTES_DEBUT } from '@/entities/marche/trophees';
 import { COUT_ATTAQUE, COUT_REVIVRE, COUT_SOIN, forceObjet, gainDuTour, GAIN_MAX, type Partie } from './moteur';
 import type { Mode } from './Partie';
 import styles from './Guide.module.css';
@@ -45,7 +46,7 @@ const ETAPES: readonly Etape[] = [
     id: 'bienvenue',
     titre: 'Le tuto',
     texte: () =>
-      'Un entraînement contre un bot très faible : rien à gagner, rien à perdre. Je vous prête un deck tout prêt. Le but : détruire les 5 cartes du bot. Je vous guide pas à pas.',
+      `Un entraînement contre un bot très faible : rien à gagner, rien à perdre. Je vous prête un deck tout prêt. Le but : détruire les ${CARTES_DEBUT} cartes du bot. Je vous guide pas à pas.`,
   },
   {
     id: 'eclairs',
@@ -203,7 +204,7 @@ const ETAPES: readonly Etape[] = [
     id: 'seul',
     titre: 'À vous de finir !',
     texte: () =>
-      `Nouveau tour : vos éclairs ont augmenté. Deux actions de plus : soigner une carte (${COUT_SOIN} ⚡) et faire revivre une carte détruite (${COUT_REVIVRE} ⚡). Et il vous reste un objet. Détruisez les 5 cartes du bot !`,
+      `Nouveau tour : vos éclairs ont augmenté. Deux actions de plus : soigner une carte (${COUT_SOIN} ⚡) et faire revivre une carte détruite (${COUT_REVIVRE} ⚡). Et il vous reste un objet. Si votre plateau se vide, posez d’abord une carte : le reste attend. Détruisez les ${CARTES_DEBUT} cartes du bot !`,
     cible: () => 'eclairs',
     quand: tourJoueur,
   },

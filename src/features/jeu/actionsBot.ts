@@ -67,6 +67,8 @@ export function decrireAction(partie: Partie, action: ActionBot): string {
       return `Le bot passe ${nom(action.uid)} en ${cote.defenseurs.some((c) => c.uid === action.uid) ? 'attaque' : 'défense'}`;
     case 'objet': {
       const { carte, autre } = action.cibles;
+      // Où il met son piège reste secret.
+      if (action.objet === 'O17') return `Le bot utilise ${utilisableParId(action.objet).nom} sur une de ses cartes`;
       const cartes = [carte, autre].filter((c) => c !== undefined).map(nom).join(' et ');
       return `Le bot utilise ${utilisableParId(action.objet).nom}${cartes ? ` : ${cartes}` : ''}`;
     }

@@ -1,5 +1,6 @@
 .regles {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -11,6 +12,10 @@
   padding: 1rem;
   border-radius: var(--rayon-petit);
   background: var(--fond-creux);
+}
+
+.fiche > div {
+  min-width: 0;
 }
 
 .fiche h3 {
@@ -59,6 +64,7 @@
 
 .points {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
 }
 

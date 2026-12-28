@@ -1,7 +1,7 @@
 /*
  * Partie en plein écran, par-dessus l'en-tête : plateau, main et actions tiennent toujours dans la fenêtre.
  * Bandeaux, milieu et actions gardent leur hauteur ; les 4 rangées et la main se partagent le reste,
- * et chaque carte prend la hauteur de sa rangée (unités de conteneur), sans dépasser 5 cartes de large.
+ * et chaque carte prend la hauteur de sa rangée (unités de conteneur), sans dépasser 6 cartes de large.
  */
 .partie {
   position: fixed;
@@ -19,16 +19,16 @@
 .rangee,
 .zones {
   --h-max: clamp(36px, calc(100cqh - 0.8rem), 118px);
-  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 3rem) / 5));
+  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 3.4rem) / 6));
   --h-carte: calc(var(--l-carte) / 0.82);
   flex: 1 1 0;
   min-height: 0;
   container: plateau / size;
 }
 
-/* Main et cartes détruites côte à côte : jusqu'à 6 emplacements de large. */
+/* Main et cartes détruites côte à côte : jusqu'à 7 emplacements de large. */
 .zones {
-  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 4rem) / 6));
+  --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 4.4rem) / 7));
 }
 
 /* Les deux rangées d'un camp : l'une sous l'autre… */
@@ -267,6 +267,36 @@ button.carte:hover {
     inset 0 0 8px rgba(164, 92, 255, 0.55);
 }
 
+.carte[data-skin='cartes-estampe'][data-rarete] {
+  background:
+    radial-gradient(circle at 82% 22%, rgba(207, 68, 49, 0.5) 0 15%, transparent 16%),
+    linear-gradient(180deg, #f8efdb 55%, #a9bfcc);
+  color: #14233f;
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] {
+  background:
+    repeating-linear-gradient(90deg, rgba(243, 200, 120, 0.07) 0 2px, transparent 2px 7px),
+    radial-gradient(circle at 50% 25%, #5a3f29, #2a1c12);
+  color: #fbf0d9;
+  box-shadow: inset 0 0 0 2px #b98138;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] {
+  background:
+    linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.75) 32% 40%, transparent 50%),
+    linear-gradient(165deg, #f3fbff, #a6d1e4);
+  color: #0c2c42;
+}
+
+/* Ultime à étoiles : cadre doré, par-dessus le skin. */
+.carte[data-etoiles][data-rarete] {
+  border-color: #e9b93a;
+  box-shadow:
+    0 0 0 1px #8a5f0c,
+    0 0 9px rgba(233, 185, 58, 0.7);
+}
+
 .carte[data-selectionnee] {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -341,12 +371,115 @@ button.carte:hover {
   font-weight: 800;
 }
 
+/* Usine : acier sombre, son dessin à la place du drapeau. */
+.carte[data-rarete='usine'] {
+  border-color: #6f7f88;
+  background: linear-gradient(160deg, #3b464c, #232b2f);
+  color: #f2efe2;
+}
+
+.symboleUsine {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+/* Effets d'objets en cours : croix rouge, croix bleue, gaz, piège, usine. */
+.etats {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.etats span {
+  padding: 0 0.35em;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  line-height: 1.45;
+  white-space: nowrap;
+  background: #26302b;
+  color: #fff;
+  font-size: 0.78em;
+  font-weight: 800;
+}
+
+.etats span[data-etat='inoffensive'] {
+  background: #c62f23;
+}
+
+.etats span[data-etat='bloquee'] {
+  background: #2467b0;
+}
+
+.etats span[data-etat='gaz'] {
+  background: #6d7d22;
+}
+
+.etats span[data-etat='piege'] {
+  background: #7a45b5;
+}
+
+/* Points donnés par le talent d'une Ultime : sous le bonus de continent, qui peut s'ajouter. */
+.talent {
+  position: absolute;
+  top: 9px;
+  left: -6px;
+  z-index: 1;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #1b1b1f;
+  color: #ffd54a;
+  font-size: 0.6em;
+  font-weight: 800;
+}
+
+.etoilesCarte {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  z-index: 1;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: #1b1b1f;
+  color: #ffd54a;
+  font-size: 0.65em;
+  transform: translateX(-50%);
+}
+
 .drapeau {
   flex: none;
   width: 100%;
   height: 42%;
   object-fit: cover;
   border-radius: 4px;
+}
+
+/* Capitale : sa ville devant le drapeau. */
+.ville {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.ville img,
+.ville svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .carte[data-rarete='continent'] .drapeau {
@@ -1508,7 +1641,7 @@ button.carte:hover {
  * ---------- Téléphone ----------
  * Tout tient sur une ligne : bandeaux, milieu (dernier coup seulement) ; les actions passent en une rangée
  * de 4 boutons + « Fin du tour ». Les étiquettes des rangées passent à la verticale sur le bord gauche,
- * pour laisser toute la largeur aux 5 cartes.
+ * pour laisser toute la largeur aux 6 cartes.
  */
 @media (max-width: 640px) {
   .partie {
@@ -1609,11 +1742,11 @@ button.carte:hover {
 
   .rangee,
   .zones {
-    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 1.8rem) / 5));
+    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 2.15rem) / 6));
   }
 
   .zones {
-    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 2.6rem) / 6));
+    --l-carte: min(calc(var(--h-max) * 0.82), calc((100cqw - 3rem) / 7));
     gap: 0.4rem;
   }
 
@@ -1664,6 +1797,12 @@ button.carte:hover {
     left: -4px;
     padding: 0 0.3em;
     font-size: 9px;
+  }
+
+  /* En main, le coût occupe le coin : le renfort passe dessous. */
+  .cout ~ .bonus {
+    top: 18px;
+    left: 2px;
   }
 
   .milieu {

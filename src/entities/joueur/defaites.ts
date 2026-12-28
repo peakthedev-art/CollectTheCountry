@@ -7,6 +7,9 @@ import { enregistrer, noterPartieEnCours, obtenirDonnees, oublierPartie } from '
 /** Envois en cours ou réussis, par partie : jamais deux demandes pour la même. */
 const envois = new Map<string, Promise<boolean>>();
 
+/** À l'import d'une sauvegarde : une défaite déjà enregistrée ici peut y être encore à envoyer. */
+export const oublierEnvois = (): void => envois.clear();
+
 /** Refus définitifs du serveur : renvoyer la défaite donnerait la même réponse. */
 const REFUS_DEFINITIFS = new Set(['deja', 'expiree', 'signature', 'requete']);
 

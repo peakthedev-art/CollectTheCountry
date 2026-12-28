@@ -9,6 +9,7 @@ export const CONTINENTS = [
 
 export type Continent = (typeof CONTINENTS)[number]['id'];
 
+/** Pays, ou capitale (numéro C001 à C197, celui de son pays) : `nom` est alors la ville, et `capitale` son pays. */
 export type Pays = {
   id: string;
   code: string;
@@ -19,3 +20,5 @@ export type Pays = {
   defense: number;
   estime: boolean;
 };
+
+export const estCarteCapitale = (id: string): boolean => /^C\d{3}$/.test(id);

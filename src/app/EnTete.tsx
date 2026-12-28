@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useAmeliorables } from '@/entities/joueur/ameliorables';
 import { quetesAReclamer, useQuetes } from '@/entities/joueur/quetes';
 import { recompensesRoute } from '@/entities/joueur/route';
 import { badgesAReclamer } from '@/entities/joueur/succes';
@@ -24,7 +25,8 @@ export function EnTete() {
   const badges = badgesAReclamer(joueur);
   const quetes = quetesAReclamer(useQuetes());
   const paliers = recompensesRoute(joueur);
-  const aReclamer = badges + quetes + paliers;
+  const ameliorables = useAmeliorables().size;
+  const aReclamer = badges + quetes + paliers + ameliorables;
   // Menu burger (Quêtes, Succès, Profil ; et les onglets sur téléphone) : ouvert sur une page, il se referme dès qu'on en change.
   const { pathname } = useLocation();
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
@@ -53,7 +55,8 @@ export function EnTete() {
       {ONGLETS.map((o) => (
         <li key={o.vers}>
           <NavLink to={o.vers} end={o.vers === '/'} className={classeOnglet}>
-            {o.libelle}
+            {o.libelle} {o.vers === '/' && pastille(paliers, 'à récupérer sur la route des trophées')}
+            {o.vers === '/cartes' && pastille(ameliorables, 'à améliorer')}
           </NavLink>
         </li>
       ))}
@@ -83,7 +86,7 @@ export function EnTete() {
               className={styles.burger}
               aria-expanded={menuOuvert}
               aria-controls="menu"
-              aria-label={menuOuvert ? 'Fermer le menu' : aReclamer > 0 ? 'Ouvrir le menu, récompenses à récupérer' : 'Ouvrir le menu'}
+              aria-label={menuOuvert ? 'Fermer le menu' : aReclamer > 0 ? 'Ouvrir le menu, des notifications vous attendent' : 'Ouvrir le menu'}
               onClick={() => setOuvertSur(menuOuvert ? null : pathname)}
             >
               <span className={styles.traits} data-ouvert={menuOuvert || undefined} aria-hidden="true">
@@ -91,7 +94,10 @@ export function EnTete() {
                 <span />
                 <span />
               </span>
-              {aReclamer > 0 && !menuOuvert && <span className={styles.point} aria-hidden="true" />}
+              {/* Trophées ou cartes à améliorer seulement : sur ordinateur, leurs onglets les montrent déjà. */}
+              {aReclamer > 0 && !menuOuvert && (
+                <span className={styles.point} data-onglet={badges + quetes === 0 || undefined} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -113,7 +119,7 @@ export function EnTete() {
               </li>
               <li>
                 <NavLink to="/profil" className={classeOnglet}>
-                  Profil {pastille(paliers, 'à récupérer sur la route des trophées')}
+                  Profil
                 </NavLink>
               </li>
             </ul>

@@ -22,4 +22,7 @@ export type NomIcone =
   | 'bouclier'
   | 'recyclage'
   | 'enclume'
-  | 'avion';
+  | 'avion'
+  | 'ville'
+  | 'plan'
+  | 'pinceau';

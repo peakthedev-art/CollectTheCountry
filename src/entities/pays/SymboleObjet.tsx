@@ -21,6 +21,46 @@ function Balle({ x, y }: { x: number; y: number }) {
   );
 }
 
+/** Bâtiment d'usine : toit en dents de scie, cheminée fumante, porte et fenêtres. */
+function Batiment({ mur, ombre, toit }: { mur: string; ombre: string; toit: string }) {
+  return (
+    <>
+      <g fill="#cfd6d8" stroke={ENCRE} strokeWidth="2.6">
+        <circle cx="25" cy="10" r="7" />
+        <circle cx="36" cy="7" r="5" />
+      </g>
+      <path d="M16 20h14l2 34H14z" fill="#b5543a" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M25 21.5h3.8l1.8 31H25z" fill="#7c3121" />
+      <path d="M15.6 29h15M15 37h16" stroke="#f1e2c4" strokeWidth="3" />
+      <path d="M8 88V50l20-12v12l20-12v12l20-12v12l20-12v50z" fill={mur} stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M9.5 86.5V78h77v8.5z" fill={ombre} />
+      <path d="M8 50l20-12v7L8 57zM28 50l20-12v7L28 57zM48 50l20-12v7L48 57zM68 50l20-12v7L68 57z" fill={toit} stroke={ENCRE} strokeWidth="1.8" strokeLinejoin="round" />
+      <g fill="#f7d873" stroke={ENCRE} strokeWidth="2">
+        <path d="M14 63h10v9H14zM72 63h10v9H72z" />
+        <path d="M19 63v9M77 63v9" />
+      </g>
+    </>
+  );
+}
+
+/** Croix de secours dans un disque, pour les médecins. */
+function CroixMedecin({ x, y, r, fond, croix }: { x: number; y: number; r: number; fond: string; croix: string }) {
+  const b = r * 0.24;
+  const l = r * 0.66;
+  return (
+    <>
+      <circle cx={x} cy={y} r={r} fill={fond} stroke={ENCRE} strokeWidth="2.6" />
+      <path
+        d={`M${x - b} ${y - l}h${2 * b}v${l - b}h${l - b}v${2 * b}h${b - l}v${l - b}h${-2 * b}v${b - l}h${b - l}v${-2 * b}h${l - b}z`}
+        fill={croix}
+        stroke={ENCRE}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
 /** Nuage de gaz, avec sa face à l'ombre. */
 const BOUFFEES = [
   { x: 24, y: 34, r: 14 },
@@ -278,6 +318,151 @@ const DESSINS: Record<IdUtilisable, ReactNode> = {
       <path d="M61 49a17.5 17.5 0 0 1-24.5 24.5A21 21 0 0 0 61 49z" fill="#d8caa6" />
       <path d="M43.5 49h9v7.5H60v9h-7.5V73h-9v-7.5H36v-9h7.5z" fill="#2f8a5f" stroke={ENCRE} strokeWidth="2" strokeLinejoin="round" />
       <path d="M13 80h12M71 80h6" stroke="#7c2317" strokeWidth="2" strokeDasharray="3 2.5" />
+    </>
+  ),
+  // Inoffensif : épée émoussée barrée d'une croix rouge
+  O10: (
+    <>
+      <g transform="rotate(45 48 48)" strokeLinejoin="round">
+        <path d="M41 58V12c0-5 3-8 7-9 4 1 7 4 7 9v46z" fill="#dfe7ea" stroke={ENCRE} strokeWidth="3" />
+        <path d="M48 4.5c3.5 1 5.5 3.8 5.5 7.5v45H48z" fill="#9aa8af" />
+        <path d="M44.5 14v38" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+        <path d="M30 58h36v8H30z" fill="#e9bd4a" stroke={ENCRE} strokeWidth="3" />
+        <path d="M43.5 66h9v18h-9z" fill="#8a5a35" stroke={ENCRE} strokeWidth="3" />
+        <path d="M44 71h8M44 77h8" stroke="#4d2f1a" strokeWidth="2" />
+        <circle cx="48" cy="88" r="5" fill="#e9bd4a" stroke={ENCRE} strokeWidth="2.6" />
+      </g>
+      <path d="M20 20l56 56M76 20L20 76" stroke={ENCRE} strokeWidth="19" strokeLinecap="round" />
+      <path d="M20 20l56 56M76 20L20 76" stroke="#d6362a" strokeWidth="12.5" strokeLinecap="round" />
+      <path d="M19 17.5L46 44.5M77 17.5L52 42" stroke="#f79a8b" strokeWidth="2.6" strokeLinecap="round" />
+    </>
+  ),
+  // Bloqueur : cadenas et chaîne, barrés d'une croix bleue
+  O11: (
+    <>
+      <g fill="none" stroke={ENCRE} strokeWidth="9">
+        <ellipse cx="12" cy="60" rx="9" ry="6" />
+        <ellipse cx="84" cy="60" rx="9" ry="6" />
+      </g>
+      <g fill="none" stroke="#aab6bc" strokeWidth="4">
+        <ellipse cx="12" cy="60" rx="9" ry="6" />
+        <ellipse cx="84" cy="60" rx="9" ry="6" />
+      </g>
+      <path d="M31 44V28a17 17 0 0 1 34 0v16" fill="none" stroke={ENCRE} strokeWidth="13" />
+      <path d="M31 44V28a17 17 0 0 1 34 0v16" fill="none" stroke="#c3cdd2" strokeWidth="7" />
+      <rect x="20" y="41" width="56" height="47" rx="7" fill="#e9bd4a" stroke={ENCRE} strokeWidth="3" />
+      <path d="M66 42.5h3a5.5 5.5 0 0 1 5.5 5.5v33a5.5 5.5 0 0 1-5.5 5.5H27c-3 0-5-1.5-5.5-4H60a6 6 0 0 0 6-6z" fill="#b07f22" />
+      <path d="M25 50v-1a3.5 3.5 0 0 1 3.5-3.5H46" fill="none" stroke="#fff0b8" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M26 46l44 37M70 46L26 83" stroke={ENCRE} strokeWidth="16" strokeLinecap="round" />
+      <path d="M26 46l44 37M70 46L26 83" stroke="#2f76c4" strokeWidth="10" strokeLinecap="round" />
+      <path d="M26 44l19 16M70 44L52 59" stroke="#a9d0f5" strokeWidth="2.4" strokeLinecap="round" />
+    </>
+  ),
+  // Usine : elle produit des éclairs
+  O12: (
+    <>
+      <Batiment mur="#8aa1ab" ombre="#56707c" toit="#3f535d" />
+      <circle cx="48" cy="70" r="17" fill="#26302b" />
+      <circle cx="48" cy="70" r="14" fill="#33475a" stroke="#e9bd4a" strokeWidth="2.4" />
+      <path d="M51 57L38 73h8l-3 12 14-17h-8.5z" fill="#ffd54a" stroke={ENCRE} strokeWidth="2" strokeLinejoin="round" />
+    </>
+  ),
+  // Usine à bouclier : le même bâtiment, un écu sur la façade
+  O13: (
+    <>
+      <Batiment mur="#c98a5a" ombre="#8a5a35" toit="#6d3f25" />
+      <path d="M48 51c5 3.5 11 5 17 5v13c0 10-7 17-17 21-10-4-17-11-17-21V56c6 0 12-1.5 17-5z" fill="#c3cdd2" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M48 57c3.5 2.300 7.5 3.5 11.5 3.900V69c0 7-4.5 12-11.5 15z" fill="#2c628c" />
+      <path d="M48 57c-3.5 2.300-7.5 3.5-11.5 3.900V69c0 7 4.5 12 11.5 15z" fill="#4a93c9" />
+      <path d="M48 62v14M41 69h14" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
+  // Médecin actif : stéthoscope autour d'une croix verte
+  O14: (
+    <>
+      <path d="M20 8v22c0 14 8 22 19 22s19-8 19-22V8" fill="none" stroke={ENCRE} strokeWidth="9" strokeLinecap="round" />
+      <path d="M39 52v14c0 13 8 20 19 20s19-8 19-19V58" fill="none" stroke={ENCRE} strokeWidth="9" strokeLinecap="round" />
+      <path d="M20 8v22c0 14 8 22 19 22s19-8 19-22V8" fill="none" stroke="#3f7fae" strokeWidth="4" strokeLinecap="round" />
+      <path d="M39 52v14c0 13 8 20 19 20s19-8 19-19V58" fill="none" stroke="#3f7fae" strokeWidth="4" strokeLinecap="round" />
+      <path d="M14 8h12M52 8h12" stroke={ENCRE} strokeWidth="7" strokeLinecap="round" />
+      <CroixMedecin x={39} y={32} r={15} fond="#fbf6e6" croix="#2f8a5f" />
+      <circle cx="77" cy="48" r="13" fill="#c3cdd2" stroke={ENCRE} strokeWidth="3" />
+      <circle cx="77" cy="48" r="7" fill="#87959d" stroke={ENCRE} strokeWidth="2" />
+      <path d="M69 43a9.5 9.5 0 0 1 6-4.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+    </>
+  ),
+  // Médecin passif : un lit d'hôpital et sa croix bleue, pour les cartes au repos
+  O15: (
+    <>
+      <CroixMedecin x={48} y={22} r={18} fond="#fbf6e6" croix="#2f76c4" />
+      <path d="M8 38v50M88 56v32" stroke={ENCRE} strokeWidth="8" strokeLinecap="round" />
+      <path d="M8 38v50M88 56v32" stroke="#aab6bc" strokeWidth="3" strokeLinecap="round" />
+      <path d="M9 70h78v9H9z" fill="#87959d" stroke={ENCRE} strokeWidth="2.8" strokeLinejoin="round" />
+      <path d="M12 60c0-6 4-8 9-8h8c5 0 8 3 8 8v10H12z" fill="#fff" stroke={ENCRE} strokeWidth="2.8" strokeLinejoin="round" />
+      <path d="M35 70V60c0-4 3-6 7-6h36c6 0 9 4 9 9v7z" fill="#5da3d3" stroke={ENCRE} strokeWidth="2.8" strokeLinejoin="round" />
+      <path d="M36.5 68.5V60c0-3 2-4.5 5.5-4.5h6c-3 0-4 2-4 5v8z" fill="#e4f1f6" />
+      <path d="M56 61h24" stroke="#d3ecfa" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="8" cy="89" r="4" fill="#26302b" />
+      <circle cx="88" cy="89" r="4" fill="#26302b" />
+    </>
+  ),
+  // Come back : une carte qui fait demi-tour vers la main
+  O16: (
+    <>
+      <g transform="rotate(10 56 54)">
+        <rect x="36" y="24" width="42" height="60" rx="6" fill="#fbf6e6" stroke={ENCRE} strokeWidth="3" />
+        <rect x="41" y="29" width="32" height="23" rx="2" fill="#2f8a5f" stroke={ENCRE} strokeWidth="1.8" />
+        <path d="M41 37h32v7H41z" fill="#f7d873" />
+        <path d="M42 59h22M42 66h28M42 73h18" stroke="#b9ab86" strokeWidth="2.8" strokeLinecap="round" />
+      </g>
+      <path d="M80 30C70 8 38 4 22 22l-8-8-5 31 31-4-8-9C44 19 62 20 69 34z" fill="#e2632f" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M31 24C44 13 61 14 71 24" fill="none" stroke="#f9b894" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M14 57l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#f7d873" stroke={ENCRE} strokeWidth="2.2" strokeLinejoin="round" />
+    </>
+  ),
+  // Retour à l'envoyeur : enveloppe tamponnée, une flèche qui repart
+  O17: (
+    <>
+      <path d="M6 34h68v46H6z" fill="#f1dfb6" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M7.5 78.5l27-24h11l27 24z" fill="#d6bd85" />
+      <path d="M6 34l34 28 34-28" fill="#fbf0d3" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M7.5 78.5L31 56M72.5 78.5L49 56" stroke={ENCRE} strokeWidth="2.2" />
+      <circle cx="40" cy="60" r="10.5" fill="#c4402f" stroke={ENCRE} strokeWidth="2.8" />
+      <path d={etoile(40, 60.5, 6)} fill="#f7b9a6" />
+      <path d="M30 26C44 8 72 8 82 28l9-4-5 27-23-14 8-4C64 20 48 19 39 29z" fill="#3f7fae" stroke={ENCRE} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M42 21c10-7 24-6 32 4" fill="none" stroke="#b4d9f0" strokeWidth="2.6" strokeLinecap="round" />
+    </>
+  ),
+  // Gaz lacrymogène : bombe qui fuit et deux larmes
+  O18: (
+    <>
+      <g stroke={ENCRE} strokeWidth="6">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x} cy={b.y} r={b.r} />
+        ))}
+      </g>
+      <g fill="#8fa03c">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x} cy={b.y} r={b.r} />
+        ))}
+      </g>
+      <g fill="#cdd97a">
+        {BOUFFEES.map((b) => (
+          <circle key={b.x} cx={b.x - b.r * 0.13} cy={b.y - b.r * 0.16} r={b.r * 0.82} />
+        ))}
+      </g>
+      <g transform="rotate(-18 48 70)">
+        <rect x="24" y="58" width="50" height="26" rx="9" fill="#5d6a71" stroke={ENCRE} strokeWidth="3" />
+        <path d="M26 73h46v2a7.5 7.5 0 0 1-7.5 7.5h-31A7.5 7.5 0 0 1 26 75z" fill="#3b464c" />
+        <path d="M38 59.5h9v23h-9z" fill="#e9bd4a" />
+        <path d="M31 64h4M53 64h13" stroke="#c3cdd2" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="74" y="65" width="9" height="12" rx="2" fill="#c8452f" stroke={ENCRE} strokeWidth="2.6" />
+      </g>
+      <g fill="#6cb8e6" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M38 22c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" />
+        <path d="M62 17c4 6 6.5 9 6.5 12.5a6.5 6.5 0 0 1-13 0C55.5 26 58 23 62 17z" />
+      </g>
+      <path d="M34 37a4 4 0 0 0 3 4M59 29.5a3 3 0 0 0 2.5 3" fill="none" stroke="#e2f4ff" strokeWidth="2" strokeLinecap="round" />
     </>
   ),
   // Le réveillon : boule de Noël et sa branche de sapin.

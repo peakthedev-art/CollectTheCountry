@@ -1,4 +1,4 @@
-import { CarteJeu, CartePays, SymboleObjet, type CarteObjet, type CarteSpeciale, type Pays } from '@/entities/pays';
+import { aUnTalent, CarteJeu, CartePays, estCapitale, SymboleObjet, type CarteObjet, type CarteSpeciale, type Pays } from '@/entities/pays';
 import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './Album.module.css';
@@ -15,9 +15,10 @@ type Props = {
 
 /** Case numérotée à place fixe : vide (silhouette grise) ou carte complète. */
 export function Case({ pays, obtenu, nouveau, pose, onAgrandir }: Props) {
+  const { ameliorations } = useJoueur();
   if (!obtenu) {
     return (
-      <div className={styles.caseVide} role="img" aria-label={`Case ${pays.id}, pays non obtenu`}>
+      <div className={styles.caseVide} role="img" aria-label={`Case ${pays.id}, ${estCapitale(pays) ? 'capitale non obtenue' : 'pays non obtenu'}`}>
         {pays.code === 'TUV' ? (
           <span className={styles.ilots} aria-hidden="true" />
         ) : (
@@ -31,7 +32,12 @@ export function Case({ pays, obtenu, nouveau, pose, onAgrandir }: Props) {
   }
   return (
     <div className={styles.case} data-nouveau={nouveau} data-pose={pose}>
-      <CartePays pays={pays} badge={nouveau ? 'Nouveau' : undefined} onSelection={() => onAgrandir(pays)} />
+      <CartePays
+        pays={pays}
+        etoiles={aUnTalent(pays.id) ? etoilesDe(etoilesObjets(ameliorations), pays.id) : undefined}
+        badge={nouveau ? 'Nouveau' : undefined}
+        onSelection={() => onAgrandir(pays)}
+      />
     </div>
   );
 }

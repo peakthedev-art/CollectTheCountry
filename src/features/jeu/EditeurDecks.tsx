@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CAPITALES,
   CARTES_CONTINENT,
-  CONTINENTS,
   COUT_CONTINENT,
+  effetTalent,
+  estCapitale,
   estContinent,
   nomRarete,
   PAYS,
@@ -12,10 +14,11 @@ import {
   type Rarete,
 } from '@/entities/pays';
 import { paysPossedes } from '@/entities/joueur/collection';
+import { etoilesDe, etoilesObjets } from '@/entities/joueur/etoiles';
 import {
   ajoutPossible,
   bilanDeck,
-  BUDGET_DECK,
+  budgetDeck,
   CARTES_PLACEMENT,
   coutCarte,
   defenseCarte,
@@ -25,19 +28,20 @@ import {
   pouvoirCarte,
   type CarteDeck,
 } from '@/entities/joueur/deck';
-import { CARTES_PAR_DECK, choisirDeck, definirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
-import { sansAccents } from '@/shared/format';
+import { choisirDeck, definirDeck, NOMBRE_DECKS } from '@/entities/joueur/store';
+import { CARTES_MAX_PARTIE, cartesParDeck, recordTrophees, TROPHEES_SIXIEME_CARTE } from '@/entities/marche/trophees';
+import { nombre, sansAccents } from '@/shared/format';
 import { useJoueur } from '@/entities/joueur/useJoueur';
 import styles from './EditeurDecks.module.css';
 
-const nomContinent = (id: string) => CONTINENTS.find((c) => c.id === id)?.nom ?? id;
-
-/** Les 3 decks de jeu : 5 cartes possédées et différentes (pays ou continents) chacun ; le deck choisi sert dans « Jouer ». */
+/** Les 3 decks de jeu : 5 cartes (6 dès 4 000 trophées atteints) possédées et différentes (pays, capitales ou continents) chacun ; le deck choisi sert dans « Jouer ». */
 export function EditeurDecks() {
-  const { ouvertures, decks, deckActif } = useJoueur();
+  const { ouvertures, decks, deckActif, victoires, defaites } = useJoueur();
+  const taille = cartesParDeck(recordTrophees(victoires, defaites));
+  const budget = budgetDeck(taille);
   const possedes = useMemo(() => {
     const ids = paysPossedes(ouvertures);
-    return [...CARTES_CONTINENT, ...PAYS].filter((c) => ids.has(c.id));
+    return [...CARTES_CONTINENT, ...PAYS, ...CAPITALES].filter((c) => ids.has(c.id));
   }, [ouvertures]);
   const parId = useMemo(() => new Map(possedes.map((p) => [p.id, p])), [possedes]);
   const [edition, setEdition] = useState<number | null>(null);
@@ -45,16 +49,17 @@ export function EditeurDecks() {
   return (
     <>
       <p className={styles.note}>
-        {CARTES_PAR_DECK} cartes différentes par deck, parmi celles que vous possédez, pour {BUDGET_DECK} ⚡ au plus en tout
+        {taille} cartes différentes par deck, parmi celles que vous possédez, pour {budget} ⚡ au plus en tout
         (coût de pose : Commun 1, Rare 2, Epic 4, Légendaire 6, Mythique 9, Ultime 12, Continent {COUT_CONTINENT}). Au moins {CARTES_PLACEMENT}{' '}
-        cartes à {COUT_PLACEMENT_MAX} ⚡ ou moins pour le placement gratuit. 3 pays d’un même continent : +10 % de
-        pouvoir pour eux. Une carte continent n’attaque pas, mais donne +{RENFORT_CONTINENT * 100} % d’attaque et de
-        défense à vos pays de ce continent tant qu’elle est sur le plateau.
+        cartes à {COUT_PLACEMENT_MAX} ⚡ ou moins pour le placement gratuit. Une carte continent n’attaque pas, mais donne +{RENFORT_CONTINENT * 100} % d’attaque et de
+        défense à vos pays et capitales de ce continent tant qu’elle est sur le plateau.
+        {taille < CARTES_MAX_PARTIE &&
+          ` Une sixième carte se débloque à ${nombre(TROPHEES_SIXIEME_CARTE)} trophées, avec un budget de ${budgetDeck(CARTES_MAX_PARTIE)} ⚡.`}
       </p>
       <ul className={styles.decks}>
         {Array.from({ length: NOMBRE_DECKS }, (_, i) => {
           const cartes = (decks[i] ?? []).map((id) => parId.get(id)).filter((p): p is CarteDeck => p !== undefined);
-          const bilan = bilanDeck(cartes);
+          const bilan = bilanDeck(cartes, taille);
           return (
             <li key={i} className={styles.deck} data-actif={deckActif === i}>
               <div className={styles.enteteDeck}>
@@ -70,8 +75,8 @@ export function EditeurDecks() {
                   {deckActif === i ? 'Utilisé' : bilan.valide ? 'Utiliser' : 'Incomplet'}
                 </label>
               </div>
-              <ol className={styles.emplacements}>
-                {Array.from({ length: CARTES_PAR_DECK }, (_, j) => {
+              <ol className={styles.emplacements} data-six={taille === CARTES_MAX_PARTIE || undefined}>
+                {Array.from({ length: Math.max(taille, cartes.length) }, (_, j) => {
                   const p = cartes[j];
                   return (
                     <li key={j} data-vide={!p} data-rarete={p ? rareteCarte(p) : undefined}>
@@ -88,11 +93,8 @@ export function EditeurDecks() {
                 })}
               </ol>
               <p className={styles.etat} data-complet={bilan.valide}>
-                {bilan.valide ? 'Prêt à jouer' : bilan.raison} · {bilan.cout} / {BUDGET_DECK} ⚡
+                {bilan.valide ? 'Prêt à jouer' : bilan.raison} · {bilan.cout} / {budget} ⚡
               </p>
-              {bilan.continents.length > 0 && (
-                <p className={styles.bonus}>Bonus +10 % : {bilan.continents.map((c) => nomContinent(c)).join(', ')}</p>
-              )}
               <button type="button" className={styles.modifier} onClick={() => setEdition(i)}>
                 Modifier
               </button>
@@ -104,6 +106,7 @@ export function EditeurDecks() {
       {edition !== null && (
         <Choix
           index={edition}
+          taille={taille}
           possedes={possedes}
           initiaux={(decks[edition] ?? []).filter((id) => parId.has(id))}
           onFermer={() => setEdition(null)}
@@ -117,16 +120,21 @@ type Filtre = 'tout' | 'continent' | Rarete;
 
 function Choix({
   index,
+  taille,
   possedes,
   initiaux,
   onFermer,
 }: {
   index: number;
+  /** Cartes par deck. */
+  taille: number;
   possedes: readonly CarteDeck[];
   initiaux: string[];
   onFermer: () => void;
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
+  const { ameliorations } = useJoueur();
+  const etoiles = etoilesObjets(ameliorations);
   const [choisis, setChoisis] = useState<string[]>(initiaux);
   const [recherche, setRecherche] = useState('');
   const [filtre, setFiltre] = useState<Filtre>('tout');
@@ -140,18 +148,19 @@ function Choix({
   }, []);
 
   const deck = choisis.map((id) => possedes.find((p) => p.id === id)).filter((p): p is CarteDeck => p !== undefined);
-  const bilan = bilanDeck(deck);
+  const bilan = bilanDeck(deck, taille);
+  const budget = budgetDeck(taille);
   const texte = sansAccents(recherche.trim());
   const visibles = possedes
     .filter((p) => filtre === 'tout' || rareteCarte(p) === filtre)
-    .filter((p) => !texte || sansAccents(p.nom).includes(texte))
+    .filter((p) => !texte || sansAccents(p.nom).includes(texte) || (estCapitale(p) && !estContinent(p) && sansAccents(p.capitale).includes(texte)))
     .sort((a, b) => pouvoirCarte(b) + defenseCarte(b) - (pouvoirCarte(a) + defenseCarte(a)));
 
   function basculer(id: string) {
     const pays = possedes.find((p) => p.id === id);
     const suite = choisis.includes(id)
       ? choisis.filter((x) => x !== id)
-      : pays && ajoutPossible(deck, pays)
+      : pays && ajoutPossible(deck, pays, taille)
         ? [...choisis, id]
         : choisis;
     setChoisis(suite);
@@ -171,7 +180,7 @@ function Choix({
       <div className={styles.enteteChoix}>
         <h2 id="titre-choix-deck">Deck {index + 1}</h2>
         <p aria-live="polite">
-          <strong>{choisis.length}</strong> / {CARTES_PAR_DECK} cartes · <strong>{bilan.cout}</strong> / {BUDGET_DECK} ⚡
+          <strong>{choisis.length}</strong> / {taille} cartes · <strong>{bilan.cout}</strong> / {budget} ⚡
         </p>
       </div>
       <div className={styles.outils}>
@@ -200,19 +209,25 @@ function Choix({
         <ul className={styles.choix}>
           {visibles.map((p) => {
             const choisi = choisis.includes(p.id);
+            const gagnees = etoilesDe(etoiles, p.id);
             return (
               <li key={p.id}>
                 <button
                   type="button"
                   className={styles.vignette}
                   data-rarete={rareteCarte(p)}
+                  data-etoiles={gagnees || undefined}
+                  title={gagnees > 0 ? `Talent : ${effetTalent(p.id, gagnees)}` : undefined}
                   aria-pressed={choisi}
-                  disabled={!choisi && !ajoutPossible(deck, p)}
+                  disabled={!choisi && !ajoutPossible(deck, p, taille)}
                   onClick={() => basculer(p.id)}
                 >
                   <img src={imageCarte(p)} alt="" />
-                  <span className={styles.nomVignette}>{p.nom}</span>
+                  <span className={styles.nomVignette}>
+                    {p.nom} {'★'.repeat(gagnees)}
+                  </span>
                   <span className={styles.infos}>
+                    {!estContinent(p) && (estCapitale(p) ? 'Capitale · ' : 'Pays · ')}
                     {nomTypeCarte(p)} · {coutCarte(p)} ⚡
                   </span>
                   <span className={styles.infos}>

@@ -7,6 +7,7 @@
 import { etoilesValides, niveauValide, piecesNiveau, recompenseNiveau, TARIF_AVANT } from '../../src/entities/marche/campagne.js';
 import { DEBUT_SUCCES_140 } from '../../src/entities/marche/succes.js';
 import { FOIS_BANQUE } from '../../src/entities/pays/objets.js';
+import { avecTalentPieces } from '../../src/entities/pays/talents.js';
 import { signer } from './hmac.js';
 import { hasardDe, identifiantAleatoire } from './tirage.js';
 import {
@@ -23,6 +24,7 @@ import {
 import { JETON_NIVEAU, NIVEAU } from './evenements.js';
 import { AUCUN_PACK, ouvrirPack, relierPack } from './ouverture.js';
 import { lireBanque } from './secrete.js';
+import { lireInde } from './talents.js';
 import type { JetonNiveau, Niveau, Ouverture, Signe } from '../../src/shared/evenements.js';
 
 /** Une victoire de niveau n'est acceptée qu'après ce délai depuis le début de la partie. */
@@ -61,6 +63,8 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
 
   const jouee = lireBanque(corps.banque, jeton.date);
   if (!jouee.ok) return jouee;
+  const talent = lireInde(corps.inde, corps.ameliorations, jeton.date);
+  if (!talent.ok) return talent;
 
   const recompense = recompenseNiveau(jeton.niveau, etoiles, record);
   const hasard = await hasardDe(cle, ['niveau', jeton.id]);
@@ -73,10 +77,11 @@ export async function terminerNiveau(contexte: Contexte): Promise<Reponse> {
     partie: jeton.id,
     debut: jeton.date,
     niveau: jeton.niveau,
-    pieces: recompense.pieces * (jouee.banque ? FOIS_BANQUE : 1),
+    pieces: avecTalentPieces(recompense.pieces, talent.inde) * (jouee.banque ? FOIS_BANQUE : 1),
     ouverture: pack.ouverture?.id ?? null,
     etoiles,
     ...(jouee.banque && { banque: true as const }),
+    ...(talent.inde > 0 && { inde: talent.inde }),
   };
   return { ok: true, niveau: { ...niveau, sig: await signer(cle, NIVEAU.type, niveau) }, ...pack };
 }
@@ -114,7 +119,7 @@ export function controlerNiveaux(
     const attendu = recompenseNiveau(n.niveau, etoiles, record);
     const avant = recompenseNiveau(n.niveau, etoiles, record, TARIF_AVANT);
     const sansEtoiles = record === 0 ? piecesNiveau(n.niveau, 1, TARIF_AVANT) : 0;
-    const juste = [attendu, avant].some((r) => n.pieces === r.pieces * (n.banque ? FOIS_BANQUE : 1)) || (!n.banque && n.pieces === sansEtoiles);
+    const juste = [attendu, avant].some((r) => n.pieces === avecTalentPieces(r.pieces, n.inde) * (n.banque ? FOIS_BANQUE : 1)) || (!n.banque && n.pieces === sansEtoiles);
     if (!juste) return incoherent('Récompense de niveau incorrecte.');
     if (record > 0) {
       if (n.ouverture !== null) return incoherent('Un niveau est récompensé deux fois.');

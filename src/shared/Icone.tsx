@@ -349,6 +349,41 @@ const DESSINS: Record<NomIcone, ReactNode> = {
       <path d="M51 5l-4 9" stroke="#79aed1" strokeWidth="2.6" strokeLinecap="round" />
     </>
   ),
+  ville: (
+    <>
+      <g {...trait}>
+        <path d="M5 58V34h13v24z" fill="#79aed1" />
+        <path d="M46 58V30h13v28z" fill="#c8452f" />
+        <path d="M34 58V24h14v34z" fill="#fbf6e6" />
+        <path d="M16 58V26l10-14 10 14v32z" fill="#3f8f73" />
+        <path d="M22 58V46h8v12z" fill="#fbf6e6" />
+        <path d="M3 58h58" />
+      </g>
+      <path d="M21 32h3M28 32h3M21 39h3M28 39h3M40 31h3M40 38h3M40 45h3M51 37h3M51 44h3M10 41h3M10 48h3" stroke={ENCRE} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M50 4l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#e8b23a" stroke={ENCRE} strokeWidth="2" strokeLinejoin="round" />
+    </>
+  ),
+  plan: (
+    <>
+      <path d="M4 20l18-6 20 6 18-6v40l-18 6-20-6-18 6z" fill="#fbf6e6" {...trait} />
+      <path d="M22 14l20 6v40l-20-6z" fill="#d5e4c4" stroke={ENCRE} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M5.500 45q10-9 16.500-4t20 8 16.500-6" fill="none" stroke="#3f7fae" strokeWidth="4" />
+      <path d="M9 30h8M10 36h5M47 28h8M48 34h6" stroke="#b9a883" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M33 44Q19 29 19 18a14 14 0 0 1 28 0Q47 29 33 44z" fill="#d6492f" {...trait} />
+      <circle cx="33" cy="18" r="5.5" fill="#fbf6e6" stroke={ENCRE} strokeWidth="2.2" />
+    </>
+  ),
+  pinceau: (
+    <>
+      <path d="M30 14C14 14 4 25 4 38s10 21 23 21c6 0 7-4 5-8s1-8 7-8h7c7 0 10-5 10-10 0-11-11-19-26-19z" fill="#e3b980" {...trait} />
+      <circle cx="16" cy="33" r="4.5" fill="#d6492f" />
+      <circle cx="26" cy="24" r="4.5" fill="#f2b72f" />
+      <circle cx="39" cy="25" r="4.5" fill="#3f8f73" />
+      <circle cx="17" cy="46" r="4.5" fill="#3f7fae" />
+      <path d="M57 4L35 33l5 4L61 8z" fill="#8a5a35" {...trait} strokeWidth="2.4" />
+      <path d="M35 33q-7 1-8 12 9 0 13-8z" fill="#b157c4" {...trait} strokeWidth="2.4" />
+    </>
+  ),
 };
 
 /** Icône décorative (le texte à côté dit toujours la même chose), à la taille du texte par défaut. */

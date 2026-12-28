@@ -19,7 +19,7 @@ export const PAGES: readonly PageReferencee[] = [
     chemin: '/',
     titre: 'Collect The Country : jeu de cartes gratuit des pays du monde',
     description:
-      'Ouvrez des packs gratuits, collectionnez les cartes des 197 pays du monde, remplissez votre album et affrontez le bot. Sans compte ni téléchargement.',
+      'Ouvrez des packs gratuits, collectionnez les cartes des 197 pays du monde et de leurs capitales, remplissez votre album et affrontez le bot. Sans compte ni téléchargement.',
   },
   {
     chemin: '/album',
@@ -31,7 +31,7 @@ export const PAGES: readonly PageReferencee[] = [
     chemin: '/jouer',
     titre: 'Jouer : combats de cartes contre le bot',
     description:
-      'Composez un deck de 5 pays, placez attaquants et défenseurs, utilisez vos objets et battez le bot. Une campagne de 50 niveaux vous attend.',
+      'Composez votre deck, placez attaquants et défenseurs, utilisez vos objets et battez le bot. Une campagne de 50 niveaux vous attend.',
   },
   {
     chemin: '/marche',
@@ -65,6 +65,7 @@ export const PAGES: readonly PageReferencee[] = [
     titre: 'Mises à jour : toutes les nouveautés, version par version',
     description: 'Ce qui a changé dans Collect The Country depuis la version 1.0.0 : nouveautés, améliorations, équilibrage, corrections et retraits.',
   },
+  { chemin: '/trophees', titre: 'Route des trophées', description: 'Vos trophées et les récompenses à chaque palier, de 10 à 5 000.', privee: true },
   { chemin: '/cartes', titre: 'Mes cartes', description: 'Vos cartes de pays, à trier, agrandir ou recycler.', privee: true },
   { chemin: '/profil', titre: 'Profil', description: 'Votre profil de joueur, vos réglages et la sauvegarde de votre collection.', privee: true },
 ];

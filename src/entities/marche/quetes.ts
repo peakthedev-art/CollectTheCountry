@@ -14,7 +14,7 @@ import type { Rarete } from '../pays/rarete.js';
 import type { Continent } from '../pays/types.js';
 import type { Historique, Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
-import { articleParId, SURVIVANTES_MAX, survivantesDe } from './catalogue.js';
+import { articleParId, survivantesDe, victoireParfaite } from './catalogue.js';
 import { jourDe } from './recompenses.js';
 import { TROPHEES_PAR_CARTE_EN_VIE } from './trophees.js';
 
@@ -30,14 +30,14 @@ export type MesuresQuetes = {
   recyclages: number;
   /** Pièces gagnées en recyclant. */
   recyclees: number;
-  /** Cartes de pays obtenues, de cette rareté ou mieux. */
+  /** Pays et capitales obtenus, de cette rareté ou mieux. */
   rares: number;
   epics: number;
   legendaires: number;
   objets: number;
-  /** Continents différents parmi les pays obtenus. */
+  /** Continents différents parmi les pays et capitales obtenus. */
   continents: number;
-  /** Pays obtenus de ce continent. */
+  /** Pays et capitales obtenus de ce continent. */
   afrique: number;
   ameriqueNord: number;
   ameriqueSud: number;
@@ -45,7 +45,7 @@ export type MesuresQuetes = {
   europe: number;
   oceanie: number;
   mythiques: number;
-  /** Pays différents obtenus, et plus grand nombre d'exemplaires d'un même pays. */
+  /** Pays et capitales différents obtenus, et plus grand nombre d'exemplaires d'une même carte. */
   differents: number;
   identiques: number;
   /** Packs ouverts d'au moins 5 cartes. */
@@ -91,20 +91,20 @@ const MESURES: Record<keyof MesuresQuetes, { icone: NomIcone; objectif: (seuil: 
   depense: { icone: 'sac', objectif: (s) => `Dépenser ${n(s)} pièces au Marché` },
   recyclages: { icone: 'cartes', objectif: (s) => `Recycler ${n(s)} doublons` },
   recyclees: { icone: 'banque', objectif: (s) => `Gagner ${n(s)} pièces en recyclant des doublons` },
-  rares: { icone: 'eclat', objectif: (s) => `Obtenir ${n(s)} pays Rares ou mieux` },
-  epics: { icone: 'eclat', objectif: (s) => `Obtenir ${n(s)} pays Epic ou mieux` },
-  legendaires: { icone: 'couronne', objectif: (s) => `Obtenir ${n(s)} pays Légendaires ou mieux` },
+  rares: { icone: 'eclat', objectif: (s) => `Obtenir ${n(s)} pays ou capitales Rares ou mieux` },
+  epics: { icone: 'eclat', objectif: (s) => `Obtenir ${n(s)} pays ou capitales Epic ou mieux` },
+  legendaires: { icone: 'couronne', objectif: (s) => `Obtenir ${n(s)} pays ou capitales Légendaires ou mieux` },
   objets: { icone: 'cible', objectif: (s) => `Trouver ${n(s)} cartes objets dans des packs` },
-  continents: { icone: 'monde', objectif: (s) => `Obtenir au moins un pays de chacun des ${n(s)} continents` },
-  afrique: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Afrique` },
-  ameriqueNord: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Amérique du Nord et centrale` },
-  ameriqueSud: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Amérique du Sud` },
-  asie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Asie` },
-  europe: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Europe` },
-  oceanie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays d’Océanie` },
-  mythiques: { icone: 'couronne', objectif: (s) => (s === 1 ? 'Obtenir un pays Mythique ou Ultime' : `Obtenir ${n(s)} pays Mythiques ou Ultimes`) },
-  differents: { icone: 'livre', objectif: (s) => `Obtenir ${n(s)} pays différents` },
-  identiques: { icone: 'cartes', objectif: (s) => `Obtenir ${n(s)} fois le même pays` },
+  continents: { icone: 'monde', objectif: (s) => `Obtenir au moins un pays ou une capitale de chacun des ${n(s)} continents` },
+  afrique: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Afrique` },
+  ameriqueNord: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Amérique du Nord et centrale` },
+  ameriqueSud: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Amérique du Sud` },
+  asie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Asie` },
+  europe: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Europe` },
+  oceanie: { icone: 'monde', objectif: (s) => `Obtenir ${n(s)} pays ou capitales d’Océanie` },
+  mythiques: { icone: 'couronne', objectif: (s) => (s === 1 ? 'Obtenir un pays ou une capitale Mythique ou Ultime' : `Obtenir ${n(s)} pays ou capitales Mythiques ou Ultimes`) },
+  differents: { icone: 'livre', objectif: (s) => `Obtenir ${n(s)} pays ou capitales différents` },
+  identiques: { icone: 'cartes', objectif: (s) => `Obtenir ${n(s)} fois le même pays ou la même capitale` },
   grandsPacks: { icone: 'cadeau', objectif: (s) => `Ouvrir ${n(s)} packs d’au moins ${GRAND_PACK} cartes` },
   packsRarete: { icone: 'sac', objectif: (s) => `Acheter ${n(s)} packs de rareté au Marché` },
   recyclesRares: { icone: 'cartes', objectif: (s) => `Recycler ${n(s)} doublons Rares ou mieux` },
@@ -115,7 +115,7 @@ const MESURES: Record<keyof MesuresQuetes, { icone: NomIcone; objectif: (seuil: 
   enVie: { icone: 'medaille', objectif: (s) => `Gagner un combat contre le bot avec au moins ${n(s)} cartes en vie` },
   parfaits: {
     icone: 'medaille',
-    objectif: (s) => (s === 1 ? 'Gagner un combat contre le bot avec vos 5 cartes en vie' : `Gagner ${n(s)} combats contre le bot avec vos 5 cartes en vie`),
+    objectif: (s) => (s === 1 ? 'Gagner un combat contre le bot avec toutes vos cartes en vie' : `Gagner ${n(s)} combats contre le bot avec toutes vos cartes en vie`),
   },
   serie: { icone: 'eclair', objectif: (s) => `Gagner ${n(s)} combats de suite contre le bot, sans défaite` },
 };
@@ -242,7 +242,7 @@ export function mesurerQuetes(
 
   return {
     packs: packs.length,
-    achats: achats.filter((a) => articleParId(a.article)?.type === 'pack').length,
+    achats: achats.filter((a) => a.ouverture !== null).length,
     depense: achats.reduce((s, a) => s + a.prix, 0),
     recyclages: recyclages.length,
     recyclees: recyclages.reduce((s, r) => s + r.pieces, 0),
@@ -268,10 +268,10 @@ export function mesurerQuetes(
     recyclesRares: recyclages.filter((r) => (infosDe(r.pays)?.rarete ?? 'commun') !== 'commun').length,
     survivantes: enVie.reduce((s, e) => s + e, 0),
     victoires: victoires.length,
-    battues: victoires.reduce((s, v, i) => s + Math.max(0, (v.trophees ?? 0) - enVie[i]! * TROPHEES_PAR_CARTE_EN_VIE), 0),
+    battues: victoires.reduce((s, v, i) => s + Math.max(0, (v.trophees ?? 0) - (v.londres ?? 0) - enVie[i]! * TROPHEES_PAR_CARTE_EN_VIE), 0),
     trophees: victoires.reduce((s, v) => s + (v.trophees ?? 0), 0),
     enVie: Math.max(0, ...enVie),
-    parfaits: enVie.filter((e) => e === SURVIVANTES_MAX).length,
+    parfaits: victoires.filter(victoireParfaite).length,
     serie,
   };
 }

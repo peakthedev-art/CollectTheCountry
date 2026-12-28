@@ -1,4 +1,4 @@
-import { OBJETS_PAR_PARTIE, type CarteSpeciale } from './objets';
+import { placesDe, type CarteSpeciale } from './objets';
 import { SymboleObjet } from './SymboleObjet';
 import { PUZZLES } from './puzzles';
 import styles from './CarteSpeciale.module.css';
@@ -29,7 +29,7 @@ export function CarteSpecialeVue({ carte, badge, className, onSelection }: Props
         <p className={styles.effet}>{carte.description}</p>
         <p className={styles.pied}>
           <span>
-            {carte.cout} ⚡ · {OBJETS_PAR_PARTIE} places
+            {carte.cout} ⚡ · {placesDe(carte.id)} places
           </span>
           <span>{carte.id}</span>
         </p>

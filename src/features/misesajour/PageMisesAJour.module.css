@@ -160,24 +160,83 @@
   }
 }
 
-/* Écran étroit : le numéro seul dans le menu, et le type au-dessus de son texte. */
+/* Téléphone : les versions en bandeau à faire glisser, le détail dessous en pleine largeur ; la page défile normalement. */
 @media (max-width: 700px) {
-  .journal {
-    gap: 0.6rem;
+  .page {
+    height: auto;
+    min-height: 0;
   }
 
-  .menu small {
+  .journal {
+    display: block;
+  }
+
+  /* Le bandeau va d'un bord à l'autre de l'écran. */
+  .menu {
+    max-height: none;
+    margin: 0 -1rem 1rem;
+    overflow: auto hidden;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    scrollbar-width: none;
+  }
+
+  .menu::-webkit-scrollbar {
     display: none;
   }
 
+  .menu ul {
+    display: flex;
+    gap: 0.5rem;
+    width: max-content;
+    padding: 0.2rem 1rem;
+  }
+
   .menu button {
-    padding: 0.45rem 0.5rem;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--bordure);
+    background: var(--fond-eleve);
+    white-space: nowrap;
+  }
+
+  .menu button[aria-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* Le numéro seul, sauf « À venir ». */
+  .menu button:not([data-a-venir]) small {
+    display: none;
+  }
+
+  .detail {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .numero {
+    display: block;
+    margin: 0 0 0.15rem;
+    font-size: 1rem;
+  }
+
+  .liste {
+    gap: 0;
   }
 
   .liste li {
     grid-template-columns: 1fr;
-    gap: 0.25rem;
+    gap: 0.4rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--bordure);
+  }
+
+  .liste li:last-child {
+    padding-bottom: 0;
   }
 
   .type {

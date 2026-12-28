@@ -111,7 +111,7 @@ export function BoutonPieces() {
       {revelee && (
         <RevelationSpeciale
           carte={CARTE}
-          texte={`Vous avez fait craquer la banque ! ${CARTE.description} Emportez-la en combat à la place de vos 2 objets.`}
+          texte={`Vous avez fait craquer la banque ! ${CARTE.description} Emportez-la en combat à la place de 2 objets.`}
           onFermer={() => setRevelee(false)}
         />
       )}

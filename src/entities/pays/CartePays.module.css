@@ -286,7 +286,29 @@
   text-shadow: none;
 }
 
+/* Étiquette « Pays » ou « Capitale », en face du badge. */
+.genre {
+  position: absolute;
+  top: 2cqw;
+  left: 2cqw;
+  z-index: 1;
+  padding: 1.4cqw 2.6cqw;
+  border: 0.4cqw solid rgba(255, 255, 255, 0.55);
+  border-radius: 1.6cqw;
+  background: #1f4260;
+  color: #ffffff;
+  font-size: 5cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+.carte[data-capitale] .genre {
+  background: #1f5a48;
+}
+
 .drapeau {
+  position: relative;
   aspect-ratio: 4 / 3;
   border-radius: 1.7cqw;
   overflow: hidden;
@@ -312,6 +334,31 @@
 
 .carte[data-rarete='mythique'] .drapeau {
   box-shadow: 0 0 0 0.8cqw rgba(255, 255, 255, 0.8), 0 0 6cqw rgba(59, 111, 148, 0.8);
+}
+
+.etoiles {
+  position: absolute;
+  bottom: 2cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 11cqw;
+  padding: 1.2cqw 2.4cqw;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  transform: translateX(-50%);
+}
+
+/* Capitale : la ville devant le drapeau, et un fond vert d'eau (sauf sur les raretés au fond sombre). */
+.ville {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.carte[data-capitale]:not([data-rarete='ultime'], [data-rarete='mythique']) {
+  --fond-carte: color-mix(in srgb, #2f8a6b 16%, var(--fond-eleve));
 }
 
 .drapeau img {
@@ -340,7 +387,7 @@
   text-shadow: 0 0 3cqw rgba(240, 207, 142, 0.9);
 }
 
-.capitale {
+.origine {
   margin: 0;
   font-size: 6cqw;
   color: var(--texte-doux);
@@ -666,6 +713,216 @@
 .carte[data-skin='cartes-neon'][data-rarete] .reflet {
   opacity: 0;
   animation: none;
+}
+
+/* Estampe : papier de riz, soleil rouge et vagues à l'encre indigo. */
+.carte[data-skin='cartes-estampe'][data-rarete] {
+  --accent-carte: color-mix(in srgb, var(--teinte) 45%, #14233f);
+  --jauge: color-mix(in srgb, var(--teinte) 75%, #14233f);
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete='ultime'] {
+  --teinte: #1a1512;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .cadre {
+  inset: 0;
+  animation: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7cqw, rgba(255, 255, 255, 0.28) 7cqw 7.7cqw),
+    linear-gradient(145deg, color-mix(in srgb, var(--teinte) 80%, #ffffff), color-mix(in srgb, var(--teinte) 70%, #14233f) 55%, var(--teinte));
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .interieur {
+  --texte-doux: #4c5a72;
+  --fond-creux: rgba(20, 35, 63, 0.18);
+  --accent-fort: #a32d1f;
+  color: #14233f;
+  background: linear-gradient(180deg, #f8efdb, #efe3c8 55%, #cfdcdc);
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .decor {
+  background:
+    linear-gradient(180deg, #f3e8d0 58%, transparent 82%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%231d3f73' stroke-width='1.3'%3E%3Ccircle cx='20' cy='20' r='19'/%3E%3Ccircle cx='20' cy='20' r='13.5'/%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3Ccircle cx='0' cy='10' r='19'/%3E%3Ccircle cx='0' cy='10' r='13.5'/%3E%3Ccircle cx='0' cy='10' r='8'/%3E%3Ccircle cx='0' cy='10' r='3'/%3E%3Ccircle cx='40' cy='10' r='19'/%3E%3Ccircle cx='40' cy='10' r='13.5'/%3E%3Ccircle cx='40' cy='10' r='8'/%3E%3Ccircle cx='40' cy='10' r='3'/%3E%3C/g%3E%3C/svg%3E") 50% 100% / 25cqw 12.5cqw,
+    #f3e8d0;
+  opacity: 0.55;
+}
+
+/* Le soleil, derrière le nom. */
+.carte[data-skin='cartes-estampe'][data-rarete] .decor::after {
+  content: '';
+  position: absolute;
+  top: 56%;
+  right: 3cqw;
+  width: 27cqw;
+  height: 27cqw;
+  border-radius: 50%;
+  background: #cf4431;
+  opacity: 0.6;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .ornements {
+  border: 0.6cqw solid #14233f;
+  background: none;
+  box-shadow: none;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .drapeau {
+  box-shadow: 0 0 0 0.9cqw #14233f;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .nom {
+  color: #14233f;
+  text-shadow: none;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .numero {
+  color: #a32d1f;
+}
+
+.carte[data-skin='cartes-estampe'][data-rarete] .reflet {
+  opacity: 0;
+  animation: none;
+}
+
+/* Mécanique : laiton riveté et rouages, sur un fond de cuir sombre. */
+.carte[data-skin='cartes-mecanique'][data-rarete] {
+  --accent-carte: color-mix(in srgb, var(--teinte) 55%, #ffe9c2);
+  --jauge: color-mix(in srgb, var(--teinte) 72%, #ffe9c2);
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .cadre {
+  inset: 0;
+  animation: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 0.5cqw, transparent 0.5cqw 1.5cqw),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--teinte) 55%, #ffe3a6),
+      color-mix(in srgb, var(--teinte) 55%, #6b4315) 35%,
+      color-mix(in srgb, var(--teinte) 50%, #ffdf9b) 52%,
+      color-mix(in srgb, var(--teinte) 50%, #4d2e0d) 78%,
+      color-mix(in srgb, var(--teinte) 55%, #c98f3f)
+    );
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .interieur {
+  --texte-doux: #d2bd9a;
+  --fond-creux: rgba(0, 0, 0, 0.5);
+  --accent-fort: #f3c878;
+  color: #fbf0d9;
+  background: radial-gradient(circle at 50% 25%, #4a3422, #2a1c12 75%);
+  box-shadow: inset 0 0 5cqw rgba(0, 0, 0, 0.75);
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .decor {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cg fill='none' stroke='%23d9a75a'%3E%3Cg transform='translate(80 98)'%3E%3Ccircle r='24' stroke-width='3.4'/%3E%3Ccircle r='27.06' stroke-width='3.74' stroke-dasharray='7.728'/%3E%3Ccircle r='6.7' stroke-width='2.72'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(0)'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(60)'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(120)'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(180)'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(240)'/%3E%3Cpath d='M0 -6.7V-24' stroke-width='2.72' transform='rotate(300)'/%3E%3C/g%3E%3Cg transform='translate(37 116)'%3E%3Ccircle r='15' stroke-width='2.8'/%3E%3Ccircle r='17.52' stroke-width='3.08' stroke-dasharray='6.880'/%3E%3Ccircle r='4.2' stroke-width='2.2399999999999998'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(0)'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(60)'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(120)'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(180)'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(240)'/%3E%3Cpath d='M0 -4.2V-15' stroke-width='2.2399999999999998' transform='rotate(300)'/%3E%3C/g%3E%3Cg transform='translate(12 76)'%3E%3Ccircle r='20' stroke-width='3'/%3E%3Ccircle r='22.7' stroke-width='3.3000000000000003' stroke-dasharray='7.924'/%3E%3Ccircle r='5.6' stroke-width='2.4000000000000004'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(0)'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(60)'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(120)'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(180)'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(240)'/%3E%3Cpath d='M0 -5.6V-20' stroke-width='2.4000000000000004' transform='rotate(300)'/%3E%3C/g%3E%3Cg transform='translate(70 54)'%3E%3Ccircle r='11' stroke-width='2.4'/%3E%3Ccircle r='13.16' stroke-width='2.64' stroke-dasharray='5.168'/%3E%3Ccircle r='3.1' stroke-width='1.92'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(0)'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(60)'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(120)'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(180)'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(240)'/%3E%3Cpath d='M0 -3.1V-11' stroke-width='1.92' transform='rotate(300)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  opacity: 0.24;
+}
+
+/* Quatre rivets dans les coins. */
+.carte[data-skin='cartes-mecanique'][data-rarete] .ornements {
+  inset: 1.2cqw;
+  border: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(circle at 40% 35%, #fff0c9 0 12%, #c98f3f 40% 58%, #3b230b 62%, transparent 68%) 0 100% / 4.4cqw 4.4cqw no-repeat,
+    radial-gradient(circle at 40% 35%, #fff0c9 0 12%, #c98f3f 40% 58%, #3b230b 62%, transparent 68%) 100% 100% / 4.4cqw 4.4cqw no-repeat;
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .drapeau {
+  box-shadow: 0 0 0 0.9cqw #c98f3f, 0 0 0 1.5cqw #3b230b;
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .nom {
+  color: #fbf0d9;
+  text-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.6);
+}
+
+.carte[data-skin='cartes-mecanique'][data-rarete] .numero {
+  color: #f3c878;
+}
+
+/* Givre : glace claire, cristaux de neige et éclat froid. */
+.carte[data-skin='cartes-givre'][data-rarete] {
+  --accent-carte: color-mix(in srgb, var(--teinte) 50%, #0c2c42);
+  --jauge: color-mix(in srgb, var(--teinte) 80%, #0c2c42);
+}
+
+.carte[data-skin='cartes-givre'][data-rarete='ultime'] {
+  --teinte: #22303c;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .cadre {
+  inset: 0;
+  animation: none;
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    color-mix(in srgb, var(--teinte) 70%, #dff3fc) 22%,
+    #f4fcff 40%,
+    var(--teinte) 62%,
+    #e6f7ff 80%,
+    color-mix(in srgb, var(--teinte) 80%, #dff3fc)
+  );
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .interieur {
+  --texte-doux: #33586e;
+  --fond-creux: rgba(12, 44, 66, 0.18);
+  --accent-fort: #0f5478;
+  color: #0c2c42;
+  background: linear-gradient(165deg, #f3fbff, #c5e4f1 60%, #98c8de);
+  box-shadow: inset 0 0 7cqw #ffffff;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .decor {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'%3E%3Cg transform='translate(88 98) scale(0.72)'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(10 128) scale(0.62)'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(30 84) scale(0.34)'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(62 130) scale(0.28)'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-46M0-14L-10-24M0-14L10-24M0-26L-9-35M0-26L9-35M0-37L-6-43M0-37L6-43'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  opacity: 0.7;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .ornements {
+  border: 0.6cqw solid rgba(255, 255, 255, 0.95);
+  background: none;
+  box-shadow: 0 0 2.5cqw rgba(74, 160, 200, 0.6);
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .drapeau {
+  box-shadow: 0 0 0 0.9cqw #ffffff, 0 0 4cqw rgba(30, 110, 155, 0.65);
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .nom {
+  color: #0c2c42;
+  text-shadow: none;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .numero {
+  color: #0f5478;
+}
+
+.carte[data-skin='cartes-givre'][data-rarete] .reflet {
+  inset: 0;
+  opacity: 1;
+  mix-blend-mode: normal;
+  animation: none;
+  transform: none;
+  background: linear-gradient(118deg, transparent 16%, rgba(255, 255, 255, 0.34) 24% 31%, transparent 37% 60%, rgba(255, 255, 255, 0.24) 66% 69%, transparent 75%);
+}
+
+/* ---------- Carte à étoiles : cadre doré par-dessus tout habillage, skin compris ---------- */
+.dorure {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 3.4cqw;
+  border-radius: 5cqw;
+  background: linear-gradient(145deg, #fff6c9, #e0a92e 22%, #8f6310 42%, #ffe58a 56%, #b98420 76%, #f8d873);
+  /* Évidé au centre : seul le tour (le padding) est peint. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 /* ---------- Carte cliquable ---------- */

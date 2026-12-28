@@ -1,10 +1,10 @@
 /**
  * Cartes objets, partagées entre le site et api/ (imports avec extension .js).
- * Elles se trouvent dans les packs qui peuvent muter (6 % par carte, pack muté ou non), se rangent à la dernière page de
+ * Elles se trouvent dans les packs qui peuvent muter (6 % par carte, pack muté ou non), se rangent aux dernières pages de
  * l'album et servent une fois chacune par combat (effets : features/jeu/moteur). Utilisé, un objet reste
  * mort dans la défausse jusqu'à la fin du combat ; le joueur garde toujours sa carte dans sa collection.
  */
-export type IdObjet = 'O1' | 'O2' | 'O3' | 'O4' | 'O5' | 'O6' | 'O7' | 'O8' | 'O9';
+export type IdObjet = 'O1' | 'O2' | 'O3' | 'O4' | 'O5' | 'O6' | 'O7' | 'O8' | 'O9' | 'O10' | 'O11' | 'O12' | 'O13' | 'O14' | 'O15' | 'O16' | 'O17' | 'O18';
 
 export type CarteObjet = {
   type: 'objet';
@@ -22,8 +22,10 @@ export const PRIX_CARTE_OBJET = 200;
 /** Coût en éclairs pour utiliser un objet, quel qu'il soit. */
 export const COUT_OBJET = 2;
 
-/** Objets emportés en combat, au plus. */
+/** Places d'objets en combat ; une de plus contre le bot dès que le record de trophées atteint TROPHEES_TROISIEME_OBJET. */
 export const OBJETS_PAR_PARTIE = 2;
+export const TROPHEES_TROISIEME_OBJET = 3000;
+export const placesObjets = (record: number): number => OBJETS_PAR_PARTIE + (record >= TROPHEES_TROISIEME_OBJET ? 1 : 0);
 
 /**
  * Étoiles d'un objet, de 0 à 5 : plus il en a, plus il est fort. Elles s'achètent sur la page de l'objet
@@ -31,8 +33,8 @@ export const OBJETS_PAR_PARTIE = 2;
  */
 export const ETOILES_OBJET_MAX = 5;
 
-/** Étoiles de chaque objet amélioré (absent : 0). */
-export type EtoilesObjets = Partial<Record<IdObjet, number>>;
+/** Étoiles de chaque carte améliorée, objet ou Ultime (absente : 0). */
+export type EtoilesObjets = Partial<Record<string, number>>;
 
 /** Coût pour passer à 1, 2… 5 étoiles : la carte elle-même reste, `doublons` sont sacrifiés. */
 export const AMELIORATIONS: readonly { pieces: number; doublons: number }[] = [
@@ -43,7 +45,21 @@ export const AMELIORATIONS: readonly { pieces: number; doublons: number }[] = [
   { pieces: 7500, doublons: 10 },
 ];
 
-/** Force de chaque objet à 0, 1… 5 étoiles, reprise par le moteur et par les descriptions (points, ou % pour O6, O7 et O9). */
+/** Force tirée au hasard entre ces deux nombres. */
+export type Fourchette = readonly [min: number, max: number];
+
+/** Tours pendant lesquels Inoffensif et Bloqueur agissent, à 0, 1… 5 étoiles (à 0 étoile : une chance sur deux de rater). */
+export const DUREES_ENTRAVE: readonly Fourchette[] = [[0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3]];
+
+/** Usines : ce qu'elles donnent à chaque tour (éclairs pour O12, défense pour O13), et pendant combien de tours. */
+export const USINES: Record<'O12' | 'O13', readonly { force: number; tours: number }[]> = {
+  O12: [[1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4]].map(([force, tours]) => ({ force: force!, tours: tours! })),
+  O13: [[10, 1], [10, 2], [10, 3], [20, 2], [20, 3], [20, 4]].map(([force, tours]) => ({ force: force!, tours: tours! })),
+};
+/** Défense d'une usine posée, quelles que soient ses étoiles. */
+export const DEFENSE_USINE = 50;
+
+/** Force de chaque objet à 0, 1… 5 étoiles, reprise par le moteur et par les descriptions (points, ou % pour O6, O7, O9 et O14 à O17). O10 à O13 ont leurs propres tables, au-dessus. */
 const PUISSANCES: Record<IdObjet, readonly [number, number, number, number, number, number]> = {
   O1: [20, 40, 60, 80, 100, 120],
   O2: [20, 40, 60, 80, 100, 120],
@@ -54,9 +70,26 @@ const PUISSANCES: Record<IdObjet, readonly [number, number, number, number, numb
   O7: [50, 60, 70, 80, 90, 100],
   O8: [0, 5, 10, 15, 20, 30],
   O9: [20, 35, 50, 65, 80, 100],
+  O10: [0, 1, 2, 3, 4, 5],
+  O11: [0, 1, 2, 3, 4, 5],
+  O12: [0, 1, 2, 3, 4, 5],
+  O13: [0, 1, 2, 3, 4, 5],
+  O14: [5, 10, 15, 20, 25, 30],
+  O15: [5, 10, 15, 20, 25, 30],
+  O16: [15, 30, 45, 60, 80, 100],
+  O17: [15, 30, 50, 70, 85, 100],
+  O18: [5, 10, 15, 20, 25, 30],
 };
 
 export const puissance = (id: IdObjet, etoiles = 0): number => PUISSANCES[id][Math.min(ETOILES_OBJET_MAX, Math.max(0, etoiles))]!;
+
+/** « pendant son prochain tour », « pendant 2 ou 3 tours »… (à 0 étoile, une chance sur deux). */
+function dureeEntrave(etoiles: number): string {
+  const [min, max] = DUREES_ENTRAVE[etoiles]!;
+  const tours = max === 1 ? 'pendant son prochain tour' : `pendant ses ${min === max ? max : `${min} ou ${max}`} prochains tours`;
+  return min === 0 ? `${tours}, une fois sur deux` : tours;
+}
+const dureeUsine = (tours: number): string => (tours === 1 ? 'au prochain tour' : `à chacun de vos ${tours} prochains tours`);
 
 const DESCRIPTIONS: Record<IdObjet, (force: number) => string> = {
   O1: (n) => `Ajoute ${n} de défense à une de vos cartes posées.`,
@@ -64,11 +97,21 @@ const DESCRIPTIONS: Record<IdObjet, (force: number) => string> = {
   O3: (n) => `Inflige ${n} de dégâts à une carte adverse au choix, en défense ou en attaque.`,
   O4: (n) => `Inflige ${n} de dégâts à toutes les cartes adverses du plateau.`,
   O5: (n) => `Déplace jusqu’à ${n} dégâts d’une de vos cartes vers une autre de vos cartes.`,
-  O6: (n) => `Échange votre main avec votre défausse. Les cartes reprises ont ${n} % de leur défense.`,
+  O6: (n) => `Échange votre main avec votre défausse. Les cartes reprises ont ${n} % de leur défense. Il faut au moins une carte en main.`,
   O7: (n) => `Échange une de vos cartes du plateau avec une carte adverse, qui arrive avec ${n} % de la défense qu’il lui reste, sans ses bonus.`,
   O8: (n) =>
     `Inverse les défenseurs et les attaquants adverses${n > 0 ? ` et leur inflige ${n} de dégâts` : ''}. Inefficace s’il y a plus de 2 attaquants.`,
   O9: (n) => `Prend une carte de votre défausse et la pose sur le plateau avec ${n} % de sa défense.`,
+  O10: (n) => `Une carte adverse au choix ne peut pas attaquer ${dureeEntrave(n)}.`,
+  O11: (n) => `Une carte adverse au choix ne peut ni changer de place ni être soignée ${dureeEntrave(n)}.`,
+  O12: (n) => `Usine posée en attaque (${DEFENSE_USINE} de défense) : +${USINES.O12[n]!.force} ⚡ ${dureeUsine(USINES.O12[n]!.tours)}.`,
+  O13: (n) =>
+    `Usine posée en attaque (${DEFENSE_USINE} de défense) : +${USINES.O13[n]!.force} de défense à vos cartes posées ${dureeUsine(USINES.O13[n]!.tours)}.`,
+  O14: (n) => `Soigne toutes vos cartes du plateau de ${n} % de leur défense.`,
+  O15: (n) => `Soigne toutes les cartes abîmées de votre main de ${n} % de leur défense.`,
+  O16: (n) => `Une de vos cartes posées revient en main, sans ses bonus, et récupère ${n} % de sa défense.`,
+  O17: (n) => `Piège en secret une de vos cartes : la prochaine attaque ne la blesse pas et renvoie ${n} % des dégâts.`,
+  O18: (n) => `Une carte adverse au choix perd ${n} de défense au début de chacun de ses tours.`,
 };
 
 export const CARTES_OBJET: readonly CarteObjet[] = [
@@ -81,11 +124,20 @@ export const CARTES_OBJET: readonly CarteObjet[] = [
   { type: 'objet', id: 'O7', nom: 'Libre échange' },
   { type: 'objet', id: 'O8', nom: 'Gaz hallucinogène' },
   { type: 'objet', id: 'O9', nom: 'Troupes médicales' },
+  { type: 'objet', id: 'O10', nom: 'Inoffensif' },
+  { type: 'objet', id: 'O11', nom: 'Bloqueur' },
+  { type: 'objet', id: 'O12', nom: 'Usine' },
+  { type: 'objet', id: 'O13', nom: 'Usine à bouclier' },
+  { type: 'objet', id: 'O14', nom: 'Médecin actif' },
+  { type: 'objet', id: 'O15', nom: 'Médecin passif' },
+  { type: 'objet', id: 'O16', nom: 'Come back' },
+  { type: 'objet', id: 'O17', nom: 'Retour à l’envoyeur' },
+  { type: 'objet', id: 'O18', nom: 'Gaz lacrymogène' },
 ];
 
 /**
- * Cartes spéciales : elles ne se posent pas, elles s'utilisent en combat comme un objet, mais prennent à elles
- * seules les 2 places d'objets. Elles ont leur page dans l'album et ne comptent pas dans sa progression.
+ * Cartes spéciales : elles ne se posent pas, elles s'utilisent en combat comme un objet, mais prennent 2 places
+ * d'objets. Elles ont leur page dans l'album et ne comptent pas dans sa progression.
  * Pour en ajouter une : une ligne ici, son dessin (SymboleObjet) et son effet (features/jeu/moteur).
  */
 export type IdSpeciale = 'S1' | 'S2' | 'S3' | 'S4';
@@ -162,12 +214,18 @@ export const effetDe = (id: IdUtilisable, etoiles = 0): string =>
   estCarteObjet(id) ? DESCRIPTIONS[id](puissance(id, etoiles)) : SPECIALE_PAR_ID.get(id)!.description;
 /** Coût en éclairs pour utiliser un objet ou une carte spéciale. */
 export const coutUtilisation = (id: IdUtilisable): number => SPECIALE_PAR_ID.get(id)?.cout ?? COUT_OBJET;
-/** Places prises parmi celles des objets. */
+/** Places prises parmi celles des objets : 2 pour une carte spéciale. */
 export const placesDe = (id: IdUtilisable): number => (SPECIALE_PAR_ID.has(id) ? OBJETS_PAR_PARTIE : 1);
 
 /** Ajoute `id` à ce qu'on emporte ; s'il manque de la place, les plus anciens laissent la leur. */
-export function emporter(actuels: readonly IdUtilisable[], id: IdUtilisable): IdUtilisable[] {
+export function emporter(actuels: readonly IdUtilisable[], id: IdUtilisable, places: number): IdUtilisable[] {
   const suite = [...actuels.filter((o) => o !== id), id];
-  while (suite.reduce((s, o) => s + placesDe(o), 0) > OBJETS_PAR_PARTIE) suite.shift();
+  while (placesPrises(suite) > places) suite.shift();
   return suite;
 }
+
+export const placesPrises = (ids: readonly IdUtilisable[]): number => ids.reduce((s, o) => s + placesDe(o), 0);
+
+/** Ce qui tient dans `places` : les derniers choisis d'abord (campagne : 2 places, même avec 3 objets choisis). */
+export const limiterObjets = (ids: readonly IdUtilisable[], places: number): IdUtilisable[] =>
+  ids.reduce<IdUtilisable[]>((garde, id) => emporter(garde, id, places), []);

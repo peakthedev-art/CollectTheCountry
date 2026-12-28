@@ -17,13 +17,16 @@
  * acheter      article, packs, historique  achat au Marché : solde vérifié (+ ouverture du pack)
  * recompense   packs, recompenses       récompense du jour (minuit à Paris) : pièces ou pack
  * partie                                jeton signé de début de partie contre le bot
- * victoire     partie, survivantes, battues, victoires, defaites, banque
+ * victoire     partie, survivantes, battues, cartes, victoires, defaites, banque, inde, londres, seoul, ameliorations
  *                                       super pack, pièces et trophées (un résultat par jeton)
+ *                                       `inde` : vrai si l'Inde finit en vie sur le plateau (ses étoiles donnent des pièces) ;
+ *                                       de même `londres` (trophées) et `seoul` (second pack, rendu dans `enPlus`)
+ *                                       `cartes` : taille du deck (6 dès 4 000 trophées atteints ; absente : 5)
  *                                       `banque` : ouverture signée de la carte Banque, si elle a servi (pièces doublées)
  * defaite      partie, perdues, adversesVivantes, victoires, defaites
  *                                       trophées perdus (un résultat par jeton)
  * niveau-debut niveau, niveaux          jeton d'un niveau de campagne (le précédent réussi)
- * niveau       partie, etoiles, niveaux, banque victoire de campagne : récompense ou record d'étoiles
+ * niveau       partie, etoiles, niveaux, banque, inde, ameliorations  victoire de campagne : récompense ou record d'étoiles
  * succes       categorie, palier, curiosites, packs, ouvertures, historique
  *                                       badge de succès : objectif recalculé, pièces ou pack
  * route        seuil, packs, historique palier de la route des trophées : record recalculé, pièces ou pack

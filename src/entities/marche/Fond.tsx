@@ -4,6 +4,8 @@ import { etoile } from '@/shared/etoile';
 import { TERRE_DEROULEE } from '@/shared/terre';
 import { FondMerveilles } from './FondMerveilles';
 import { FondMontgolfieres } from './FondMontgolfieres';
+import { FondRecif } from './FondRecif';
+import { FondSafari } from './FondSafari';
 import { rond, suite, tour } from './fondOutils';
 import styles from './Fond.module.css';
 
@@ -907,4 +909,6 @@ const MOTIFS: Record<string, () => ReactNode> = {
   'fond-globe': Globe,
   'fond-montgolfieres': FondMontgolfieres,
   'fond-merveilles': FondMerveilles,
+  'fond-recif': FondRecif,
+  'fond-safari': FondSafari,
 };

@@ -18,14 +18,14 @@ type Props = {
   continent?: boolean;
   /** Pack évènement : habillage de ce puzzle, dont il contient des pièces. */
   puzzle?: string;
-  /** Pack chanceux ou pack d'objets : son propre habillage, prime sur le skin. */
+  /** Pack d'objets : son propre habillage, prime sur le skin. */
   genre?: GenrePack;
 };
 
 /** Titre des packs évènement. */
 const VOEUX: Record<string, string> = { noel: 'Joyeux Noël', 'nouvel-an': 'Bonne année' };
 
-const TITRES: Record<GenrePack, string> = { chanceux: 'Chanceux', objets: 'Objets' };
+const TITRES: Record<GenrePack, string> = { objets: 'Objets' };
 
 /** Visuel d'un pack scellé. */
 export function Pack({

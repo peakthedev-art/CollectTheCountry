@@ -46,7 +46,9 @@ import {
   coutDePose,
   creerPartie,
   deplacer,
+  talentsVictoire,
   DEFENSEURS_MAX,
+  doitPoser,
   DUREE_TOUR,
   estMortSubite,
   etoilesDans,
@@ -102,6 +104,11 @@ const CONSIGNES_OBJET: Partial<Record<IdUtilisable, string>> = {
   O5: 'quelle carte libérer de ses dégâts ?',
   O7: 'quelle carte donner ?',
   O9: 'quelle carte détruite reprendre ?',
+  O10: 'quelle carte adverse empêcher d’attaquer ?',
+  O11: 'quelle carte adverse bloquer ?',
+  O16: 'quelle carte reprendre en main ?',
+  O17: 'quelle carte piéger ?',
+  O18: 'quelle carte adverse gazer ?',
 };
 
 /** Minuteur d'un tour (remonté à chaque tour via `key`) : à 0, `onFin` passe la main. `pause` : l'aide est ouverte. */
@@ -322,7 +329,8 @@ export function Partie({
         ? intentionActive.action.uid
         : null;
   const cartesObjetBot =
-    intentionActive?.action.type === 'objet'
+    // Le piège du bot (Retour à l'envoyeur) reste secret.
+    intentionActive?.action.type === 'objet' && intentionActive.action.objet !== 'O17'
       ? [intentionActive.action.cibles.carte, intentionActive.action.cibles.autre].filter((c) => c !== undefined)
       : [];
   const intentionCible = intentionActive?.action.type === 'attaquer' ? intentionActive.action.cible : null;
@@ -354,14 +362,14 @@ export function Partie({
       return coup.effets
         .filter((e) => e.detruite && e.camp === camp && e.zone === role)
         .map((e) => {
-          const morte = partie.cotes[camp].cimetiere.find((c) => c.uid === e.uid);
+          const morte = [...partie.cotes[camp].cimetiere, ...partie.cotes[camp].ruines].find((c) => c.uid === e.uid);
           if (!morte) return null;
-          const effet = { id: coup.id, type: 'attaque' as const, valeur: e.valeur };
+          const effet = e.valeur > 0 ? { id: coup.id, type: 'attaque' as const, valeur: e.valeur } : null;
           return <CarteCombat key={`fantome-${coup.id}-${e.uid}`} carte={morte} habillee={camp === 'joueur'} anim="detruite" effet={effet} />;
         });
     }
     if (!coup || coup.type !== 'attaque' || !coup.detruite || coup.camp === camp || coup.zone !== role) return null;
-    const carte = partie.cotes[camp].cimetiere.find((c) => c.uid === coup.cible);
+    const carte = [...partie.cotes[camp].cimetiere, ...partie.cotes[camp].ruines].find((c) => c.uid === coup.cible);
     if (!carte) return null;
     return <CarteCombat key={`fantome-${coup.id}`} carte={carte} habillee={camp === 'joueur'} anim="detruite" effet={{ id: coup.id, type: 'attaque', valeur: coup.valeur }} />;
   }
@@ -370,6 +378,7 @@ export function Partie({
   const obstacleAttaque = (): string | null => {
     if (moi.attaquants.some((c) => peutAttaquer(partie, 'joueur', c.uid))) return null;
     if (!moi.attaquants.some((c) => c.pouvoir > 0)) return 'aucun attaquant';
+    if (!moi.attaquants.some((c) => c.pouvoir > 0 && c.inoffensive === 0)) return 'attaquant bloqué';
     if (moi.eclairs < COUT_ATTAQUE) return `il faut ${COUT_ATTAQUE} ⚡`;
     return 'aucune cible';
   };
@@ -378,12 +387,15 @@ export function Partie({
   /** Coût de l'objet le moins cher (null : plus aucun objet). */
   const coutObjets = moi.objets.length === 0 ? null : Math.min(...moi.objets.map(coutUtilisation));
 
+  /** Plateau vide : poser une carte passe avant tout le reste. */
+  const poseObligatoire = tourJoueur && doitPoser(vrai);
+
   // Ce que chaque bouton d'action permet en ce moment.
   const possible = {
     attaquer: moi.attaquants.some((c) => peutAttaquer(partie, 'joueur', c.uid)),
     poser: moi.main.some((c) => peutPoser(partie, 'joueur', c.uid, 'attaquant')),
     deplacer: surPlateau(moi).some((c) => peutDeplacer(partie, 'joueur', c.uid)),
-    objet: moi.objets.some((o) => moi.eclairs >= coutUtilisation(o)),
+    objet: !poseObligatoire && moi.objets.some((o) => moi.eclairs >= coutUtilisation(o)),
     soigner: surPlateau(moi).some((c) => peutSoigner(partie, 'joueur', c.uid)),
     revivre: moi.cimetiere.some((c) => peutRevivre(partie, 'joueur', c.uid)),
   };
@@ -746,7 +758,11 @@ export function Partie({
 
     return (
       <>
-        <p className={`${styles.consigne} ${styles.long}`}>Que voulez-vous faire ?</p>
+        {poseObligatoire ? (
+          <p className={styles.consigne}>Plateau vide : posez d’abord une carte.</p>
+        ) : (
+          <p className={`${styles.consigne} ${styles.long}`}>Que voulez-vous faire ?</p>
+        )}
         <div className={styles.boutons}>
           <button
             type="button"
@@ -858,6 +874,7 @@ export function Partie({
           Main {bot.main.length} · Détruites {bot.cimetiere.length}
           {bot.objets.length > 0 && ` · Objets ${bot.objets.length}${etoilesDans(bot, bot.objets[0]!) > 0 ? ` (${etoilesDans(bot, bot.objets[0]!)} ★)` : ''}`}
         </span>
+        {surPlateau(bot).some((c) => c.piege) && <span className={styles.gel}>Une carte piégée</span>}
         {bot.gel > 0 && <span className={styles.gel}>Sans ⚡ : {pluriel(bot.gel, 'tour')}</span>}
         {enPlacement && <span className={`${styles.compte} ${styles.long}`}>prépare son placement…</span>}
         <div className={styles.mainBot} aria-label={`${bot.main.length} cartes en main`}>
@@ -867,7 +884,7 @@ export function Partie({
         </div>
       </div>
       <div className={styles.camp}>
-        {rangee(bot.attaquants, 'bot', 'attaquant')}
+        {rangee([...bot.attaquants, ...bot.usines], 'bot', 'attaquant')}
         {rangee(bot.defenseurs, 'bot', 'defenseur')}
       </div>
 
@@ -904,7 +921,7 @@ export function Partie({
       {/* ---------- Joueur ---------- */}
       <div className={styles.camp}>
         {rangee(moi.defenseurs, 'joueur', 'defenseur')}
-        {rangee(moi.attaquants, 'joueur', 'attaquant')}
+        {rangee([...moi.attaquants, ...moi.usines], 'joueur', 'attaquant')}
       </div>
 
       <div className={styles.bandeau} data-camp="joueur" data-actif={tourJoueur}>
@@ -1028,6 +1045,7 @@ export function Partie({
           detruites={partie.cotes.joueur.cimetiere.length}
           campagne={campagne}
           banque={partie.cotes.joueur.banque}
+          inde={talentsVictoire(partie).inde}
           onQuitter={onQuitter}
           onRetenir={setRetenu}
         />
@@ -1040,11 +1058,13 @@ export function Partie({
           gagne={partie.vainqueur === 'joueur'}
           raison={partie.raison}
           jeton={jeton}
+          cartes={deck.length}
           survivantes={survivantes(partie.cotes.joueur)}
           battues={partie.cotes.bot.cimetiere.length}
           perdues={partie.cotes.joueur.cimetiere.length}
           adversesVivantes={survivantes(partie.cotes.bot)}
           banque={partie.cotes.joueur.banque}
+          {...talentsVictoire(partie)}
           onQuitter={onQuitter}
           onRetenir={setRetenu}
         />

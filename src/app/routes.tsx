@@ -12,6 +12,7 @@ const chargeurs = {
   succes: () => import('@/features/succes/PageSucces').then((m) => ({ Component: m.PageSucces })),
   quetes: () => import('@/features/quetes/PageQuetes').then((m) => ({ Component: m.PageQuetes })),
   marche: () => import('@/features/packs/PageMarche').then((m) => ({ Component: m.PageMarche })),
+  trophees: () => import('@/features/packs/PageTrophees').then((m) => ({ Component: m.PageTrophees })),
   profil: () => import('@/features/profil/PageProfil').then((m) => ({ Component: m.PageProfil })),
   misesajour: () => import('@/features/misesajour/PageMisesAJour').then((m) => ({ Component: m.PageMisesAJour })),
   apropos: () => import('@/features/apropos/PageAPropos').then((m) => ({ Component: m.PageAPropos })),
@@ -34,8 +35,8 @@ export const routeur = createBrowserRouter([
       { path: '/album', lazy: chargeurs.album },
       { path: '/jouer', lazy: chargeurs.jeu },
       { path: '/marche', lazy: chargeurs.marche },
-      // Ancienne page de la route des trophées, désormais sur l'accueil.
-      { path: '/trophees', element: <Navigate to="/" replace /> },
+      // Hors du menu : on y entre par la barre de l'accueil.
+      { path: '/trophees', lazy: chargeurs.trophees },
       { path: '/quetes', lazy: chargeurs.quetes },
       { path: '/succes', lazy: chargeurs.succes },
       { path: '/profil', lazy: chargeurs.profil },

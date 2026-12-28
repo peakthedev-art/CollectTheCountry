@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
 import page from '@/shared/Page.module.css';
 import {
+  CAPITALES,
   CARTES_CONTINENT,
   CARTES_OBJET,
-  CHANCES_CHANCEUX,
   nomRarete,
   PAYS,
   PROBABILITES,
@@ -19,7 +19,7 @@ import {
   nomLot,
   PACK_VICTOIRE,
   PACKS_CLASSIQUES,
-  PACKS_CHANCEUX,
+  PACKS_OBJETS,
   PACKS_NIVEAU,
   peutMuter as packPeutMuter,
   type ArticlePack,
@@ -44,12 +44,8 @@ const chanceMutationEn = (r: Rarete | 'objet') =>
     ? chanceMutation * (PROBABILITES.mutations[r as keyof typeof PROBABILITES.mutations] / totalMutations)
     : 0;
 
-/** Nombre de pays de chaque rareté (un pays est tiré au hasard dans sa rareté). */
-const paysParRarete = new Map<Rarete, number>(RARETES.map((r) => [r.id, 0]));
-for (const p of PAYS) {
-  const r = rareteDe(p.pouvoir, p.defense);
-  paysParRarete.set(r, (paysParRarete.get(r) ?? 0) + 1);
-}
+/** Nombre de cartes de cette rareté parmi les pays ou les capitales (la carte y est tirée au hasard). */
+const nombreDe = (cartes: typeof PAYS, r: Rarete) => cartes.filter((p) => rareteDe(p.pouvoir, p.defense) === r).length;
 
 /** Au moins une carte de rareté `r` dans un pack de `n` cartes qui peut muter (muté : tout sauf les objets est de sa rareté). */
 const auMoinsUne = (r: Rarete | 'objet', n: number) =>
@@ -91,9 +87,104 @@ const peutMuter = (id: string) => {
   return a?.type === 'pack' && packPeutMuter(a);
 };
 
+const precise = (n: number, chance: number) => `${pourcent(chance / n)} (${unSur(chance / n)}), parmi ${n}`;
+
+type Ligne<R> = { id: R; nom: string };
+
+/** Chance de chaque rareté par carte, puis d'un pays ou d'une capitale en particulier. */
+function TableauCartes<R extends Rarete | 'objet'>({ lignes, chance }: { lignes: readonly Ligne<R>[]; chance: (r: R) => number }) {
+  return (
+    <div className={styles.tableau}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Rareté</th>
+            <th scope="col">Chance par carte</th>
+            <th scope="col">Un pays précis</th>
+            <th scope="col">Une capitale précise</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.map(({ id, nom }) => (
+            <tr key={id} data-rarete={id}>
+              <th scope="row">{nom}</th>
+              <td>
+                <strong>{pourcent(chance(id))}</strong>
+              </td>
+              {id === 'objet' ? (
+                <td colSpan={2}>Un objet précis : {precise(CARTES_OBJET.length, chance(id))}</td>
+              ) : (
+                <>
+                  <td>{precise(nombreDe(PAYS, id), chance(id) / 2)}</td>
+                  <td>{precise(nombreDe(CAPITALES, id), chance(id) / 2)}</td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Pour chaque taille de pack : chance d'avoir au moins une carte de chaque rareté, et nombre moyen. */
+function TableauPacks<R extends Rarete | 'objet'>({
+  packs,
+  lignes,
+  auMoins,
+  moyenne,
+}: {
+  packs: readonly ArticlePack[];
+  lignes: readonly Ligne<R>[];
+  auMoins: (r: R, n: number) => number;
+  moyenne: (r: R, n: number) => number;
+}) {
+  return (
+    <div className={styles.tableau}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Rareté</th>
+            {packs.map((a) => (
+              <th key={a.id} scope="col" colSpan={2}>
+                {a.nom} ({a.cartes} cartes)
+              </th>
+            ))}
+          </tr>
+          <tr>
+            <td />
+            {packs.map((a) => (
+              <Fragment key={a.id}>
+                <th scope="col" className={styles.sous}>
+                  Au moins 1
+                </th>
+                <th scope="col" className={styles.sous}>
+                  En moyenne
+                </th>
+              </Fragment>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.map(({ id, nom }) => (
+            <tr key={id} data-rarete={id}>
+              <th scope="row">{nom}</th>
+              {packs.map((a) => (
+                <Fragment key={a.id}>
+                  <td>{pourcent(auMoins(id, a.cartes))}</td>
+                  <td>{FORMAT.format(moyenne(id, a.cartes))}</td>
+                </Fragment>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Toutes les chances du jeu : tirage, mutation, packs, coffre du jour, récompenses et combat. */
 export function PageProbabilites() {
-  const packs: readonly ArticlePack[] = PACKS_CLASSIQUES;
   return (
     <>
       <h1 className={page.titre}>Probabilités</h1>
@@ -107,7 +198,7 @@ export function PageProbabilites() {
         <p>
           Un pack qui peut muter (Pack, Super pack, Mega pack, packs gratuits de l’accueil, Super pack de victoire) a{' '}
           <strong>{pourcent(chanceMutation)}</strong> de chances de muter avant d’être ouvert. Dans un pack
-          muté, <strong>tous les pays sont de sa rareté</strong>, et chaque carte garde {pourcent(chanceObjet)} de chances
+          muté, <strong>tous les pays et capitales sont de sa rareté</strong>, et chaque carte garde {pourcent(chanceObjet)} de chances
           d’être un objet. Un pack ne mute jamais en Commun ni en Ultime.
         </p>
         <div className={styles.tableau}>
@@ -143,86 +234,21 @@ export function PageProbabilites() {
       </section>
 
       <section className={page.encart} aria-labelledby="titre-carte">
-        <h2 id="titre-carte">2. Chaque carte d’un pack non muté</h2>
+        <h2 id="titre-carte">2. Chaque carte d’un pack normal non muté</h2>
         <p>
-          Chaque carte est tirée seule : objet ou pays, puis la rareté du pays, puis une carte au hasard parmi celles de
-          cette catégorie (toutes ont la même chance). Les doublons sont possibles, y compris dans un même pack.
+          Chaque carte est tirée seule : objet ou non, puis la rareté, puis pays ou capitale (une chance sur deux), puis une carte au hasard
+          parmi celles qui restent possibles (toutes ont la même chance). Les doublons sont possibles, y compris dans un même pack.
         </p>
-        <div className={styles.tableau}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Rareté</th>
-                <th scope="col">Chance par carte</th>
-                <th scope="col">Cartes différentes</th>
-                <th scope="col">Une carte précise</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LIGNES.map((r) => {
-                const n = r.id === 'objet' ? CARTES_OBJET.length : (paysParRarete.get(r.id) ?? 0);
-                return (
-                  <tr key={r.id} data-rarete={r.id}>
-                    <th scope="row">{r.nom}</th>
-                    <td>
-                      <strong>{pourcent(chanceCarte(r.id))}</strong>
-                    </td>
-                    <td>{n}</td>
-                    <td>{n > 0 ? `${pourcent(chanceCarte(r.id) / n)} (${unSur(chanceCarte(r.id) / n)})` : '—'}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <TableauCartes lignes={LIGNES} chance={chanceCarte} />
       </section>
 
       <section className={page.encart} aria-labelledby="titre-packs">
-        <h2 id="titre-packs">3. Ce qu’on trouve dans un pack</h2>
+        <h2 id="titre-packs">3. Ce qu’on trouve dans un pack normal</h2>
         <p>
           Mutation comprise : chance d’avoir <strong>au moins une</strong> carte de chaque rareté, et nombre moyen de
           cartes de cette rareté par pack.
         </p>
-        <div className={styles.tableau}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Rareté</th>
-                {packs.map((a) => (
-                  <th key={a.id} scope="col" colSpan={2}>
-                    {a.nom} ({a.cartes} cartes)
-                  </th>
-                ))}
-              </tr>
-              <tr>
-                <td />
-                {packs.map((a) => (
-                  <Fragment key={a.id}>
-                    <th scope="col" className={styles.sous}>
-                      Au moins 1
-                    </th>
-                    <th scope="col" className={styles.sous}>
-                      En moyenne
-                    </th>
-                  </Fragment>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {LIGNES.map((r) => (
-                <tr key={r.id} data-rarete={r.id}>
-                  <th scope="row">{r.nom}</th>
-                  {packs.map((a) => (
-                    <Fragment key={a.id}>
-                      <td>{pourcent(auMoinsUne(r.id, a.cartes))}</td>
-                      <td>{FORMAT.format(moyenne(r.id, a.cartes))}</td>
-                    </Fragment>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TableauPacks packs={PACKS_CLASSIQUES} lignes={LIGNES} auMoins={auMoinsUne} moyenne={moyenne} />
         <ul className={styles.liste}>
           <li>
             <strong>Cartes objets</strong> ({CARTES_OBJET[0]?.id} à {CARTES_OBJET.at(-1)?.id}) : {pourcent(chanceObjet)} de
@@ -230,14 +256,10 @@ export function PageProbabilites() {
           </li>
           <li>
             <strong>Packs de rareté</strong> du Marché (Pack Rare, Super pack Epic…) : 100 % de cartes de leur rareté, un
-            pays au hasard dans cette rareté pour chaque carte. Ils ne mutent pas et ne contiennent pas d’objet.
+            pays ou une capitale (une chance sur deux) au hasard dans cette rareté pour chaque carte. Ils ne mutent pas et ne contiennent pas d’objet.
           </li>
           <li>
-            <strong>Packs chanceux</strong> ({PACKS_CHANCEUX.map((p) => `${p.nom} : ${p.cartes} cartes`).join(', ')}) : que des pays, avec pour chaque
-            carte {RARETES.map((r) => `${r.nom} ${CHANCES_CHANCEUX[r.id]} %`).join(', ')}.
-          </li>
-          <li>
-            <strong>Pack d’objets</strong> : 3 objets, chacun des {CARTES_OBJET.length} objets à {pourcent(1 / CARTES_OBJET.length)}.
+            <strong>Packs d’objets</strong> ({PACKS_OBJETS.map((p) => `${p.nom} : ${p.cartes} objets`).join(', ')}) : chacun des {CARTES_OBJET.length} objets à {pourcent(1 / CARTES_OBJET.length)}.
           </li>
           <li>
             <strong>Pack continent</strong> : une carte continent, chacun des {CARTES_CONTINENT.length} continents à{' '}
@@ -321,30 +343,36 @@ export function PageProbabilites() {
             chaque valeur avec la même chance (doublé en mort subite).
           </li>
           <li>
-            <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées : que des Communs à 0, puis de plus en
-            plus fort jusqu’à 2 500, où il joue les meilleurs. Il respecte les règles de deck. Dès 1 000 trophées, il peut jouer un seul continent avec sa carte
-            continent.
+            <strong>Deck du bot</strong> (contre le bot) : tiré au hasard selon vos trophées, avec vos règles de deck et autant de cartes que vous.
+            Avec 5 cartes : à 0, que des Communs, pour 5 ⚡ ; puis 10 ⚡ au plus à 500, 15 à 1 000, 19 à 1 500, 22 à 2 000 et 25 dès 2 500. Avec 6 cartes, dès que vous
+            avez atteint 4 000 trophées : 2 ⚡ de plus, donc 27. À budget égal, il choisit aussi des decks de
+            plus en plus forts, jusqu’à 4 000. Au-dessus de 1 500, il peut jouer un seul continent avec sa carte continent.
           </li>
           <li>
-            <strong>Réflexion du bot</strong> (contre le bot) : réflexes simples au départ ; dès 400 trophées, il compare les
-            suites possibles de son tour ; dès 1 000, il prévoit votre riposte ; dès 1 750, il explore bien plus de coups, et encore plus dès
-            2 500.
-            En campagne, ces étapes arrivent aux niveaux 21, 31 et 41. Il ne regarde jamais votre main.
+            <strong>Réflexion du bot</strong> (contre le bot) : réflexes simples au départ ; dès 900 trophées, il compare les
+            suites possibles de son tour ; dès 1 250, il prévoit votre riposte ; dès 2 300, il explore bien plus de coups, et encore plus dès
+            3 400 puis 3 750.
+            En campagne, les trois premières étapes arrivent aux niveaux 21, 31 et 41. Il ne regarde jamais votre main.
           </li>
           <li>
-            <strong>Objets du bot</strong> (contre le bot) : aucun sous 300 trophées, puis 20 % à 90 % de chances pour
-            chacun de ses 2 emplacements, et toujours 2 objets dès 1 000. En campagne : aucun dans le monde
-            1, 1 au plus dans le monde 2, puis autant que vous en emportez. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 6 plus utiles dès
-            1 000 trophées).
+            <strong>Objets du bot</strong> (contre le bot) : aucun jusqu’à 300 trophées, puis 0,5 en moyenne à 500, 1 à 1 000, 1,5 à 1 500 et 2 dès
+            2 000. Il n’en a un 3e que si vous avez vous-même la 3e place, donc après un record de 3 000 : toujours au-dessus de 3 000, moins souvent si vous êtes redescendu. En campagne : aucun dans le monde
+            1, 1 au plus dans le monde 2, puis autant que vous en emportez. Ils sont tirés parmi les {CARTES_OBJET.length}, tous différents (parmi les 12 plus utiles dès
+            1 700 trophées).
           </li>
           <li>
-            <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 300 trophées, puis 1 ; 2 dès 600, 3 dès
-            1 000, 4 dès 1 500 et 5 dès 2 250. En campagne, aucune avant le boss du monde 2, puis 1 dès le niveau
+            <strong>Étoiles des objets du bot</strong> : contre le bot, aucune sous 400 trophées, puis 1 ; 2 dès 1 400, 3 dès
+            1 900, 4 dès 2 900 et 5 dès 3 900. En campagne, aucune avant le boss du monde 2, puis 1 dès le niveau
             21, 2 dès le 31, 3 dès le 41 et 4 dès le 46, et encore une pour un boss.
+            Ses cartes Ultimes en ont 2 de moins que ses objets, 3 au plus.
+          </li>
+          <li>
+            <strong>Talent de la Chine</strong> à 2 étoiles : +1 ou +2 ⚡ à chaque tour, une chance sur deux pour chacun.
+            Celui de <strong>Tokyo</strong>, à 2 étoiles : −1 ou −2 ⚡ pour l’adversaire, avec les mêmes chances.
           </li>
           <li>
             <strong>Erreurs du bot</strong> (contre le bot) : à 0 trophée, il joue un coup au hasard 65 % du temps et finit
-            son tour trop tôt 45 % du temps. Ces chances baissent jusqu’à 0, à 800 et 500 trophées.
+            son tour trop tôt 45 % du temps. Ces chances passent à 35 % et 25 % à 500 trophées, 15 % et 10 % à 1 000, 5 % et 0 % à 1 500, puis plus aucune erreur dès 2 000.
           </li>
           <li>
             <strong>Éclairs</strong> : les mêmes pour vous et pour le bot, à tous les niveaux et à tous les trophées. Seul le joueur

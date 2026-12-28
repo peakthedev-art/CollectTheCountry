@@ -358,6 +358,24 @@
   }
 }
 
+/* Très petit écran : quatre badges plus petits, sans déborder. */
+@media (max-width: 350px) {
+  .badges {
+    gap: 0.2rem;
+  }
+
+  .emplacement {
+    padding: 0.15rem 0;
+  }
+
+  .badge,
+  .badge[data-badge='dore'],
+  .badge[data-badge='diamant'] {
+    width: 54px;
+    height: 54px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .emplacement[data-etat='pret'],
   .badge[data-badge='diamant'] .motif {

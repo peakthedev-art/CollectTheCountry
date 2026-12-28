@@ -22,13 +22,15 @@ import {
   peutRevivre,
   peutSoigner,
   surPlateau,
+  talentPlateau,
+  utiliserObjet,
   type Camp,
   type CarteEnJeu,
   type Partie,
 } from './moteur';
 
-/** 1 : voit son tour, sans penser à la suite ; 2 : prévoit la riposte ; 3 : explore bien plus de suites ; 4 : encore plus loin. */
-export type NiveauCalcul = 1 | 2 | 3 | 4;
+/** 1 : voit son tour, sans penser à la suite ; 2 : prévoit la riposte ; 3 : explore bien plus de suites ; 4 et 5 : encore plus loin. */
+export type NiveauCalcul = 1 | 2 | 3 | 4 | 5;
 
 /** `largeur` : suites gardées à chaque étape ; `profondeur` : actions prévues d'avance ; `riposte` : coups adverses imaginés ;
  * `duree` : temps de réflexion maximal, en ms (au-delà, il joue la meilleure suite déjà trouvée). */
@@ -37,6 +39,7 @@ const REGLAGES: Record<NiveauCalcul, { largeur: number; profondeur: number; ripo
   2: { largeur: 5, profondeur: 5, riposte: 2, duree: 200 },
   3: { largeur: 9, profondeur: 7, riposte: 3, duree: 200 },
   4: { largeur: 16, profondeur: 9, riposte: 4, duree: 350 },
+  5: { largeur: 26, profondeur: 11, riposte: 5, duree: 600 },
 };
 
 /** Tirage imaginé pour nos attaques (un peu sous la moyenne : il ne compte pas sur la chance) et pour celles du joueur. */
@@ -49,9 +52,19 @@ const SPECIALE_GARDEE = 45;
 const valeurObjets = (cote: Partie['cotes'][Camp]): number =>
   cote.objets.reduce((s, id) => s + (estCarteObjet(id) ? 5 + 10 * etoilesDans(cote, id) : SPECIALE_GARDEE), 0);
 
+/** Éclair de plus par tour, compté pour quelques tours. */
+const VALEUR_TALENT_ECLAIRS = 25;
+
 /** Valeur d'une carte pour qui la possède. */
 const enJeu = (c: CarteEnJeu) => 40 + 0.5 * c.pouvoir + 0.6 * c.defense;
-const enMain = (c: CarteEnJeu) => 30 + 0.25 * c.pouvoir + 0.3 * c.defenseMax;
+const enMain = (c: CarteEnJeu) => 30 + 0.25 * c.pouvoir + 0.15 * c.defenseMax + 0.15 * c.defense;
+
+/** Ce que coûtent à une carte les effets en cours sur elle (tours sans attaquer, bloquée, gazée). */
+const entraves = (c: CarteEnJeu) => c.inoffensive * 0.35 * c.pouvoir + c.bloquee * (8 + 0.08 * c.defenseMax) + c.gaz * 3;
+
+/** Ce qu'une usine va encore rapporter. */
+const valeurUsine = (c: CarteEnJeu, cartes: number) =>
+  c.usine ? c.usine.force * c.usine.tours * (c.usine.type === 'eclairs' ? 11 : 0.6 * cartes) : 0;
 
 /** Valeur des éclairs gardés : grande s'il y a de quoi les dépenser bientôt, faible sinon. */
 function valeurEclairs(eclairs: number, utiles: number, prix = 10): number {
@@ -62,10 +75,13 @@ function valeurEclairs(eclairs: number, utiles: number, prix = 10): number {
 function noterCamp(partie: Partie, camp: Camp): number {
   const cote = partie.cotes[camp];
   const plateau = surPlateau(cote);
-  const pouvoirs = cote.attaquants.map((c) => c.pouvoir);
-  let note = plateau.reduce((s, c) => s + enJeu(c), 0);
+  const pouvoirs = cote.attaquants.filter((c) => c.inoffensive === 0).map((c) => c.pouvoir);
+  let note = plateau.reduce((s, c) => s + enJeu(c) - entraves(c), 0);
+  note += cote.usines.reduce((s, c) => s + valeurUsine(c, plateau.length), 0);
   // Le meilleur attaquant frappe plusieurs fois par tour : c'est lui la vraie menace.
   note += 0.6 * Math.max(0, ...pouvoirs);
+  // Des éclairs en plus à chaque tour : une Ultime qui en donne vaut plus que ses scores.
+  note += VALEUR_TALENT_ECLAIRS * ((talentPlateau(cote, 'eclairs')?.[1] ?? 0) + (talentPlateau(cote, 'frein')?.[1] ?? 0));
   if (camp === 'joueur') {
     // Sa main est cachée : seulement le nombre de cartes, à une valeur moyenne.
     return note + cote.main.length * 70 + valeurEclairs(cote.eclairs, 12) - cote.gel * 45 + valeurObjets(cote);
@@ -73,6 +89,9 @@ function noterCamp(partie: Partie, camp: Camp): number {
   note += cote.main.reduce((s, c) => s + enMain(c), 0);
   note += cote.cimetiere.filter((c) => !c.revivee).reduce((s, c) => s + 0.08 * enJeu({ ...c, defense: c.defenseMax }), 0);
   note += valeurObjets(cote);
+  // Son propre piège : une part du coup le plus fort du joueur évitée et renvoyée.
+  const piege = plateau.find((c) => c.piege)?.piege;
+  if (piege) note += (0.3 + (0.5 * piege.renvoi) / 100) * Math.max(0, ...partie.cotes.joueur.attaquants.map((c) => c.pouvoir));
   // De quoi poser sa plus chère carte en plus d'une attaque ; sans carte en main, deux attaques et un soin.
   const chere = Math.max(0, ...cote.main.map((c) => c.cout));
   return note + valeurEclairs(cote.eclairs, chere > 0 ? chere + 3 : 9, chere > 0 ? 10 : 7);
@@ -89,7 +108,7 @@ const plusFort = (cartes: readonly CarteEnJeu[]): CarteEnJeu | undefined =>
 /** Ce que le joueur ferait de mieux avec son plus fort attaquant : la position la pire pour le bot. */
 function riposter(partie: Partie, coups: number): number {
   const note = evaluer(partie);
-  const attaquant = plusFort(partie.cotes.joueur.attaquants);
+  const attaquant = plusFort(partie.cotes.joueur.attaquants.filter((c) => c.inoffensive === 0));
   if (coups === 0 || !attaquant || !peutAttaquer(partie, 'joueur', attaquant.uid)) return note;
   return Math.min(
     note,
@@ -98,7 +117,7 @@ function riposter(partie: Partie, coups: number): number {
 }
 
 /** Note de la position si le bot finit son tour maintenant. */
-const noterFin = (partie: Partie, riposte: number): number => (partie.vainqueur ? evaluer(partie) : riposter(finirTour(partie), riposte));
+const noterFin = (partie: Partie, riposte: number): number => (partie.vainqueur ? evaluer(partie) : riposter(finirTour(partie, ALEA_PRUDENT), riposte));
 
 function actionsObjet(partie: Partie, objet: IdUtilisable): ActionBot[] {
   if (obstacleObjet(partie, 'bot', objet) !== null) return [];
@@ -118,7 +137,7 @@ function actionsPossibles(partie: Partie): ActionBot[] {
   const cote = partie.cotes.bot;
   const actions: ActionBot[] = [];
   // Une carte peut attaquer autant de fois qu'on veut : seule la plus forte attaque.
-  const attaquant = plusFort(cote.attaquants);
+  const attaquant = plusFort(cote.attaquants.filter((c) => c.inoffensive === 0));
   if (attaquant) {
     for (const c of ciblesPossibles(partie, 'bot')) {
       if (peutAttaquer(partie, 'bot', attaquant.uid, c.uid)) actions.push({ type: 'attaquer', attaquant: attaquant.uid, cible: c.uid });
@@ -141,25 +160,43 @@ function actionsPossibles(partie: Partie): ActionBot[] {
 /** Même position atteinte par un autre ordre d'actions : inutile de l'explorer deux fois. */
 function empreinte(partie: Partie): string {
   const cartes = (l: readonly CarteEnJeu[]) =>
-    l.map((c) => `${c.uid}:${c.defense}:${c.pouvoir}`).sort().join();
+    l.map((c) => `${c.uid}:${c.defense}:${c.pouvoir}:${c.inoffensive}:${c.bloquee}:${c.gaz}:${c.piege ? 1 : 0}`).sort().join();
   return (['bot', 'joueur'] as const)
     .map((camp) => {
       const c = partie.cotes[camp];
-      return [c.eclairs, c.objets.join(), cartes(c.main), cartes(c.defenseurs), cartes(c.attaquants), cartes(c.cimetiere)].join('|');
+      return [c.eclairs, c.objets.join(), cartes(c.main), cartes(c.defenseurs), cartes(c.attaquants), cartes(c.usines), cartes(c.cimetiere)].join('|');
     })
     .join('/');
 }
 
 /** Jeu imaginaire : dégâts fixes au lieu d'un tirage. */
 const imaginer = (partie: Partie, a: ActionBot): Partie =>
-  a.type === 'attaquer' ? attaquer(partie, 'bot', a.attaquant, a.cible, ALEA_PRUDENT) : jouerAction(partie, a);
+  a.type === 'attaquer'
+    ? attaquer(partie, 'bot', a.attaquant, a.cible, ALEA_PRUDENT)
+    : a.type === 'objet'
+      ? utiliserObjet(partie, 'bot', a.objet, a.cibles, ALEA_PRUDENT)
+      : jouerAction(partie, a);
+
+/** Le bot sait que le joueur a piégé une carte, jamais laquelle : le piège est réparti entre toutes celles du plateau. */
+function masquerPiege(partie: Partie): Partie {
+  const { joueur } = partie.cotes;
+  const plateau = surPlateau(joueur);
+  const piege = plateau.find((c) => c.piege)?.piege;
+  if (!piege) return partie;
+  const part = 1 / plateau.length;
+  const repartir = (l: readonly CarteEnJeu[]) => l.map((c) => ({ ...c, piege: { renvoi: piege.renvoi, part } }));
+  return {
+    ...partie,
+    cotes: { ...partie.cotes, joueur: { ...joueur, defenseurs: repartir(joueur.defenseurs), attaquants: repartir(joueur.attaquants) } },
+  };
+}
 
 type Suite = { partie: Partie; premiere: ActionBot; note: number };
 
 export function chercherAction(reelle: Partie, niveau: NiveauCalcul): ActionBot {
   const { largeur, profondeur, riposte, duree } = REGLAGES[niveau];
   // Sans journal, la position se copie bien plus vite.
-  const depart: Partie = { ...reelle, journal: [], dernierCoup: null };
+  const depart: Partie = { ...masquerPiege(reelle), journal: [], dernierCoup: null };
   // À égalité, il s'arrête : une action doit améliorer sa position.
   let meilleure: { action: ActionBot; note: number } = { action: { type: 'fin' }, note: noterFin(depart, riposte) + 1 };
   const vues = new Set([empreinte(depart)]);

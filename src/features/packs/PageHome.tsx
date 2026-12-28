@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import page from '@/shared/Page.module.css';
-import { compterAlbum, TOTAL_CARTES, type RareteMutation } from '@/entities/pays';
+import { compterCollection, TOTAL_COLLECTION, type RareteMutation } from '@/entities/pays';
 import { enregistrerOuverture, obtenirDonnees } from '@/entities/joueur/store';
 import { paysPossedes } from '@/entities/joueur/collection';
 import { useJoueur } from '@/entities/joueur/useJoueur';
@@ -12,7 +12,7 @@ import { demanderOuverture, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
 import { cartesTirees, OuverturePack, Pack, SKIN_DEFAUT, type CarteTiree } from '@/entities/marche';
 import { ApercuQuetes } from './ApercuQuetes';
-import { RouteTrophees } from './RouteTrophees';
+import { BarreTrophees } from './BarreTrophees';
 import { useReserve } from './useReserve';
 import styles from './PageHome.module.css';
 
@@ -38,10 +38,9 @@ export function PageHome() {
   const [session, setSession] = useState<Session | null>(null);
   const demandeEnCours = useRef(false);
   // Le pack en cours d'ouverture ne compte qu'une fois refermé : pas de surprise gâchée.
-  const [packRoute, setPackRoute] = useState<string | null>(null);
-  const cachee = session?.ouverture ?? packRoute;
+  const cachee = session?.ouverture;
   const possedes = useMemo(
-    () => compterAlbum(paysPossedes(ouvertures.filter((o) => o.id !== cachee))),
+    () => compterCollection(paysPossedes(ouvertures.filter((o) => o.id !== cachee))),
     [ouvertures, cachee],
   );
   const [erreur, setErreur] = useState<string | null>(null);
@@ -166,34 +165,34 @@ export function PageHome() {
         )}
       </section>
 
-      <RouteTrophees onPack={setPackRoute} />
-
       <section className={page.encart} aria-labelledby="titre-progression">
         <h2 id="titre-progression">Collection</h2>
         <p className={styles.progression}>
-          <strong>{nombre(possedes)}</strong> / {nombre(TOTAL_CARTES)} cartes
+          <strong>{nombre(possedes)}</strong> / {nombre(TOTAL_COLLECTION)} cartes
         </p>
         <div
           className={styles.barre}
           role="progressbar"
           aria-label="Progression de la collection"
           aria-valuemin={0}
-          aria-valuemax={TOTAL_CARTES}
+          aria-valuemax={TOTAL_COLLECTION}
           aria-valuenow={possedes}
         >
-          <span style={{ transform: `scaleX(${possedes / TOTAL_CARTES})` }} />
+          <span style={{ transform: `scaleX(${possedes / TOTAL_COLLECTION})` }} />
         </div>
       </section>
 
       <section className={page.encart} aria-labelledby="titre-jeu">
         <h2 id="titre-jeu">Le jeu</h2>
         <p>
-          Collect The Country est un jeu de cartes à collectionner sur les pays du monde, gratuit et sans compte. Ouvrez
-          des packs, rangez chaque pays dans l’<Link to="/album">album</Link> de son continent, puis{' '}
+          Collect The Country est un jeu de cartes à collectionner sur les pays du monde et leurs capitales, gratuit et sans compte. Ouvrez
+          des packs, rangez pays et capitales dans l’<Link to="/album">album</Link>, puis{' '}
           <Link to="/jouer">composez un deck</Link> pour affronter le bot. Les doublons rapportent des pièces à dépenser au{' '}
           <Link to="/marche">marché</Link>, et toutes les <Link to="/probabilites">probabilités</Link> sont publiques.
         </p>
       </section>
+
+      <BarreTrophees />
 
       {session && (
         <OuverturePack

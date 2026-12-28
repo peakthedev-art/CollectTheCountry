@@ -24,3 +24,15 @@ Règles de calcul :
 - Défense = arrondi(0,7 × score dépenses + 0,3 × score effectifs) ; une seule composante connue : celle-là.
 - Continent : région de world-countries (Amériques coupées en Amérique du Sud / Amérique du Nord et centrale).
 - Numéros : par continent, puis ordre alphabétique ; un numéro publié ne change plus (le script refuse).
+
+## Capitales
+
+`node scripts/calculer-capitales.ts` lit `capitales.csv` et `pib.csv`, et écrit `src/data/capitales.json`.
+
+- `touristes` : visiteurs internationaux par an, en milliers. `publie-2025` : Euromonitor, Top 100 City Destinations 2025.
+  Les autres sont des estimations à la main, souvent projetées depuis des chiffres plus anciens (Wikipédia, List of cities by
+  international visitors) ; pour les petites capitales, ce sont de simples ordres de grandeur.
+- `pib` : milliards de dollars, d'années différentes selon la ville (Wikipédia, List of cities by GDP, List of metropolitan areas
+  by GDP, List of EU metropolitan regions by GDP, CC BY-SA 4.0) ; valeurs en euros de 2021 converties à 1,18 dollar. Faute de valeur : `part_pib`, part estimée du PIB du pays.
+- Score = 2 × arrondi(100 × ((ln v − ln min) ÷ (ln max − ln min))^1,6). La puissance règle la répartition des raretés.
+- Tokyo, Paris, Londres et Séoul : scores fixés à la main.

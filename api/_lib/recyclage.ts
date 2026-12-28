@@ -3,7 +3,7 @@
  * une preuve de doublon (un autre exemplaire du même pays, qui reste), puis signe la revente.
  * Sans mémoire, il ne peut pas savoir si une preuve a déjà été recyclée.
  */
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { PAYS_ET_CAPITALES } from './cartes.js';
 import { prixDe } from '../../src/entities/pays/prix.js';
 import { estCarteContinent, PRIX_CARTE_CONTINENT } from '../../src/entities/pays/cartesContinent.js';
 import { estCarteObjet, PRIX_CARTE_OBJET } from '../../src/entities/pays/objets.js';
@@ -15,7 +15,7 @@ import { RECYCLAGE } from './evenements.js';
 import { cleCarte, lireSigne, RECYCLAGES_PAR_DEMANDE, type Amelioration, type Ouverture, type Recyclage, type Signe } from '../../src/shared/evenements.js';
 import { carteConnue, OUVERTURE } from './ouverture.js';
 
-const PAYS = new Map((paysJson as { id: string; pouvoir: number; defense: number }[]).map((p) => [p.id, p]));
+const SCORES = new Map(PAYS_ET_CAPITALES.map((p) => [p.id, p]));
 
 /** Prix de revente d'une carte connue. */
 function prixDeRevente(id: string): number | null {
@@ -24,7 +24,7 @@ function prixDeRevente(id: string): number | null {
   if (estCarteObjet(id)) return PRIX_CARTE_OBJET;
   if (estCartePiece(id)) return PRIX_PIECE;
   // Une carte spéciale est unique : elle ne se revend pas.
-  const p = PAYS.get(id);
+  const p = SCORES.get(id);
   return p ? prixDe(p.pouvoir, p.defense) : null;
 }
 

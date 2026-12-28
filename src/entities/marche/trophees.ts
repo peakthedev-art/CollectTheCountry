@@ -6,9 +6,13 @@
  */
 const TROPHEES_PAR_CARTE_BATTUE = 1;
 export const TROPHEES_PAR_CARTE_EN_VIE = 2;
-export const CARTES_MAX_PARTIE = 5;
-/** Plafond provisoire : une victoire au-delà rapporte toujours son pack et ses pièces, mais plus de trophées. */
-export const TROPHEES_MAX = 3250;
+/** Cartes de chaque camp (et d'une victoire sans champ `cartes`), puis dès que le record atteint TROPHEES_SIXIEME_CARTE. */
+export const CARTES_DEBUT = 5;
+export const CARTES_MAX_PARTIE = 6;
+export const TROPHEES_SIXIEME_CARTE = 4000;
+export const cartesParDeck = (record: number): number => (record >= TROPHEES_SIXIEME_CARTE ? CARTES_MAX_PARTIE : CARTES_DEBUT);
+/** Plafond, un peu au-delà du dernier palier de la route (5 000) : une victoire au-delà rapporte toujours son pack et ses pièces, mais plus de trophées. */
+export const TROPHEES_MAX = 5100;
 export const TEXTE_TROPHEES_MAX = `Maximum de ${TROPHEES_MAX.toLocaleString('fr-FR')} trophées atteint : vous ne pouvez pas aller plus loin pour l’instant.`;
 
 /** Total après un résultat, entre 0 et le plafond. */

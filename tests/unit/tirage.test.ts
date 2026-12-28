@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { entierAleatoire, grouperParRarete, tirerCarte, tirerPack, tirerRarete } from '../../api/_lib/tirage';
 import { CHANCE_OBJET, estCarteObjet } from '@/entities/pays/objets';
 import { RARETES, rareteDe } from '@/entities/pays/rarete';
+import capitalesJson from '../../src/data/capitales.json' with { type: 'json' };
 import paysJson from '../../src/data/pays.json' with { type: 'json' };
 
 const N = 10_000;
@@ -26,7 +27,7 @@ describe('tirage', () => {
     const groupes = grouperParRarete(paysJson);
     const parId = new Map(paysJson.map((p) => [p.id, p]));
     const vus = new Set<string>();
-    for (let i = 0; i < 20_000; i++) vus.add(tirerCarte(groupes));
+    for (let i = 0; i < 20_000; i++) vus.add(tirerCarte([groupes]));
     for (const id of vus) expect(parId.has(id)).toBe(true);
     // Les 5 mythiques (2 %) et les communs doivent tous apparaître sur 20 000 tirages.
     for (const p of paysJson) {
@@ -36,7 +37,7 @@ describe('tirage', () => {
   });
 
   it('donne 6 % d’objets par carte, pack muté ou non, et aucun dans un pack de rareté', () => {
-    const raretes = new Map(paysJson.map((p) => [p.id, rareteDe(p.pouvoir, p.defense)]));
+    const raretes = new Map([...paysJson, ...capitalesJson].map((p) => [p.id, rareteDe(p.pouvoir, p.defense)]));
     const vus = { mute: { objets: 0, total: 0 }, normal: { objets: 0, total: 0 } };
     for (let i = 0; i < 20_000; i++) {
       const { cartes, mutation } = tirerPack(10);

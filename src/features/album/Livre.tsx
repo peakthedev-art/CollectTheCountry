@@ -47,8 +47,8 @@ type Props<P> = {
   /** Page où le livre est déjà ouvert à l'arrivée ; null : il est fermé, sur sa couverture. */
   depart: string | null;
   onglets: readonly { cle: string; nom: string; actif: (vue: P[] | undefined) => boolean }[];
-  /** Reliure bleue de l'album puzzle ; absente : rouge de l'album principal. */
-  couleur?: 'puzzles';
+  /** Reliure bleue de l'album puzzle, verte de celui des capitales ; absente : rouge de l'album principal. */
+  couleur?: 'puzzles' | 'capitales';
   sousTitre: string;
   onTourner?: () => void;
 };

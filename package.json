@@ -1,7 +1,7 @@
 {
   "name": "collect-the-country",
   "private": true,
-  "version": "1.4.11",
+  "version": "1.5.0",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "donnees:telecharger": "node scripts/telecharger-sources.ts",
-    "donnees:calculer": "node scripts/calculer-scores.ts"
+    "donnees:calculer": "node scripts/calculer-scores.ts",
+    "donnees:capitales": "node scripts/calculer-capitales.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

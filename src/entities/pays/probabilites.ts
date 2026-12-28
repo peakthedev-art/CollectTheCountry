@@ -1,7 +1,7 @@
 /**
  * Probabilités du tirage, utilisées par le serveur (api/) pour tirer les cartes.
- * D'abord objet ou pays (`objet` %), puis la rareté du pays selon les poids de `cartes`.
- * Avec les 6 % d'objets, les poids se lisent directement en % : 53,3 / 25 / 12 / 3 / 0,5 / 0,2.
+ * D'abord objet ou non (`objet` %), puis la rareté selon les poids de `cartes`, puis pays ou capitale (une chance sur deux).
+ * Avec les 6 % d'objets, les poids se lisent directement en % : 52,5 / 25 / 12 / 3 / 1 / 0,5.
  */
 import { CHANCE_OBJET } from './objets.js';
 import { RARETES, type Rarete } from './rarete.js';
@@ -24,10 +24,7 @@ export type Probabilites = {
 export const PROBABILITES: Probabilites = {
   mutation: 10,
   mutations: { rare: 68, epic: 25, legendaire: 5, mythique: 2 },
-  // En pour cent, au dixième près (0,533 → 53,3) : les poids décimaux sont tirés au dix-millième.
+  // En pour cent, au dixième près (0,005 → 0,5) : les poids décimaux sont tirés au dix-millième.
   cartes: Object.fromEntries(RARETES.map((r) => [r.id, Math.round(r.chance * 1000) / 10])) as Record<Rarete, number>,
   objet: CHANCE_OBJET,
 };
-
-/** Chances d'une carte de pack chanceux, en % (total : 100) : que des pays, jamais de mutation. */
-export const CHANCES_CHANCEUX: Record<Rarete, number> = { commun: 35, rare: 25, epic: 24, legendaire: 10, mythique: 4, ultime: 2 };

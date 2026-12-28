@@ -74,7 +74,8 @@ export function RecompenseDuJour() {
   return (
     <section className={`${page.encart} ${styles.encart}`} aria-labelledby="titre-recompense">
       <div className={styles.scene}>
-        <Coffre etat={duJour && etat !== 'secousse' ? 'ouvert' : etat} />
+        {/* Après minuit, le coffre ouvert hier se referme. */}
+        <Coffre etat={etat === 'secousse' ? 'secousse' : duJour ? 'ouvert' : 'repos'} />
         {duJour && etat === 'ouvert' && duJour.pieces > 0 && (
           <span className={styles.gain} aria-hidden="true">
             +{nombre(duJour.pieces)} <Piece />

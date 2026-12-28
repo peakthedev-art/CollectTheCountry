@@ -92,3 +92,4 @@ npm run dev            # http://localhost:8000, sert aussi /api/jeu
 - [x] Version 1.4.9 : packs chanceux et pack d’objets, prix du Pack et du Super pack, pièces de puzzle en images, album plus fluide, mise à jour automatique du site
 - [x] Version 1.4.10 : skins de cartes (Parchemin, Vitrail, Néon), fonds Montgolfières et Merveilles du monde, offres de Noël et de la bêta retirées, Libre échange sans les bonus de la carte prise
 - [x] Version 1.4.11 : profil et paramètres regroupés, journal des mises à jour, trophées plafonnés à 3 250, tuto lancé directement avec un deck prêté, pastille des récompenses de trophées, succès Fidèle et Tour du monde revus
+- [x] Version 1.5.0 « Re Fight » : 197 capitales, talents des Ultimes, 9 objets, route des trophées jusqu'à 5 000, 3e objet à 3 000 trophées et decks de 6 cartes à 4 000, bots progressifs, Marché en 4 rayons (détail dans docs/1.5.0-re-fight.md)

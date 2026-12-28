@@ -3,9 +3,10 @@
  * Débutant, il suit quelques réflexes simples (ce fichier) et se trompe souvent. Plus le joueur a de trophées,
  * ou avance dans la campagne, plus il calcule : voir `recherche.ts`.
  */
-import { CARTES_OBJET, COUT_OBJET, PAYS, type EtoilesObjets, type IdObjet, type IdUtilisable, type Pays } from '@/entities/pays';
+import { CARTES_A_TALENT, CARTES_OBJET, ETOILES_ULTIME_MAX, COUT_OBJET, PAYS, type EtoilesObjets, type IdObjet, type IdUtilisable, type Pays } from '@/entities/pays';
 import type { ActionBot } from './actionsBot';
 import { chercherAction, type NiveauCalcul } from './recherche';
+import { CARTES_DEBUT } from '@/entities/marche/trophees';
 import {
   CARTES_A_CHOISIR,
   ciblesPossibles,
@@ -60,9 +61,9 @@ export const STRATEGIE_ENTRAINEMENT: Strategie = {
   calcul: 0,
 };
 
-/** Deck du bot d'entraînement : les 5 pays les plus faibles du jeu (des Communs à 1 ⚡). */
+/** Deck du bot d'entraînement : les pays les plus faibles du jeu (des Communs à 1 ⚡). */
 export function deckEntrainement(): Pays[] {
-  return [...PAYS].sort((a, b) => a.pouvoir + a.defense - (b.pouvoir + b.defense)).slice(0, 5);
+  return [...PAYS].sort((a, b) => a.pouvoir + a.defense - (b.pouvoir + b.defense)).slice(0, CARTES_DEBUT);
 }
 
 /** Deck prêté au joueur pour l'entraînement, qu'il ait ces cartes ou non : France, Égypte, Croatie, Kenya, Madagascar (25 ⚡). */
@@ -93,8 +94,9 @@ export function objetsBot(nombre: number, strategie: Strategie, alea: () => numb
   return Array.from({ length: Math.min(nombre, restants.length) }, () => restants.splice(Math.floor(alea() * restants.length), 1)[0]!);
 }
 
-/** Le même nombre d'étoiles à tous les objets du bot. */
-export const etoilesBot = (n: number): EtoilesObjets => Object.fromEntries(CARTES_OBJET.map((o) => [o.id, n]));
+/** Le même nombre d'étoiles à tous les objets du bot ; ses Ultimes en ont 2 de moins (de 0 à 3). */
+export const etoilesBot = (n: number): EtoilesObjets =>
+  Object.fromEntries([...CARTES_OBJET.map((o) => [o.id, n]), ...CARTES_A_TALENT.map((id) => [id, Math.max(0, Math.min(ETOILES_ULTIME_MAX, n - 2))])]);
 
 /** Premier objet qui vaut le coup maintenant, avec ses cibles (null : le bot les garde). */
 function objetUtile(partie: Partie): ActionBot | null {
@@ -141,6 +143,35 @@ function objetUtile(partie: Partie): ActionBot | null {
       case 'O9': {
         const c = meilleure(cote.cimetiere, valeur);
         return c && valeur(c) >= 160 ? { carte: c.uid, role: cote.defenseurs.length < DEFENSEURS_MAX && c.defenseMax > c.pouvoir ? 'defenseur' : 'attaquant' } : null;
+      }
+      case 'O10': {
+        const c = meilleure(adverse.attaquants.filter((x) => x.inoffensive === 0), (x) => x.pouvoir);
+        return c && c.pouvoir >= 60 ? { carte: c.uid } : null;
+      }
+      case 'O11': {
+        const c = meilleure(surPlateau(adverse).filter((x) => x.bloquee === 0 && x.defenseMax - x.defense >= 40), (x) => x.defenseMax);
+        return c ? { carte: c.uid } : null;
+      }
+      case 'O12':
+        return partie.numeroTour < 14 ? {} : null;
+      case 'O13':
+        return surPlateau(cote).length >= 2 ? {} : null;
+      case 'O14':
+        return surPlateau(cote).reduce((s, x) => s + x.defenseMax - x.defense, 0) >= 60 ? {} : null;
+      case 'O15':
+        return cote.main.reduce((s, x) => s + x.defenseMax - x.defense, 0) >= 40 ? {} : null;
+      case 'O16': {
+        // Une bonne carte presque détruite, s'il reste de quoi en garder une autre sur le plateau.
+        const c = meilleure(cote.attaquants.filter((x) => x.bloquee === 0 && x.defense < x.defenseMax * 0.35 && x.defenseMax >= 60), valeur);
+        return c && surPlateau(cote).length >= 2 ? { carte: c.uid } : null;
+      }
+      case 'O17': {
+        const c = meilleure(cote.defenseurs.length > 0 ? cote.defenseurs : cote.attaquants, valeur);
+        return c && adverse.attaquants.length > 0 ? { carte: c.uid } : null;
+      }
+      case 'O18': {
+        const c = meilleure(surPlateau(adverse).filter((x) => x.gaz === 0), (x) => x.defense);
+        return c && c.defense >= 40 ? { carte: c.uid } : null;
       }
       // Les cartes spéciales sont réservées au joueur.
       default:
@@ -199,12 +230,12 @@ export function prochaineAction(
   }
 
   // 2. Toujours au moins un attaquant (une carte continent, prise par échange, n'attaque pas).
-  const frappeurs = cote.attaquants.filter((c) => c.pouvoir > 0);
+  const frappeurs = cote.attaquants.filter((c) => c.pouvoir > 0 && c.inoffensive === 0);
   if (frappeurs.length === 0) {
     const carte = meilleure(abordables('attaquant'), (c) => c.pouvoir);
     if (carte) return { type: 'poser', uid: carte.uid, role: 'attaquant' };
     // Rien à poser : un défenseur passe à l'attaque, s'il reste de quoi frapper.
-    const defenseur = meilleure(cote.defenseurs.filter((c) => c.pouvoir > 0), (c) => c.pouvoir);
+    const defenseur = meilleure(cote.defenseurs.filter((c) => c.pouvoir > 0 && c.inoffensive === 0 && peutDeplacer(partie, 'bot', c.uid)), (c) => c.pouvoir);
     if (strategie.vise && defenseur && cote.eclairs >= COUT_DEPLACEMENT + COUT_ATTAQUE) return { type: 'deplacer', uid: defenseur.uid };
   }
 

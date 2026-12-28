@@ -26,6 +26,15 @@ const SONS_OBJETS: Record<IdUtilisable, SonObjet> = {
   O7: 'echange',
   O8: 'gaz',
   O9: 'medecins',
+  O10: 'inoffensif',
+  O11: 'bloqueur',
+  O12: 'usine',
+  O13: 'usine',
+  O14: 'soigneurs',
+  O15: 'soigneurs',
+  O16: 'comeback',
+  O17: 'piege',
+  O18: 'lacrymogene',
   S1: 'reveillon',
   S2: 'nerd',
   S3: 'nouvelan',
@@ -63,6 +72,10 @@ function sonDuCoup(partie: Partie): void {
       if (objet) sonObjet(SONS_OBJETS[objet]);
       break;
     }
+  }
+  if (coup.type === 'tour') {
+    if (effets.some((e) => e.anim === 'soin')) sonRenfort();
+    if (effets.some((e) => e.anim === 'touche' && e.valeur > 0)) sonAttaque(20);
   }
   if (coup.detruite || effets.some((e) => e.detruite)) sonDestruction(BRISURE);
 }

@@ -3,9 +3,9 @@
  * (voir hasardDe) : redemander le même gain redonne les mêmes cartes, et rien n'est prévisible sans la clé.
  */
 import { createHmac } from 'node:crypto';
-import paysJson from '../../src/data/pays.json' with { type: 'json' };
+import { CAPITALES, PAYS } from './cartes.js';
 import { RARETES, rareteDe, type Rarete } from '../../src/entities/pays/rarete.js';
-import { CHANCES_CHANCEUX, PROBABILITES, RARETES_MUTATION, type Probabilites, type RareteMutation } from '../../src/entities/pays/probabilites.js';
+import { PROBABILITES, RARETES_MUTATION, type Probabilites, type RareteMutation } from '../../src/entities/pays/probabilites.js';
 import { idCarteContinent } from '../../src/entities/pays/cartesContinent.js';
 import { CARTES_OBJET } from '../../src/entities/pays/objets.js';
 import { piecesDe, puzzleParId } from '../../src/entities/pays/puzzles.js';
@@ -77,22 +77,24 @@ export function grouperParRarete(pays: readonly PaysTirage[]): Map<Rarete, strin
   return groupes;
 }
 
-const GROUPES = grouperParRarete(paysJson as PaysTirage[]);
+/** Pays, puis capitales : une fois la rareté tirée, une chance sur deux pour chacun. */
+type Groupes = readonly Map<Rarete, string[]>[];
+const GROUPES: Groupes = [grouperParRarete(PAYS), grouperParRarete(CAPITALES)];
 const IDS_RARETES = RARETES.map((r) => r.id);
 
 export function tirerRarete(probas: Pick<Probabilites, 'cartes'> = PROBABILITES, hasard: Hasard = hasardLibre): Rarete {
   return tirerSelon(IDS_RARETES, (r) => probas.cartes[r], hasard);
 }
 
-/** Pays au hasard dans une rareté (aucune rareté n'est vide avec les données actuelles). */
-function paysDe(rarete: Rarete, groupes: Map<Rarete, string[]>, hasard: Hasard): string | null {
-  const ids = groupes.get(rarete);
+/** Pays ou capitale (une chance sur deux), puis carte au hasard dans cette rareté (aucune n'est vide avec les données actuelles). */
+function paysDe(rarete: Rarete, groupes: Groupes, hasard: Hasard): string | null {
+  const ids = groupes[entierAleatoire(groupes.length, hasard)]!.get(rarete);
   return ids && ids.length > 0 ? ids[entierAleatoire(ids.length, hasard)]! : null;
 }
 
-/** Un pays : rareté selon les chances, puis pays au hasard dans cette rareté. Doublons possibles. */
+/** Un pays ou une capitale : rareté selon les chances, puis l'un ou l'autre, puis une carte de cette rareté. Doublons possibles. */
 export function tirerCarte(
-  groupes: Map<Rarete, string[]> = GROUPES,
+  groupes: Groupes = GROUPES,
   probas: Pick<Probabilites, 'cartes'> = PROBABILITES,
   hasard: Hasard = hasardLibre,
 ): string {
@@ -104,7 +106,7 @@ export function tirerCarte(
 
 const tirerObjet = (hasard: Hasard): string => CARTES_OBJET[entierAleatoire(CARTES_OBJET.length, hasard)]!.id;
 
-/** Une carte de pack normal : un objet (`objet` %, tous à chance égale), sinon un pays (de la rareté `mutation` si le pack a muté). */
+/** Une carte de pack normal : un objet (`objet` %, tous à chance égale), sinon un pays ou une capitale (de la rareté `mutation` si le pack a muté). */
 function tirerPaysOuObjet(hasard: Hasard, mutation: RareteMutation | null): string {
   if (entierAleatoire(100 * 100, hasard) < Math.round(PROBABILITES.objet * 100)) {
     return tirerObjet(hasard);
@@ -122,9 +124,9 @@ function tirerMutation(hasard: Hasard): RareteMutation | null {
 export type Tirage = { cartes: string[]; mutation: RareteMutation | null };
 
 /**
- * Pack normal : peut muter ; chaque carte est un objet ou un pays. Pack muté : les pays sont tous de sa rareté.
+ * Pack normal : peut muter ; chaque carte est un objet, un pays ou une capitale. Pack muté : tout sauf les objets est de sa rareté.
  * `rarete` : rareté imposée (pack acheté ou gagné), sans mutation ni objet. `continent` : cartes continent.
- * `genre` : pays aux chances des packs chanceux, ou que des objets.
+ * `genre` : que des objets.
  * `puzzle` : pièces de ce puzzle, toutes différentes dans le pack.
  */
 export function tirerPack(
@@ -142,9 +144,6 @@ export function tirerPack(
     return { cartes: cartes(() => idCarteContinent(CONTINENTS[entierAleatoire(CONTINENTS.length, hasard)]!.id)), mutation: null };
   }
   if (options.genre === 'objets') return { cartes: cartes(() => tirerObjet(hasard)), mutation: null };
-  if (options.genre === 'chanceux') {
-    return { cartes: cartes(() => tirerCarte(GROUPES, { cartes: CHANCES_CHANCEUX }, hasard)), mutation: null };
-  }
   const { rarete } = options;
   if (rarete) return { cartes: cartes(() => paysDe(rarete, GROUPES, hasard)!), mutation: null };
   const mutation = tirerMutation(hasard);

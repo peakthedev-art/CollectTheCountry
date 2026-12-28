@@ -8,7 +8,7 @@ import { nombre, pluriel } from '@/shared/format';
 import { sonPieces } from '@/shared/sons';
 import styles from './OuverturePack.module.css';
 
-/** Fin d'un pack : recycle d'un clic les doublons qu'il contenait, sauf les objets. `ouverture` : son identifiant. */
+/** Fin d'un pack : recycle d'un clic les doublons qu'il contenait, sauf les objets et les Ultimes. `ouverture` : son identifiant. */
 export function RecyclerDoublons({ ouverture }: { ouverture: string }) {
   const [etat, setEtat] = useState<'pret' | 'envoi' | 'fait'>('pret');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -47,7 +47,7 @@ export function RecyclerDoublons({ ouverture }: { ouverture: string }) {
         {nombre(prix)}&nbsp;
         <Piece />
       </button>
-      <small>Vous gardez un exemplaire de chaque carte, et tous vos objets. Vous pourrez aussi le faire plus tard dans « Mes cartes ».</small>
+      <small>Vos objets, vos Ultimes et un exemplaire sont gardés.</small>
       {erreur && <p role="alert">{erreur}</p>}
     </div>
   );

@@ -69,7 +69,7 @@ async function jouerUneJournee(combats: number) {
     else {
       const { victoires, defaites } = store.obtenirDonnees();
       const tarif = piecesParSurvivante(tropheesJoueur(victoires, defaites));
-      const r = await api.demanderVictoire(partie, { survivantes: 5, battues: 5, banque: i % 2 === 1 });
+      const r = await api.demanderVictoire(partie, { cartes: 5, survivantes: 5, battues: 5, banque: i % 2 === 1 });
       expect(r.victoire.pieces).toBe(5 * tarif * (i % 2 === 1 ? 2 : 1));
       store.enregistrer('victoires', r.victoire, r.ouverture);
     }
@@ -133,7 +133,6 @@ async function toutFaire() {
   store.enregistrer('achats', { ...achatNoel, sig: await signer(CLE, 'achat', achatNoel) }, { ...ouverture, sig: await signer(CLE, 'ouverture', ouverture) });
   await acheter('pack-nouvel-an');
   await acheter('pack-continent');
-  await acheter('pack-chanceux');
   await acheter('pack-objets');
   while (soldePieces(store.obtenirDonnees()) > 60_000) await acheter('mega-pack');
 
@@ -183,13 +182,17 @@ async function toutFaire() {
   store.choisirFondSite(FONDS.find((f) => f.prix > 0)!.id);
   store.choisirSkinCarte(SKINS_CARTES.find((s) => s.prix > 0)!.id);
   store.choisirDeck(2);
-  store.basculerObjet('O2');
-  store.basculerObjet('O4');
+  store.basculerObjet('O2', [], 2, false);
+  store.basculerObjet('O4', ['O2'], 2, false);
+  store.basculerObjet('O1', ['O2', 'O4'], 2, true);
   store.definirDeck(0, ['001', '002']);
   store.definirDeck(2, ['003']);
   store.activerSons(false);
   store.noterGuide(true);
   store.marquerAlbumVu(new Date().toISOString());
+  store.marquerAlbumVu(new Date().toISOString(), 'capitalesVues');
+  // Défaite que la connexion a empêché d'enregistrer.
+  store.noterPartieEnCours({ jeton: (await api.demanderPartie()).partie, perdues: 3, adversesVivantes: 2, finie: true });
 }
 
 /** Le serveur range chaque liste par date puis identifiant : l'ordre d'événements de la même milliseconde peut changer. */
@@ -228,7 +231,7 @@ afterAll(() => {
 describe('sauvegarde complète', () => {
   it('le joueur de test a des données partout (sinon le test ne prouverait rien)', () => {
     const vides = Object.entries(avant).filter(
-      ([cle, v]) => cle !== 'partieEnCours' && JSON.stringify(v) === JSON.stringify(store.DONNEES_INITIALES[cle as keyof store.DonneesJoueur]),
+      ([cle, v]) => JSON.stringify(v) === JSON.stringify(store.DONNEES_INITIALES[cle as keyof store.DonneesJoueur]),
     );
     expect(vides.map(([cle]) => cle)).toEqual([]);
     console.log(
@@ -241,8 +244,7 @@ describe('sauvegarde complète', () => {
   it('chaque donnée du joueur est dans le fichier', () => {
     const brut = JSON.parse(fichier) as Json;
     const presentes = new Set([...Object.keys(brut), ...Object.keys(brut.preferences as Json)]);
-    // Seule la partie en cours reste en dehors : elle n'a de sens que dans l'onglet qui la joue.
-    expect(Object.keys(store.DONNEES_INITIALES).filter((cle) => !presentes.has(cle))).toEqual(['partieEnCours']);
+    expect(Object.keys(store.DONNEES_INITIALES).filter((cle) => !presentes.has(cle))).toEqual([]);
   });
 
   it('effacer puis importer redonne exactement les mêmes données', async () => {
@@ -263,10 +265,13 @@ describe('sauvegarde complète', () => {
   it('un fichier d’une version précédente s’importe encore', async () => {
     const lu = await lireFichier(fichier);
     if (!lu.ok) throw new Error(lu.raison);
-    for (const version of [1, 5, 8, 9, 10, 11]) {
+    for (const version of [1, 5, 8, 9, 10, 11, 12]) {
       const avantSkins = { ...lu.contenu.preferences! };
+      delete avantSkins.objetsCampagne;
+      delete avantSkins.capitalesVues;
+      const avant13 = { ...avantSkins };
       delete avantSkins.skinCarte;
-      const ancien: ContenuFichier = { ...lu.contenu, version, preferences: version < 12 ? avantSkins : lu.contenu.preferences };
+      const ancien: ContenuFichier = { ...lu.contenu, version, preferences: version < 12 ? avantSkins : avant13 };
       const signature = await signer(CLE, 'fichier', { empreinte: await empreinteFichier(ancien) });
       expect(await accepte(ecrireFichier(ancien, signature)), `version ${version}`).toBe(true);
     }

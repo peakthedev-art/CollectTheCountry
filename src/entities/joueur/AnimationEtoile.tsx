@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CarteJeu, effetDe, type CarteObjet } from '@/entities/pays';
+import { CarteJeu, effetEtoiles, type CarteObjet, type Pays } from '@/entities/pays';
 import { etoile } from '@/shared/etoile';
 import { pluriel } from '@/shared/format';
 import { sonRenfort } from '@/shared/sons';
@@ -11,8 +11,8 @@ const IMPACT = 900;
 /** Éclats projetés à l'impact, répartis en cercle. */
 const ECLATS = Array.from({ length: 16 }, (_, i) => ({ angle: i * 22.5 + ((i * 7) % 9), portee: 130 + ((i * 53) % 90) }));
 
-/** Un objet gagne une étoile : elle tombe sur sa carte, qui prend sa nouvelle couleur dans une gerbe d'éclats. */
-export function AnimationEtoile({ objet, etoiles, onFermer }: { objet: CarteObjet; etoiles: number; onFermer: () => void }) {
+/** Un objet ou une Ultime gagne une étoile : elle tombe sur sa carte, qui prend sa nouvelle couleur dans une gerbe d'éclats. */
+export function AnimationEtoile({ carte, etoiles, onFermer }: { carte: CarteObjet | Pays; etoiles: number; onFermer: () => void }) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const [touchee, setTouchee] = useState(false);
 
@@ -47,11 +47,11 @@ export function AnimationEtoile({ objet, etoiles, onFermer }: { objet: CarteObje
       }}
     >
       <h2 id="titre-etoile" className={styles.titre}>
-        {objet.nom} passe à {pluriel(etoiles, 'étoile')} !
+        {carte.nom} passe à {pluriel(etoiles, 'étoile')} !
       </h2>
       <div className={styles.socle}>
         <div className={styles.carte}>
-          <CarteJeu carte={objet} etoiles={touchee ? etoiles : etoiles - 1} />
+          <CarteJeu carte={carte} etoiles={touchee ? etoiles : etoiles - 1} />
         </div>
         {touchee ? (
           <div className={styles.gerbe} aria-hidden="true">
@@ -67,9 +67,9 @@ export function AnimationEtoile({ objet, etoiles, onFermer }: { objet: CarteObje
         )}
       </div>
       <p className={styles.effets}>
-        <span>{effetDe(objet.id, etoiles - 1)}</span>
+        <span>{effetEtoiles(carte.id, etoiles - 1)}</span>
         <span aria-label="devient">↓</span>
-        <strong>{effetDe(objet.id, etoiles)}</strong>
+        <strong>{effetEtoiles(carte.id, etoiles)}</strong>
       </p>
       <button type="button" className={styles.fermer} onClick={onFermer} autoFocus>
         Continuer

@@ -1,5 +1,5 @@
 /**
- * Succès : 16 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
+ * Succès : 21 catégories de 4 badges (Bronze, Argent, Doré, Diamant) à débloquer dans l'ordre.
  * Partagé avec api/ (imports en .js) : le serveur ne fait confiance qu'à ce fichier pour les objectifs
  * et les récompenses, et recalcule les mesures depuis l'historique signé. Les curiosités (prénom,
  * page À propos, thèmes) ne laissent aucune trace signée : le serveur croit le navigateur sur parole.
@@ -7,9 +7,10 @@
 import { estCarteContinent, idCarteContinent } from '../pays/cartesContinent.js';
 import { CARTES_OBJET, ETOILES_OBJET_MAX, estCarteObjet, estCarteSpeciale } from '../pays/objets.js';
 import { estCartePiece } from '../pays/puzzles.js';
-import { CONTINENTS } from '../pays/types.js';
+import { aUnTalent } from '../pays/talents.js';
+import { CONTINENTS, estCarteCapitale } from '../pays/types.js';
 import { totalEtoiles } from './campagne.js';
-import { articleParId, SURVIVANTES_MAX, survivantesDe } from './catalogue.js';
+import { articleParId, FONDS, SKINS, SKINS_CARTES, victoireParfaite } from './catalogue.js';
 import { recordTrophees } from './trophees.js';
 import { cleCarte, type Historique, type Ouverture } from '../../shared/evenements.js';
 import type { NomIcone } from '../../shared/nomsIcones.js';
@@ -30,6 +31,16 @@ export const PALIERS = BADGES.length;
  */
 export const DEBUT_SUCCES_140 = '2026-12-24T15:00:00.000Z';
 
+/** De même pour Panthéon et Décorateur, à la sortie de la 1.5.0 : 28 décembre 2026, 15 h, heure de Paris. */
+const DEBUT_SUCCES_150 = '2026-12-28T14:00:00.000Z';
+
+/** Décorations en vente : toutes comptent quand on les a toutes, même achetées avant. */
+const DECORATIONS = new Set([...SKINS, ...SKINS_CARTES, ...FONDS].filter((a) => a.prix > 0).map((a) => a.id));
+
+/** Objets d'avant la 1.5.0 : O1 à O9. */
+const OBJETS_AVANT_150 = 9;
+const estNouvelObjet = (id: string): boolean => CARTES_OBJET.findIndex((o) => o.id === id) >= OBJETS_AVANT_150;
+
 /** Gestes du joueur sans trace signée, notés par le navigateur. */
 export type Curiosites = { prenom: boolean; apropos: boolean; themes: boolean; decor: boolean };
 
@@ -39,6 +50,8 @@ export type Mesures = {
   album: number;
   /** Ancienne mesure de l'album, sur les pays seuls (avant le 2026-12-22) : contrôle des badges déjà débloqués. */
   albumPays: number;
+  /** Album principal avec les seuls OBJETS_AVANT_150 : contrôle des badges débloqués avant la 1.5.0. */
+  albumAvant: number;
   packs: number;
   cartes: number;
   victoires: number;
@@ -60,7 +73,7 @@ export type Mesures = {
   quetes: number;
   /** Jours où la récompense du jour a été ouverte. */
   jours: number;
-  /** Victoires contre le bot avec les 5 cartes en vie. */
+  /** Victoires contre le bot avec toutes ses cartes en vie. */
   parfaites: number;
   /** Doublons recyclés. */
   recycles: number;
@@ -68,6 +81,17 @@ export type Mesures = {
   etoilesObjets: number;
   /** Continents complétés (tous leurs pays et leur carte continent) ; déjà complets avant, ils sont à réunir de nouveau. */
   tours: number;
+  /** Continents dont toutes les capitales sont réunies. */
+  toursCapitales: number;
+  /** Capitales différentes possédées. */
+  capitales: number;
+  /** Étoiles gagnées par les Ultimes. */
+  etoilesUltimes: number;
+  // Les suivantes ne comptent que depuis DEBUT_SUCCES_150.
+  /** Ultimes différentes obtenues. */
+  ultimes: number;
+  /** Skins et fonds achetés. */
+  decorations: number;
 };
 
 type Gain = { pieces: number; pack: string | null };
@@ -78,8 +102,8 @@ export type CategorieSucces = {
   id: string;
   nom: string;
   icone: NomIcone;
-  /** Compté seulement depuis DEBUT_SUCCES_140. */
-  depuis140?: true;
+  /** Compté seulement depuis cette version (DEBUT_SUCCES_140 ou DEBUT_SUCCES_150). */
+  depuis?: '1.4.0' | '1.5.0';
   paliers: readonly [Palier, Palier, Palier, Palier];
 };
 
@@ -198,12 +222,22 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'competiteur',
     nom: 'Compétiteur',
     icone: 'trophee',
-    paliers: seuils('trophees', (s) => `Atteindre ${n(s)} trophées`, [
-      [100, pieces(1_000)],
-      [500, pieces(3_500)],
-      [1500, pieces(8_000)],
-      [3000, pieces(22_000)],
-    ]),
+    paliers: seuils(
+      'trophees',
+      (s) => `Atteindre ${n(s)} trophées`,
+      [
+        [100, pieces(1_000)],
+        [1000, pieces(6_000)],
+        [3000, pieces(22_000)],
+        [5000, pieces(40_000)],
+      ],
+      [
+        [100, pieces(1_000)],
+        [500, pieces(3_500)],
+        [1500, pieces(8_000)],
+        [3000, pieces(22_000)],
+      ],
+    ),
   },
   {
     id: 'solo',
@@ -296,7 +330,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'assidu',
     nom: 'Assidu',
     icone: 'parchemin',
-    depuis140: true,
+    depuis: '1.4.0',
     paliers: seuils('quetes', (s) => `Réussir ${n(s)} quêtes du jour`, [
       [5, pieces(1_500)],
       [25, pack('super-pack-epic')],
@@ -308,7 +342,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'fidele',
     nom: 'Fidèle',
     icone: 'calendrier',
-    depuis140: true,
+    depuis: '1.4.0',
     paliers: seuils('jours', (s) => `Ouvrir la récompense du jour ${n(s)} fois (pas forcément d’affilée)`, [
       [5, pack('super-pack')],
       [20, pieces(4_000)],
@@ -331,10 +365,10 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'intouchable',
     nom: 'Intouchable',
     icone: 'bouclier',
-    depuis140: true,
+    depuis: '1.4.0',
     paliers: seuils(
       'parfaites',
-      (s) => `Gagner ${s > 1 ? `${n(s)} parties` : 'une partie'} contre le bot avec vos 5 cartes en vie (hors campagne)`,
+      (s) => `Gagner ${s > 1 ? `${n(s)} parties` : 'une partie'} contre le bot avec toutes vos cartes en vie (hors campagne)`,
       [
         [1, pieces(750)],
         [10, pack('super-pack-rare')],
@@ -347,7 +381,7 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'recycleur',
     nom: 'Recycleur',
     icone: 'recyclage',
-    depuis140: true,
+    depuis: '1.4.0',
     paliers: seuils('recycles', (s) => `Recycler ${n(s)} doublons`, [
       [100, pieces(1_000)],
       [500, pack('pack-epic')],
@@ -359,19 +393,30 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
     id: 'forgeron',
     nom: 'Forgeron',
     icone: 'enclume',
-    depuis140: true,
-    paliers: seuils('etoilesObjets', (s) => `Gagner ${n(s)} étoiles d’objets`, [
-      [3, pieces(1_500)],
-      [10, pack('pack-continent')],
-      [25, pieces(9_000)],
-      [45, pack('double-pack-mythique')],
-    ]),
+    depuis: '1.4.0',
+    // 90 étoiles : les 18 objets au maximum, 387 000 pièces et 540 doublons.
+    paliers: seuils(
+      'etoilesObjets',
+      (s) => `Gagner ${n(s)} étoiles d’objets`,
+      [
+        [5, pieces(2_500)],
+        [20, pack('super-pack-legendaire')],
+        [50, pieces(18_000)],
+        [90, pieces(50_000)],
+      ],
+      [
+        [3, pieces(1_500)],
+        [10, pack('pack-continent')],
+        [25, pieces(9_000)],
+        [45, pack('double-pack-mythique')],
+      ],
+    ),
   },
   {
     id: 'tour-du-monde',
     nom: 'Tour du monde',
     icone: 'avion',
-    depuis140: true,
+    depuis: '1.4.0',
     paliers: seuils(
       'tours',
       (s) => `Compléter ${s > 1 ? `${n(s)} continents` : 'un continent'} : tous les pays et la carte continent`,
@@ -389,6 +434,65 @@ export const CATEGORIES_SUCCES: readonly CategorieSucces[] = [
         [6, pack('super-pack-mythique')],
       ],
     ),
+  },
+  {
+    id: 'tour-des-capitales',
+    nom: 'Tour des capitales',
+    icone: 'ville',
+    paliers: seuils('toursCapitales', (s) => `Réunir toutes les capitales ${s > 1 ? `de ${n(s)} continents` : 'd’un continent'}`, [
+      [1, pieces(2_500)],
+      [2, pack('super-pack-epic')],
+      [4, pieces(10_000)],
+      [6, pieces(25_000)],
+    ]),
+  },
+  {
+    id: 'citadin',
+    nom: 'Citadin',
+    icone: 'plan',
+    // 197 : le même jour que le Diamant de Tour des capitales, donc moins payé.
+    paliers: seuils('capitales', (s) => `Posséder ${n(s)} capitales différentes`, [
+      [25, pieces(1_500)],
+      [75, pack('super-pack-rare')],
+      [150, pieces(8_000)],
+      [197, pieces(15_000)],
+    ]),
+  },
+  {
+    id: 'pantheon',
+    nom: 'Panthéon',
+    icone: 'couronne',
+    depuis: '1.5.0',
+    paliers: seuils('ultimes', (s) => `Obtenir ${s > 1 ? `${n(s)} cartes Ultimes différentes` : 'une carte Ultime'}`, [
+      [1, pieces(3_000)],
+      [3, pack('super-pack-legendaire')],
+      [5, pieces(18_000)],
+      [8, pieces(40_000)],
+    ]),
+  },
+  {
+    id: 'maitre-des-talents',
+    nom: 'Maître des talents',
+    icone: 'eclat',
+    // 24 étoiles : les 8 Ultimes au maximum, 480 000 pièces et 48 doublons d'Ultimes.
+    paliers: seuils('etoilesUltimes', (s) => `Gagner ${s > 1 ? `${n(s)} étoiles` : 'une étoile'} avec vos cartes Ultimes`, [
+      [1, pieces(4_000)],
+      [6, pack('pack-mythique')],
+      [12, pieces(30_000)],
+      [24, pieces(75_000)],
+    ]),
+  },
+  {
+    id: 'decorateur',
+    nom: 'Décorateur',
+    icone: 'pinceau',
+    depuis: '1.5.0',
+    paliers: seuils('decorations', (s) => `Acheter ${n(s)} skins ou fonds au Marché`, [
+      [2, pieces(1_000)],
+      [6, pack('super-pack-rare')],
+      [12, pieces(7_000)],
+      [20, pieces(20_000)],
+    ]),
   },
   {
     id: 'nerd',
@@ -441,16 +545,19 @@ export function mesurer(
   h: Historique,
   curiosites: Curiosites,
   tousLesPays: readonly { id: string; continent: string }[],
+  capitales: readonly { id: string; continent: string }[],
 ): Mesures {
   // Une carte spéciale offerte n'est pas un pack ; les pièces de puzzle ne sont pas des cartes de l'album.
   const ouvertures = toutes.filter((o) => !o.cartes.some(estCarteSpeciale));
   const tirees = ouvertures.flatMap((o) => o.cartes).filter((c) => !estCartePiece(c));
-  const cartes = new Set(tirees);
+  const possedees = new Set(tirees);
+  // Les capitales ont leur propre album.
+  const cartes = new Set(tirees.filter((c) => !estCarteCapitale(c)));
   const pays = [...cartes].filter((c) => !estCarteContinent(c) && !estCarteObjet(c));
   const totalCartes = tousLesPays.length + CONTINENTS.length + CARTES_OBJET.length;
   const achats = new Map(h.achats.map((a) => [a.id, a]));
   const skinAchete = [...achats.values()].some((a) => articleParId(a.article)?.type === 'skin');
-  const recents = <T extends { date: string }>(l: readonly T[]) => l.filter((e) => e.date >= DEBUT_SUCCES_140);
+  const recents = <T extends { date: string }>(l: readonly T[], debut = DEBUT_SUCCES_140) => l.filter((e) => e.date >= debut);
   const complets = (liste: readonly Ouverture[]) => {
     const reunies = new Set(liste.flatMap((o) => o.cartes));
     const incomplets = new Set(tousLesPays.filter((p) => !reunies.has(p.id)).map((p) => p.continent));
@@ -458,13 +565,19 @@ export function mesurer(
   };
   const completsAvant = complets(ouvertures.filter((o) => o.date < DEBUT_SUCCES_140));
   const tours = new Set([...complets(recents(ouvertures)), ...[...complets(ouvertures)].filter((id) => !completsAvant.has(id))]);
-  const etoilesObjets = (l: Historique['ameliorations']) => new Set(l.map((a) => `${a.objet}-${a.etoiles}`)).size;
+  const etoilesObjets = (l: Historique['ameliorations']) => new Set(l.filter((a) => estCarteObjet(a.objet)).map((a) => `${a.objet}-${a.etoiles}`)).size;
   const nouvellesEtoiles = etoilesObjets(recents(h.ameliorations));
   const toutesEtoiles = etoilesObjets(h.ameliorations);
-  const objetsAuMaximum = nouvellesEtoiles > 0 && toutesEtoiles === CARTES_OBJET.length * ETOILES_OBJET_MAX;
+  // Les 9 premiers objets au maximum suffisent, comme avant la 1.5.0.
+  const premiers = etoilesObjets(h.ameliorations.filter((a) => !estNouvelObjet(a.objet)));
+  const objetsAuMaximum = nouvellesEtoiles > 0 && premiers === OBJETS_AVANT_150 * ETOILES_OBJET_MAX;
+  const decorations = (l: readonly { article: string }[]) => new Set(l.map((a) => a.article).filter((id) => DECORATIONS.has(id))).size;
+  const toutesDecorations = decorations(h.achats);
+  const villesManquantes = new Set(capitales.filter((c) => !possedees.has(c.id)).map((c) => c.continent));
   return {
     album: Math.floor((100 * cartes.size) / totalCartes),
     albumPays: Math.floor((100 * pays.length) / tousLesPays.length),
+    albumAvant: Math.floor((100 * [...cartes].filter((c) => !estNouvelObjet(c)).length) / (tousLesPays.length + CONTINENTS.length + OBJETS_AVANT_150)),
     packs: ouvertures.length,
     cartes: tirees.length,
     victoires: new Set(h.victoires.map((v) => v.partie)).size,
@@ -480,10 +593,15 @@ export function mesurer(
     quetes: new Set(recents(h.quetes).map((q) => `${q.jour}-${q.quete}`)).size,
     jours: new Set(recents(h.recompenses).map((r) => r.jour)).size,
     etoiles: totalEtoiles(h.niveaux),
-    parfaites: new Set(recents(h.victoires).filter((v) => survivantesDe(v) === SURVIVANTES_MAX).map((v) => v.partie)).size,
+    parfaites: new Set(recents(h.victoires).filter(victoireParfaite).map((v) => v.partie)).size,
     recycles: new Set(recents(h.recyclages).map((r) => cleCarte(r.ouverture, r.index))).size,
     etoilesObjets: objetsAuMaximum ? toutesEtoiles : nouvellesEtoiles,
     tours: tours.size,
+    capitales: capitales.filter((c) => possedees.has(c.id)).length,
+    etoilesUltimes: new Set(h.ameliorations.filter((a) => aUnTalent(a.objet)).map((a) => `${a.objet}-${a.etoiles}`)).size,
+    ultimes: new Set(recents(ouvertures, DEBUT_SUCCES_150).flatMap((o) => o.cartes).filter(aUnTalent)).size,
+    decorations: toutesDecorations === DECORATIONS.size ? toutesDecorations : decorations(recents(h.achats, DEBUT_SUCCES_150)),
+    toursCapitales: CONTINENTS.filter((c) => !villesManquantes.has(c.id)).length,
   };
 }
 

@@ -6,7 +6,7 @@ import { FICHIER_MODIFIE, lireFichier, type ContenuFichier } from '@/shared/sign
 import { nombre, pluriel, PRENOM_MAX } from '@/shared/format';
 import { telecharger } from '@/shared/telecharger';
 import { useAncre } from '@/shared/useAncre';
-import { carteParId, compterAlbum, estCarteSpeciale, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_CARTES } from '@/entities/pays';
+import { CAPITALES, carteParId, compterCollection, estCarteSpeciale, CARTES_CONTINENT, CARTES_OBJET, PAYS, RARETES, rareteDe, TOTAL_COLLECTION } from '@/entities/pays';
 import {
   copiesIllisibles,
   effacerDonnees,
@@ -20,9 +20,9 @@ import { Icone } from '@/shared/Icone';
 import { Piece } from '@/shared/Piece';
 import { demanderExport, demanderVerification, ErreurJeu } from '@/entities/joueur/api';
 import { preparerNouveauJoueur } from '@/entities/joueur/nouveauJoueur';
-import { recompensesRoute } from '@/entities/joueur/route';
+import { oublierEnvois } from '@/entities/joueur/defaites';
 import { useJoueur } from '@/entities/joueur/useJoueur';
-import { ETOILES_MAX, NIVEAUX_CAMPAGNE, progressionCampagne, totalEtoiles, tropheesJoueur } from '@/entities/marche';
+import { ETOILES_MAX, NIVEAUX_CAMPAGNE, totalEtoiles, tropheesJoueur } from '@/entities/marche';
 import { Apparence } from './Apparence';
 import styles from './PageProfil.module.css';
 
@@ -43,7 +43,6 @@ function messageExport(e: unknown): string {
 export function PageProfil() {
   const joueur = useJoueur();
   useAncre();
-  const recompenses = recompensesRoute(joueur);
   const { profil, ouvertures, recyclages, ameliorations, victoires, defaites, niveaux } = joueur;
   const idPrenom = useId();
   const champFichier = useRef<HTMLInputElement>(null);
@@ -65,21 +64,20 @@ export function PageProfil() {
       obtenus: cartes.filter((c) => possedes.has(c.id)).length,
     });
     const parRarete = [
-      ...RARETES.map((r) => compter(r.id, r.nom, PAYS.filter((p) => rareteDe(p.pouvoir, p.defense) === r.id))),
+      ...RARETES.map((r) => compter(r.id, r.nom, [...PAYS, ...CAPITALES].filter((p) => rareteDe(p.pouvoir, p.defense) === r.id))),
+      compter('pays', 'Pays', PAYS),
+      compter('capitale', 'Capitale', CAPITALES),
       compter('continent', 'Continent', CARTES_CONTINENT),
       compter('objet', 'Objet', CARTES_OBJET),
     ];
     return {
-      cartes: cartes.length,
-      differentes: compterAlbum(possedes),
+      differentes: compterCollection(possedes),
       packs: ouvertures.filter((o) => !o.cartes.some(estCarteSpeciale)).length,
       pieces: soldePieces(joueur),
       victoires: victoires.length,
       defaites: defaites.length,
-      niveaux: progressionCampagne(niveaux).finis.size,
       etoiles: totalEtoiles(niveaux),
       trophees: tropheesJoueur(victoires, defaites),
-      recyclees: recyclages.length,
       parRarete,
     };
   }, [joueur, ouvertures, recyclages, ameliorations, victoires, defaites, niveaux]);
@@ -149,6 +147,7 @@ export function PageProfil() {
   function confirmerImport() {
     if (!aImporter) return;
     // Tout ou rien : les données actuelles sont remplacées d'un bloc.
+    oublierEnvois();
     remplacerDonnees(aImporter);
     const cartes = aImporter.ouvertures.reduce((n, o) => n + o.cartes.length, 0) - aImporter.recyclages.length - aImporter.ameliorations.reduce((n, a) => n + a.cartes.length, 0);
     setAImporter(null);
@@ -164,17 +163,6 @@ export function PageProfil() {
         <Link to="#apparence">Apparence et sons</Link>
         <Link to="#donnees">Données</Link>
       </nav>
-
-      {recompenses > 0 && (
-        <Link to="/#route" className={styles.recompenses}>
-          <Icone nom="trophee" taille="1.8rem" />
-          <span>
-            <strong>{pluriel(recompenses, 'récompense')} à récupérer</strong>
-            <small>Sur la route des trophées</small>
-          </span>
-          <span aria-hidden="true">→</span>
-        </Link>
-      )}
 
       <section className={page.encart} aria-labelledby="titre-identite">
         <h2 id="titre-identite">Vous</h2>
@@ -203,22 +191,14 @@ export function PageProfil() {
           <div>
             <dt>Cartes de l’album</dt>
             <dd>
-              {nombre(stats.differentes)} / {nombre(TOTAL_CARTES)}
+              {nombre(stats.differentes)} / {nombre(TOTAL_COLLECTION)}
             </dd>
-          </div>
-          <div>
-            <dt>Cartes, doublons compris</dt>
-            <dd>{nombre(stats.cartes)}</dd>
           </div>
           <div>
             <dt>Pièces</dt>
             <dd>
               {nombre(stats.pieces)} <Piece />
             </dd>
-          </div>
-          <div>
-            <dt>Doublons recyclés</dt>
-            <dd>{nombre(stats.recyclees)}</dd>
           </div>
           <div>
             <dt>Trophées</dt>
@@ -231,12 +211,6 @@ export function PageProfil() {
           <div>
             <dt>Défaites contre le bot</dt>
             <dd>{nombre(stats.defaites)}</dd>
-          </div>
-          <div>
-            <dt>Campagne</dt>
-            <dd>
-              {nombre(stats.niveaux)} / {NIVEAUX_CAMPAGNE} niveaux
-            </dd>
           </div>
           <div>
             <dt>Étoiles de campagne</dt>

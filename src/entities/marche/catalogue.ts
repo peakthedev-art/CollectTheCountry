@@ -4,11 +4,13 @@
  */
 import { FOIS_BANQUE } from '../pays/objets.js';
 import type { RareteMutation } from '../pays/probabilites.js';
+import { avecTalentPieces } from '../pays/talents.js';
+import { CARTES_DEBUT } from './trophees.js';
 
 /** Rareté imposée à toutes les cartes d'un pack : celles d'une mutation, ou Ultime (packs de succès). */
 export type RareteImposee = RareteMutation | 'ultime';
 
-export type GenrePack = 'chanceux' | 'objets';
+export type GenrePack = 'objets';
 
 export type ArticlePack = {
   type: 'pack';
@@ -23,7 +25,7 @@ export type ArticlePack = {
   continent?: true;
   /** Pack évènement : des pièces de ce puzzle, au lieu de cartes. */
   puzzle?: string;
-  /** Pack chanceux (meilleures chances, sans objet ni mutation) ou pack d'objets (que des objets). */
+  /** Pack d'objets : que des objets, sans mutation. */
   genre?: GenrePack;
   /** Plus en vente : gardé pour ceux qui l'ont acheté (historique, export). */
   retire?: true;
@@ -75,24 +77,12 @@ export const PACKS_CLASSIQUES: readonly ArticlePack[] = [
   { type: 'pack', id: 'mega-pack', nom: 'Mega pack', description: '10 cartes', prix: 4000, cartes: 10, rarete: null, anciensPrix: [5000] },
 ];
 
-/** Packs chanceux : leurs propres chances (CHANCES_CHANCEUX), sans mutation ni objet. */
-export const PACKS_CHANCEUX: readonly ArticlePack[] = [
-  { type: 'pack', id: 'pack-chanceux', nom: 'Pack chanceux', description: '3 cartes', prix: 5000, cartes: 3, rarete: null, genre: 'chanceux' },
-  { type: 'pack', id: 'super-pack-chanceux', nom: 'Super pack chanceux', description: '5 cartes', prix: 7000, cartes: 5, rarete: null, genre: 'chanceux' },
-  { type: 'pack', id: 'mega-pack-chanceux', nom: 'Mega pack chanceux', description: '10 cartes', prix: 13_000, cartes: 10, rarete: null, genre: 'chanceux' },
+/** Packs d'objets : tous les objets ont la même chance. */
+export const PACKS_OBJETS: readonly ArticlePack[] = [
+  { type: 'pack', id: 'pack-objets', nom: 'Pack d’objets', description: '3 objets', prix: 2500, cartes: 3, rarete: null, genre: 'objets' },
+  { type: 'pack', id: 'super-pack-objets', nom: 'Super pack d’objets', description: '5 objets', prix: 4000, cartes: 5, rarete: null, genre: 'objets' },
+  { type: 'pack', id: 'mega-pack-objets', nom: 'Mega pack d’objets', description: '10 objets', prix: 8000, cartes: 10, rarete: null, genre: 'objets' },
 ];
-
-/** Pack d'objets : tous les objets ont la même chance. */
-export const PACK_OBJETS: ArticlePack = {
-  type: 'pack',
-  id: 'pack-objets',
-  nom: 'Pack d’objets',
-  description: '3 objets',
-  prix: 2500,
-  cartes: 3,
-  rarete: null,
-  genre: 'objets',
-};
 
 /** Pack qui peut muter : ni rareté imposée, ni continent, ni puzzle, ni genre particulier. */
 export const peutMuter = (p: ArticlePack): boolean => p.rarete === null && !p.continent && !p.puzzle && !p.genre;
@@ -165,8 +155,7 @@ export const puzzleEnVente = (id: string): boolean => PACKS_MARCHE.some((p) => p
 
 const PACKS_MARCHE: readonly ArticlePack[] = [
   ...PACKS_CLASSIQUES,
-  ...PACKS_CHANCEUX,
-  PACK_OBJETS,
+  ...PACKS_OBJETS,
   PACK_CONTINENT,
   PACK_NOEL,
   PACK_NOUVEL_AN,
@@ -199,7 +188,10 @@ export const SKINS: readonly ArticleSkin[] = [
   { type: 'skin', id: 'braise', nom: 'Braise', description: 'Rouge ardent et cuivre', prix: 2500 },
   { type: 'skin', id: 'carbone', nom: 'Carbone', description: 'Noir tressé et argent', prix: 2500 },
   { type: 'skin', id: 'aurore', nom: 'Aurore', description: 'Lumières du Nord animées', prix: 5000 },
+  { type: 'skin', id: 'azulejos', nom: 'Azulejos', description: 'Faïence bleue de Lisbonne', prix: 5000 },
+  { type: 'skin', id: 'valise', nom: 'Valise', description: 'Cuir et étiquettes de voyage', prix: 7500 },
   { type: 'skin', id: 'galaxie', nom: 'Galaxie', description: 'Ciel étoilé et nébuleuse', prix: 10000 },
+  { type: 'skin', id: 'circuit', nom: 'Circuit', description: 'Pistes lumineuses animées', prix: 12_000 },
 ];
 
 /** Habillage normal des cartes, toujours possédé. */
@@ -211,6 +203,9 @@ export const SKINS_CARTES: readonly ArticleSkinCarte[] = [
   { type: 'skin-carte', id: 'cartes-parchemin', nom: 'Parchemin', description: 'Vieux papier et encre brune', prix: 15_000 },
   { type: 'skin-carte', id: 'cartes-vitrail', nom: 'Vitrail', description: 'Verre coloré et plomb', prix: 15_000 },
   { type: 'skin-carte', id: 'cartes-neon', nom: 'Néon', description: 'Tubes lumineux dans la nuit', prix: 15_000 },
+  { type: 'skin-carte', id: 'cartes-estampe', nom: 'Estampe', description: 'Soleil rouge et vagues à l’encre', prix: 15_000 },
+  { type: 'skin-carte', id: 'cartes-mecanique', nom: 'Mécanique', description: 'Laiton, rouages et rivets', prix: 20_000 },
+  { type: 'skin-carte', id: 'cartes-givre', nom: 'Givre', description: 'Glace claire et cristaux de neige', prix: 20_000 },
 ];
 
 /** Fond uni du thème, toujours possédé. */
@@ -229,6 +224,8 @@ export const FONDS: readonly ArticleFond[] = [
   { type: 'fond', id: 'fond-globe', nom: 'Globe', description: 'Un globe d’école qui tourne', prix: 12000 },
   { type: 'fond', id: 'fond-montgolfieres', nom: 'Montgolfières', description: 'Ballons qui flottent sur les montagnes', prix: 15_000 },
   { type: 'fond', id: 'fond-merveilles', nom: 'Merveilles du monde', description: 'Dix monuments et un avion qui passe', prix: 20_000 },
+  { type: 'fond', id: 'fond-recif', nom: 'Récif de corail', description: 'Poissons, tortue et bulles qui montent', prix: 20_000 },
+  { type: 'fond', id: 'fond-safari', nom: 'Safari', description: 'Éléphants et girafes au soleil couchant', prix: 25_000 },
   { type: 'fond', id: 'fond-noel', nom: 'Village de Noël', description: 'Sapin, chalets et neige qui tombe', prix: 0, retire: true, pieces: 15_000 },
   { type: 'fond', id: 'fond-beta', nom: 'Bêta-testeur', description: 'La chasse aux bugs est ouverte', prix: 0, retire: true },
 ];
@@ -256,12 +253,12 @@ export function articleParId(id: string): Article | undefined {
 /** Nombre de cartes maximum d'une ouverture (Mega pack). */
 export const CARTES_MAX = Math.max(...[...PACKS_MARCHE, ...PACKS_SUCCES].map((p) => p.cartes));
 
-/** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie (5 au plus). */
+/** Victoire contre le bot : un Super pack et des pièces pour chaque carte encore en vie. */
 export const PACK_VICTOIRE = 'super-pack';
 /**
  * Pièces par carte en vie selon les trophées avant le combat : le bot est plus fort, la victoire paie plus.
  * Ces valeurs sont choisies pour que les pièces d'une victoire donnent sans doute possible ses cartes en vie
- * (jamais de rapport comme 1/2, 3/4 ou 4/5 entre deux paliers) : en changer une demande de le revérifier.
+ * (multiples de 10, et jamais de rapport comme 1/2, 3/4 ou 5/6 entre deux paliers) : en changer une demande de le revérifier.
  */
 export const BAREME_TROPHEES: readonly { depuis: number; pieces: number }[] = [
   { depuis: 0, pieces: 240 },
@@ -279,17 +276,20 @@ export const piecesParSurvivante = (trophees: number): number =>
 const BAREMES_AVANT = [300, 200].map((pieces) => ({ depuis: 0, pieces }));
 /** Début des 240 pièces par carte : 1 200 pièces valaient 4 cartes en vie, elles en valent 5. */
 const DEBUT_BAREME = '2026-12-24T14:50:00.000Z';
-type Gain = { date: string; pieces: number; banque?: true };
+type Gain = { date: string; pieces: number; banque?: true; cartes?: number; inde?: number };
+/** Taille du deck joué. */
+export const cartesJouees = (v: { cartes?: number }): number => v.cartes ?? CARTES_DEBUT;
 /**
  * Ce qui explique les pièces d'une victoire, le plus vraisemblable d'abord (vide : pièces fausses) :
  * `enVie` cartes en vie, payées au tarif ouvert à `depuis` trophées.
  */
-export function explicationsGain({ date, pieces, banque }: Gain): { enVie: number; depuis: number }[] {
+export function explicationsGain({ date, pieces, banque, cartes, inde }: Gain): { enVie: number; depuis: number }[] {
   const baremes = date >= DEBUT_BAREME ? [...BAREME_TROPHEES, ...BAREMES_AVANT] : BAREMES_AVANT;
   return baremes
-    .map((b) => ({ enVie: pieces / b.pieces / (banque ? FOIS_BANQUE : 1), depuis: b.depuis }))
-    .filter(({ enVie }) => Number.isInteger(enVie) && enVie >= 1 && enVie <= SURVIVANTES_MAX);
+    .map((b) => ({ enVie: pieces / avecTalentPieces(b.pieces, inde) / (banque ? FOIS_BANQUE : 1), depuis: b.depuis }))
+    .filter(({ enVie }) => Number.isInteger(enVie) && enVie >= 1 && enVie <= cartesJouees({ cartes }));
 }
-export const SURVIVANTES_MAX = 5;
 /** Cartes en vie d'une victoire, déduites de ses pièces (barème de sa date, doublées ou non par la carte Banque). */
 export const survivantesDe = (v: Gain): number => explicationsGain(v)[0]?.enVie ?? 0;
+/** Victoire avec toutes ses cartes en vie : 5, ou 6 selon son deck. */
+export const victoireParfaite = (v: Gain): boolean => survivantesDe(v) === cartesJouees(v);
